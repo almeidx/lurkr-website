@@ -29,11 +29,14 @@ import { NsfwConsentGate } from "./nsfw-consent-gate.tsx";
 import { SortableMultipliers } from "./sortable-multipliers.tsx";
 import { SortableRoleRewards } from "./sortable-role-rewards.tsx";
 
-enum GetLeaderboardError {
-	MustBeLoggedIn = 1,
-	MustBeAMemberOfGuild = 2,
-	UnknownGuildOrDisabled = 3,
-}
+// oxlint-disable-next-line sort-keys -- ordered by value
+const GetLeaderboardError = {
+	MustBeLoggedIn: 1,
+	MustBeAMemberOfGuild: 2,
+	UnknownGuildOrDisabled: 3,
+} as const;
+
+type GetLeaderboardError = (typeof GetLeaderboardError)[keyof typeof GetLeaderboardError];
 
 const getData = cache(async (entry: string, page: number) => {
 	try {

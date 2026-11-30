@@ -15,7 +15,7 @@ import type { SaveResult } from "@/lib/guild.ts";
 import { minuteInterval, requiredSnowflake, snowflakeList } from "@/utils/schemas.ts";
 import { UserFlags } from "@/utils/user-flags.ts";
 
-const userFlags = Object.values(UserFlags).filter((flag): flag is UserFlags => typeof flag === "number");
+const userFlags = Object.values(UserFlags);
 
 function schema(premium: boolean) {
 	return object({
