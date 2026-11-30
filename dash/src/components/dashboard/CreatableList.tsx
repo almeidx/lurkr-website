@@ -1,5 +1,3 @@
-"use client";
-
 import { type KeyboardEventHandler, type PropsWithChildren, useState } from "react";
 import type { StylesConfig } from "react-select";
 import CreatableSelect from "react-select/creatable";

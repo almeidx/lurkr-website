@@ -3,7 +3,7 @@
 	"options": {
 		"typeAware": true
 	},
-	"plugins": ["react", "jsx-a11y", "nextjs", "typescript", "unicorn", "oxc"],
+	"plugins": ["react", "jsx-a11y", "typescript", "unicorn", "oxc"],
 	"categories": {
 		"correctness": "error",
 		"nursery": "warn",
@@ -17,16 +17,7 @@
 		"browser": true,
 		"node": true
 	},
-	"ignorePatterns": [".claude/", ".agents/", "skills-lock.json"],
-	"overrides": [
-		{
-			"files": ["docs/**"],
-			"rules": {
-				"nextjs/no-img-element": "off",
-				"nextjs/no-page-custom-font": "off"
-			}
-		}
-	],
+	"ignorePatterns": [".claude/", ".agents/", "skills-lock.json", "dash/src/routeTree.gen.ts"],
 	"rules": {
 		"array-callback-return": "off",
 		"capitalized-comments": "off",
@@ -132,6 +123,12 @@
 			"error",
 			{
 				"functions": false
+			}
+		],
+		"typescript/only-throw-error": [
+			"error",
+			{
+				"allow": [{ "from": "package", "name": ["NotFoundError", "Redirect"], "package": "@tanstack/router-core" }]
 			}
 		],
 		"typescript/prefer-nullish-coalescing": "off",

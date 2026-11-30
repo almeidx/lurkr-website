@@ -1,9 +1,7 @@
-"use client";
-
 import { Button, Surface } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
+import { Link } from "@tanstack/react-router";
 import Cookies from "js-cookie";
-import NextLink from "next/link";
 import { useState } from "react";
 import { COOKIE_NOTICE_ACK, COOKIE_NOTICE_COOKIE } from "@/utils/constants.ts";
 
@@ -33,9 +31,9 @@ export function CookieNotice({ defaultHasConsented }: { readonly defaultHasConse
 			<p className="mt-1 text-sm text-white/70">
 				We use functional cookies to provide you with the best experience on our website. For more information, please
 				refer to our{" "}
-				<NextLink className={linkClasses} href="/privacy">
+				<Link className={linkClasses} to="/privacy">
 					Privacy Policy
-				</NextLink>
+				</Link>
 				.
 			</p>
 

@@ -1,5 +1,3 @@
-"use client";
-
 // From https://github.com/heroui-inc/heroui/issues/2036#issuecomment-3199781880
 
 import { Tooltip, type TooltipProps } from "@heroui/react";

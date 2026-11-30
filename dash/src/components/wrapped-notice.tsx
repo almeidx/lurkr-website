@@ -1,5 +1,3 @@
-"use client";
-
 import { Rocket } from "@gravity-ui/icons";
 import { Alert, Avatar, CloseButton } from "@heroui/react";
 import Cookies from "js-cookie";

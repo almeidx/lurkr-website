@@ -1,0 +1,69 @@
+import { createServerFn } from "@tanstack/react-start";
+import { isHTTPError } from "ky";
+import { parse } from "valibot";
+import { api } from "@/lib/api.ts";
+import type { LevelingImportBot, LevelingImportError } from "@/lib/guild.ts";
+import { requiredSnowflake } from "@/utils/schemas.ts";
+import { importBotDataSchema } from "./-schema.ts";
+
+export const StartImportError = {
+	RateLimited: 0,
+	Unknown: 1,
+} as const;
+
+export type StartImportError = (typeof StartImportError)[keyof typeof StartImportError];
+
+export interface StartLevelingImportResult {
+	id: string;
+}
+
+export const importBotData = createServerFn({ method: "POST" })
+	.validator((data: { guildId: string; values: Record<string, string> }) => ({
+		guildId: parse(requiredSnowflake, data.guildId),
+		options: parse(importBotDataSchema, data.values),
+	}))
+	.handler(async ({ data: { guildId, options } }) => {
+		try {
+			return await api.post(`levels/${guildId}/import`, { json: options }).json<StartLevelingImportResult>();
+		} catch (error) {
+			if (isHTTPError(error)) {
+				if (error.response.status === 429) {
+					return { error: StartImportError.RateLimited };
+				}
+
+				console.error("Failed to start leveling import", error.response.status, error.data);
+			} else {
+				console.error("Failed to start leveling import", error);
+			}
+
+			return { error: StartImportError.Unknown };
+		}
+	});
+
+/**
+ * The guild's latest leveling import, or `null` if there is none or it can't be loaded. The status is secondary to
+ * the import form, so a failure only hides it.
+ */
+export const getImportStatus = createServerFn()
+	.validator((guildId: string) => parse(requiredSnowflake, guildId))
+	.handler(async ({ data: guildId }) => {
+		try {
+			return await api.get(`levels/${guildId}/import`).json<GetImportStatusResponse>();
+		} catch (error) {
+			if (!isHTTPError(error) || error.response.status !== 404) {
+				console.error("Failed to fetch the leveling import status", error);
+			}
+
+			return null;
+		}
+	});
+
+export interface GetImportStatusResponse {
+	createdAt: string;
+	updatedAt: string;
+	completedAt: string | null;
+	progress: number;
+	rewardsCount: number;
+	bot: LevelingImportBot;
+	error: LevelingImportError | null;
+}

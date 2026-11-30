@@ -1,5 +1,3 @@
-"use client";
-
 import { HexColorPicker } from "react-colorful";
 
 export function ColorPicker({ onChange, value }: ColorPickerProps) {

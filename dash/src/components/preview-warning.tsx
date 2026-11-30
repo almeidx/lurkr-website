@@ -1,5 +1,3 @@
-"use client";
-
 import { TriangleExclamation } from "@gravity-ui/icons";
 import { CloseButton } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
@@ -22,8 +20,8 @@ export function PreviewWarning() {
 		return null;
 	}
 
-	const isBeta = process.env.NEXT_PUBLIC_ENVIRONMENT === "beta";
-	const isPtb = process.env.NEXT_PUBLIC_ENVIRONMENT === "ptb";
+	const isBeta = import.meta.env.VITE_ENVIRONMENT === "beta";
+	const isPtb = import.meta.env.VITE_ENVIRONMENT === "ptb";
 
 	const versionName = isBeta ? "Beta Preview" : isPtb ? "Public Test Build" : "Unstable Preview";
 

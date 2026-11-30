@@ -45,7 +45,9 @@ running, which is currently not publicly available.
 
 ### Deployment
 
-The dashboard (`dash/`) is deployed on [Vercel], while the documentation site (`docs/`) is deployed on [Cloudflare Workers]. Both deployments are automated.
+Both the dashboard (`dash/`) and the documentation site (`docs/`) are deployed on [Cloudflare Workers]. Both deployments are automated.
+
+The dashboard's `VITE_*` variables are inlined when it is built, so they must be set in the build environment. `LEVELS_METADATA_KEY` and `BACKGROUNDS_BUCKET_DOMAIN` are read at runtime and are set as Worker secrets/variables.
 
 ---
 
@@ -58,7 +60,6 @@ The dashboard (`dash/`) is deployed on [Vercel], while the documentation site (`
 [lurkr.gg]: https://lurkr.gg
 [git]: https://git-scm.com/
 [node.js]: https://nodejs.org
-[vercel]: https://vercel.com
 [cloudflare workers]: https://workers.cloudflare.com/
 [pnpm]: https://pnpm.io/
 [gnu agplv3]: https://github.com/almeidx/lurkr-website/blob/main/LICENSE

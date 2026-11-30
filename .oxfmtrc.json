@@ -4,5 +4,5 @@
 	"printWidth": 120,
 	"sortImports": { "newlinesBetween": false },
 	"sortPackageJson": { "sortScripts": true },
-	"ignorePatterns": [".claude/*", ".agents/skills/*", "skills-lock.json"]
+	"ignorePatterns": [".claude/*", ".agents/skills/*", "skills-lock.json", "dash/src/routeTree.gen.ts"]
 }

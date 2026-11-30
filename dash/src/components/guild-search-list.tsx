@@ -1,22 +1,20 @@
-"use client";
-
+import { Link, type LinkProps } from "@tanstack/react-router";
 import clsx from "clsx";
 import { matchSorter } from "match-sorter";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, type PropsWithChildren, useState } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { Send } from "@/components/icons/mdi/send.tsx";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { guildIcon, type Snowflake } from "@/utils/discord-cdn.ts";
 import { isSnowflake } from "@/utils/is-snowflake.ts";
 
+const CURRENT_PAGE = { invite: false, to: { to: "." } } as const satisfies GuildLink;
+
 export function GuildSearchList<Guild extends SearchableGuild>({
 	guilds,
 	link,
 	linkById,
 }: GuildSearchListProps<Guild>) {
-	const pathname = usePathname();
 	const [term, setTerm] = useState("");
 
 	const filteredGuilds = matchSorter(guilds, term, { keys: ["name", "id"] });
@@ -43,29 +41,27 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 					value={term}
 				/>
 
-				<Link
+				<GuildAnchor
 					className={clsx(
 						"flex size-9 items-center justify-center rounded-lg bg-green",
 						!target && "cursor-not-allowed bg-green-400/50",
 					)}
-					href={target?.href ?? pathname}
-					prefetch={false}
+					link={target ?? CURRENT_PAGE}
 				>
 					<span className="sr-only">
 						{target?.invite ? "Add Lurkr to the searched server" : "Go to the searched server"}
 					</span>
 					<Send className="size-7" />
-				</Link>
+				</GuildAnchor>
 			</div>
 
 			{guilds.length ? (
 				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
 					{filteredGuilds.map((guild, idx) => (
-						<Link
+						<GuildAnchor
 							className="group relative flex size-20 items-center justify-center rounded-lg border border-white/25 bg-darker"
-							href={link(guild).href}
 							key={guild.id}
-							prefetch={false}
+							link={link(guild)}
 						>
 							<div
 								className="invisible absolute -top-14 -left-11 z-50 w-40 rounded-lg bg-darker px-3 py-2 text-white shadow-md outline outline-white/25 group-focus-within:visible group-hover:visible"
@@ -81,12 +77,11 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 								className="size-19 rounded-full"
 								fallback={fallbackAvatarImg}
 								height={76}
-								priority={idx < 25}
+								loading={idx < 25 ? "eager" : "lazy"}
 								src={guildIcon(guild.id, guild.icon)}
-								unoptimized={Boolean(guild.icon)}
 								width={76}
 							/>
-						</Link>
+						</GuildAnchor>
 					))}
 				</div>
 			) : null}
@@ -94,11 +89,21 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 	);
 }
 
-export interface GuildLink {
-	readonly href: string;
-	/** The link adds Lurkr to the server instead of opening it. */
-	readonly invite: boolean;
+function GuildAnchor({ children, className, link }: PropsWithChildren<{ className: string; link: GuildLink }>) {
+	return link.invite ? (
+		<a className={className} href={link.href}>
+			{children}
+		</a>
+	) : (
+		<Link className={className} {...link.to}>
+			{children}
+		</Link>
+	);
 }
+
+export type GuildLink =
+	| { readonly invite: false; readonly to: Pick<LinkProps, "params" | "to"> }
+	| { readonly href: string; readonly invite: true };
 
 interface SearchableGuild {
 	readonly icon: string | null;
