@@ -1,6 +1,6 @@
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
-import { MAX_IMPORT_MIN_LEVEL, MIN_IMPORT_MIN_LEVEL } from "./import-api.ts";
+import { MAX_IMPORT_MIN_LEVEL, MIN_IMPORT_MIN_LEVEL } from "./schema.ts";
 
 export function ImportMinLevel() {
 	return (
