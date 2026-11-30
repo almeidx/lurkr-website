@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import { publicApi } from "@/lib/api.ts";
+import { isProtectedPath } from "@/lib/protected-routes.ts";
 import {
 	AUTH_CALLBACK_PATH,
 	LOGIN_FAILURE_PARAM,
@@ -80,16 +81,13 @@ function withStateCleared(response: NextResponse) {
 	return response;
 }
 
-// Keep in sync with `config.matcher` in `src/proxy.ts`
-const ALLOWED_REDIRECT_PATHNAME = /^\/(?:guilds(?:\/|$)|profile(?:\/|$)|levels\/[^/]+\/me$)/;
-
 function getRedirectToValue(redirectTo: string | undefined, origin: string) {
 	if (!redirectTo?.startsWith("/")) {
 		return null;
 	}
 
 	const url = URL.parse(redirectTo, origin);
-	if (url?.origin !== origin || !ALLOWED_REDIRECT_PATHNAME.test(url.pathname)) {
+	if (url?.origin !== origin || !isProtectedPath(url.pathname)) {
 		return null;
 	}
 	return url;
