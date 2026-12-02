@@ -298,16 +298,16 @@ describe("leveling schema", () => {
 	});
 
 	describe("level up message embed", () => {
-		it("accepts an embed with every text at its length limit", () => {
-			const result = withEmbed({
-				author: { name: "a".repeat(256) },
-				description: "a".repeat(4096),
-				fields: Array.from({ length: 25 }, () => ({ name: "a".repeat(256), value: "a".repeat(1024) })),
-				footer: { text: "a".repeat(2048) },
-				title: "a".repeat(256),
-			});
-
-			expect(result.success).toBe(true);
+		it.each([
+			["a title of 256 characters", { title: "a".repeat(256) }],
+			["a description of 4096 characters", { description: "a".repeat(4096) }],
+			["25 fields", { fields: Array.from({ length: 25 }, () => ({ name: "Name", value: "Value" })) }],
+			["a field name of 256 characters", { fields: [{ name: "a".repeat(256), value: "Value" }] }],
+			["a field value of 1024 characters", { fields: [{ name: "Name", value: "a".repeat(1024) }] }],
+			["an author name of 256 characters", { author: { name: "a".repeat(256) } }],
+			["a footer text of 2048 characters", { footer: { text: "a".repeat(2048) } }],
+		])("accepts an embed with %s", (_reason, patch) => {
+			expect(withEmbed(patch).success).toBe(true);
 		});
 
 		it("accepts an embed with only a description", () => {

@@ -14,19 +14,24 @@ import {
 
 const MINUTE = 60_000;
 
+function expectParsedOutput(result: { success: boolean; output: unknown }, expected: unknown) {
+	expect(result.success).toBe(true);
+	expect(result.output).toEqual(expected);
+}
+
 describe("toggle", () => {
 	const form = object({ enabled: toggle });
 
 	it("saves a checked box as true", () => {
-		expect(safeParse(form, { enabled: "on" }).output).toEqual({ enabled: true });
+		expectParsedOutput(safeParse(form, { enabled: "on" }), { enabled: true });
 	});
 
 	it("saves an unchecked box, which the form leaves out, as false", () => {
-		expect(safeParse(form, {}).output).toEqual({ enabled: false });
+		expectParsedOutput(safeParse(form, {}), { enabled: false });
 	});
 
 	it("saves an explicit off as false", () => {
-		expect(safeParse(form, { enabled: "off" }).output).toEqual({ enabled: false });
+		expectParsedOutput(safeParse(form, { enabled: "off" }), { enabled: false });
 	});
 
 	it.each(["true", "1", ""])("rejects %j", (value) => {
@@ -36,8 +41,8 @@ describe("toggle", () => {
 
 describe("booleanFlag", () => {
 	it("reads the radio values", () => {
-		expect(safeParse(booleanFlag, "true").output).toBe(true);
-		expect(safeParse(booleanFlag, "false").output).toBe(false);
+		expectParsedOutput(safeParse(booleanFlag, "true"), true);
+		expectParsedOutput(safeParse(booleanFlag, "false"), false);
 	});
 
 	it.each(["on", "", "TRUE"])("rejects %j", (value) => {
@@ -56,7 +61,7 @@ describe("coerceToInt", () => {
 		["-7", -7],
 		[42, 42],
 	])("reads %j as %i", (value, expected) => {
-		expect(safeParse(coerceToInt, value).output).toBe(expected);
+		expectParsedOutput(safeParse(coerceToInt, value), expected);
 	});
 
 	it.each(["abc", ""])("rejects %j", (value) => {
@@ -70,7 +75,7 @@ describe("coerceToFloat", () => {
 		["2", 2],
 		[0.25, 0.25],
 	])("reads %j as %d", (value, expected) => {
-		expect(safeParse(coerceToFloat, value).output).toBe(expected);
+		expectParsedOutput(safeParse(coerceToFloat, value), expected);
 	});
 
 	it.each(["abc", ""])("rejects %j", (value) => {
@@ -89,12 +94,12 @@ describe("minuteInterval", () => {
 	});
 
 	it("converts minutes to milliseconds", () => {
-		expect(safeParse(interval, "5").output).toBe(5 * MINUTE);
+		expectParsedOutput(safeParse(interval, "5"), 5 * MINUTE);
 	});
 
 	it("accepts both bounds", () => {
-		expect(safeParse(interval, "1").output).toBe(MINUTE);
-		expect(safeParse(interval, "30").output).toBe(30 * MINUTE);
+		expectParsedOutput(safeParse(interval, "1"), MINUTE);
+		expectParsedOutput(safeParse(interval, "30"), 30 * MINUTE);
 	});
 
 	it("rejects a value above the maximum", () => {
@@ -120,7 +125,7 @@ describe("snowflake", () => {
 	});
 
 	it.each(["12345678901234567", "123456789012345678", "1234567890123456789"])("accepts the ID %s", (id) => {
-		expect(safeParse(snowflake, id).output).toBe(id);
+		expectParsedOutput(safeParse(snowflake, id), id);
 	});
 
 	it.each([
@@ -138,15 +143,15 @@ describe("snowflakeList", () => {
 	const list = snowflakeList(3);
 
 	it("reads an empty selection as an empty list", () => {
-		expect(safeParse(list, "").output).toEqual([]);
+		expectParsedOutput(safeParse(list, ""), []);
 	});
 
 	it("reads a single ID", () => {
-		expect(safeParse(list, "123456789012345678").output).toEqual(["123456789012345678"]);
+		expectParsedOutput(safeParse(list, "123456789012345678"), ["123456789012345678"]);
 	});
 
 	it("splits comma-separated IDs, keeping their order", () => {
-		expect(safeParse(list, "223456789012345678,123456789012345678").output).toEqual([
+		expectParsedOutput(safeParse(list, "223456789012345678,123456789012345678"), [
 			"223456789012345678",
 			"123456789012345678",
 		]);
@@ -167,7 +172,7 @@ describe("snowflakeList", () => {
 
 describe("vanitySchema", () => {
 	it.each(["ab", "lurkr", "server123", "a".repeat(32)])("accepts %s", (vanity) => {
-		expect(safeParse(vanitySchema, vanity).output).toBe(vanity);
+		expectParsedOutput(safeParse(vanitySchema, vanity), vanity);
 	});
 
 	it.each([
