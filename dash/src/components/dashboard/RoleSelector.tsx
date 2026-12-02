@@ -1,5 +1,3 @@
-"use client";
-
 import { type PropsWithChildren, useState } from "react";
 import Select, { components, type GroupBase, type OptionProps, type StylesConfig } from "react-select";
 import type { Role } from "@/lib/guild.ts";

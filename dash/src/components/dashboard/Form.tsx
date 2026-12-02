@@ -1,11 +1,11 @@
-"use client";
-
+import { useRouter } from "@tanstack/react-router";
 import { createContext, type PropsWithChildren, use, useActionState, useEffect } from "react";
 import { toast } from "sonner";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { SaveButton } from "@/components/dashboard/SaveButton.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { GuildSettings, SaveResult } from "@/lib/guild.ts";
+import { formValues } from "@/utils/form-values.ts";
 
 type SuccessfulSave = Extract<SaveResult, { ok: true }>;
 
@@ -17,7 +17,15 @@ export function useLastSave(): SuccessfulSave | null {
 }
 
 export function Form({ title, action, children, description, settingId, defaultValue }: FormProps) {
-	const [state, formAction, isPending] = useActionState(action, null);
+	const router = useRouter();
+	const [state, formAction, isPending] = useActionState(async (_state: SaveResult | null, form: FormData) => {
+		const result = await action(formValues(form));
+		if (result.ok) {
+			await router.invalidate();
+		}
+
+		return result;
+	}, null);
 
 	useEffect(() => {
 		if (state?.ok === false) {
@@ -48,7 +56,7 @@ export function Form({ title, action, children, description, settingId, defaultV
 }
 
 type FormProps = PropsWithChildren<{
-	action(previousState: SaveResult | null, form: FormData): Promise<SaveResult>;
+	action(values: Record<string, string>): Promise<SaveResult>;
 	readonly defaultValue?: boolean;
 	readonly description?: string;
 	readonly settingId?: keyof GuildSettings;

@@ -4,8 +4,9 @@
 	"printWidth": 120,
 	"sortImports": { "newlinesBetween": false },
 	"sortPackageJson": { "sortScripts": true },
+	"ignorePatterns": ["src/routeTree.gen.ts"],
 	"sortTailwindcss": {
-		"stylesheet": "./src/app/globals.css",
+		"stylesheet": "./src/styles/globals.css",
 		"functions": ["clsx"]
 	}
 }

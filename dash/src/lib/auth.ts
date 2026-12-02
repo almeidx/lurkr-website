@@ -1,26 +1,40 @@
+import { createServerFn } from "@tanstack/react-start";
+import { deleteCookie } from "@tanstack/react-start/server";
 import { isHTTPError } from "ky";
-import { unstable_rethrow } from "next/navigation";
 import type { UserGuildInfo } from "@/lib/guild.ts";
+import { TOKEN_COOKIE, TOKEN_COOKIE_SCOPE } from "@/utils/constants.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { api } from "./api.ts";
 
-export async function getCurrentUser() {
+export const getCurrentUser = createServerFn().handler(async () => {
 	try {
 		return await api.get("users/@me").json<User>();
 	} catch (error) {
-		unstable_rethrow(error);
-
 		if (isHTTPError(error) && error.response.status === 401) {
 			return null;
 		}
 
 		throw error;
 	}
-}
+});
 
-export async function getUserGuilds(searchParams?: { botIn?: boolean; isAdmin?: boolean }) {
-	return api.get("users/@me/guilds", { next: { revalidate: 60 }, searchParams }).json<UserGuildInfo[]>();
-}
+export const getUserGuilds = createServerFn()
+	.validator((filter?: { botIn?: boolean; isAdmin?: boolean }) => filter)
+	.handler(async ({ data: searchParams }) => {
+		try {
+			return await api.get("users/@me/guilds", { searchParams }).json<UserGuildInfo[]>();
+		} catch (error) {
+			if (isHTTPError(error) && error.response.status === 401) {
+				return null;
+			}
+
+			throw error;
+		}
+	});
+
+export const logout = createServerFn({ method: "POST" }).handler(() => {
+	deleteCookie(TOKEN_COOKIE, TOKEN_COOKIE_SCOPE);
+});
 
 export interface User {
 	avatar: string | null;

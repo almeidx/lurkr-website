@@ -1,17 +1,14 @@
 {
 	"compilerOptions": {
 		"allowImportingTsExtensions": true,
-		"allowJs": true,
 		"allowUnreachableCode": false,
 		"allowUnusedLabels": false,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
 		"incremental": true,
-		"isolatedModules": true,
-		"jsx": "preserve",
+		"jsx": "react-jsx",
 		"lib": ["DOM", "DOM.Iterable", "ESNext"],
 		"libReplacement": false,
 		"module": "ESNext",
+		"moduleDetection": "force",
 		"moduleResolution": "bundler",
 		"noEmit": true,
 		"noFallthroughCasesInSwitch": true,
@@ -19,12 +16,11 @@
 		"noImplicitReturns": true,
 		"noUncheckedIndexedAccess": true,
 		"noUnusedLocals": true,
-		"resolveJsonModule": true,
 		"skipLibCheck": true,
 		"strict": true,
-		"target": "ES2017",
+		"target": "ES2022",
 		"types": ["node"],
-		"useUnknownInCatchVariables": true
+		"verbatimModuleSyntax": true
 	},
 	"exclude": ["node_modules"]
 }

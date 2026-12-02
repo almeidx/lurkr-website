@@ -1,5 +1,3 @@
-"use client";
-
 import clsx from "clsx";
 import { type ChangeEvent, type FocusEvent, type KeyboardEvent, useRef } from "react";
 
