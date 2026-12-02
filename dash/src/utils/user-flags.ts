@@ -11,29 +11,32 @@ import partner from "@/assets/badges/partner.svg";
 import staff from "@/assets/badges/staff.svg";
 import verifiedDeveloper from "@/assets/badges/verified-developer.svg";
 
-export enum UserFlags {
-	Staff = 1,
-	Partner = 2,
-	Hypesquad = 4,
-	BugHunterLevel1 = 8,
+// oxlint-disable-next-line sort-keys -- ordered by value
+export const UserFlags = {
+	Staff: 1,
+	Partner: 2,
+	Hypesquad: 4,
+	BugHunterLevel1: 8,
 	/**
 	 * HypeSquad Bravery
 	 */
-	HypeSquadOnlineHouse1 = 64,
+	HypeSquadOnlineHouse1: 64,
 	/**
 	 * HypeSquad Brilliance
 	 */
-	HypeSquadOnlineHouse2 = 128,
+	HypeSquadOnlineHouse2: 128,
 	/**
 	 * HypeSquad Balance
 	 */
-	HypeSquadOnlineHouse3 = 256,
-	PremiumEarlySupporter = 512,
-	BugHunterLevel2 = 16_384,
-	VerifiedDeveloper = 131_072,
-	CertifiedModerator = 262_144,
-	ActiveDeveloper = 4_194_304,
-}
+	HypeSquadOnlineHouse3: 256,
+	PremiumEarlySupporter: 512,
+	BugHunterLevel2: 16_384,
+	VerifiedDeveloper: 131_072,
+	CertifiedModerator: 262_144,
+	ActiveDeveloper: 4_194_304,
+} as const;
+
+export type UserFlags = (typeof UserFlags)[keyof typeof UserFlags];
 
 export const BadgeInfo = {
 	[UserFlags.ActiveDeveloper]: { icon: activeDeveloper, name: "Active Developer" },

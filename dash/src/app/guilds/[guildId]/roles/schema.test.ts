@@ -2,7 +2,7 @@ import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { snowflakes } from "@/test/snowflakes.ts";
 import { UserFlags } from "@/utils/user-flags.ts";
-import { schema } from "./schema.ts";
+import { rolesSchema as schema } from "./schema.ts";
 
 const MINUTE = 60_000;
 

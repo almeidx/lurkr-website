@@ -9,7 +9,7 @@ import {
 } from "@/lib/guild-config.ts";
 import { coerceToInt, emptyStringToNull, snowflake, snowflakeList, toggle } from "@/utils/schemas.ts";
 
-export function schema(premium: boolean) {
+export function milestonesSchema(premium: boolean) {
 	return object({
 		milestonesChannel: snowflake,
 		milestonesInterval: pipe(

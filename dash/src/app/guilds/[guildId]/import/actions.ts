@@ -2,23 +2,11 @@
 
 import { isHTTPError } from "ky";
 import { unstable_rethrow } from "next/navigation";
-import { enum_, maxValue, minValue, object, parse, pipe } from "valibot";
+import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
-import { LevelingImportBot } from "@/lib/guild.ts";
-import { coerceToInt, requiredSnowflake, toggle } from "@/utils/schemas.ts";
-import {
-	getImportStatus,
-	MAX_IMPORT_MIN_LEVEL,
-	MIN_IMPORT_MIN_LEVEL,
-	StartImportError,
-	type StartLevelingImportResult,
-} from "./import-api.ts";
-
-const importBotDataSchema = object({
-	bot: enum_(LevelingImportBot),
-	minLevel: pipe(coerceToInt, minValue(MIN_IMPORT_MIN_LEVEL), maxValue(MAX_IMPORT_MIN_LEVEL)),
-	withRoleRewards: toggle,
-});
+import { requiredSnowflake } from "@/utils/schemas.ts";
+import { getImportStatus, StartImportError, type StartLevelingImportResult } from "./import-api.ts";
+import { importBotDataSchema } from "./schema.ts";
 
 export async function importBotData(rawGuildId: string, _currentState: unknown, data: FormData) {
 	const guildId = parse(requiredSnowflake, rawGuildId);

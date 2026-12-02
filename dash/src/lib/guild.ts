@@ -9,16 +9,18 @@ export const LevelingImportBot = {
 
 export type LevelingImportBot = (typeof LevelingImportBot)[keyof typeof LevelingImportBot];
 
-export const enum LevelingImportError {
-	LeaderboardNotFound = "LeaderboardNotFound",
-	PrivateLeaderboard = "PrivateLeaderboard",
-	RateLimited = "RateLimited",
-	NonJSONResponse = "NonJSONResponse",
-	SchemaMismatch = "SchemaMismatch",
-	Exception = "Exception",
-	LeaderboardEmpty = "LeaderboardEmpty",
-	CancelledByJob = "CancelledByJob",
-}
+export const LevelingImportError = {
+	CancelledByJob: "CancelledByJob",
+	Exception: "Exception",
+	LeaderboardEmpty: "LeaderboardEmpty",
+	LeaderboardNotFound: "LeaderboardNotFound",
+	NonJSONResponse: "NonJSONResponse",
+	PrivateLeaderboard: "PrivateLeaderboard",
+	RateLimited: "RateLimited",
+	SchemaMismatch: "SchemaMismatch",
+} as const;
+
+export type LevelingImportError = (typeof LevelingImportError)[keyof typeof LevelingImportError];
 
 export interface Guild {
 	channels: Channel[];
@@ -150,43 +152,56 @@ export interface GuildSettings {
 	syncRoleRewardsOnJoin: boolean;
 }
 
-export enum XpAnnouncementChannelType {
-	Custom = "Custom",
-	Direct = "Direct",
-	None = "None",
-	SameChannel = "SameChannel",
-}
+export const XpAnnouncementChannelType = {
+	Custom: "Custom",
+	Direct: "Direct",
+	None: "None",
+	SameChannel: "SameChannel",
+} as const;
 
-export enum XpChannelMode {
-	Blacklist = "Blacklist",
-	Whitelist = "Whitelist",
-}
+export type XpAnnouncementChannelType = (typeof XpAnnouncementChannelType)[keyof typeof XpAnnouncementChannelType];
 
-export enum AutoResetLevels {
-	Ban = "Ban",
-	BanAndLeave = "BanAndLeave",
-	Leave = "Leave",
-	None = "None",
-}
+export const XpChannelMode = {
+	Blacklist: "Blacklist",
+	Whitelist: "Whitelist",
+} as const;
 
-export enum XpMultiplierType {
-	Channel = "Channel",
-	Role = "Role",
-}
+export type XpChannelMode = (typeof XpChannelMode)[keyof typeof XpChannelMode];
 
-export enum ChannelType {
-	GuildText = 0,
-	GuildVoice = 2,
-	GuildCategory = 4,
-	GuildAnnouncement = 5,
-	GuildForum = 15,
-}
+export const AutoResetLevels = {
+	Ban: "Ban",
+	BanAndLeave: "BanAndLeave",
+	Leave: "Leave",
+	None: "None",
+} as const;
 
-export enum LeaderboardVisibility {
-	Public = "Public",
-	MembersOnly = "MembersOnly",
-	ManagersOnly = "ManagersOnly",
-}
+export type AutoResetLevels = (typeof AutoResetLevels)[keyof typeof AutoResetLevels];
+
+export const XpMultiplierType = {
+	Channel: "Channel",
+	Role: "Role",
+} as const;
+
+export type XpMultiplierType = (typeof XpMultiplierType)[keyof typeof XpMultiplierType];
+
+// oxlint-disable-next-line sort-keys -- ordered by value
+export const ChannelType = {
+	GuildText: 0,
+	GuildVoice: 2,
+	GuildCategory: 4,
+	GuildAnnouncement: 5,
+	GuildForum: 15,
+} as const;
+
+export type ChannelType = (typeof ChannelType)[keyof typeof ChannelType];
+
+export const LeaderboardVisibility = {
+	ManagersOnly: "ManagersOnly",
+	MembersOnly: "MembersOnly",
+	Public: "Public",
+} as const;
+
+export type LeaderboardVisibility = (typeof LeaderboardVisibility)[keyof typeof LeaderboardVisibility];
 
 export interface AutoRoleFlag {
 	flagId: UserFlags;
@@ -215,7 +230,9 @@ export interface UserGuildInfo {
 	name: string;
 }
 
-export enum ApiKeyPermission {
-	Read = "Read",
-	Write = "Write",
-}
+export const ApiKeyPermission = {
+	Read: "Read",
+	Write: "Write",
+} as const;
+
+export type ApiKeyPermission = (typeof ApiKeyPermission)[keyof typeof ApiKeyPermission];

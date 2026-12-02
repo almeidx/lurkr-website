@@ -4,13 +4,12 @@ import { api } from "@/lib/api.ts";
 import type { LevelingImportBot, LevelingImportError } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
-export const MIN_IMPORT_MIN_LEVEL = 3;
-export const MAX_IMPORT_MIN_LEVEL = 20;
+export const StartImportError = {
+	RateLimited: 0,
+	Unknown: 1,
+} as const;
 
-export enum StartImportError {
-	RateLimited = 0,
-	Unknown = 1,
-}
+export type StartImportError = (typeof StartImportError)[keyof typeof StartImportError];
 
 export interface StartLevelingImportResult {
 	id: string;

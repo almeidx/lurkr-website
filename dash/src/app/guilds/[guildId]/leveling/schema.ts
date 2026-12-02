@@ -42,17 +42,7 @@ import {
 } from "@/lib/guild-config.ts";
 import { AutoResetLevels, LeaderboardVisibility, XpAnnouncementChannelType, XpChannelMode } from "@/lib/guild.ts";
 import { xpCurveError } from "@/lib/xp-curve.ts";
-import {
-	EMBED_AUTHOR_NAME_MAX_LENGTH,
-	EMBED_DESCRIPTION_MAX_LENGTH,
-	EMBED_FIELD_NAME_MAX_LENGTH,
-	EMBED_FIELD_VALUE_MAX_LENGTH,
-	EMBED_FOOTER_TEXT_MAX_LENGTH,
-	EMBED_TITLE_MAX_LENGTH,
-	EMBED_URL_MAX_LENGTH,
-	EMBED_URL_MIN_LENGTH,
-	MAX_EMBED_FIELDS,
-} from "@/utils/embed-limits.ts";
+import { embedSchema } from "@/utils/embed-schema.ts";
 import {
 	coerceToInt,
 	emptyStringToNull,
@@ -63,11 +53,9 @@ import {
 	vanitySchema,
 } from "@/utils/schemas.ts";
 
-const embedUrl = pipe(string(), minLength(EMBED_URL_MIN_LENGTH), maxLength(EMBED_URL_MAX_LENGTH));
-
 const xpPerMessage = pipe(coerceToInt, minValue(MIN_XP_PER_MESSAGE), maxValue(MAX_XP_PER_MESSAGE));
 
-export function schema(premium: boolean) {
+export function levelingSchema(premium: boolean) {
 	return pipe(
 		object({
 			accentColour: optional(pipe(string(), regex(/^#[\da-f]{6}$/i))),
@@ -132,43 +120,7 @@ export function schema(premium: boolean) {
 					literal("{}"),
 					transform(() => null),
 				),
-				pipe(
-					string(),
-					parseJson(),
-					object({
-						author: optional(
-							object({
-								icon_url: optional(embedUrl),
-								name: pipe(string(), minLength(1), maxLength(EMBED_AUTHOR_NAME_MAX_LENGTH)),
-								url: optional(embedUrl),
-							}),
-						),
-						color: optional(pipe(number(), integer(), minValue(0), maxValue(0xffffff))),
-						description: optional(pipe(string(), maxLength(EMBED_DESCRIPTION_MAX_LENGTH))),
-						fields: optional(
-							pipe(
-								array(
-									object({
-										inline: optional(boolean()),
-										name: pipe(string(), minLength(1), maxLength(EMBED_FIELD_NAME_MAX_LENGTH)),
-										value: pipe(string(), minLength(1), maxLength(EMBED_FIELD_VALUE_MAX_LENGTH)),
-									}),
-								),
-								maxLength(MAX_EMBED_FIELDS),
-							),
-						),
-						footer: optional(
-							object({
-								icon_url: optional(embedUrl),
-								text: pipe(string(), minLength(1), maxLength(EMBED_FOOTER_TEXT_MAX_LENGTH)),
-							}),
-						),
-						image: optional(object({ url: embedUrl })),
-						thumbnail: optional(object({ url: embedUrl })),
-						title: optional(pipe(string(), maxLength(EMBED_TITLE_MAX_LENGTH))),
-						url: optional(embedUrl),
-					}),
-				),
+				pipe(string(), parseJson(), embedSchema),
 			]),
 			xpPerMessageMax: xpPerMessage,
 			xpPerMessageMin: xpPerMessage,

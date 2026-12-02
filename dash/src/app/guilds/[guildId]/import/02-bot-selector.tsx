@@ -9,8 +9,7 @@ import {
 	useComboboxStore,
 	useStoreState,
 } from "@ariakit/react";
-import type { StaticImport } from "next/dist/shared/lib/get-img-props";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
 import polarisIcon from "@/assets/bots/polaris.svg";
@@ -18,7 +17,7 @@ import { LevelingImportBot } from "@/lib/guild.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 
 interface BotEntry {
-	icon: StaticImport;
+	icon: StaticImageData;
 	name: LevelingImportBot;
 	disabled?: boolean;
 	disabledReason?: string;

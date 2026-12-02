@@ -1,7 +1,7 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { snowflakes } from "@/test/snowflakes.ts";
-import { schema } from "./schema.ts";
+import { multipliersSchema as schema } from "./schema.ts";
 
 const roleMultiplier = { id: "a1", multiplier: 1.5, targets: ["123456789012345678"], type: "Role" };
 const channelMultiplier = { id: "b2", multiplier: 0.5, targets: ["223456789012345678"], type: "Channel" };

@@ -39,8 +39,10 @@ export interface User {
 	username: string;
 }
 
-export enum PremiumTier {
-	None = "None",
-	Basic = "Basic",
-	Guild = "Guild",
-}
+export const PremiumTier = {
+	Basic: "Basic",
+	Guild: "Guild",
+	None: "None",
+} as const;
+
+export type PremiumTier = (typeof PremiumTier)[keyof typeof PremiumTier];

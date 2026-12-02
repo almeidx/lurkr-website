@@ -2,7 +2,7 @@ import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
 import { snowflakes } from "@/test/snowflakes.ts";
-import { schema } from "./schema.ts";
+import { levelingSchema as schema } from "./schema.ts";
 
 const embed = {
 	author: { icon_url: "https://example.com/icon.png", name: "Lurkr", url: "https://lurkr.gg" },

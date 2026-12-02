@@ -11,9 +11,9 @@ import {
 import { minuteInterval, requiredSnowflake, snowflakeList } from "@/utils/schemas.ts";
 import { UserFlags } from "@/utils/user-flags.ts";
 
-const userFlags = Object.values(UserFlags).filter((flag): flag is UserFlags => typeof flag === "number");
+const userFlags = Object.values(UserFlags);
 
-export function schema(premium: boolean) {
+export function rolesSchema(premium: boolean) {
 	return object({
 		autoRole: snowflakeList(limitFor("autoRole", premium)),
 		autoRoleFlags: pipe(

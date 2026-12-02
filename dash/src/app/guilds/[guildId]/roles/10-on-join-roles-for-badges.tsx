@@ -23,6 +23,10 @@ import { existingIds } from "@/utils/existing-ids.ts";
 import { mapRoleIdsToRoles } from "@/utils/map-role-ids-to-roles.ts";
 import { BadgeInfo, UserFlags } from "@/utils/user-flags.ts";
 
+function isUserFlag(value: number): value is UserFlags {
+	return value in BadgeInfo;
+}
+
 export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBadgesProps) {
 	const [autoRoleFlags, setAutoRoleFlags] = useState(() =>
 		defaultValues.map((autoRoleFlag) => ({
@@ -40,7 +44,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 
 		if (
 			Number.isNaN(flagId) ||
-			!(flagId in BadgeInfo) ||
+			!isUserFlag(flagId) ||
 			newRoleIds.length === 0 ||
 			newRoleIds.length > MAX_AUTO_ROLE_FLAG_ROLES ||
 			autoRoleFlags.length >= MAX_AUTO_ROLE_FLAGS

@@ -3,7 +3,7 @@ import { limitFor, MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/li
 import { XpMultiplierType } from "@/lib/guild.ts";
 import { booleanFlag, coerceToFloat, requiredSnowflake, toggle } from "@/utils/schemas.ts";
 
-export function schema(premium: boolean) {
+export function multipliersSchema(premium: boolean) {
 	return object({
 		prioritiseMultiplierRoleHierarchy: booleanFlag,
 		voteBoostedXp: toggle,

@@ -1,7 +1,7 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { snowflakes } from "@/test/snowflakes.ts";
-import { schema } from "./schema.ts";
+import { milestonesSchema as schema } from "./schema.ts";
 
 const form = {
 	milestonesChannel: "123456789012345678",

@@ -1,7 +1,7 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { snowflakes } from "@/test/snowflakes.ts";
-import { schema } from "./schema.ts";
+import { miscellaneousSchema as schema } from "./schema.ts";
 
 describe("miscellaneous schema", () => {
 	it("parses a submitted form", () => {
