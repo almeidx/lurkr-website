@@ -12,15 +12,18 @@ export function ImageWithFallback({ alt, src, fallback = fallbackAvatarImg, ...p
 			loading="lazy"
 			{...props}
 			onError={() => !shouldUseFallback && setFailedSrc(src)}
-			// An image the server rendered can fail before React is listening for its error event.
-			ref={(image) => {
-				if (image?.complete && image.naturalWidth === 0 && !shouldUseFallback) {
-					setFailedSrc(src);
-				}
-			}}
+			ref={reportEarlierFailure}
 			src={shouldUseFallback ? fallback : src}
 		/>
 	);
+}
+
+// An image the server rendered can fail before React is listening for its error event. Only called when the image
+// mounts, so the failure is always that of the `src` it was rendered with.
+function reportEarlierFailure(image: HTMLImageElement | null) {
+	if (image?.complete && image.naturalWidth === 0) {
+		image.dispatchEvent(new Event("error"));
+	}
 }
 
 interface ImageWithFallbackProps extends Omit<ComponentProps<"img">, "src"> {
