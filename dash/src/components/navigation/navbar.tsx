@@ -24,6 +24,11 @@ const NAV_LINKS = [
 
 const DOCS_HREF = "/docs";
 
+const DESKTOP_LINK_CLASSES = "rounded-xl px-3 py-1.5 text-sm transition-colors";
+const MOBILE_LINK_CLASSES = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors";
+const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
+const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
+
 function getActiveNavLink(pathname: string): string | undefined {
 	return NAV_LINKS.filter(({ to }) => pathname === to || pathname.startsWith(`${to}/`)).sort(
 		(a, b) => b.to.length - a.to.length,
@@ -55,7 +60,7 @@ export function Navbar({ children }: PropsWithChildren) {
 
 	return (
 		<>
-			<header className="sticky top-0 z-50 border-b border-white/10 bg-background/80 backdrop-blur-lg">
+			<header className="sticky top-0 z-50 border-b border-separator bg-background/80 backdrop-blur-lg">
 				<div className="container mx-auto flex items-center justify-between px-4 py-2.5 md:grid md:grid-cols-[1fr_auto_1fr]">
 					<Link className="flex w-fit items-center gap-2.5" to="/">
 						<img alt="Lurkr logo" className="size-9" height={36} src={logoSmallImg} width={36} />
@@ -68,10 +73,8 @@ export function Navbar({ children }: PropsWithChildren) {
 								<li key={to}>
 									<Link
 										className={clsx(
-											"rounded-lg px-3 py-1.5 text-sm transition-colors",
-											activeNavLink === to
-												? "bg-white/10 text-white"
-												: "text-white/60 hover:bg-white/5 hover:text-white",
+											DESKTOP_LINK_CLASSES,
+											activeNavLink === to ? LINK_ACTIVE_CLASSES : LINK_INACTIVE_CLASSES,
 										)}
 										to={to}
 									>
@@ -80,10 +83,7 @@ export function Navbar({ children }: PropsWithChildren) {
 								</li>
 							))}
 							<li>
-								<a
-									className="rounded-lg px-3 py-1.5 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white"
-									href={DOCS_HREF}
-								>
+								<a className={clsx(DESKTOP_LINK_CLASSES, LINK_INACTIVE_CLASSES)} href={DOCS_HREF}>
 									Docs
 								</a>
 							</li>
@@ -110,10 +110,10 @@ export function Navbar({ children }: PropsWithChildren) {
 						<Drawer.Body className="py-4">
 							{showDashboardLinks && guildId ? (
 								<>
-									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-white/40 uppercase">Dashboard</p>
+									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
 									<DashboardMobileLinks guildId={guildId} />
 									<Separator className="my-3" />
-									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-white/40 uppercase">Navigation</p>
+									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>
 								</>
 							) : null}
 							<MobileNavLinks activeNavLink={activeNavLink} />
@@ -126,20 +126,13 @@ export function Navbar({ children }: PropsWithChildren) {
 	);
 }
 
-const MOBILE_LINK_CLASSES = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors";
-const MOBILE_LINK_ACTIVE_CLASSES = "bg-white/10 text-white";
-const MOBILE_LINK_INACTIVE_CLASSES = "text-white/70 hover:bg-white/5 hover:text-white";
-
 function MobileNavLinks({ activeNavLink }: { activeNavLink: string | undefined }) {
 	return (
 		<ul className="flex flex-col gap-0.5">
 			{NAV_LINKS.map(({ icon: Icon, label, to }) => (
 				<li key={to}>
 					<Link
-						className={clsx(
-							MOBILE_LINK_CLASSES,
-							activeNavLink === to ? MOBILE_LINK_ACTIVE_CLASSES : MOBILE_LINK_INACTIVE_CLASSES,
-						)}
+						className={clsx(MOBILE_LINK_CLASSES, activeNavLink === to ? LINK_ACTIVE_CLASSES : LINK_INACTIVE_CLASSES)}
 						to={to}
 					>
 						<Icon aria-hidden className="size-5 shrink-0" />
@@ -148,7 +141,7 @@ function MobileNavLinks({ activeNavLink }: { activeNavLink: string | undefined }
 				</li>
 			))}
 			<li>
-				<a className={clsx(MOBILE_LINK_CLASSES, MOBILE_LINK_INACTIVE_CLASSES)} href={DOCS_HREF}>
+				<a className={clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES)} href={DOCS_HREF}>
 					<AutoStories aria-hidden className="size-5 shrink-0" />
 					Docs
 				</a>
@@ -161,7 +154,7 @@ function DashboardMobileLinks({ guildId }: { guildId: Snowflake }) {
 	return (
 		<ul className="flex flex-col gap-0.5">
 			<li>
-				<Link className={clsx(MOBILE_LINK_CLASSES, MOBILE_LINK_INACTIVE_CLASSES)} to="/guilds">
+				<Link className={clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES)} to="/guilds">
 					<ArrowBackIos aria-hidden className="size-5 shrink-0" />
 					Back
 				</Link>
@@ -170,9 +163,9 @@ function DashboardMobileLinks({ guildId }: { guildId: Snowflake }) {
 				<li key={to}>
 					<Link
 						activeOptions={{ exact: true }}
-						activeProps={{ className: MOBILE_LINK_ACTIVE_CLASSES }}
+						activeProps={{ className: LINK_ACTIVE_CLASSES }}
 						className={MOBILE_LINK_CLASSES}
-						inactiveProps={{ className: MOBILE_LINK_INACTIVE_CLASSES }}
+						inactiveProps={{ className: LINK_INACTIVE_CLASSES }}
 						params={{ guildId }}
 						to={to}
 					>
