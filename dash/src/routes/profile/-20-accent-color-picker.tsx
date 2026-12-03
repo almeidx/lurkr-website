@@ -1,5 +1,15 @@
 import { Palette } from "@gravity-ui/icons";
-import { Button, ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, Label, parseColor } from "@heroui/react";
+import {
+	Button,
+	ColorArea,
+	ColorField,
+	ColorPicker,
+	ColorSlider,
+	ColorSwatch,
+	Label,
+	parseColor,
+	Typography,
+} from "@heroui/react";
 import { useState } from "react";
 import { api } from "@/lib/api.ts";
 import { averageImageColor } from "@/utils/average-image-color.ts";
@@ -74,10 +84,12 @@ export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPicker
 		<div className="space-y-4">
 			<div>
 				<div className="flex items-center gap-2">
-					<Palette className="size-5 text-white/60" />
-					<h3 className="text-xl font-semibold">Accent Color</h3>
+					<Palette className="size-5 text-muted" />
+					<Typography render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>} type="h5">
+						Accent Color
+					</Typography>
 				</div>
-				<p className="text-sm text-white/50">Used as the progress bar color of your rank card.</p>
+				<p className="text-sm text-muted">Used as the progress bar color of your rank card.</p>
 			</div>
 
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-start">

@@ -1,4 +1,4 @@
-import { Label, ListBox, Select } from "@heroui/react";
+import { Description, Label, ListBox, Select } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -67,12 +67,12 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 				</Select.Popover>
 			</Select>
 
-			<p className="text-white/75">{getSubtitle(value)}</p>
+			<Description>{getSubtitle(value)}</Description>
 
 			{nsfw ? (
-				<p className="text-white/75">
+				<Description>
 					This server is flagged as age-restricted (NSFW) by Discord, so its web leaderboard cannot be public.
-				</p>
+				</Description>
 			) : null}
 		</div>
 	);

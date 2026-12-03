@@ -151,9 +151,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col-reverse items-start justify-between gap-4 xl:flex-row">
 				<div className="flex flex-col gap-2">
-					<Label htmlFor="embed-color" small>
-						Color
-					</Label>
+					<Label htmlFor="embed-color">Color</Label>
 
 					<div className="flex items-center gap-2">
 						<Popover>
@@ -194,7 +192,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-title" small sub={`Max. ${EMBED_TITLE_MAX_LENGTH} chars`}>
+					<Label htmlFor="embed-title" sub={`Max. ${EMBED_TITLE_MAX_LENGTH} chars`}>
 						Title
 					</Label>
 
@@ -213,9 +211,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-url" small>
-						URL
-					</Label>
+					<Label htmlFor="embed-url">URL</Label>
 
 					<Input
 						id="embed-url"
@@ -229,7 +225,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor="embed-description" small sub={`Max. ${EMBED_DESCRIPTION_MAX_LENGTH} chars`}>
+				<Label htmlFor="embed-description" sub={`Max. ${EMBED_DESCRIPTION_MAX_LENGTH} chars`}>
 					Description
 				</Label>
 
@@ -249,7 +245,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			<Separator variant="secondary" />
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor="embed-author-name" small sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}>
+				<Label htmlFor="embed-author-name" sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}>
 					Author Name
 				</Label>
 
@@ -269,9 +265,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-author-icon" small>
-						Author Icon
-					</Label>
+					<Label htmlFor="embed-author-icon">Author Icon</Label>
 
 					<Input
 						id="embed-author-icon"
@@ -284,9 +278,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-author-url" small>
-						Author URL
-					</Label>
+					<Label htmlFor="embed-author-url">Author URL</Label>
 
 					<Input
 						id="embed-author-url"
@@ -303,7 +295,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-footer-text" small sub={`Max. ${EMBED_FOOTER_TEXT_MAX_LENGTH} chars`}>
+					<Label htmlFor="embed-footer-text" sub={`Max. ${EMBED_FOOTER_TEXT_MAX_LENGTH} chars`}>
 						Footer Text
 					</Label>
 
@@ -322,9 +314,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-footer-icon" small>
-						Footer Icon
-					</Label>
+					<Label htmlFor="embed-footer-icon">Footer Icon</Label>
 
 					<Input
 						id="embed-footer-icon"
@@ -341,9 +331,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-image-url" small>
-						Image URL
-					</Label>
+					<Label htmlFor="embed-image-url">Image URL</Label>
 
 					<Input
 						id="embed-image-url"
@@ -356,9 +344,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-thumbnail-url" small>
-						Thumbnail URL
-					</Label>
+					<Label htmlFor="embed-thumbnail-url">Thumbnail URL</Label>
 
 					<Input
 						id="embed-thumbnail-url"

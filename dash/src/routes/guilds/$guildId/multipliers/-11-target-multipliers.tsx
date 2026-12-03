@@ -72,9 +72,10 @@ export function TargetMultipliers({
 	return (
 		<>
 			<div className="flex flex-wrap items-center gap-3">
-				<Text>Select your {targetName}:</Text>
+				<Text htmlFor={`${targetNoun}-selector`}>Select your {targetName}:</Text>
 
 				<TargetSelector
+					aria-label={`New multiplier ${targetName}`}
 					channels={channels}
 					inputId={`${targetNoun}-selector`}
 					max={maxTargets}
@@ -84,7 +85,7 @@ export function TargetMultipliers({
 					type={type}
 				/>
 
-				<Text>and the multiplier to apply to them:</Text>
+				<Text htmlFor={`new-${targetNoun}-multiplier`}>and the multiplier to apply to them:</Text>
 
 				<Input
 					id={`new-${targetNoun}-multiplier`}
@@ -127,6 +128,7 @@ export function TargetMultipliers({
 
 							<TargetSelector
 								channels={channels}
+								aria-label={`${multiplier}x multiplier ${targetName}`}
 								inputId={`${targetNoun}-multipliers-${id}`}
 								max={maxTargets}
 								onChange={(newTargets) => handleChangeTargets(id, newTargets)}
@@ -142,11 +144,21 @@ export function TargetMultipliers({
 	);
 }
 
-function TargetSelector({ channels, inputId, max, onChange, roles, targets, type }: TargetSelectorProps) {
+function TargetSelector({
+	"aria-label": ariaLabel,
+	channels,
+	inputId,
+	max,
+	onChange,
+	roles,
+	targets,
+	type,
+}: TargetSelectorProps) {
 	if (type === XpMultiplierType.Role) {
 		return (
 			<RoleSelector
 				defaultValues={mapRoleIdsToRoles(targets, roles)}
+				aria-label={ariaLabel}
 				inputId={inputId}
 				max={max}
 				onChange={(values) => onChange(values.map(({ id }) => id))}
@@ -159,6 +171,7 @@ function TargetSelector({ channels, inputId, max, onChange, roles, targets, type
 		<ChannelSelector
 			channels={channels}
 			defaultValues={mapChannelIdsToChannels(targets, channels)}
+			aria-label={ariaLabel}
 			inputId={inputId}
 			max={max}
 			menuPlacement="top" // Placing the menu on top always to avoid overflow
@@ -169,6 +182,7 @@ function TargetSelector({ channels, inputId, max, onChange, roles, targets, type
 
 interface TargetSelectorProps {
 	readonly channels: Channel[];
+	readonly "aria-label": string;
 	readonly inputId: string;
 	readonly max: number;
 	onChange(targets: Snowflake[]): void;

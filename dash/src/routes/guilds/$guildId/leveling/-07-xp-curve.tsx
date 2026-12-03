@@ -175,7 +175,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 
 			<div className="flex flex-col gap-2">
 				<div className="flex items-center justify-between">
-					<Label small>XP required per level</Label>
+					<Label>XP required per level</Label>
 
 					<Button onPress={() => setShowComparison((prev) => !prev)} size="sm" variant="tertiary">
 						{showComparison ? "Hide" : "Compare"} presets

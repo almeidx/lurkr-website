@@ -1,4 +1,4 @@
-import { Spinner } from "@heroui/react";
+import { Description, Spinner } from "@heroui/react";
 import { isHTTPError } from "ky";
 import { type DragEvent, useRef, useState } from "react";
 import { Confirmation } from "@/components/Confirmation.tsx";
@@ -131,12 +131,13 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 					<Upload className="size-8 text-muted" />
 
 					{file ? (
-						<p className="text-center text-white/75">
-							Selected: <span className="font-medium text-white">{file.name}</span>
+						<p className="text-center text-sm text-muted">
+							Selected: <span className="font-medium text-foreground">{file.name}</span>
 						</p>
 					) : (
-						<p className="text-center text-white/75">
-							Drag and drop your <span className="font-medium text-white">.json</span> file here, or click to browse
+						<p className="text-center text-sm text-muted">
+							Drag and drop your <span className="font-medium text-foreground">.json</span> file here, or click to
+							browse
 						</p>
 					)}
 
@@ -149,9 +150,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 					/>
 				</div>
 
-				<p className="text-sm text-white/50">
-					Export your Lurkr leveling data from the Danger Zone tab in the dashboard.
-				</p>
+				<Description>Export your Lurkr leveling data from the Danger Zone tab in the dashboard.</Description>
 
 				<Confirmation
 					buttonText={

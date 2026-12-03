@@ -1,5 +1,5 @@
 import { ArrowUpFromLine, Picture, TrashBin } from "@gravity-ui/icons";
-import { Button } from "@heroui/react";
+import { Button, Typography } from "@heroui/react";
 import { type ChangeEvent, type DragEvent, lazy, Suspense, useRef, useState } from "react";
 import { api } from "@/lib/api.ts";
 import { getUserBackground } from "./-get-user-background.ts";
@@ -101,10 +101,12 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<div className="flex items-center gap-2">
-						<Picture className="size-5 text-white/60" />
-						<h3 className="text-xl font-semibold">Background Image</h3>
+						<Picture className="size-5 text-muted" />
+						<Typography render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>} type="h5">
+							Background Image
+						</Typography>
 					</div>
-					<p className="text-sm text-white/50">Used as the background of your rank card.</p>
+					<p className="text-sm text-muted">Used as the background of your rank card.</p>
 				</div>
 
 				{backgroundUrl && (
@@ -148,10 +150,10 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 					ref={dropzoneRef}
 					type="button"
 				>
-					<div className="flex flex-col items-center gap-2 text-white/40">
+					<div className="flex flex-col items-center gap-2 text-muted">
 						<ArrowUpFromLine className="size-8" />
 						<p className="text-sm">Drag & drop or click to upload</p>
-						<p className="text-xs text-white/25">JPEG, PNG, or WebP. Max 5 MB.</p>
+						<p className="text-xs">JPEG, PNG, or WebP. Max 5 MB.</p>
 					</div>
 				</button>
 			)}

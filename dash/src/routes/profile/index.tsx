@@ -1,5 +1,5 @@
 import { Fingerprint, Globe, Person } from "@gravity-ui/icons";
-import { Card, Chip } from "@heroui/react";
+import { Card, Chip, Typography } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
@@ -89,8 +89,14 @@ function ProfilePage() {
 
 						<div className="flex flex-1 flex-col items-center gap-3 pb-1 sm:items-start">
 							<div className="text-center sm:text-left">
-								<h1 className="text-2xl leading-tight font-bold">{greeting}</h1>
-								<p className="text-sm text-white/50">Manage your profile settings and rank card customization.</p>
+								<Typography
+									className="text-center sm:text-start"
+									render={({ children, ...domProps }) => <h1 {...domProps}>{children}</h1>}
+									type="h3"
+								>
+									{greeting}
+								</Typography>
+								<p className="text-sm text-muted">Manage your profile settings and rank card customization.</p>
 							</div>
 
 							<div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">

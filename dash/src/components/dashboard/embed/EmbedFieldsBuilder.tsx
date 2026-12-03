@@ -29,9 +29,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<Label small sub={`Max. ${MAX_EMBED_FIELDS}`}>
-					Fields
-				</Label>
+				<Label sub={`Max. ${MAX_EMBED_FIELDS}`}>Fields</Label>
 
 				<Button isDisabled={fields.length >= MAX_EMBED_FIELDS} onPress={handleAddNewField} size="sm" variant="tertiary">
 					<Plus />
@@ -49,7 +47,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 					<div className="flex flex-col gap-4">
 						<div className="flex items-end gap-4">
 							<div className="flex min-w-0 flex-1 flex-col gap-2">
-								<Label htmlFor={`embed-field-name-${index}`} small sub={`Max. ${EMBED_FIELD_NAME_MAX_LENGTH} chars`}>
+								<Label htmlFor={`embed-field-name-${index}`} sub={`Max. ${EMBED_FIELD_NAME_MAX_LENGTH} chars`}>
 									Field Name
 								</Label>
 
@@ -66,9 +64,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 							</div>
 
 							<div className="flex flex-col gap-2">
-								<Label htmlFor={`embed-field-inline-${index}`} small>
-									Inline
-								</Label>
+								<Label htmlFor={`embed-field-inline-${index}`}>Inline</Label>
 
 								<div className="flex h-10 items-center md:h-9">
 									<Toggle
@@ -90,7 +86,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 						</div>
 
 						<div className="flex flex-col gap-2">
-							<Label htmlFor={`embed-field-value-${index}`} small sub={`Max. ${EMBED_FIELD_VALUE_MAX_LENGTH} chars`}>
+							<Label htmlFor={`embed-field-value-${index}`} sub={`Max. ${EMBED_FIELD_VALUE_MAX_LENGTH} chars`}>
 								Field Value
 							</Label>
 

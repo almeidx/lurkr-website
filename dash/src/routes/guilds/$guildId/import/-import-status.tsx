@@ -10,7 +10,7 @@ export function ImportStatusTitle({ createdAt, completedAt }: { createdAt: Date;
 	const completedAt_ = completedAt && new Date(completedAt);
 
 	return (
-		<div className="text-white/75">
+		<div className="text-sm text-muted">
 			Started{" "}
 			<time dateTime={createdAt_.toISOString()} suppressHydrationWarning title={createdAt_.toLocaleString("en-GB")}>
 				{dateToRelativeTimeAgo(createdAt_, "en-GB")}

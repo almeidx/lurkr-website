@@ -63,10 +63,11 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 			<input name="autoRoleFlags" type="hidden" value={JSON.stringify(autoRoleFlags)} />
 
 			<div className="flex flex-wrap items-center gap-3">
-				<Text>Select your roles: </Text>
+				<Text htmlFor="role-selector">Select your roles: </Text>
 
 				<RoleSelector
 					defaultValues={[]}
+					aria-label="Roles of the new badge"
 					inputId="role-selector"
 					max={MAX_AUTO_ROLE_FLAG_ROLES}
 					onChange={(newRoles) => setNewRoleIds(newRoles.map(({ id }) => id))}
@@ -127,6 +128,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 
 								<RoleSelector
 									defaultValues={mapRoleIdsToRoles(roleIds, roles)}
+									aria-label={`Roles of the ${badgeInfo.name} badge`}
 									inputId={`on-join-roles-for-badges-${id}`}
 									max={MAX_AUTO_ROLE_FLAG_ROLES}
 									onChange={(newRoles) =>

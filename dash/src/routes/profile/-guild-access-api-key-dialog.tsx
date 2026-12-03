@@ -67,7 +67,7 @@ export function GuildAccessApiKeyDialog({
 						<Modal.CloseTrigger />
 						<Modal.Header>
 							<Modal.Heading>Edit {keyName} Guild Access</Modal.Heading>
-							<p className="text-sm text-white/60">Toggle the guilds this API key can access.</p>
+							<p className="text-sm text-muted">Toggle the guilds this API key can access.</p>
 						</Modal.Header>
 						<Modal.Body>
 							{guilds ? (

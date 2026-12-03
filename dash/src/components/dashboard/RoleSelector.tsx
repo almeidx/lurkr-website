@@ -25,6 +25,7 @@ const roleSelectStyles: StylesConfig<RoleWithResolvedColor, true> = {
 const selectComponents = { Option } as const;
 
 export function RoleSelector({
+	"aria-label": ariaLabel,
 	children,
 	defaultValues,
 	inputId,
@@ -59,6 +60,7 @@ export function RoleSelector({
 					components={selectComponents}
 					getOptionLabel={(option) => option.name}
 					getOptionValue={(option) => option.id}
+					aria-label={ariaLabel}
 					inputId={inputId}
 					instanceId={`${inputId}-select`}
 					isMulti
@@ -96,6 +98,8 @@ function Option<
 
 interface RoleSelectorProps extends PropsWithChildren {
 	readonly defaultValues: RoleWithResolvedColor[];
+	/** Names the input, for when the children have no label for it. */
+	readonly "aria-label"?: string;
 	/** Id for the input where the user can type */
 	readonly inputId: string;
 	readonly max: number;

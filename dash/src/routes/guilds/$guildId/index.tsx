@@ -1,4 +1,4 @@
-import { Chip } from "@heroui/react";
+import { Chip, Typography } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -53,16 +53,26 @@ function Dashboard() {
 				/>
 
 				<div>
-					<h2 className="mb-4 text-2xl font-semibold">{greeting}</h2>
+					<Typography
+						className="mb-4"
+						render={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
+						type="h3"
+					>
+						{greeting}
+					</Typography>
 
-					<p className="text-xl tracking-tighter whitespace-pre-wrap text-white/75">
+					<p className="text-base whitespace-pre-wrap text-muted">
 						What would you like to configure {timePeriod}?{"\n"}
 						Below you can find a troubleshooting overview to see if any changes are necessary to your server!
 					</p>
 				</div>
 			</div>
 
-			<h3 className="mt-10 mb-4 flex items-center text-2xl font-semibold">
+			<Typography
+				className="mt-10 mb-4 flex items-center"
+				render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>}
+				type="h5"
+			>
 				Configuration Overview
 				<DocsBubble
 					path="/config-commands/config/troubleshoot"
@@ -71,9 +81,9 @@ function Dashboard() {
 				<Chip className="ml-2" color="danger" variant="primary">
 					BETA
 				</Chip>
-			</h3>
+			</Typography>
 
-			<p className="text-xl tracking-tighter text-white/75">Click on the glowing options to find out more!</p>
+			<p className="text-sm text-muted">Click on the glowing options to find out more!</p>
 
 			<div className="mt-6 flex max-w-6xl flex-wrap gap-x-8 gap-y-6 md:mt-12 md:gap-y-10">
 				{statuses.map(({ description, name, type }) => (

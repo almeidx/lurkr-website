@@ -1,4 +1,4 @@
-import { FieldError, Label, Link, ListBox, Select } from "@heroui/react";
+import { Description, FieldError, Label, Link, ListBox, Select } from "@heroui/react";
 import { useState } from "react";
 import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
@@ -53,7 +53,7 @@ export function BotSelector() {
 								<img alt={`${name} icon`} className="size-5 rounded-full" height={20} src={icon} width={20} />
 								<span className="flex flex-col">
 									<span>{name}</span>
-									{disabledReason && <span className="text-xs text-white/40">{disabledReason}</span>}
+									{disabledReason && <span className="text-xs text-muted">{disabledReason}</span>}
 								</span>
 								<ListBox.ItemIndicator />
 							</ListBox.Item>
@@ -63,13 +63,13 @@ export function BotSelector() {
 			</Select>
 
 			{selectedBot === null ? (
-				<p className="text-sm text-white/40">
+				<Description>
 					For Polaris imports, you can request a manual import with your JSON data in our{" "}
-					<Link className="text-sm underline" href={SUPPORT_SERVER_INVITE} rel="noopener noreferrer" target="_blank">
+					<Link className="text-xs underline" href={SUPPORT_SERVER_INVITE} rel="noopener noreferrer" target="_blank">
 						support server
 					</Link>
 					.
-				</p>
+				</Description>
 			) : null}
 		</div>
 	);

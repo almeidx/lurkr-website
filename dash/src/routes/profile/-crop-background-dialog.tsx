@@ -46,7 +46,7 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 						<Modal.CloseTrigger />
 						<Modal.Header>
 							<Modal.Heading>Crop Background</Modal.Heading>
-							<p className="text-sm text-white/50">
+							<p className="text-sm text-muted">
 								Drag to reposition the crop area. The image will be cropped to a 4:1 aspect ratio.
 							</p>
 						</Modal.Header>

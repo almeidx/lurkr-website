@@ -13,7 +13,7 @@ export function ItemStatusPopover({ children, description }: PropsWithChildren<{
 			<Popover.Content>
 				<Popover.Dialog aria-describedby={descriptionId} aria-label="Status details">
 					<Popover.Arrow />
-					<p className="max-w-[80vw] text-base text-wrap" id={descriptionId}>
+					<p className="max-w-[80vw] text-sm text-wrap" id={descriptionId}>
 						{description}
 					</p>
 				</Popover.Dialog>

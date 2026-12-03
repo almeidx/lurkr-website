@@ -1,3 +1,4 @@
+import { Typography } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
@@ -49,14 +50,20 @@ function GuildList() {
 				/>
 
 				<div>
-					<h1 className="mb-4 text-2xl font-semibold text-white">{greeting}</h1>
+					<Typography
+						className="mb-4"
+						render={({ children, ...domProps }) => <h1 {...domProps}>{children}</h1>}
+						type="h3"
+					>
+						{greeting}
+					</Typography>
 
-					<p className="text-xl tracking-tight text-white/75">
+					<p className="text-base text-muted">
 						Which server would like to configure today? Below you can find a list of all of your servers you are able to
 						configure!
 					</p>
 
-					<p className="text-xl tracking-tight text-white/75">
+					<p className="text-base text-muted">
 						Either invite Lurkr to one of them, or select a server with Lurkr already in it!
 					</p>
 				</div>

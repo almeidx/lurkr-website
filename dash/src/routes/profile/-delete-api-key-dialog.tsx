@@ -28,7 +28,7 @@ export function DeleteApiKeyDialog({ keyId, keyName, open, onOpenChange, onDelet
 						<Modal.CloseTrigger />
 						<Modal.Header>
 							<Modal.Heading>Delete API Key</Modal.Heading>
-							<p className="text-sm text-white/60">
+							<p className="text-sm text-muted">
 								Are you sure you want to delete the API key <b>{keyName}</b>? This action cannot be undone.
 							</p>
 						</Modal.Header>

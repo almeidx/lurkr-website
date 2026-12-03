@@ -17,6 +17,4 @@ export function Label({ children, htmlFor, sub }: LabelProps) {
 interface LabelProps extends PropsWithChildren {
 	readonly sub?: string;
 	readonly htmlFor?: string;
-	/** Has no effect: the labels of HeroUI come in one size. */
-	readonly small?: boolean;
 }

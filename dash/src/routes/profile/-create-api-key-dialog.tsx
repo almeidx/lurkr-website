@@ -80,7 +80,7 @@ export function CreateApiKeyDialog({ revalidateApiKeys }: { revalidateApiKeys: (
 							<Modal.CloseTrigger />
 							<Modal.Header>
 								<Modal.Heading>Create API Key</Modal.Heading>
-								<p className="text-sm text-white/60">
+								<p className="text-sm text-muted">
 									{apiKey
 										? "Copy your API Key and save it securely. It will not be shown again."
 										: "Create a key to access Lurkr's API."}
@@ -106,7 +106,7 @@ export function CreateApiKeyDialog({ revalidateApiKeys }: { revalidateApiKeys: (
 												</Button>
 											</div>
 
-											<p className="text-sm text-white/50">
+											<p className="text-sm text-muted">
 												After securing your API Key, grant it access to guilds using the actions menu.
 											</p>
 										</div>

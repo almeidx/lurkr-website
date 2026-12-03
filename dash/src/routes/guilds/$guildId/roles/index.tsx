@@ -42,7 +42,7 @@ function Roles() {
 				tooltip="Select roles that will be assigned to every member who joins your server."
 			>
 				<Text>
-					Automatically assign <span className="font-semibold text-white">every</span> user who joins a role(s)…
+					Automatically assign <span className="font-semibold text-foreground">every</span> user who joins a role(s)…
 				</Text>
 
 				<LimitedRoleSelector
@@ -58,6 +58,7 @@ function Roles() {
 
 				<Text
 					docsPath="/guides/automatically-added-roles-with-timeout#setting-your-timeout"
+					htmlFor="autoRoleTimeout"
 					tooltip="This can be changed to wait a certain amount of time before giving the role, to make sure the Discord Verification Level settings are not bypassed. Immediately assigning a role will bypass the 10 minute timer for a new member."
 				>
 					Set the time between joining and getting the role(s)…
@@ -92,6 +93,7 @@ function Roles() {
 
 					<Text
 						docsPath="/guides/automatic-role-mention-cooldown#setting-up-the-cooldown-time"
+						htmlFor="mentionCooldown"
 						tooltip="Choose the time it takes to mention the role(s) again after they were first mentioned."
 					>
 						Set how long the roles will be unmentionable for…

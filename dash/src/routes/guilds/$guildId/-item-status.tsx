@@ -36,7 +36,7 @@ export function ItemStatus({ description, name, type }: ItemStatusProps) {
 				</PopoverWrapper>
 			</div>
 
-			<p className="pr-6 font-semibold tracking-tighter">{name}</p>
+			<p className="pr-6 text-sm font-medium">{name}</p>
 		</div>
 	);
 }

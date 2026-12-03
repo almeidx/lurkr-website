@@ -20,6 +20,7 @@ const baseChannelSelectStyles: StylesConfig<Channel, true> = {
 };
 
 export function ChannelSelector({
+	"aria-label": ariaLabel,
 	channels,
 	children,
 	defaultValues,
@@ -86,6 +87,7 @@ export function ChannelSelector({
 					closeMenuOnSelect={false}
 					getOptionLabel={(option) => option.name}
 					getOptionValue={(option) => option.id}
+					aria-label={ariaLabel}
 					inputId={inputId}
 					instanceId={`${inputId}-select`}
 					isDisabled={disabled}
@@ -112,6 +114,8 @@ interface ChannelSelectorProps extends PropsWithChildren {
 	readonly channels: Channel[];
 	readonly defaultValues: Channel[];
 	readonly disabled?: boolean;
+	/** Names the input, for when the children have no label for it. */
+	readonly "aria-label"?: string;
 	/** Id for the input where the user can type */
 	readonly inputId: string;
 	readonly max: number;

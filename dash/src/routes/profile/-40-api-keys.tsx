@@ -1,5 +1,5 @@
 import { Key } from "@gravity-ui/icons";
-import { Chip, Table } from "@heroui/react";
+import { Chip, Table, Typography } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
 import { useState } from "react";
 import { ApiKeyPermission, type UserGuildInfo } from "@/lib/guild.ts";
@@ -41,13 +41,15 @@ export function ApiKeys({ guilds, initialKeys }: ApiKeysProps) {
 			<div className="space-y-2">
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-2">
-						<Key className="size-5 text-white/60" />
-						<h3 className="text-xl font-semibold">API Keys</h3>
+						<Key className="size-5 text-muted" />
+						<Typography render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>} type="h5">
+							API Keys
+						</Typography>
 					</div>
 					{keys.length < MAX_API_KEYS ? <CreateApiKeyDialog revalidateApiKeys={fetchKeys} /> : null}
 				</div>
 
-				<p className="text-sm text-white/50">
+				<p className="text-sm text-muted">
 					Overview of all registered API keys. Learn more about the API{" "}
 					{/* oxlint-disable-next-line jsx-a11y/anchor-ambiguous-text -- the sentence around it gives the context */}
 					<a className={linkClasses} href="/docs/api">

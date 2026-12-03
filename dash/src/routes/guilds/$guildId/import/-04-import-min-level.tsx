@@ -7,6 +7,7 @@ export function ImportMinLevel() {
 		<div className="flex w-fit flex-col gap-2">
 			<Text
 				docsPath="/guides/importing-levels-from-other-bots#minimum-level-option"
+				htmlFor="minLevel"
 				tooltip="The minimum level a member has to have to be in order to be imported. Lower levels than this number will not be imported."
 			>
 				Minimum level to be imported:

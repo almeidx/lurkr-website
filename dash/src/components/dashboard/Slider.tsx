@@ -15,7 +15,7 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 	const stepSpans = steps.map((step, idx) => (
 		<span
 			className={clsx(
-				"h-2.5 w-px justify-center bg-white leading-10",
+				"h-2.5 w-px justify-center bg-muted leading-10",
 				// The back and forward with the hidden class is due to the aside menu appearing on the md: breakpoint
 				mobileStepsToHide?.includes(idx) ? "hidden xs:flex md:hidden lg:flex" : "flex",
 			)}
@@ -87,13 +87,16 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 					type="range"
 				/>
 
-				<div className="flex justify-between px-2.5 py-0">{stepSpans}</div>
+				<div className="flex justify-between px-2.5 py-0 text-xs text-muted">{stepSpans}</div>
 			</div>
 
 			{text ? (
 				<input
 					aria-label="Value"
-					className={inputVariants({ className: "w-24 p-0 text-center text-2xl text-white/75", variant: "secondary" })}
+					className={inputVariants({
+						className: "w-24 px-2 text-center font-medium tabular-nums",
+						variant: "secondary",
+					})}
 					defaultValue={initialText}
 					onBlur={handleTextBlur}
 					onKeyDown={handleTextKeyDown}
@@ -103,7 +106,10 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 			) : (
 				<input
 					aria-label="Value"
-					className={inputVariants({ className: "p-0 text-center text-2xl text-white/75", variant: "secondary" })}
+					className={inputVariants({
+						className: "w-20 px-2 text-center font-medium tabular-nums",
+						variant: "secondary",
+					})}
 					defaultValue={initialValue}
 					max={max}
 					min={min}

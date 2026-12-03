@@ -76,6 +76,7 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel, defaultVal
 				channels={channels}
 				defaultValues={customChannel}
 				disabled={value !== XpAnnouncementChannelType.Custom}
+				aria-label="Custom channel"
 				inputId="custom-leveling-channel"
 				key={value}
 				max={1}
