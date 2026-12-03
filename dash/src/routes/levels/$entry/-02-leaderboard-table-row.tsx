@@ -35,10 +35,10 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 	}
 
 	return (
-		<Disclosure>
-			<Disclosure.Heading>
-				<Disclosure.Trigger className="flex w-full items-center gap-1 rounded-2xl py-1 transition-colors hover:bg-default">
-					<div className="flex max-w-[15%] min-w-14 justify-center">
+		<Disclosure className="col-span-full grid grid-cols-subgrid">
+			<Disclosure.Heading className="col-span-full grid grid-cols-subgrid">
+				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1 text-left transition-colors hover:bg-default">
+					<div className="flex justify-center">
 						<div
 							className="text-shadow-regular flex size-8 items-center justify-center rounded-full font-bold"
 							style={{ backgroundColor: getRankColor(row.rank) }}
@@ -48,31 +48,31 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 						</div>
 					</div>
 
-					<div className="flex w-full items-center truncate">
+					<div className="flex min-w-0 items-center gap-4">
 						<ImageWithFallback
 							alt={`${row.user.username} avatar`}
-							className="mr-4 size-8 rounded-full"
+							className="size-8 shrink-0 rounded-full"
 							fallback={fallbackAvatarImg}
 							height={32}
 							src={userAvatar(row.userId, row.user.avatar, { format: "webp", size: 32 })}
 							width={32}
 						/>
 
-						<p className="max-w-40 sm:max-w-96">{row.user.username}</p>
+						<p className="truncate">{row.user.username}</p>
 					</div>
 
-					<div className="hidden max-w-[15%] min-w-14 text-center xs:block">{formatNumber(row.messageCount)}</div>
+					<div className="hidden text-center xs:block">{formatNumber(row.messageCount)}</div>
 
-					<div className="hidden max-w-[15%] min-w-14 text-center sm:block">{formatNumber(row.xp)}</div>
+					<div className="hidden text-center sm:block">{formatNumber(row.xp)}</div>
 
-					<div className="flex max-w-[15%] min-w-14 items-center justify-center">
+					<div className="flex justify-center">
 						<RadialProgressBar color={row.user.accentColour} num={row.level} percentage={row.progress} />
 					</div>
 				</Disclosure.Trigger>
 			</Disclosure.Heading>
 
-			<Disclosure.Content>
-				<Disclosure.Body className="px-0 pb-0">
+			<Disclosure.Content className="col-span-full">
+				<div className="pt-2">
 					<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
 						<div>
 							<p>
@@ -102,7 +102,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 							</div>
 						)}
 					</Surface>
-				</Disclosure.Body>
+				</div>
 			</Disclosure.Content>
 		</Disclosure>
 	);

@@ -255,8 +255,8 @@ function Leaderboard() {
 				</p>
 			</header>
 
-			<main className="mx-auto mt-8 flex flex-col gap-12 lg:flex-row">
-				<div className="w-full space-y-4 px-4 md:px-0">
+			<main className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-12 px-4 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_24rem]">
+				<div className="space-y-4">
 					<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} />
 
 					{levels.length === 0 ? (
@@ -282,7 +282,7 @@ function Leaderboard() {
 					<PageSelector amount={levels.length} entry={entry} page={page} />
 				</div>
 
-				<div className="flex w-full flex-col gap-5 px-4 sm:w-80 md:w-96 md:px-0">
+				<div className="flex flex-col gap-5">
 					<SortableRoleRewards roleRewards={roleRewards} />
 
 					<SortableMultipliers globalMultiplier={xpGlobalMultiplier} multipliers={multipliers} />

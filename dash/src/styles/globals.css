@@ -128,6 +128,13 @@ button[disabled] {
 		--ring-offset-width: 0px;
 	}
 
+	/* hero ui: these triggers keep the browser's outline, which shows instead of the focus ring when the browser counts
+	   a key press as keyboard use and React Aria does not (Shift on its own) */
+	.accordion__trigger:focus-visible,
+	.disclosure__trigger:focus-visible {
+		@apply focus-ring;
+	}
+
 	/* The dashboard Slider is a native range input. Like HeroUI's slider, it shows the focus ring on its thumb */
 	.slider-input {
 		@apply h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none;
