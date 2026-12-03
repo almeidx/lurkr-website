@@ -1,3 +1,4 @@
+import { Typography } from "@heroui/react";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
@@ -42,14 +43,18 @@ function MyLevel() {
 	}
 
 	return (
-		<div className="mx-auto my-4 max-w-7xl space-y-6">
+		<div className="mx-auto my-4 max-w-7xl space-y-6 px-4 text-foreground">
 			<header className="space-y-2">
-				<h1 className="text-xl font-bold">Leveling Progress</h1>
-				<p>Below you can find your leveling progress in the [imagine a server name] server.</p>
+				<Typography render={({ children, ...domProps }) => <h1 {...domProps}>{children}</h1>} type="h3">
+					Leveling Progress
+				</Typography>
+				<p className="text-sm text-muted">
+					Below you can find your leveling progress in the [imagine a server name] server.
+				</p>
 			</header>
 
 			<div className="mx-auto h-64 w-full">
-				<p>Number of messages that qualified for experience points each day.</p>
+				<p className="mb-2 text-sm text-muted">Number of messages that qualified for experience points each day.</p>
 
 				<MessageCounts data={data} />
 			</div>
@@ -59,7 +64,7 @@ function MyLevel() {
 
 function NotLoggedIn() {
 	return (
-		<div className="flex w-full flex-col gap-5 p-4">
+		<div className="flex w-full flex-col gap-5 p-4 text-foreground">
 			<p>You must be logged in to view your leveling progress.</p>
 		</div>
 	);

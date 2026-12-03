@@ -19,7 +19,7 @@ export function LevelUpMessageEmbed({ defaultValue, emojis, roles }: LevelUpMess
 
 			<Disclosure.Content>
 				<Disclosure.Body className="px-0 pb-0">
-					<Surface className="rounded-2xl p-4" variant="secondary">
+					<Surface className="rounded-2xl border border-border p-4" variant="transparent">
 						<Suspense>
 							<EmbedBuilder
 								defaultValue={defaultValue}

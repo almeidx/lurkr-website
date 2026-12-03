@@ -1,6 +1,6 @@
 import { ChevronDown } from "@gravity-ui/icons";
 import { Dropdown, Label, RouterProvider } from "@heroui/react";
-import { selectVariants } from "@heroui/styles";
+import { buttonVariants, selectVariants } from "@heroui/styles";
 import { Link, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -68,18 +68,18 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 
 			<div>
 				<Link
-					className={clsx(
-						"relative flex w-full rounded-3xl px-3 py-2 font-bold",
-						guild.premium
-							? "border border-foreground text-foreground"
-							: "text-black before:absolute before:inset-1 before:rounded-3xl before:bg-linear-(--patreon-gradient) before:blur-lg after:absolute after:inset-0 after:z-10 after:rounded-3xl after:bg-linear-(--patreon-gradient)",
-					)}
+					className={buttonVariants({
+						className: guild.premium
+							? undefined
+							: "bg-linear-(--patreon-gradient) font-bold text-black before:absolute before:inset-1 before:-z-10 before:rounded-3xl before:bg-linear-(--patreon-gradient) before:blur-lg",
+						fullWidth: true,
+						size: "lg",
+						variant: guild.premium ? "outline" : "primary",
+					})}
 					to="/premium"
 				>
-					<span className="z-20 flex items-center justify-center gap-3 text-xl">
-						<Patreon className="size-6" />
-						{guild.premium ? "Perks Active" : "Get Premium"}
-					</span>
+					<Patreon />
+					{guild.premium ? "Perks Active" : "Get Premium"}
 				</Link>
 
 				<aside className="mt-6 mb-2">

@@ -23,7 +23,7 @@ export function ResponsiveTooltip({ children, content, isOpen, onOpenChange, ...
 		>
 			<Tooltip.Trigger>
 				<button
-					className="focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+					className="rounded-lg"
 					onBlur={() => setLocalIsOpen(false)}
 					onFocus={() => setLocalIsOpen(true)}
 					type="button"
@@ -31,7 +31,7 @@ export function ResponsiveTooltip({ children, content, isOpen, onOpenChange, ...
 					{children}
 				</button>
 			</Tooltip.Trigger>
-			<Tooltip.Content className="rounded-xl border border-white/10 px-3 py-2 shadow-xl">{content}</Tooltip.Content>
+			<Tooltip.Content className="max-w-prose break-normal">{content}</Tooltip.Content>
 		</Tooltip>
 	);
 }

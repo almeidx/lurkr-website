@@ -21,29 +21,29 @@ export function MessageCounts({ data }: BarsProps) {
 	}));
 
 	return (
-		<ResponsiveContainer className="max-h-96 w-full rounded-2.5xl bg-black/30" height="100%" width="100%">
+		<ResponsiveContainer className="max-h-96 w-full rounded-2xl bg-surface" height="100%" width="100%">
 			<BarChart
 				data={formattedData}
 				margin={{ bottom: verticalMargin, left: horizontalMargin, right: 20, top: verticalMargin }}
 			>
-				<CartesianGrid stroke="#2c2c2c" strokeDasharray="3 3" strokeOpacity={0.5} vertical={false} />
+				<CartesianGrid stroke="var(--separator-tertiary)" strokeDasharray="3 3" vertical={false} />
 
 				<XAxis
-					axisLine={{ stroke: "#666" }}
+					axisLine={{ stroke: "var(--border-tertiary)" }}
 					dataKey="formattedDate"
-					stroke="#666"
-					tick={{ fill: "#888", fontSize: 11 }}
-					tickLine={{ stroke: "#666" }}
+					stroke="var(--border-tertiary)"
+					tick={{ fill: "var(--muted)", fontSize: 12 }}
+					tickLine={{ stroke: "var(--border-tertiary)" }}
 				/>
 				<YAxis
-					axisLine={{ stroke: "#666" }}
-					stroke="#666"
-					tick={{ fill: "#888", fontSize: 11 }}
+					axisLine={{ stroke: "var(--border-tertiary)" }}
+					stroke="var(--border-tertiary)"
+					tick={{ fill: "var(--muted)", fontSize: 12 }}
 					tickFormatter={(value) => formatNumber(value)}
-					tickLine={{ stroke: "#666" }}
+					tickLine={{ stroke: "var(--border-tertiary)" }}
 				/>
-				<Tooltip content={CustomTooltip} cursor={{ fill: "rgba(255, 255, 255, 0.1)" }} />
-				<Bar dataKey="updateCount" fill="#0072f5" radius={[2, 2, 0, 0]} />
+				<Tooltip content={CustomTooltip} cursor={{ fill: "var(--default)" }} />
+				<Bar dataKey="updateCount" fill="var(--accent)" radius={[2, 2, 0, 0]} />
 			</BarChart>
 		</ResponsiveContainer>
 	);
@@ -53,12 +53,12 @@ function CustomTooltip({ active, payload }: TooltipContentProps) {
 	if (active && payload?.length) {
 		const data = payload[0]!.payload;
 		return (
-			<div className="rounded-md border border-[#555] bg-[#333] p-2">
-				<p className="text-[#fff]">
-					<span className="text-white">Date:</span> <time>{data.date}</time>
+			<div className="rounded-xl bg-overlay p-2 text-sm text-overlay-foreground shadow-overlay">
+				<p>
+					<span className="text-muted">Date:</span> <time>{data.date}</time>
 				</p>
-				<p className="text-[#fff]">
-					<span className="text-white">Message count:</span> {data.updateCount}
+				<p>
+					<span className="text-muted">Message count:</span> {data.updateCount}
 				</p>
 			</div>
 		);

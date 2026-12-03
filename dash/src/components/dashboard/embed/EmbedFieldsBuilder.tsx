@@ -42,7 +42,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 					// oxlint-disable-next-line react/no-array-index-key -- fields have no unique identifier
 					key={`field-${index}`}
 				>
-					{index === 0 ? null : <Separator variant="secondary" />}
+					{index === 0 ? null : <Separator />}
 
 					<div className="flex flex-col gap-4">
 						<div className="flex items-end gap-4">

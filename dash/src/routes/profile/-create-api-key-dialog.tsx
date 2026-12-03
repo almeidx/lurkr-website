@@ -92,10 +92,12 @@ export function CreateApiKeyDialog({ revalidateApiKeys }: { revalidateApiKeys: (
 									<Modal.Body className="pt-4">
 										<div className="space-y-3">
 											<div className="flex items-center gap-2">
-												<input
-													className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-sm"
+												<Input
+													aria-label="API Key"
+													className="flex-1 font-mono"
 													readOnly
 													value={apiKey}
+													variant="secondary"
 												/>
 												<Button
 													aria-label="Copy API Key to clipboard"

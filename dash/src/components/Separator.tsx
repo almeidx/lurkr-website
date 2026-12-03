@@ -1,5 +1,6 @@
-import { Separator as HeroSeparator, type SeparatorProps } from "@heroui/react";
+import { Separator as HeroSeparator } from "@heroui/react";
 
-export function Separator({ variant }: Pick<SeparatorProps, "variant">) {
-	return <HeroSeparator className="my-2" variant={variant} />;
+export function Separator() {
+	// The default variant is for the page: on a surface, it is all but invisible
+	return <HeroSeparator className="my-2" variant="secondary" />;
 }

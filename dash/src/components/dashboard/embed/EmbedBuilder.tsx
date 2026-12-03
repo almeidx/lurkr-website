@@ -242,7 +242,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				/>
 			</div>
 
-			<Separator variant="secondary" />
+			<Separator />
 
 			<div className="flex flex-col gap-2">
 				<Label htmlFor="embed-author-name" sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}>
@@ -291,7 +291,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 			</div>
 
-			<Separator variant="secondary" />
+			<Separator />
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
@@ -327,7 +327,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 			</div>
 
-			<Separator variant="secondary" />
+			<Separator />
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
@@ -357,7 +357,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 			</div>
 
-			<Separator variant="secondary" />
+			<Separator />
 
 			<EmbedFieldsBuilder
 				emojis={emojis}
