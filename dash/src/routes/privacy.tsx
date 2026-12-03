@@ -28,7 +28,7 @@ function PrivacyPolicy() {
 	);
 
 	return (
-		<div className="prose-blue-400 mx-auto prose mt-5 px-4 text-white/75 md:px-0 lg:prose-lg prose-headings:text-white prose-strong:text-white">
+		<div className="mx-auto prose mt-5 px-4 text-muted md:px-0 lg:prose-lg prose-headings:text-foreground prose-a:text-link prose-strong:text-foreground prose-li:marker:text-muted">
 			<h1>Privacy Policy</h1>
 
 			<p>Last modified: {lastModified}</p>

@@ -1,3 +1,4 @@
+import { Card, Chip } from "@heroui/react";
 import clsx from "clsx";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
@@ -7,19 +8,22 @@ export function ShardDisplay({ guilds, members, ping, shardId, uptime, highlight
 
 	return (
 		<ResponsiveTooltip
+			aria-label={`Shard ${shardId} details`}
 			content={
 				<div className="p-1">
-					<div className="text-small flex items-center gap-2 font-bold">
+					<div className="flex items-center gap-2 font-bold">
 						<div className={clsx("size-2 rounded-full", isHighPing ? "bg-warning" : "bg-success")} />
 						Shard {shardId}
 					</div>
-					<div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+					<div className="mt-2 grid grid-cols-2 items-center gap-x-4 gap-y-1">
 						<span>Guilds:</span>
 						<span className="text-right text-foreground">{guilds.toLocaleString()}</span>
 						<span>Members:</span>
 						<span className="text-right text-foreground">{members.toLocaleString()}</span>
 						<span>Ping:</span>
-						<span className={clsx("text-right", isHighPing ? "text-warning" : "text-success")}>{ping}ms</span>
+						<Chip className="justify-self-end" color={isHighPing ? "warning" : "success"} size="sm" variant="soft">
+							{ping}ms
+						</Chip>
 						<span>Uptime:</span>
 						<span className="text-right text-foreground">{prettySeconds(Math.trunc(uptime / 1_000))}</span>
 					</div>
@@ -27,12 +31,12 @@ export function ShardDisplay({ guilds, members, ping, shardId, uptime, highlight
 			}
 			delay={100}
 		>
-			<div
+			<Card
 				className={clsx(
-					"relative flex size-14 cursor-default items-center justify-center rounded-2xl border transition-all duration-300",
+					"size-14 cursor-default items-center justify-center rounded-2xl p-0 transition-all duration-300",
 					highlight
-						? "scale-105 border-2 border-primary bg-white/5 shadow-lg shadow-primary/20"
-						: "border-white/5 bg-white/5 hover:-translate-y-1 hover:border-white/20 hover:bg-white/10 hover:shadow-lg hover:shadow-black/50",
+						? "scale-105 border-2 border-accent shadow-lg shadow-accent/20"
+						: "hover:-translate-y-1 hover:bg-surface-secondary hover:shadow-lg hover:shadow-black/50",
 				)}
 			>
 				<div
@@ -47,8 +51,8 @@ export function ShardDisplay({ guilds, members, ping, shardId, uptime, highlight
 					)}
 				/>
 
-				<span className={clsx("text-xl font-bold", highlight ? "text-primary" : "text-white/80")}>{shardId}</span>
-			</div>
+				<span className={clsx("text-xl font-bold", highlight && "text-accent")}>{shardId}</span>
+			</Card>
 		</ResponsiveTooltip>
 	);
 }

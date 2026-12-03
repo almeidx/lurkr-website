@@ -1,5 +1,5 @@
 import { MathOperations, SquareChartColumn, Stopwatch, Thunderbolt } from "@gravity-ui/icons";
-import { Accordion } from "@heroui/react";
+import { Accordion, Typography } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
 import { pageHead } from "@/lib/head.ts";
@@ -17,13 +17,17 @@ export const Route = createFileRoute("/levels/calculator/")({
 
 function CalculatorPage() {
 	return (
-		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12">
+		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-4 text-center">
-				<h1 className="bg-linear-to-br from-white to-white/50 bg-clip-text text-4xl font-bold text-transparent">
+				<Typography
+					align="center"
+					className="bg-linear-to-br from-foreground to-foreground/50 bg-clip-text text-transparent"
+					type="h1"
+				>
 					Level Calculator
-				</h1>
+				</Typography>
 
-				<p className="max-w-lg text-center text-xl leading-relaxed tracking-tight text-white/80">
+				<p className="max-w-lg text-center text-xl leading-relaxed tracking-tight text-muted">
 					Calculate how much you need to chat instead of lurking in order to reach the level you want!
 				</p>
 			</header>
@@ -33,14 +37,21 @@ function CalculatorPage() {
 			</main>
 
 			<div className="flex w-full max-w-3xl flex-col items-center gap-6">
-				<h2 className="text-2xl font-bold md:text-3xl">Frequently Asked Questions</h2>
+				<Typography
+					align="center"
+					className="md:text-3xl"
+					render={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
+					type="h3"
+				>
+					Frequently Asked Questions
+				</Typography>
 
 				<Accordion className="w-full">
 					<Accordion.Item>
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<MathOperations className="text-zinc-400" />
+									<MathOperations className="text-muted" />
 									How is XP calculated?
 								</div>
 								<Accordion.Indicator />
@@ -56,7 +67,7 @@ function CalculatorPage() {
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<Thunderbolt className="text-zinc-400" />
+									<Thunderbolt className="text-muted" />
 									What does the leveling multiplier do?
 								</div>
 								<Accordion.Indicator />
@@ -72,7 +83,7 @@ function CalculatorPage() {
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<Stopwatch className="text-zinc-400" />
+									<Stopwatch className="text-muted" />
 									Why is there a cooldown?
 								</div>
 								<Accordion.Indicator />
@@ -88,7 +99,7 @@ function CalculatorPage() {
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<SquareChartColumn className="text-zinc-400" />
+									<SquareChartColumn className="text-muted" />
 									How is the required XP determined?
 								</div>
 								<Accordion.Indicator />

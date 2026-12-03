@@ -1,5 +1,6 @@
 import { ChartLine, Check, Xmark } from "@gravity-ui/icons";
 import { Card, Chip } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
 import { PATREON_URL } from "@/shared-links.ts";
@@ -34,7 +35,7 @@ export function PremiumPlan({
 
 			{/* Gradient border wrapper */}
 			{tier === 0 ? (
-				<Card className="h-full border border-white/20">
+				<Card className="h-full border border-border-secondary">
 					<CardContent
 						buttonText={buttonText}
 						funny={funny}
@@ -47,7 +48,6 @@ export function PremiumPlan({
 						perks={perks}
 						price={price}
 						regular={regular}
-						tier={tier}
 					/>
 				</Card>
 			) : (
@@ -71,7 +71,6 @@ export function PremiumPlan({
 							perks={perks}
 							price={price}
 							regular={regular}
-							tier={tier}
 						/>
 					</Card>
 				</div>
@@ -91,24 +90,26 @@ function CardContent({
 	funny,
 	isExternal,
 	href,
-	tier,
 	buttonText,
 }: CardContentProps) {
-	const buttonClasses = clsx(
-		"flex w-full items-center justify-center rounded-xl px-6 py-3 text-lg font-bold text-black transition-opacity hover:opacity-90",
-		tier === 0 && "bg-gradient-lurkr",
-		tier === 1 && "bg-gradient-lurkr-max",
-		tier === 2 && "bg-gradient-lurkr-ultimate",
-		isCurrent && "pointer-events-none opacity-50",
-	);
+	const buttonClasses = buttonVariants({
+		fullWidth: true,
+		size: "lg",
+		variant: isPopular ? "primary" : isExternal ? "secondary" : "tertiary",
+	});
 
 	return (
 		<>
 			<Card.Header className="relative flex-col items-center gap-3 pt-6">
 				{isCurrent ? (
-					<Chip className="absolute -top-1 bg-white font-semibold text-black">Current Plan</Chip>
+					<Chip className="absolute -top-1" color="accent" variant="primary">
+						Current Plan
+					</Chip>
 				) : isPopular ? (
-					<Chip className="absolute -top-1 bg-gradient-lurkr-ultimate font-semibold text-black">Increased Limits</Chip>
+					// The wider padding keeps the label off the dark end of the gradient, where black text drops under 4.5:1
+					<Chip className="absolute -top-1 bg-gradient-lurkr-ultimate px-3 font-semibold text-black">
+						Increased Limits
+					</Chip>
 				) : null}
 
 				<img alt={`${name} premium plan`} className="size-28 md:size-32" height={128} src={img} width={128} />
@@ -120,46 +121,52 @@ function CardContent({
 				<div className="text-center">
 					<div className="flex items-baseline justify-center gap-1">
 						<span className="text-5xl font-bold tracking-tight">${price}</span>
-						<span className="text-lg text-white/60">/month</span>
+						<span className="text-lg text-muted">/month</span>
 					</div>
-					<p className="mt-1 text-sm text-white/50">{price === 0 ? "Free forever" : "Billed monthly via Patreon"}</p>
+					<p className="mt-1 text-sm text-muted">{price === 0 ? "Free forever" : "Billed monthly via Patreon"}</p>
 				</div>
 
 				<div className="flex-1 space-y-4">
 					{perks.map((perk) => (
 						<div className="flex items-start gap-3" key={perk}>
-							<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#93e19c]/20">
-								<Check aria-hidden className="size-4 text-[#93e19c]" />
+							<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success-soft">
+								<Check aria-hidden className="size-4 text-success-soft-foreground" />
 							</div>
-							<span className="text-sm text-white/80">{perk}</span>
+							<span className="text-sm">{perk}</span>
 						</div>
 					))}
 
 					{regular?.map((perk) => (
 						<div className="flex items-start gap-3" key={perk}>
-							<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#f6e594]/20">
-								<ChartLine aria-hidden className="size-4 text-[#f6e594]" />
+							<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-warning-soft">
+								<ChartLine aria-hidden className="size-4 text-warning-soft-foreground" />
 							</div>
-							<span className="text-sm text-white/80">{perk}</span>
+							<span className="text-sm">{perk}</span>
 						</div>
 					))}
 
 					<div className="flex items-start gap-3">
-						<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/10">
-							<Xmark aria-hidden className="size-4 text-white/40" />
+						<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-default">
+							<Xmark aria-hidden className="size-4 text-muted" />
 						</div>
-						<span className="text-sm text-white/50">{funny}</span>
+						<span className="text-sm text-muted">{funny}</span>
 					</div>
 				</div>
 			</Card.Content>
 
 			<Card.Footer className="px-6 pt-4 pb-6">
 				{isExternal ? (
-					<a className={buttonClasses} href={href} rel="external noopener noreferrer" target="_blank">
+					<a
+						aria-disabled={isCurrent}
+						className={buttonClasses}
+						href={href}
+						rel="external noopener noreferrer"
+						target="_blank"
+					>
 						{buttonText}
 					</a>
 				) : (
-					<Link className={buttonClasses} to="/guilds">
+					<Link aria-disabled={isCurrent} className={buttonClasses} to="/guilds">
 						{buttonText}
 					</Link>
 				)}
@@ -192,6 +199,5 @@ interface CardContentProps {
 	readonly funny: string;
 	readonly isExternal: boolean;
 	readonly href: string;
-	readonly tier: number;
 	readonly buttonText: string;
 }

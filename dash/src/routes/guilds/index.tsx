@@ -38,7 +38,7 @@ function GuildList() {
 	}
 
 	return (
-		<div className="flex flex-col items-center gap-2 py-4">
+		<div className="flex flex-col items-center gap-2 py-4 text-foreground">
 			<header className="mt-3 flex gap-8 px-4 md:px-0">
 				<ImageWithFallback
 					alt="Your profile picture"
