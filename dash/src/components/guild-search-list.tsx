@@ -55,7 +55,7 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 			</div>
 
 			{guilds.length ? (
-				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
+				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12 px-10">
 					{filteredGuilds.map((guild, idx) => (
 						<GuildAnchor
 							className="group relative flex size-20 items-center justify-center rounded-2xl border border-border bg-surface"
