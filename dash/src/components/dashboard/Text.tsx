@@ -6,7 +6,9 @@ export function Text(props: TextProps) {
 	const { children, htmlFor } = props;
 
 	const text = htmlFor ? (
-		<Label htmlFor={htmlFor}>{children}</Label>
+		<Label htmlFor={htmlFor} id={`${htmlFor}-label`}>
+			{children}
+		</Label>
 	) : (
 		<Typography
 			color="muted"

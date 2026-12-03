@@ -134,27 +134,6 @@ button[disabled] {
 	.disclosure__trigger:focus-visible {
 		@apply focus-ring;
 	}
-
-	/* The dashboard Slider is a native range input. Like HeroUI's slider, it shows the focus ring on its thumb */
-	.slider-input {
-		@apply h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none;
-
-		&::-webkit-slider-thumb {
-			@apply size-4 appearance-none rounded-full border-none bg-accent;
-		}
-
-		&::-moz-range-thumb {
-			@apply size-4 rounded-full border-none bg-accent;
-		}
-
-		&:focus-visible::-webkit-slider-thumb {
-			@apply focus-ring;
-		}
-
-		&:focus-visible::-moz-range-thumb {
-			@apply focus-ring;
-		}
-	}
 }
 
 @utility bg-gradient-lurkr {
