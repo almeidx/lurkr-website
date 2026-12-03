@@ -47,8 +47,6 @@ running, which is currently not publicly available.
 
 Both the dashboard (`dash/`) and the documentation site (`docs/`) are deployed on [Cloudflare Workers]. Both deployments are automated.
 
-The dashboard's `VITE_*` variables are inlined when it is built, so they must be set in the build environment. `LEVELS_METADATA_KEY` and `BACKGROUNDS_BUCKET_DOMAIN` are read at runtime and are set as Worker secrets/variables.
-
 ---
 
 ### Author
