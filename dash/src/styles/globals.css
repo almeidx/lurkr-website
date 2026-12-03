@@ -142,6 +142,12 @@ button[disabled] {
 	.surface--default {
 		border: 1px solid oklch(100% 0 0 / 8%);
 	}
+
+	/* hero ui: with a field border, these draw a divider that the value then sits flush against */
+	.input-group__prefix,
+	.input-group__suffix {
+		border-width: 0;
+	}
 }
 
 @utility bg-gradient-lurkr {
