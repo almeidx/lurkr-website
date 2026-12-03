@@ -42,21 +42,23 @@ export const importBotData = createServerFn({ method: "POST" })
 
 /**
  * The guild's latest leveling import, or `null` if there is none or it can't be loaded. The status is secondary to
- * the import form, so a failure only hides it.
+ * the import form, so a failure only hides it. The browser polls this itself, straight from the API.
  */
+export async function fetchImportStatus(guildId: string) {
+	try {
+		return await api.get(`levels/${guildId}/import`).json<GetImportStatusResponse>();
+	} catch (error) {
+		if (!isHTTPError(error) || error.response.status !== 404) {
+			console.error("Failed to fetch the leveling import status", error);
+		}
+
+		return null;
+	}
+}
+
 export const getImportStatus = createServerFn()
 	.validator((guildId: string) => parse(requiredSnowflake, guildId))
-	.handler(async ({ data: guildId }) => {
-		try {
-			return await api.get(`levels/${guildId}/import`).json<GetImportStatusResponse>();
-		} catch (error) {
-			if (!isHTTPError(error) || error.response.status !== 404) {
-				console.error("Failed to fetch the leveling import status", error);
-			}
-
-			return null;
-		}
-	});
+	.handler(async ({ data: guildId }) => fetchImportStatus(guildId));
 
 export interface GetImportStatusResponse {
 	createdAt: string;

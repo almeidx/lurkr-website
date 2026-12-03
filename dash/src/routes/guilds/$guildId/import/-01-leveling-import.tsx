@@ -7,7 +7,7 @@ import { Time } from "@/utils/time.ts";
 import { BotSelector } from "./-02-bot-selector.tsx";
 import { IncludeRoleRewards } from "./-03-include-role-rewards.tsx";
 import { ImportMinLevel } from "./-04-import-min-level.tsx";
-import { getImportStatus, type GetImportStatusResponse, importBotData, StartImportError } from "./-actions.ts";
+import { fetchImportStatus, type GetImportStatusResponse, importBotData, StartImportError } from "./-actions.ts";
 import { BeginImportButton } from "./-begin-import-button.tsx";
 import { ImportStatus, ImportStatusTitle } from "./-import-status.tsx";
 
@@ -29,7 +29,7 @@ export function ImportForm({ guildId, data }: { guildId: Snowflake; data: GetImp
 
 	useEffect(() => {
 		async function updateData() {
-			const data = await getImportStatus({ data: guildId });
+			const data = await fetchImportStatus(guildId);
 			setImportStatusState(data);
 		}
 
