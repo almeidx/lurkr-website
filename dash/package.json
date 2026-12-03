@@ -11,7 +11,8 @@
 		"fmt": "oxlint --fix && oxfmt",
 		"format": "pnpm run fmt",
 		"lint": "oxlint && oxfmt --check",
-		"preview:cf": "pnpm run build && vite preview"
+		"preview:cf": "pnpm run build && vite preview",
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@almeidx/version-check-react": "catalog:",
@@ -57,6 +58,7 @@
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
+		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	},
 	"engines": {
