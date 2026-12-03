@@ -73,6 +73,31 @@ import { Card } from "@heroui/react";
 
 **For component details, examples, props, and implementation patterns, always fetch documentation:**
 
+### Installed Docs First
+
+`@heroui/react` ships its docs inside the package. When the project has it installed, they match the installed version, so read them before anything else:
+
+- `node_modules/@heroui/react/docs/llms.txt` — index: which page to read for a task, plus every component and guide
+- `node_modules/@heroui/react/docs/components/<name>.md` — one component (kebab-case, e.g. `date-picker.md`)
+- `node_modules/@heroui/react/docs/guides/<name>.md` — guides (`theming.md`, `styling.md`…)
+
+The scripts below do this for you: `get_component_docs.mjs` and `get_docs.mjs` read the installed docs when they exist and fall back to the network (latest version) when they don't. Run them from inside the project.
+
+### With the HeroUI MCP Server
+
+When the HeroUI React MCP server is connected, use its tools instead of the scripts. This skill is also served by that server, and the served copy has no `scripts/` folder.
+
+| Instead of                       | Call the tool                                                        |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `list_components.mjs`            | `list_components`                                                    |
+| `get_component_docs.mjs Button`  | `get_component_docs` with `{ "components": ["Button"] }`             |
+| `get_source.mjs Button`          | `get_component_source_code` with `{ "components": ["Button"] }`      |
+| `get_styles.mjs Button`          | `get_component_source_styles` with `{ "components": ["Button"] }`    |
+| `get_theme.mjs`                  | `get_theme_variables`                                                |
+| `get_docs.mjs <path>`            | `get_docs` with `{ "path": "/docs/react/getting-started/theming" }`  |
+
+Installed docs still come first: read them when the project has `@heroui/react` installed.
+
 ### Using Scripts
 
 ```bash
@@ -98,7 +123,7 @@ node scripts/get_docs.mjs /docs/react/getting-started/theming
 
 ### Direct MDX URLs
 
-Component docs: `https://heroui.com/docs/react/components/{component-name}.mdx`
+Component docs: fetch `.mdx` with a concrete kebab-case slug. Run `node scripts/list_components.mjs` (or the `list_components` tool) when the slug is unknown, and never fetch a URL that still contains a placeholder.
 
 Examples:
 
@@ -106,7 +131,7 @@ Examples:
 - Modal: `https://heroui.com/docs/react/components/modal.mdx`
 - Form: `https://heroui.com/docs/react/components/form.mdx`
 
-Getting started guides: `https://heroui.com/docs/react/getting-started/{topic}.mdx`
+Getting started guides: use a concrete topic URL such as `https://heroui.com/docs/react/getting-started/quick-start.mdx`.
 
 **Important:** Always fetch component docs before implementing. The MDX docs include complete examples, props, anatomy, and API references.
 
@@ -232,3 +257,9 @@ node scripts/get_theme.mjs
 ```
 
 For detailed theming, fetch: `https://heroui.com/docs/react/getting-started/theming.mdx`
+
+**Global customization and custom themes:** to restyle components app-wide (tokens, BEM class overrides, new variants) or author a complete named light/dark theme, use the `heroui-theming` skill. If it is not installed:
+
+```bash
+curl -fsSL https://heroui.com/install | bash -s heroui-theming
+```

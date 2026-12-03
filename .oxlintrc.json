@@ -17,7 +17,7 @@
 		"browser": true,
 		"node": true
 	},
-	"ignorePatterns": [".claude/", ".agents/", "skills-lock.json", "dash/src/routeTree.gen.ts"],
+	"ignorePatterns": [".agents/", "dash/src/routeTree.gen.ts", "skills-lock.json"],
 	"rules": {
 		"array-callback-return": "off",
 		"capitalized-comments": "off",
