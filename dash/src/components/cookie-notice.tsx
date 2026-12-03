@@ -1,4 +1,4 @@
-import { Button, Surface } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import Cookies from "js-cookie";
@@ -25,21 +25,24 @@ export function CookieNotice({ defaultHasConsented }: { readonly defaultHasConse
 	}
 
 	return (
-		<Surface className="fixed right-4 bottom-4 left-4 z-100003 rounded-xl p-4 sm:left-auto sm:max-w-md">
-			<p className="text-lg font-semibold">Cookies</p>
+		<Card className="fixed right-4 bottom-4 left-4 z-100003 sm:left-auto sm:max-w-md">
+			<Card.Header>
+				<Card.Title>Cookies</Card.Title>
+				<Card.Description>
+					We use functional cookies to provide you with the best experience on our website. For more information, please
+					refer to our{" "}
+					<Link className={linkClasses} to="/privacy">
+						Privacy Policy
+					</Link>
+					.
+				</Card.Description>
+			</Card.Header>
 
-			<p className="mt-1 text-sm text-white/70">
-				We use functional cookies to provide you with the best experience on our website. For more information, please
-				refer to our{" "}
-				<Link className={linkClasses} to="/privacy">
-					Privacy Policy
-				</Link>
-				.
-			</p>
-
-			<Button className="mt-3" onPress={acceptCookies} size="sm">
-				Accept cookies
-			</Button>
-		</Surface>
+			<Card.Footer>
+				<Button onPress={acceptCookies} size="sm">
+					Accept cookies
+				</Button>
+			</Card.Footer>
+		</Card>
 	);
 }

@@ -1,5 +1,5 @@
 import { Star } from "@gravity-ui/icons";
-import { Button, ListBox, Select, Typography } from "@heroui/react";
+import { Button, ListBox, Select, Surface, Typography } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -132,7 +132,7 @@ export function PremiumGuildManager({ guilds, premium, premiumGuild }: PremiumGu
 					/>
 				)
 			) : (
-				<div className="rounded-xl border border-white/10 bg-white/3 px-4 py-3">
+				<Surface className="rounded-xl px-4 py-3" variant="secondary">
 					<p className="text-sm text-muted">
 						You need{" "}
 						<Link className={linkVariants().base({ className: "underline" })} to="/premium">
@@ -140,7 +140,7 @@ export function PremiumGuildManager({ guilds, premium, premiumGuild }: PremiumGu
 						</Link>{" "}
 						to assign premium benefits to a server.
 					</p>
-				</div>
+				</Surface>
 			)}
 		</div>
 	);

@@ -62,7 +62,7 @@ export function NavigationProgress() {
 		<>
 			<div
 				aria-hidden
-				className="pointer-events-none fixed top-0 left-0 z-100000 h-0.5 bg-primary shadow-[0_0_8px_var(--color-primary)]"
+				className="pointer-events-none fixed top-0 left-0 z-100000 h-0.5 bg-accent shadow-[0_0_8px_var(--accent)]"
 				style={PHASE_STYLE[phase]}
 			/>
 			<output className="sr-only">{announcing && phase === "loading" ? "Loading page…" : null}</output>

@@ -115,7 +115,13 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 							<ArrowUpFromLine className="size-4" />
 							Replace
 						</Button>
-						<Button onPress={() => setDeleteModalOpen(true)} size="sm" variant="danger">
+						<Button
+							aria-label="Delete background"
+							isIconOnly
+							onPress={() => setDeleteModalOpen(true)}
+							size="sm"
+							variant="danger"
+						>
 							<TrashBin className="size-4" />
 						</Button>
 					</div>
@@ -141,21 +147,28 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 					/>
 				</div>
 			) : (
-				<button
-					className="flex aspect-4/2 w-full cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-field-border transition-colors hover:border-field-border-hover sm:aspect-4/1"
-					onClick={() => fileInputRef.current?.click()}
-					onDragLeave={handleDragLeave}
-					onDragOver={handleDragOver}
-					onDrop={handleDrop}
+				<Button
+					className="aspect-4/2 h-auto w-full rounded-2xl border-2 border-dashed border-field-border font-normal whitespace-normal hover:border-field-border-hover sm:aspect-4/1"
+					onPress={() => fileInputRef.current?.click()}
 					ref={dropzoneRef}
-					type="button"
+					// React Aria's Button drops drag handlers, so they go on the element it renders
+					render={(domProps) => (
+						<button
+							{...domProps}
+							onDragLeave={handleDragLeave}
+							onDragOver={handleDragOver}
+							onDrop={handleDrop}
+							type="button"
+						/>
+					)}
+					variant="outline"
 				>
 					<div className="flex flex-col items-center gap-2 text-muted">
 						<ArrowUpFromLine className="size-8" />
 						<p className="text-sm">Drag & drop or click to upload</p>
 						<p className="text-xs">JPEG, PNG, or WebP. Max 5 MB.</p>
 					</div>
-				</button>
+				</Button>
 			)}
 
 			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}

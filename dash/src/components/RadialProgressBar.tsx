@@ -1,15 +1,22 @@
 import { ProgressCircle } from "@heroui/react";
+import type { CSSProperties } from "react";
 
 export function RadialProgressBar({ color, percentage, num }: RadialProgressBarProps) {
 	return (
-		<ProgressCircle aria-label={`Level ${num}`} value={percentage}>
+		<ProgressCircle
+			aria-label={`Level ${num}`}
+			className="relative"
+			style={{ "--progress-circle-stroke": color ?? "url(#percentual-gradient)" } as CSSProperties}
+			value={percentage}
+			valueLabel={`${Number(percentage.toFixed(1))}% of the way to level ${num + 1}`}
+		>
 			<ProgressCircle.Track className="size-10">
-				<ProgressCircle.TrackCircle strokeWidth={1.5} style={{ stroke: "#ffffff" }} />
-				<ProgressCircle.FillCircle strokeWidth={1.5} style={{ stroke: color ?? "url(#percentual-gradient)" }} />
-				<text dominantBaseline="middle" fill="currentColor" fontSize="14" textAnchor="middle" x="50%" y="50%">
-					{num}
-				</text>
+				<ProgressCircle.TrackCircle strokeWidth={1.5} />
+				<ProgressCircle.FillCircle strokeWidth={1.5} />
 			</ProgressCircle.Track>
+			<span aria-hidden className="absolute text-sm text-foreground tabular-nums">
+				{num}
+			</span>
 		</ProgressCircle>
 	);
 }

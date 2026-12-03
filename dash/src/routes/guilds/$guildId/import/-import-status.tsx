@@ -1,6 +1,4 @@
-import { Done } from "@/components/icons/mdi/done.tsx";
-import { ErrorOutline } from "@/components/icons/mdi/error-outline.tsx";
-import { LoadingSpinner } from "@/components/LoadingSpinner.tsx";
+import { Alert, Spinner } from "@heroui/react";
 import { LevelingImportError } from "@/lib/guild.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 import type { GetImportStatusResponse, StartImportError, StartLevelingImportResult } from "./-actions.ts";
@@ -38,7 +36,16 @@ export function ImportStatus({ formState, importStatus }: ImportStatusProps) {
 	}
 
 	if (!importStatus) {
-		return formState ? <p>The leveling import is starting…</p> : null;
+		return formState ? (
+			<Alert status="accent">
+				<Alert.Indicator>
+					<Spinner size="sm" />
+				</Alert.Indicator>
+				<Alert.Content>
+					<Alert.Title>The leveling import is starting…</Alert.Title>
+				</Alert.Content>
+			</Alert>
+		) : null;
 	}
 
 	if (importStatus.error) {
@@ -47,48 +54,46 @@ export function ImportStatus({ formState, importStatus }: ImportStatusProps) {
 
 	if (importStatus.completedAt) {
 		return (
-			<div className="flex items-center gap-2">
-				<Done className="text-success" />
-
-				<p>
-					The leveling import has completed successfully. {importStatus.progress.toLocaleString("en")} users were
-					imported.
-				</p>
-			</div>
+			<Alert status="success">
+				<Alert.Indicator />
+				<Alert.Content>
+					<Alert.Title>The leveling import has completed successfully.</Alert.Title>
+					<Alert.Description>{importStatus.progress.toLocaleString("en")} users were imported.</Alert.Description>
+				</Alert.Content>
+			</Alert>
 		);
 	}
 
 	const updatedAt_ = new Date(importStatus.updatedAt);
 
 	return (
-		<>
-			<div className="flex items-center gap-2">
-				<LoadingSpinner />
-
-				<p>
+		<Alert status="accent">
+			<Alert.Indicator>
+				<Spinner size="sm" />
+			</Alert.Indicator>
+			<Alert.Content>
+				<Alert.Title>
 					The leveling import is still in progress. Last update{" "}
 					<time dateTime={updatedAt_.toISOString()} suppressHydrationWarning title={updatedAt_.toLocaleString("en-GB")}>
 						{dateToRelativeTimeAgo(updatedAt_, "en-GB")}
 					</time>
 					.
-				</p>
-			</div>
-
-			<p>{importStatus.progress.toLocaleString("en")} users imported so far.</p>
-		</>
+				</Alert.Title>
+				<Alert.Description>{importStatus.progress.toLocaleString("en")} users imported so far.</Alert.Description>
+			</Alert.Content>
+		</Alert>
 	);
 }
 
 function ImportFailed({ message }: { readonly message: string }) {
 	return (
-		<>
-			<p>The leveling import has failed.</p>
-
-			<div className="flex items-center gap-2">
-				<ErrorOutline className="text-danger-soft-foreground" />
-				<p>{message}</p>
-			</div>
-		</>
+		<Alert status="danger">
+			<Alert.Indicator />
+			<Alert.Content>
+				<Alert.Title>The leveling import has failed.</Alert.Title>
+				<Alert.Description>{message}</Alert.Description>
+			</Alert.Content>
+		</Alert>
 	);
 }
 

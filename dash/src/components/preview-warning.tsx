@@ -28,18 +28,23 @@ export function PreviewWarning() {
 	return (
 		<div
 			className={clsx(
-				"fixed top-0 right-0 left-0 z-50 flex items-center justify-center gap-2 border-b border-white/10 px-4 py-2 text-center text-sm",
+				"fixed top-0 right-0 left-0 z-50 flex items-center justify-center gap-2 border-b border-separator px-4 py-2 text-center text-sm",
 				{
-					"bg-gray-600": isBeta,
-					"bg-red-700": !isBeta && !isPtb,
-					"bg-yellow-600": isPtb,
+					"bg-danger text-danger-foreground": !isBeta && !isPtb,
+					"bg-default text-default-foreground": isBeta,
+					"bg-warning text-warning-foreground": isPtb,
 				},
 			)}
 		>
 			<TriangleExclamation className="size-4 shrink-0" />
 			<span>
 				<span className="font-bold">{versionName}</span>, go to{" "}
-				<a className={linkVariants().base()} href="https://lurkr.gg" rel="external noopener noreferrer" target="_blank">
+				<a
+					className={linkVariants().base({ className: "text-current" })}
+					href="https://lurkr.gg"
+					rel="external noopener noreferrer"
+					target="_blank"
+				>
 					lurkr.gg
 				</a>{" "}
 				for the stable version
