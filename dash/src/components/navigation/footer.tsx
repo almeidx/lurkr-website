@@ -10,10 +10,12 @@ import logoImg from "@/assets/logo.webp";
 import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/shared-links.ts";
 
 const footerLinkClasses = clsx(linkVariants().base(), "text-white/50 no-underline hover:text-white");
-const currentYear = new Date().getFullYear();
 const footerIconLinkClasses = clsx(buttonVariants({ isIconOnly: true, variant: "ghost" }), "bg-white/5 text-white/60");
 
 export function Footer() {
+	// Can't be top-level otherwise defaults to 1970 in workers
+	const currentYear = getCurrentYear();
+
 	return (
 		<footer className="border-t border-white/10 bg-black/20">
 			<div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10">
@@ -132,4 +134,8 @@ export function Footer() {
 			</div>
 		</footer>
 	);
+}
+
+function getCurrentYear() {
+	return new Date().getFullYear();
 }
