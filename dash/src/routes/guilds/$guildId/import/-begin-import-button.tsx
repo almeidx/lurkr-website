@@ -8,7 +8,7 @@ export function ImportConfirmationMessage() {
 		<>
 			Are you sure you want to import leveling data into this server?
 			<br />
-			<span className="font-bold text-danger">
+			<span className="font-bold text-danger-soft-foreground">
 				This is a destructive and irreversible operation which will overwrite any existing data.
 			</span>
 		</>

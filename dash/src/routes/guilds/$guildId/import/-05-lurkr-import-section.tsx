@@ -184,7 +184,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 
 			{importState.status === "error" && (
 				<div className="mt-4 flex items-center gap-2">
-					<ErrorOutline className="text-danger" />
+					<ErrorOutline className="text-danger-soft-foreground" />
 					<p>{importState.message}</p>
 				</div>
 			)}

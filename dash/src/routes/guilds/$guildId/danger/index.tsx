@@ -46,7 +46,7 @@ function DangerZone() {
 						Reset all settings, leveling database, member counts, and milestones for your server…
 					</Text>
 
-					<p className="text-sm text-danger">
+					<p className="text-sm text-danger-soft-foreground">
 						CAUTION: This action is irreversible! Please make sure you want to do this before proceeding.
 					</p>
 

@@ -85,7 +85,7 @@ function ImportFailed({ message }: { readonly message: string }) {
 			<p>The leveling import has failed.</p>
 
 			<div className="flex items-center gap-2">
-				<ErrorOutline className="text-danger" />
+				<ErrorOutline className="text-danger-soft-foreground" />
 				<p>{message}</p>
 			</div>
 		</>

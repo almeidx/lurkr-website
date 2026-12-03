@@ -91,7 +91,7 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 										<Icon className={clsx("size-5", iconClassName)} />
 									</div>
 
-									<span className={clsx("font-semibold", danger && "text-danger")}>{label}</span>
+									<span className={clsx("font-semibold", danger && "text-danger-soft-foreground")}>{label}</span>
 								</Link>
 							</li>
 						))}

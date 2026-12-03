@@ -156,7 +156,7 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 				</button>
 			)}
 
-			{error && <p className="text-sm text-danger">{error}</p>}
+			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
 
 			<Suspense>
 				{pendingFile && (

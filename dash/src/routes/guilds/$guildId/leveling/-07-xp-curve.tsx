@@ -169,7 +169,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 						))}
 					</div>
 
-					{validationError && <p className="text-xs text-danger">{validationError}</p>}
+					{validationError && <p className="text-xs text-danger-soft-foreground">{validationError}</p>}
 				</div>
 			)}
 

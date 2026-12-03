@@ -120,7 +120,7 @@ export function PremiumGuildManager({ guilds, premium, premiumGuild }: PremiumGu
 							</div>
 						</div>
 
-						{error && <p className="text-sm text-danger">{error}</p>}
+						{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
 					</>
 				) : (
 					<SectionError

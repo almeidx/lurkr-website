@@ -63,7 +63,7 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 									<img alt="Crop preview" className="max-h-[60vh]" onLoad={onImageLoad} ref={imgRef} src={imageSrc} />
 								</ReactCrop>
 							)}
-							{error && <p className="mt-2 text-sm text-danger">{error}</p>}
+							{error && <p className="mt-2 text-sm text-danger-soft-foreground">{error}</p>}
 						</Modal.Body>
 						<Modal.Footer>
 							<Button onPress={onClose} variant="secondary">

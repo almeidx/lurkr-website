@@ -12,7 +12,7 @@ export function RemoveButton({ "aria-label": ariaLabel, children, onPress }: Rem
 			variant="tertiary"
 		>
 			<span className="flex items-center group-hover:invisible group-focus-visible:invisible">{children}</span>
-			<TrashBin className="absolute hidden text-danger group-hover:block group-focus-visible:block" />
+			<TrashBin className="absolute hidden text-danger-soft-foreground group-hover:block group-focus-visible:block" />
 		</Button>
 	);
 }

@@ -139,7 +139,7 @@ export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPicker
 				</div>
 			</div>
 
-			{error && <p className="text-sm text-danger">{error}</p>}
+			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
 		</div>
 	);
 }
