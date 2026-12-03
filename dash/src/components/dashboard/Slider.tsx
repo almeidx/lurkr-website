@@ -1,3 +1,4 @@
+import { inputVariants } from "@heroui/styles";
 import clsx from "clsx";
 import { type ChangeEvent, type FocusEvent, type KeyboardEvent, useRef } from "react";
 
@@ -91,7 +92,7 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 
 			{text ? (
 				<input
-					className="w-24 rounded-lg bg-light-gray text-center text-2xl text-white/75 shadow-dim-inner"
+					className={inputVariants({ className: "w-24 p-0 text-center text-2xl text-white/75", variant: "secondary" })}
 					defaultValue={initialText}
 					onBlur={handleTextBlur}
 					onKeyDown={handleTextKeyDown}
@@ -100,7 +101,7 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 				/>
 			) : (
 				<input
-					className="rounded-lg bg-light-gray text-center text-2xl text-white/75 shadow-dim-inner"
+					className={inputVariants({ className: "p-0 text-center text-2xl text-white/75", variant: "secondary" })}
 					defaultValue={initialValue}
 					max={max}
 					min={min}

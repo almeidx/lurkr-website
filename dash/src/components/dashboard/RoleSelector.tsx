@@ -2,43 +2,23 @@ import { type PropsWithChildren, useState } from "react";
 import Select, { components, type GroupBase, type OptionProps, type StylesConfig } from "react-select";
 import type { Role } from "@/lib/guild.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
-import { baseSelectStyles } from "./select-styles.ts";
+import { baseSelectStyles, selectMultiValueLabelStyles } from "./select-styles.ts";
 
 const roleSelectStyles: StylesConfig<RoleWithResolvedColor, true> = {
 	...baseSelectStyles,
-	multiValue: (baseStyles, state) => ({
-		...baseStyles,
-		backgroundColor: "transparent",
-		border: `1px solid ${state.data.resolvedColor}`,
-		borderRadius: "20px",
-		maxWidth: "50vw",
-	}),
 	multiValueLabel: (baseStyles, state) => ({
-		...baseStyles,
+		...selectMultiValueLabelStyles(baseStyles),
 		":before": {
 			backgroundColor: state.data.resolvedColor,
 			borderRadius: "50%",
 			content: "''",
-			display: "block",
 			flexShrink: "0",
-			height: "14px",
-			margin: "0 0.1rem",
-			width: "14px",
+			height: "0.625rem",
+			width: "0.625rem",
 		},
 		alignItems: "center",
-		color: "#e2e2e2",
 		display: "flex",
-		gap: "0.2rem",
-	}),
-	multiValueRemove: (baseStyles, state) => ({
-		...baseStyles,
-		":hover": {
-			backgroundColor: state.data.resolvedColor,
-			color: "#2d2d2d",
-		},
-		borderBottomRightRadius: "20px",
-		borderTopRightRadius: "20px",
-		color: "#e2e2e2",
+		gap: "0.375rem",
 	}),
 };
 

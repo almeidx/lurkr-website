@@ -1,4 +1,5 @@
 import { Button, Popover } from "@heroui/react";
+import { inputVariants } from "@heroui/styles";
 import { useState } from "react";
 import { HexColorInput } from "react-colorful";
 import { ColorPicker } from "@/components/dashboard/ColorPicker.tsx";
@@ -23,7 +24,7 @@ export function DefaultRankCardColor({ defaultAccentColour }: DefaultRankCardCol
 			</Popover>
 
 			<HexColorInput
-				className="w-52 rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner md:w-64"
+				className={inputVariants({ className: "w-52 md:w-64", variant: "secondary" })}
 				color={color}
 				id="accentColour"
 				name="accentColour"

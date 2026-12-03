@@ -1,4 +1,5 @@
 import { Button, Popover } from "@heroui/react";
+import { inputVariants } from "@heroui/styles";
 import { type SetStateAction, useMemo, useState } from "react";
 import { HexColorInput } from "react-colorful";
 import { toast } from "sonner";
@@ -168,7 +169,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 						</Popover>
 
 						<HexColorInput
-							className="w-52 rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner md:w-64"
+							className={inputVariants({ className: "w-52 md:w-64", variant: "secondary" })}
 							color={embedState.color}
 							id="embed-color"
 							name="embed-color"

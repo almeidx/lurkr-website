@@ -2,7 +2,7 @@ import { type PropsWithChildren, useState } from "react";
 import Select, { type StylesConfig } from "react-select";
 import { type Channel, ChannelType } from "@/lib/guild.ts";
 import { mapChannelIdsToChannels } from "@/utils/map-channel-ids-to-channels.ts";
-import { baseSelectStyles, selectMenuStyles } from "./select-styles.ts";
+import { baseSelectStyles, selectMenuStyles, selectMultiValueLabelStyles } from "./select-styles.ts";
 
 const baseChannelSelectStyles: StylesConfig<Channel, true> = {
 	...baseSelectStyles,
@@ -11,12 +11,11 @@ const baseChannelSelectStyles: StylesConfig<Channel, true> = {
 		zIndex: "999999",
 	}),
 	multiValueLabel: (baseStyles) => ({
-		...baseStyles,
+		...selectMultiValueLabelStyles(baseStyles),
 		":before": {
 			content: "'#'",
 			margin: "0 0.2rem",
 		},
-		color: "#e2e2e2",
 	}),
 };
 
@@ -66,7 +65,7 @@ export function ChannelSelector({
 		...baseChannelSelectStyles,
 		container: (baseStyles) => ({
 			...baseStyles,
-			opacity: disabled ? 0.5 : 1,
+			opacity: disabled ? "var(--disabled-opacity)" : undefined,
 		}),
 	};
 

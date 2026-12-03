@@ -9,18 +9,14 @@ const creatableComponents = {
 
 const creatableSelectStyles: StylesConfig<string, true> = {
 	...baseSelectStyles,
-	control: (baseStyles) => ({
-		...selectControlStyles(baseStyles),
+	control: (baseStyles, state) => ({
+		...selectControlStyles(baseStyles, state),
 		minWidth: undefined,
 	}),
 	menu: (baseStyles) => ({
 		...selectMenuStyles(baseStyles),
 		maxWidth: undefined,
 		minWidth: undefined,
-	}),
-	multiValueLabel: (baseStyles) => ({
-		...baseStyles,
-		color: "#e2e2e2",
 	}),
 };
 
