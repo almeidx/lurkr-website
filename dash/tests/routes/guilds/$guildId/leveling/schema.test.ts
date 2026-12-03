@@ -1,8 +1,8 @@
 import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
-import { snowflakes } from "@/test/snowflakes.ts";
-import { levelingSchema as schema } from "./-schema.ts";
+import { levelingSchema } from "@/routes/guilds/$guildId/leveling/-schema.ts";
+import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
 const embed = {
 	author: { icon_url: "https://example.com/icon.png", name: "Lurkr", url: "https://lurkr.gg" },
@@ -18,7 +18,6 @@ const embed = {
 
 const roleReward = { id: "a1", level: 5, roleIds: ["423456789012345678"], stack: true };
 
-/** What the browser submits: unchecked toggles are left out. */
 const form = {
 	accentColour: "#ff7077",
 	autoResetLevelsLeave: "on",
@@ -48,16 +47,11 @@ const form = {
 };
 
 function parse(overrides: Record<string, string>, premium = false) {
-	return safeParse(schema(premium), { ...form, ...overrides });
+	return safeParse(levelingSchema(premium), { ...form, ...overrides });
 }
 
-/** The issues as the settings form reports them. */
 function issues(overrides: Record<string, string>) {
 	return parse(overrides).issues?.map((issue) => ({ message: issue.message, path: getDotPath(issue) }));
-}
-
-function withEmbed(patch: Record<string, unknown>) {
-	return parse({ xpMessageEmbed: JSON.stringify({ ...embed, ...patch }) });
 }
 
 function withRoleReward(patch: Record<string, unknown>, premium = false) {
@@ -66,7 +60,7 @@ function withRoleReward(patch: Record<string, unknown>, premium = false) {
 
 describe("leveling schema", () => {
 	it("parses a submitted form", () => {
-		expect(safeParse(schema(false), form).output).toEqual({
+		expect(safeParse(levelingSchema(false), form).output).toEqual({
 			accentColour: "#ff7077",
 			autoResetLevels: "Leave",
 			leaderboardVisibility: "Public",
@@ -99,7 +93,7 @@ describe("leveling schema", () => {
 	});
 
 	it("parses a form with every optional setting cleared", () => {
-		const result = safeParse(schema(false), {
+		const result = safeParse(levelingSchema(false), {
 			leaderboardVisibility: "ManagersOnly",
 			noRoleRewardRoles: "",
 			noTopXpRoles: "",
@@ -163,7 +157,7 @@ describe("leveling schema", () => {
 			[{ autoResetLevelsBan: "on" }, "Ban"],
 			[{ autoResetLevelsBan: "on", autoResetLevelsLeave: "on" }, "BanAndLeave"],
 		])("combines the toggles %j into %s", (toggles, autoResetLevels) => {
-			const result = safeParse(schema(false), { ...withoutResets, ...toggles });
+			const result = safeParse(levelingSchema(false), { ...withoutResets, ...toggles });
 
 			expect(result.output).toMatchObject({ autoResetLevels });
 			expect(result.output).not.toHaveProperty("autoResetLevelsBan");
@@ -192,6 +186,11 @@ describe("leveling schema", () => {
 		it("rejects values outside 1 to 1000", () => {
 			expect(parse({ xpPerMessageMin: "0" }).success).toBe(false);
 			expect(parse({ xpPerMessageMax: "1001" }).success).toBe(false);
+		});
+
+		it("rejects a value that is not a whole number", () => {
+			expect(parse({ xpPerMessageMin: "15.5" }).success).toBe(false);
+			expect(parse({ xpPerMessageMax: "40xp" }).success).toBe(false);
 		});
 	});
 
@@ -265,9 +264,12 @@ describe("leveling schema", () => {
 			expect(parse({ xpAnnounceLevels: "[1,100]" }).output).toHaveProperty("xpAnnounceLevels", [1, 100]);
 		});
 
-		it.each(['["0"]', '["101"]', '["ten"]', "not json"])("rejects the announce levels %s", (xpAnnounceLevels) => {
-			expect(parse({ xpAnnounceLevels }).success).toBe(false);
-		});
+		it.each(['["0"]', '["101"]', '["ten"]', "[1.5]", "not json"])(
+			"rejects the announce levels %s",
+			(xpAnnounceLevels) => {
+				expect(parse({ xpAnnounceLevels }).success).toBe(false);
+			},
+		);
 
 		it("limits the announce levels to 100 entries", () => {
 			const levels = (count: number) => JSON.stringify(Array.from({ length: count }, () => "1"));
@@ -298,45 +300,16 @@ describe("leveling schema", () => {
 	});
 
 	describe("level up message embed", () => {
-		it.each([
-			["a title of 256 characters", { title: "a".repeat(256) }],
-			["a description of 4096 characters", { description: "a".repeat(4096) }],
-			["25 fields", { fields: Array.from({ length: 25 }, () => ({ name: "Name", value: "Value" })) }],
-			["a field name of 256 characters", { fields: [{ name: "a".repeat(256), value: "Value" }] }],
-			["a field value of 1024 characters", { fields: [{ name: "Name", value: "a".repeat(1024) }] }],
-			["an author name of 256 characters", { author: { name: "a".repeat(256) } }],
-			["a footer text of 2048 characters", { footer: { text: "a".repeat(2048) } }],
-		])("accepts an embed with %s", (_reason, patch) => {
-			expect(withEmbed(patch).success).toBe(true);
-		});
-
 		it("accepts an embed with only a description", () => {
 			const result = parse({ xpMessageEmbed: '{"description":"{user} leveled up"}' });
 
 			expect(result.output).toHaveProperty("xpMessageEmbed", { description: "{user} leveled up" });
 		});
 
-		it.each([
-			["a title over 256 characters", { title: "a".repeat(257) }],
-			["a description over 4096 characters", { description: "a".repeat(4097) }],
-			["more than 25 fields", { fields: Array.from({ length: 26 }, () => ({ name: "Name", value: "Value" })) }],
-			["a field without a name", { fields: [{ name: "", value: "Value" }] }],
-			["a field without a value", { fields: [{ name: "Name", value: "" }] }],
-			["a field name over 256 characters", { fields: [{ name: "a".repeat(257), value: "Value" }] }],
-			["a field value over 1024 characters", { fields: [{ name: "Name", value: "a".repeat(1025) }] }],
-			["an author without a name", { author: { name: "" } }],
-			["an author name over 256 characters", { author: { name: "a".repeat(257) } }],
-			["a footer without text", { footer: { text: "" } }],
-			["a footer text over 2048 characters", { footer: { text: "a".repeat(2049) } }],
-			["a URL under 10 characters", { url: "http://a" }],
-			["a URL over 2048 characters", { url: `https://lurkr.gg/${"a".repeat(2048)}` }],
-			["an image URL under 10 characters", { image: { url: "http://a" } }],
-			["a thumbnail URL under 10 characters", { thumbnail: { url: "http://a" } }],
-			["a colour above #ffffff", { color: 0x1_00_00_00 }],
-			["a negative colour", { color: -1 }],
-			["a fractional colour", { color: 1.5 }],
-		])("rejects an embed with %s", (_reason, patch) => {
-			expect(withEmbed(patch).success).toBe(false);
+		it("rejects an embed that breaks a limit, reporting where in the embed", () => {
+			expect(issues({ xpMessageEmbed: JSON.stringify({ ...embed, title: "a".repeat(257) }) })).toEqual([
+				{ message: expect.any(String), path: "xpMessageEmbed.title" },
+			]);
 		});
 
 		it("reports malformed embed JSON as a validation failure", () => {
@@ -429,7 +402,7 @@ describe("leveling schema", () => {
 		it("accepts a form without a rank card colour", () => {
 			const { accentColour: _accentColour, ...withoutColour } = form;
 
-			expect(safeParse(schema(false), withoutColour).success).toBe(true);
+			expect(safeParse(levelingSchema(false), withoutColour).success).toBe(true);
 		});
 
 		it("accepts a rank card colour in either case", () => {

@@ -1,8 +1,8 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { snowflakes } from "@/test/snowflakes.ts";
+import { rolesSchema } from "@/routes/guilds/$guildId/roles/-schema.ts";
 import { UserFlags } from "@/utils/user-flags.ts";
-import { rolesSchema as schema } from "./-schema.ts";
+import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
 const MINUTE = 60_000;
 
@@ -17,12 +17,12 @@ const form = {
 };
 
 function parse(overrides: Record<string, string>, premium = false) {
-	return safeParse(schema(premium), { ...form, ...overrides });
+	return safeParse(rolesSchema(premium), { ...form, ...overrides });
 }
 
 describe("roles schema", () => {
 	it("parses a submitted form, converting the intervals to milliseconds", () => {
-		expect(safeParse(schema(false), form).output).toEqual({
+		expect(safeParse(rolesSchema(false), form).output).toEqual({
 			autoRole: ["123456789012345678", "223456789012345678"],
 			autoRoleFlags: [badgeRole],
 			autoRoleTimeout: 10 * MINUTE,
@@ -32,7 +32,7 @@ describe("roles schema", () => {
 	});
 
 	it("parses a form with everything turned off", () => {
-		const result = safeParse(schema(false), {
+		const result = safeParse(rolesSchema(false), {
 			autoRole: "",
 			autoRoleFlags: "[]",
 			autoRoleTimeout: "0",

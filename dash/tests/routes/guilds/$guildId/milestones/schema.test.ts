@@ -1,7 +1,7 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { snowflakes } from "@/test/snowflakes.ts";
-import { milestonesSchema as schema } from "./-schema.ts";
+import { milestonesSchema } from "@/routes/guilds/$guildId/milestones/-schema.ts";
+import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
 const form = {
 	milestonesChannel: "123456789012345678",
@@ -12,12 +12,12 @@ const form = {
 };
 
 function parse(overrides: Record<string, string>, premium = false) {
-	return safeParse(schema(premium), { ...form, ...overrides });
+	return safeParse(milestonesSchema(premium), { ...form, ...overrides });
 }
 
 describe("milestones schema", () => {
 	it("parses a submitted form", () => {
-		expect(safeParse(schema(false), form).output).toEqual({
+		expect(safeParse(milestonesSchema(false), form).output).toEqual({
 			milestonesChannel: "123456789012345678",
 			milestonesInterval: 500,
 			milestonesMessage: "Welcome {user}, you are member {milestone}!",
@@ -27,7 +27,7 @@ describe("milestones schema", () => {
 	});
 
 	it("parses a form with the optional settings left empty", () => {
-		const result = safeParse(schema(false), {
+		const result = safeParse(milestonesSchema(false), {
 			milestonesChannel: "",
 			milestonesInterval: "100",
 			milestonesMessage: "",
@@ -51,6 +51,7 @@ describe("milestones schema", () => {
 		["below the minimum", "95"],
 		["above the maximum", "100005"],
 		["that is not a multiple of 5", "102"],
+		["that is not a whole number", "100.5"],
 		["that is empty", ""],
 	])("rejects an interval %s", (_reason, milestonesInterval) => {
 		expect(parse({ milestonesInterval }).success).toBe(false);

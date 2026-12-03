@@ -89,7 +89,6 @@ describe("xpCurveError", () => {
 	});
 
 	it("rejects a curve that is past its peak, even while its XP is above the previous sampled level", () => {
-		// Peaks at level 8, so level 10 still needs more XP than level 5
 		expect(xpForLevel([0, 16, -1], 10)).toBeGreaterThan(xpForLevel([0, 16, -1], 5));
 		expect(xpCurveError([0, 16, -1])).toContain("The curve decreases at level 10");
 	});

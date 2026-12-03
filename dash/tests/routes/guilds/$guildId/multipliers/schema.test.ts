@@ -1,7 +1,7 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { snowflakes } from "@/test/snowflakes.ts";
-import { multipliersSchema as schema } from "./-schema.ts";
+import { multipliersSchema } from "@/routes/guilds/$guildId/multipliers/-schema.ts";
+import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
 const roleMultiplier = { id: "a1", multiplier: 1.5, targets: ["123456789012345678"], type: "Role" };
 const channelMultiplier = { id: "b2", multiplier: 0.5, targets: ["223456789012345678"], type: "Channel" };
@@ -14,7 +14,7 @@ const form = {
 };
 
 function parse(overrides: Record<string, string>, premium = false) {
-	return safeParse(schema(premium), { ...form, ...overrides });
+	return safeParse(multipliersSchema(premium), { ...form, ...overrides });
 }
 
 function multipliers(count: number) {
@@ -23,7 +23,7 @@ function multipliers(count: number) {
 
 describe("multipliers schema", () => {
 	it("parses a submitted form", () => {
-		expect(safeParse(schema(false), form).output).toEqual({
+		expect(safeParse(multipliersSchema(false), form).output).toEqual({
 			prioritiseMultiplierRoleHierarchy: true,
 			voteBoostedXp: true,
 			xpGlobalMultiplier: 1.25,
@@ -32,7 +32,7 @@ describe("multipliers schema", () => {
 	});
 
 	it("parses a form with no multipliers and the toggles off", () => {
-		const result = safeParse(schema(false), {
+		const result = safeParse(multipliersSchema(false), {
 			prioritiseMultiplierRoleHierarchy: "false",
 			xpGlobalMultiplier: "1",
 			xpMultipliers: "[]",
