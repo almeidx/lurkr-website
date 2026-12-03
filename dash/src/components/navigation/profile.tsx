@@ -1,34 +1,41 @@
-"use client";
-
 import { ArrowRightFromSquare, ArrowUpRightFromSquare, ChevronDown, Person, Server } from "@gravity-ui/icons";
 import { Button, Dropdown, Label, Separator } from "@heroui/react";
+import { Link, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
-import type { User } from "@/lib/auth.ts";
-import { logout } from "@/lib/logout.ts";
+import { logout, type User } from "@/lib/auth.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
 
+function useSignOut() {
+	const router = useRouter();
+
+	return async () => {
+		await logout();
+		await router.navigate({ to: "/" });
+		await router.invalidate();
+	};
+}
+
 export function ProfileButton({ avatar, globalName, id, username }: User) {
-	const { push } = useRouter();
+	const router = useRouter();
+	const signOut = useSignOut();
 
 	function handleAction(key: string | number) {
 		switch (key) {
 			case "profile":
-				push("/profile");
+				void router.navigate({ to: "/profile" });
 				break;
 			case "servers":
-				push("/guilds");
+				void router.navigate({ to: "/guilds" });
 				break;
 			case "support":
 				window.open(SUPPORT_SERVER_INVITE, "_blank", "noopener,noreferrer");
 				break;
 			case "logout":
-				void logout();
+				void signOut();
 				break;
 		}
 	}
@@ -43,9 +50,8 @@ export function ProfileButton({ avatar, globalName, id, username }: User) {
 							className="aspect-square rounded-full"
 							fallback={fallbackAvatarImg}
 							height={24}
-							priority
+							loading="eager"
 							src={userAvatar(id, avatar, { size: 32 })}
-							unoptimized={Boolean(avatar)}
 							width={24}
 						/>
 
@@ -88,6 +94,7 @@ function MobileProfileMenu({
 	username,
 }: Pick<User, "avatar" | "globalName" | "id" | "username">) {
 	const [expanded, setExpanded] = useState(false);
+	const signOut = useSignOut();
 
 	return (
 		<div className="md:hidden">
@@ -101,8 +108,8 @@ function MobileProfileMenu({
 					<li>
 						<Link
 							className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-							href="/profile"
 							tabIndex={expanded ? undefined : -1}
+							to="/profile"
 						>
 							<Person aria-hidden className="size-5 shrink-0" />
 							Your profile
@@ -112,9 +119,8 @@ function MobileProfileMenu({
 					<li>
 						<Link
 							className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-							href="/guilds"
-							prefetch={false}
 							tabIndex={expanded ? undefined : -1}
+							to="/guilds"
 						>
 							<Server aria-hidden className="size-5 shrink-0" />
 							Your servers
@@ -137,7 +143,7 @@ function MobileProfileMenu({
 					<li>
 						<button
 							className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-							onClick={() => void logout()}
+							onClick={() => void signOut()}
 							tabIndex={expanded ? undefined : -1}
 							type="button"
 						>
@@ -159,7 +165,6 @@ function MobileProfileMenu({
 					fallback={fallbackAvatarImg}
 					height={20}
 					src={userAvatar(id, avatar, { size: 32 })}
-					unoptimized={Boolean(avatar)}
 					width={20}
 				/>
 

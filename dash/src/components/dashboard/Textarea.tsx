@@ -1,11 +1,8 @@
-"use client";
-
 // Modified version of https://ariakit.org/examples/combobox-textarea
 
 import { Combobox, ComboboxItem, ComboboxPopover, useComboboxStore, useStoreState } from "@ariakit/react";
 import clsx from "clsx";
 import { matchSorter } from "match-sorter";
-import Image from "next/image";
 import {
 	type ChangeEvent,
 	type KeyboardEvent,
@@ -155,12 +152,13 @@ export function Textarea({
 							value={value.name}
 						>
 							{trigger === ":" ? (
-								<Image
-									alt={`${value.name} emoji image`}
+								<img
+									alt={`${value.name} emoji`}
 									className="size-4"
+									decoding="async"
 									height={16}
+									loading="lazy"
 									src={emojiImage(value.id, (value as Emoji).animated)}
-									unoptimized
 									width={16}
 								/>
 							) : trigger === "@" ? (

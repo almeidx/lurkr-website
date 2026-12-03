@@ -1,20 +1,33 @@
-"use client";
-
-import Image, { type StaticImageData } from "next/image";
 import { type ComponentProps, useState } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 
-export function ImageWithFallback({ src, fallback = fallbackAvatarImg, ...props }: ImageWithFallbackProps) {
-	const [failedSrc, setFailedSrc] = useState<NextImageProps["src"] | null>(null);
+export function ImageWithFallback({ alt, src, fallback = fallbackAvatarImg, ...props }: ImageWithFallbackProps) {
+	const [failedSrc, setFailedSrc] = useState<string | null>(null);
 	const shouldUseFallback = !src || failedSrc === src;
-	const currentSrc = shouldUseFallback ? fallback : src;
 
-	return <Image {...props} onError={() => !shouldUseFallback && src && setFailedSrc(src)} src={currentSrc} />;
+	return (
+		<img
+			alt={alt}
+			decoding="async"
+			loading="lazy"
+			{...props}
+			onError={() => !shouldUseFallback && setFailedSrc(src)}
+			ref={reportEarlierFailure}
+			src={shouldUseFallback ? fallback : src}
+		/>
+	);
 }
 
-type NextImageProps = ComponentProps<typeof Image>;
+// An image the server rendered can fail before React is listening for its error event. Only called when the image
+// mounts, so the failure is always that of the `src` it was rendered with.
+function reportEarlierFailure(image: HTMLImageElement | null) {
+	if (image?.complete && image.naturalWidth === 0) {
+		image.dispatchEvent(new Event("error"));
+	}
+}
 
-interface ImageWithFallbackProps extends Omit<NextImageProps, "src"> {
-	readonly fallback?: StaticImageData;
-	readonly src: NextImageProps["src"] | null;
+interface ImageWithFallbackProps extends Omit<ComponentProps<"img">, "src"> {
+	readonly alt: string;
+	readonly fallback?: string;
+	readonly src: string | null;
 }

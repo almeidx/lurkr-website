@@ -1,12 +1,10 @@
-"use client";
-
 import { Rocket } from "@gravity-ui/icons";
 import { Alert, Avatar, CloseButton } from "@heroui/react";
 import Cookies from "js-cookie";
 import { useState } from "react";
-import { WRAPPED_2025_NOTICE_COOKIE } from "@/utils/constants.ts";
+import { WRAPPED_NOTICE_COOKIE } from "@/utils/wrapped.ts";
 
-export function WrappedNotice() {
+export function WrappedNotice({ year }: { readonly year: number }) {
 	const [isVisible, setIsVisible] = useState(true);
 
 	if (!isVisible) {
@@ -14,7 +12,7 @@ export function WrappedNotice() {
 	}
 
 	function dismiss() {
-		Cookies.set(WRAPPED_2025_NOTICE_COOKIE, "true", { expires: 90 });
+		Cookies.set(WRAPPED_NOTICE_COOKIE, String(year), { expires: 90 });
 		setIsVisible(false);
 	}
 
@@ -29,7 +27,7 @@ export function WrappedNotice() {
 					</Alert.Indicator>
 					<Alert.Content>
 						<Alert.Title className="bg-linear-to-r from-primary to-[#ffe87c] bg-clip-text text-lg font-bold text-transparent">
-							Lurkr Wrapped 2025 is here!
+							Lurkr Wrapped {year} is here!
 						</Alert.Title>
 						<Alert.Description className="text-white/90">
 							Run <code className="rounded-md bg-white/10 px-2 py-0.5 font-mono font-medium">/wrapped</code> in your

@@ -1,6 +1,3 @@
-import "client-only";
-// The reason for using "client-only" instead of "use client" is because of the function parameter in the component,
-// which triggers a warning since functions are not serializable.
 import { type Dispatch, Fragment, type SetStateAction } from "react";
 import { Close } from "@/components/icons/mdi/close.tsx";
 import { Separator } from "@/components/Separator.tsx";

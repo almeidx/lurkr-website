@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import Image, { type StaticImageData } from "next/image";
 import type { PropsWithChildren } from "react";
 
 export function Showcase({
@@ -8,10 +7,18 @@ export function Showcase({
 	imgSrc,
 	description,
 	index,
-}: PropsWithChildren<{ title: string; imgSrc: StaticImageData; description: string; index: number }>) {
+}: PropsWithChildren<{ title: string; imgSrc: string; description: string; index: number }>) {
 	return (
 		<div className={clsx("flex flex-col gap-2 xl:gap-8", index % 2 === 0 ? "xl:flex-row" : "xl:flex-row-reverse")}>
-			<Image alt={title} className="aspect-2/1" height={300} priority={index < 2} src={imgSrc} width={600} />
+			<img
+				alt={title}
+				className="aspect-2/1"
+				decoding="async"
+				height={300}
+				loading={index < 2 ? "eager" : "lazy"}
+				src={imgSrc}
+				width={600}
+			/>
 
 			<div className="flex flex-col gap-2 xl:grid xl:grid-rows-3">
 				<div className="hidden xl:block" />

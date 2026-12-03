@@ -1,5 +1,3 @@
-"use client";
-
 import { type PropsWithChildren, useState } from "react";
 import Select, { type StylesConfig } from "react-select";
 import { type Channel, ChannelType } from "@/lib/guild.ts";

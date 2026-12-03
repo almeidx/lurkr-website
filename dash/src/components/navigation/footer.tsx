@@ -1,11 +1,8 @@
-"use client";
-
 import { Briefcase, ThumbsUp } from "@gravity-ui/icons";
 import { Tooltip } from "@heroui/react";
 import { buttonVariants, linkVariants } from "@heroui/styles";
+import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
-import Image from "next/image";
-import Link from "next/link";
 import logoImg from "@/assets/logo.webp";
 import { Discord } from "@/components/icons/Discord.tsx";
 import { GitHub } from "@/components/icons/GitHub.tsx";
@@ -21,8 +18,16 @@ export function Footer() {
 			<div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10">
 				<div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
 					<div className="flex w-full flex-col items-start gap-4 md:w-auto">
-						<Link className="flex items-center gap-3 transition-opacity hover:opacity-80" href="/">
-							<Image alt="Lurkr logo" className="size-10" height={40} src={logoImg} width={40} />
+						<Link className="flex items-center gap-3 transition-opacity hover:opacity-80" to="/">
+							<img
+								alt="Lurkr logo"
+								className="size-10"
+								decoding="async"
+								height={40}
+								loading="lazy"
+								src={logoImg}
+								width={40}
+							/>
 							<span className="text-xl font-bold">Lurkr</span>
 						</Link>
 						<p className="max-w-xs text-left text-sm text-white/50">
@@ -37,13 +42,13 @@ export function Footer() {
 								<a className={footerLinkClasses} href={BOT_INVITE} rel="external noopener noreferrer" target="_blank">
 									Invite
 								</a>
-								<Link className={footerLinkClasses} href="/docs/changelog" prefetch={false}>
+								<a className={footerLinkClasses} href="/docs/changelog">
 									Changelog
-								</Link>
-								<Link className={footerLinkClasses} href="/docs" prefetch={false}>
+								</a>
+								<a className={footerLinkClasses} href="/docs">
 									Docs
-								</Link>
-								<Link className={footerLinkClasses} href="/status" prefetch={false}>
+								</a>
+								<Link className={footerLinkClasses} to="/status">
 									Status
 								</Link>
 							</div>
@@ -52,10 +57,10 @@ export function Footer() {
 						<div className="flex flex-col items-start gap-3">
 							<p className="text-sm font-semibold text-white/70">Legal</p>
 							<div className="flex flex-col gap-2 text-left">
-								<Link className={footerLinkClasses} href="/privacy">
+								<Link className={footerLinkClasses} to="/privacy">
 									Privacy
 								</Link>
-								<Link className={footerLinkClasses} href="/terms">
+								<Link className={footerLinkClasses} to="/terms">
 									Terms
 								</Link>
 							</div>

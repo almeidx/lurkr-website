@@ -1,11 +1,11 @@
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { deleteCookie, getCookie } from "@tanstack/react-start/server";
 import ky, { type AfterResponseHook, type BeforeErrorHook, type BeforeRequestHook, isHTTPError } from "ky";
 import { TOKEN_COOKIE, TOKEN_COOKIE_SCOPE } from "@/utils/constants.ts";
 
-if (!process.env.NEXT_PUBLIC_API_URL) {
-	throw new Error("NEXT_PUBLIC_API_URL is not defined");
+if (!import.meta.env.VITE_API_URL) {
+	throw new Error("VITE_API_URL is not defined");
 }
-
-const isServer = typeof window === "undefined";
 
 const appendApiMessage: BeforeErrorHook = ({ error }) => {
 	if (!isHTTPError(error)) {
@@ -22,43 +22,51 @@ const appendApiMessage: BeforeErrorHook = ({ error }) => {
 	return error;
 };
 
-// `next/headers` is imported lazily because this module is also bundled for the browser, where it doesn't exist.
-async function serverCookies() {
-	const { cookies } = await import("next/headers");
-	return cookies();
+// This module is also bundled for the browser, where the token cookie is HttpOnly: both of these do nothing there.
+const getServerToken = createIsomorphicFn().server(() => getCookie(TOKEN_COOKIE));
+const clearServerToken = createIsomorphicFn().server(() => {
+	try {
+		deleteCookie(TOKEN_COOKIE, TOKEN_COOKIE_SCOPE);
+	} catch {
+		// The response headers were already sent.
+	}
+});
+
+// Without a token the API can only refuse a request for the user's own data, so it isn't asked.
+function refuseWithoutAsking(request: Request) {
+	return new URL(request.url).pathname.includes("/users/@me")
+		? Response.json({ message: "Unauthorized" }, { status: 401, statusText: "Unauthorized" })
+		: request;
 }
 
-const forwardTokenCookie: BeforeRequestHook = async ({ request }) => {
-	if (!isServer) {
-		return;
+const forwardTokenCookie: BeforeRequestHook = ({ request }) => {
+	if (!import.meta.env.SSR) {
+		return request;
 	}
 
-	const token = (await serverCookies()).get(TOKEN_COOKIE)?.value;
-	if (token) {
-		request.headers.set("Authorization", `Bearer ${token}`);
+	const token = getServerToken();
+	if (!token) {
+		return refuseWithoutAsking(request);
 	}
+
+	request.headers.set("Authorization", `Bearer ${token}`);
+	return request;
 };
 
-const clearMalformedToken: AfterResponseHook = async ({ response }) => {
-	if (!isServer || response.headers.get("x-auth-error") !== "malformed") {
-		return;
-	}
-
-	const store = await serverCookies();
-	try {
-		store.delete({ name: TOKEN_COOKIE, ...TOKEN_COOKIE_SCOPE });
-	} catch {
-		// Cookies can only be modified in Server Actions and Route Handlers, not while rendering.
+const clearMalformedToken: AfterResponseHook = ({ response }) => {
+	if (response.headers.get("x-auth-error") === "malformed") {
+		clearServerToken();
 	}
 };
 
 /**
- * Anonymous requests. They carry no credentials, so their responses can be shared through Next's fetch cache.
+ * Anonymous requests. They carry no credentials, so the server can share their responses between visitors: see
+ * `cachedPublicGet`.
  */
 export const publicApi = ky.create({
-	headers: isServer ? { "User-Agent": `LurkrWebsite/1.0 Node.js/${process.version}` } : undefined,
+	headers: import.meta.env.SSR ? { "User-Agent": "LurkrWebsite/1.0" } : undefined,
 	hooks: { beforeError: [appendApiMessage] },
-	prefix: process.env.NEXT_PUBLIC_API_URL,
+	prefix: import.meta.env.VITE_API_URL,
 	retry: {
 		limit: 3,
 		statusCodes: [429, 500, 502, 503, 504],

@@ -3,13 +3,9 @@
 		"paths": {
 			"@/*": ["./src/*"]
 		},
-		"plugins": [
-			{
-				"name": "next"
-			}
-		],
-		"types": ["node", "react"]
+		"types": ["node", "react", "vite/client"]
 	},
+	"exclude": ["node_modules", "dist"],
 	"extends": "../tsconfig.json",
-	"include": ["./next-env.d.ts", "./src/**/*.ts", "./src/**/*.tsx", "./.next/types/**/*.ts", ".next/types/**/*.ts"]
+	"include": ["./src/**/*.ts", "./src/**/*.tsx", "./vite.config.ts", "./vite/**/*.ts"]
 }

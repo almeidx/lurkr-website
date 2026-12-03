@@ -17,6 +17,53 @@ Despite our efforts, this page is not always so up-to-date. For the most recent 
 
 {/* prettier-ignore-end */}
 
+## Lurkr Wrapped 2026
+
+2 December 2026
+
+### Discord Bot [!toc]
+
+- Lurkr Wrapped is back!
+  - Use the command [`/wrapped`](./leveling-commands/wrapped) to check out your year in review of 2026!
+
+- Raised the maximum role reward level from 500 to 10,000.
+
+- Redesigned `/config check`, `/config troubleshoot` and `/config debug`.
+  - Settings are now grouped under headings, and troubleshoot sorts features into Problems, Looks good and Not in use.
+  - These commands no longer need the `Embed Links` permission.
+
+- Reworked the role mention cooldown.
+  - Roles are now reliably made mentionable again once their cooldown ends.
+  - Removing a role from the cooldown, or turning the cooldown off, now warns you about roles that are still
+    unmentionable.
+
+- NSFW and age-restricted servers can no longer have a public web leaderboard.
+  - Existing public leaderboards in these servers are now treated as members-only.
+
+- Members who opted out of public leaderboards are now fully anonymous on them.
+
+- Fixed level progress being inverted when importing from MEE6.
+- Fixed several issues with config commands, including incorrect limits and validation.
+- Fixed a failed level import sometimes blocking leveling in the server.
+- Several other smaller bug fixes.
+
+### Dashboard [!toc]
+
+- The documentation has moved to a new, faster docs site, and old links redirect automatically.
+  - Many pages were updated and corrected, including new pages for [`/importxp`](./leveling-commands/import-xp) and
+    [`/vote`](./utility-commands/vote).
+
+- The dashboard now warns you about roles that would be left unmentionable by the mention cooldown.
+- Role rewards can now be set up to level 10,000.
+- API keys with access to a server can now read its members-only and managers-only leaderboards.
+
+- Fixed signing in, including clearer messages when it fails and no longer appearing signed out when something else goes
+  wrong.
+- Resets and other actions now clearly show whether they succeeded.
+- Improved validation across dashboard settings.
+- Improved security regarding logged-in sessions.
+- Several other smaller bug fixes and visual improvements.
+
 ## Conditional Messages & Polish
 
 23 May 2026

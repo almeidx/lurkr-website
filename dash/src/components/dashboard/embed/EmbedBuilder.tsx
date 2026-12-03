@@ -1,5 +1,3 @@
-"use client";
-
 import { Popover, PopoverDisclosure, PopoverProvider } from "@ariakit/react";
 import { type SetStateAction, useMemo, useState } from "react";
 import { HexColorInput } from "react-colorful";

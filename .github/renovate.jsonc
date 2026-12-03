@@ -33,6 +33,19 @@
 			"matchDepTypes": ["engines"],
 		},
 		{
+			// @vitejs/plugin-react only accepts a narrow oxc-transform-react range (6.3.0: >=0.152 <0.157), so the two
+			// move together; a new compiler alone would fall outside it.
+			"groupName": "React Compiler",
+			"groupSlug": "react-compiler",
+			"matchPackageNames": ["@vitejs/plugin-react", "oxc-transform-react"],
+		},
+		{
+			// Grouping alone doesn't stop a compiler release that plugin-react doesn't accept yet: hold it inside
+			// plugin-react's peer range, and raise this when that range moves.
+			"allowedVersions": "<0.157.0",
+			"matchPackageNames": ["oxc-transform-react"],
+		},
+		{
 			"matchUpdateTypes": ["lockFileMaintenance"],
 			"minimumReleaseAge": null,
 		},

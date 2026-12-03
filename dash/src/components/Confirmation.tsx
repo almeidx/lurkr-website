@@ -1,5 +1,3 @@
-"use client";
-
 import { Dialog, DialogDescription, DialogDismiss, DialogHeading, useDialogStore } from "@ariakit/react";
 import type { MouseEvent, PropsWithChildren, ReactNode } from "react";
 
