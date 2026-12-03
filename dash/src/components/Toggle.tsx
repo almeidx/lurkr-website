@@ -1,22 +1,11 @@
 import { Switch } from "@heroui/react";
+import { useEffect, useRef } from "react";
 
 export function Toggle(props: ToggleProps) {
 	const { "aria-label": ariaLabel, id } = props;
 
-	const control = (
-		<Switch.Content>
-			<Switch.Control>
-				<Switch.Thumb />
-			</Switch.Control>
-		</Switch.Content>
-	);
-
 	if ("checked" in props) {
-		return (
-			<Switch aria-label={ariaLabel} id={id} isSelected={props.checked} name={id} onChange={props.onChange}>
-				{control}
-			</Switch>
-		);
+		return <ControlledToggle aria-label={ariaLabel} checked={props.checked} id={id} onChange={props.onChange} />;
 	}
 
 	return (
@@ -28,13 +17,59 @@ export function Toggle(props: ToggleProps) {
 			key={String(props.initialValue)}
 			name={id}
 		>
-			{control}
+			<Control />
 		</Switch>
 	);
 }
 
-type ToggleProps = {
+/**
+ * The form reset that follows a save sets a switch back to its default, and its input back to its default checked
+ * state. Both have to follow `checked`: the first is otherwise the value the switch was mounted with, which
+ * `onChange` would be called with, and the second is one React doesn't set again until the next render.
+ */
+function ControlledToggle({ "aria-label": ariaLabel, checked, id, onChange }: BaseToggleProps & ControlledToggleProps) {
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		if (inputRef.current) {
+			inputRef.current.defaultChecked = checked;
+		}
+	}, [checked]);
+
+	return (
+		<Switch
+			aria-label={ariaLabel}
+			defaultSelected={checked}
+			id={id}
+			inputRef={inputRef}
+			isSelected={checked}
+			name={id}
+			onChange={onChange}
+		>
+			<Control />
+		</Switch>
+	);
+}
+
+function Control() {
+	return (
+		<Switch.Content>
+			<Switch.Control>
+				<Switch.Thumb />
+			</Switch.Control>
+		</Switch.Content>
+	);
+}
+
+interface BaseToggleProps {
 	readonly "aria-label"?: string;
 	/** Also the form field the toggle is submitted in: as `on` when it is on, and not at all when it is off. */
 	readonly id?: string;
-} & ({ readonly checked: boolean; onChange(checked: boolean): void } | { readonly initialValue: boolean });
+}
+
+interface ControlledToggleProps {
+	readonly checked: boolean;
+	onChange(checked: boolean): void;
+}
+
+type ToggleProps = BaseToggleProps & (ControlledToggleProps | { readonly initialValue: boolean });
