@@ -1,5 +1,5 @@
 import { type Dispatch, Fragment, type SetStateAction } from "react";
-import { Close } from "@/components/icons/mdi/close.tsx";
+import Close from "~icons/material-symbols/close";
 import { Separator } from "@/components/Separator.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";

@@ -1,8 +1,8 @@
 import { Popover, PopoverDisclosure, PopoverProvider } from "@ariakit/react";
 import { useState } from "react";
 import { HexColorInput } from "react-colorful";
+import Colorize from "~icons/material-symbols/colorize";
 import { ColorPicker } from "@/components/dashboard/ColorPicker.tsx";
-import { Colorize } from "@/components/icons/mdi/colorize.tsx";
 import { DEFAULT_ACCENT_COLOR } from "@/utils/constants.ts";
 
 export function DefaultRankCardColor({ defaultAccentColour }: DefaultRankCardColorProps) {

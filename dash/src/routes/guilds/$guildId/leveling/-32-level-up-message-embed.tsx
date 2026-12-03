@@ -1,6 +1,6 @@
 import { Disclosure, DisclosureContent, DisclosureProvider } from "@ariakit/react";
 import { lazy, Suspense } from "react";
-import { ExpandMore } from "@/components/icons/mdi/expand-more.tsx";
+import ExpandMore from "~icons/material-symbols/keyboard-arrow-down";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
 

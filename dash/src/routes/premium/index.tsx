@@ -1,8 +1,11 @@
-import { ArrowsExpand, Clock, LockOpen, Person } from "@gravity-ui/icons";
 import { Accordion } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
+import ArrowsExpand from "~icons/gravity-ui/arrows-expand";
+import Clock from "~icons/gravity-ui/clock";
+import LockOpen from "~icons/gravity-ui/lock-open";
+import Person from "~icons/gravity-ui/person";
 import lurkrFreeImg from "@/assets/premium-plans/lurkr-free.webp";
 import lurkrMaxImg from "@/assets/premium-plans/lurkr-max.webp";
 import lurkrUltimateImg from "@/assets/premium-plans/lurkr-ultimate.webp";

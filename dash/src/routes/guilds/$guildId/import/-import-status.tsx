@@ -1,5 +1,5 @@
-import { Done } from "@/components/icons/mdi/done.tsx";
-import { ErrorOutline } from "@/components/icons/mdi/error-outline.tsx";
+import Done from "~icons/material-symbols/check";
+import ErrorOutline from "~icons/material-symbols/error-outline";
 import { LoadingSpinner } from "@/components/LoadingSpinner.tsx";
 import { LevelingImportError } from "@/lib/guild.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";

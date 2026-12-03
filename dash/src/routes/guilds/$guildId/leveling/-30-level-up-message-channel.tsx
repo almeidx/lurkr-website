@@ -1,11 +1,11 @@
 import { RadioProvider, useRadioContext, useStoreState } from "@ariakit/react";
 import { useMemo } from "react";
+import DoNotDisturbAlt from "~icons/material-symbols/block-outline";
+import Chat from "~icons/material-symbols/chat";
+import ChatBubble from "~icons/material-symbols/chat-bubble";
+import Topic from "~icons/material-symbols/topic";
 import { ChannelSelector } from "@/components/dashboard/ChannelSelector.tsx";
 import { Radio, RadioGroup } from "@/components/dashboard/Radio.tsx";
-import { ChatBubble } from "@/components/icons/mdi/chat-bubble.tsx";
-import { Chat } from "@/components/icons/mdi/chat.tsx";
-import { DoNotDisturbAlt } from "@/components/icons/mdi/do-not-disturb.tsx";
-import { Topic } from "@/components/icons/mdi/topic.tsx";
 import { type Channel, XpAnnouncementChannelType } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { mapChannelIdsToChannels } from "@/utils/map-channel-ids-to-channels.ts";
@@ -36,7 +36,7 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel }: LevelUpM
 		<RadioGroup className="flex w-fit flex-col gap-4">
 			<label className="flex items-center justify-between" htmlFor="xpAnnounceChannelTypeDirect">
 				<div className="flex items-center text-lg tracking-tight text-white/75 md:text-xl">
-					<Chat className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+					<Chat className="mr-2 fill-icon-gradient-tertiary" />
 					Direct messages
 				</div>
 				<Radio id="xpAnnounceChannelTypeDirect" name="xpAnnounceChannelType" value={XpAnnouncementChannelType.Direct} />
@@ -44,7 +44,7 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel }: LevelUpM
 
 			<label className="flex items-center justify-between" htmlFor="xpAnnounceChannelTypeSameChannel">
 				<div className="flex items-center text-lg tracking-tight text-white/75 md:text-xl">
-					<Topic className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+					<Topic className="mr-2 fill-icon-gradient-tertiary" />
 					The same channel
 				</div>
 				<Radio
@@ -56,7 +56,7 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel }: LevelUpM
 
 			<label className="flex items-center justify-between" htmlFor="xpAnnounceChannelTypeNone">
 				<div className="flex items-center text-lg tracking-tight text-white/75 md:text-xl">
-					<DoNotDisturbAlt className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+					<DoNotDisturbAlt className="mr-2 fill-icon-gradient-tertiary" />
 					None
 				</div>
 				<Radio id="xpAnnounceChannelTypeNone" name="xpAnnounceChannelType" value={XpAnnouncementChannelType.None} />
@@ -65,7 +65,7 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel }: LevelUpM
 			<div className="flex flex-col gap-2">
 				<label className="flex items-center justify-between" htmlFor="xpAnnounceChannelTypeCustom">
 					<div className="flex items-center text-lg tracking-tight text-white/75 md:text-xl">
-						<ChatBubble className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+						<ChatBubble className="mr-2 fill-icon-gradient-tertiary" />
 						Custom Channel
 					</div>
 					<Radio

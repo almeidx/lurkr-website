@@ -1,7 +1,9 @@
-import { ChartLine, Check, Xmark } from "@gravity-ui/icons";
 import { Card, Chip } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
+import ChartLine from "~icons/gravity-ui/chart-line";
+import Check from "~icons/gravity-ui/check";
+import Xmark from "~icons/gravity-ui/xmark";
 import { PATREON_URL } from "@/shared-links.ts";
 
 export function PremiumPlan({

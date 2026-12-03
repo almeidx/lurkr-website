@@ -1,6 +1,6 @@
-import { CircleQuestionFill } from "@gravity-ui/icons";
 import { type Input, InputGroup, Label, TextField } from "@heroui/react";
 import type { ComponentProps, ReactNode } from "react";
+import CircleQuestionFill from "~icons/gravity-ui/circle-question-fill";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 
 export function CalculatorInput({

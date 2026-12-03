@@ -1,7 +1,9 @@
-import { Fingerprint, Globe, Person } from "@gravity-ui/icons";
 import { Card, Chip } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import Fingerprint from "~icons/gravity-ui/fingerprint";
+import Globe from "~icons/gravity-ui/globe";
+import Person from "~icons/gravity-ui/person";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { getCurrentUser, getUserGuilds, PremiumTier } from "@/lib/auth.ts";
 import { pageHead } from "@/lib/head.ts";

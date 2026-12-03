@@ -1,10 +1,10 @@
 import { useState } from "react";
+import AddComment from "~icons/material-symbols/add-comment";
+import Delete from "~icons/material-symbols/delete";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
-import { AddComment } from "@/components/icons/mdi/add-comment.tsx";
-import { Delete } from "@/components/icons/mdi/delete.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import { limitFor, limitLabel, MAX_XP_ROLE_REWARD_LEVEL, MIN_XP_ROLE_REWARD_LEVEL } from "@/lib/guild-config.ts";
 import type { Role, XpRoleReward } from "@/lib/guild.ts";

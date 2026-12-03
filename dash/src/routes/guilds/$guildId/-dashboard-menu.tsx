@@ -1,8 +1,8 @@
 import { Menu, MenuButton, MenuButtonArrow, MenuItem, MenuProvider } from "@ariakit/react";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
+import Patreon from "~icons/fa-brands/patreon";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
-import { Patreon } from "@/components/icons/Patreon.tsx";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.ts";
 import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";

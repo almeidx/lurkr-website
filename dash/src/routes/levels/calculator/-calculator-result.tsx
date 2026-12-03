@@ -1,5 +1,5 @@
-import { CircleQuestionFill } from "@gravity-ui/icons";
 import { Surface } from "@heroui/react";
+import CircleQuestionFill from "~icons/gravity-ui/circle-question-fill";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 
 export function CalculatorResult({ label, tooltip, value, title }: CalculatorResultProps) {

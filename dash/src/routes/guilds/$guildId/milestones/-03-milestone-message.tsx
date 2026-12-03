@@ -1,7 +1,7 @@
 import { useState } from "react";
+import RestartAlt from "~icons/material-symbols/restart-alt";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { type PlaceholderValue, Textarea } from "@/components/dashboard/Textarea.tsx";
-import { RestartAlt } from "@/components/icons/mdi/restart-alt.tsx";
 import {
 	DEFAULT_MILESTONES_MESSAGE,
 	MAX_MILESTONES_MESSAGE_LENGTH,

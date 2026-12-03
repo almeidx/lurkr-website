@@ -145,6 +145,12 @@ button[disabled] {
 	}
 }
 
+@utility fill-icon-gradient-tertiary {
+	& path {
+		fill: url(#icon-gradient-tertiary);
+	}
+}
+
 @utility bg-gradient-lurkr {
 	background-image: linear-gradient(to right, #ff7077, #ffe87c);
 }

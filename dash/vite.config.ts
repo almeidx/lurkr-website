@@ -4,6 +4,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import icons from "unplugin-icons/vite";
 import { defineConfig } from "vite";
 import { staticFiles } from "./vite/static-files.ts";
 
@@ -20,6 +21,18 @@ export default defineConfig(({ command }) => ({
 				command === "build" ? process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) || Date.now().toString(36) : undefined,
 		}),
 		staticFiles(),
+		icons({
+			compiler: "jsx",
+			// Gravity UI icons are drawn for 16px and were always rendered at that size; the rest follow the font size.
+			iconCustomizer(collection, _icon, props) {
+				if (collection === "gravity-ui") {
+					props.width = "16";
+					props.height = "16";
+				}
+			},
+			jsx: "react",
+			scale: 1,
+		}),
 		react({ compiler: true }),
 	],
 	resolve: {

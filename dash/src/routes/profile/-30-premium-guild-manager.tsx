@@ -1,7 +1,7 @@
-import { Star } from "@gravity-ui/icons";
 import { Button, ListBox, Select } from "@heroui/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import Star from "~icons/gravity-ui/star";
 import { api } from "@/lib/api.ts";
 import { PremiumTier } from "@/lib/auth.ts";
 import type { UserGuildInfo } from "@/lib/guild.ts";

@@ -1,5 +1,5 @@
 import { Tooltip, TooltipAnchor, TooltipProvider } from "@ariakit/react";
-import { Help } from "@/components/icons/mdi/help.tsx";
+import Help from "~icons/material-symbols/help";
 
 export function DocsBubble({ tooltip, path }: DocsBubblePropos) {
 	if (!path.startsWith("/")) {
@@ -9,7 +9,7 @@ export function DocsBubble({ tooltip, path }: DocsBubblePropos) {
 	const link = (
 		<a href={`/docs${path}`} rel="noopener noreferrer" target="_blank">
 			<span className="sr-only">Open documentation in a new tab</span>
-			<Help aria-hidden className="ml-2 size-5" fill="url(#icon-gradient-tertiary)" />
+			<Help aria-hidden className="ml-2 size-5 fill-icon-gradient-tertiary" />
 		</a>
 	);
 

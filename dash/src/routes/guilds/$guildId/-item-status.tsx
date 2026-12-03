@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import type { PropsWithChildren } from "react";
-import { Check } from "@/components/icons/mdi/check.tsx";
-import { Close } from "@/components/icons/mdi/close.tsx";
-import { ShowChart } from "@/components/icons/mdi/show-chart.tsx";
+import Check from "~icons/material-symbols/check";
+import Close from "~icons/material-symbols/close";
+import ShowChart from "~icons/material-symbols/show-chart";
 import { ItemStatusPopover } from "./-item-status-popover.tsx";
 
 export function ItemStatus({ description, name, type }: ItemStatusProps) {

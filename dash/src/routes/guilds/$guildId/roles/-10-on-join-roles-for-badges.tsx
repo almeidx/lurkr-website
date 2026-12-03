@@ -8,11 +8,11 @@ import {
 	useStoreState,
 } from "@ariakit/react";
 import { useState } from "react";
+import Delete from "~icons/material-symbols/delete";
+import PersonAdd from "~icons/material-symbols/person-add";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
-import { Delete } from "@/components/icons/mdi/delete.tsx";
-import { PersonAdd } from "@/components/icons/mdi/person-add.tsx";
 import { MAX_AUTO_ROLE_FLAG_ROLES, MAX_AUTO_ROLE_FLAGS } from "@/lib/guild-config.ts";
 import type { AutoRoleFlag, Role } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";

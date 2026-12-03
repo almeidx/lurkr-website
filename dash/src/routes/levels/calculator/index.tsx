@@ -1,6 +1,9 @@
-import { MathOperations, SquareChartColumn, Stopwatch, Thunderbolt } from "@gravity-ui/icons";
 import { Accordion } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
+import MathOperations from "~icons/gravity-ui/math-operations";
+import SquareChartColumn from "~icons/gravity-ui/square-chart-column";
+import Stopwatch from "~icons/gravity-ui/stopwatch";
+import Thunderbolt from "~icons/gravity-ui/thunderbolt";
 import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
 import { pageHead } from "@/lib/head.ts";
 import { describeXpCurve } from "@/lib/xp-curve.ts";

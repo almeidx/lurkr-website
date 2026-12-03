@@ -1,5 +1,5 @@
-import { Ellipsis } from "@gravity-ui/icons";
 import { Button, Dropdown, Label } from "@heroui/react";
+import Ellipsis from "~icons/gravity-ui/ellipsis";
 
 export function TableRowActions({ openDeleteDialog, openGuildAccessDialog }: TableRowActionsProps) {
 	function handleAction(key: string | number) {

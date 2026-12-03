@@ -1,15 +1,13 @@
-import {
-	ArrowDown,
-	ArrowRight,
-	ArrowUp,
-	CircleQuestionFill,
-	Flag,
-	SquareChartColumn,
-	Stopwatch,
-	Thunderbolt,
-} from "@gravity-ui/icons";
 import { Surface } from "@heroui/react";
 import { useReducer } from "react";
+import ArrowDown from "~icons/gravity-ui/arrow-down";
+import ArrowRight from "~icons/gravity-ui/arrow-right";
+import ArrowUp from "~icons/gravity-ui/arrow-up";
+import CircleQuestionFill from "~icons/gravity-ui/circle-question-fill";
+import Flag from "~icons/gravity-ui/flag";
+import SquareChartColumn from "~icons/gravity-ui/square-chart-column";
+import Stopwatch from "~icons/gravity-ui/stopwatch";
+import Thunderbolt from "~icons/gravity-ui/thunderbolt";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 import {
 	MAX_XP_GAIN_INTERVAL,

@@ -1,11 +1,12 @@
-import { Briefcase, ThumbsUp } from "@gravity-ui/icons";
 import { Tooltip } from "@heroui/react";
 import { buttonVariants, linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
+import GitHub from "~icons/fa-brands/github";
+import Briefcase from "~icons/gravity-ui/briefcase";
+import ThumbsUp from "~icons/gravity-ui/thumbs-up";
+import Discord from "~icons/simple-icons/discord";
 import logoImg from "@/assets/logo.webp";
-import { Discord } from "@/components/icons/Discord.tsx";
-import { GitHub } from "@/components/icons/GitHub.tsx";
 import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/shared-links.ts";
 
 const footerLinkClasses = clsx(linkVariants().base(), "text-white/50 no-underline hover:text-white");

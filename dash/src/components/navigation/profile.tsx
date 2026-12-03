@@ -1,8 +1,12 @@
-import { ArrowRightFromSquare, ArrowUpRightFromSquare, ChevronDown, Person, Server } from "@gravity-ui/icons";
 import { Button, Dropdown, Label, Separator } from "@heroui/react";
 import { Link, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import { useState } from "react";
+import ArrowRightFromSquare from "~icons/gravity-ui/arrow-right-from-square";
+import ArrowUpRightFromSquare from "~icons/gravity-ui/arrow-up-right-from-square";
+import ChevronDown from "~icons/gravity-ui/chevron-down";
+import Person from "~icons/gravity-ui/person";
+import Server from "~icons/gravity-ui/server";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { logout, type User } from "@/lib/auth.ts";

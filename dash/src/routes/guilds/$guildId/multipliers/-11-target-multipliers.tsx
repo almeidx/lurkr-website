@@ -1,11 +1,11 @@
 import { type Dispatch, type SetStateAction, useState } from "react";
+import AddComment from "~icons/material-symbols/add-comment";
+import Delete from "~icons/material-symbols/delete";
 import { ChannelSelector } from "@/components/dashboard/ChannelSelector.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
-import { AddComment } from "@/components/icons/mdi/add-comment.tsx";
-import { Delete } from "@/components/icons/mdi/delete.tsx";
 import { limitFor, limitLabel, MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/lib/guild-config.ts";
 import { type Channel, type Role, type XpMultiplier, XpMultiplierType } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";

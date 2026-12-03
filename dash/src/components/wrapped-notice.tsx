@@ -1,7 +1,7 @@
-import { Rocket } from "@gravity-ui/icons";
 import { Alert, Avatar, CloseButton } from "@heroui/react";
 import Cookies from "js-cookie";
 import { useState } from "react";
+import Rocket from "~icons/gravity-ui/rocket";
 import { WRAPPED_NOTICE_COOKIE } from "@/utils/wrapped.ts";
 
 export function WrappedNotice({ year }: { readonly year: number }) {

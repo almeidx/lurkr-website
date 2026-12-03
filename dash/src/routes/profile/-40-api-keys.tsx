@@ -1,7 +1,7 @@
-import { Key } from "@gravity-ui/icons";
 import { Chip, Table } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
 import { useState } from "react";
+import Key from "~icons/gravity-ui/key";
 import { ApiKeyPermission, type UserGuildInfo } from "@/lib/guild.ts";
 import { CreateApiKeyDialog } from "./-create-api-key-dialog.tsx";
 import { DeleteApiKeyDialog } from "./-delete-api-key-dialog.tsx";
