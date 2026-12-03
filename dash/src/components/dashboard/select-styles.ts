@@ -27,8 +27,9 @@ export const baseSelectStyles: StylesConfig<any, true> = {
 export function selectControlStyles(baseStyles: CSSObjectWithLabel, { isFocused }: { readonly isFocused: boolean }) {
 	return {
 		...baseStyles,
-		":hover": isFocused
-			? undefined
+		// react-select's own hover style is under this key, and would otherwise draw its blue border around a focused control
+		"&:hover": isFocused
+			? { borderColor: "var(--field-border-focus)" }
 			: { backgroundColor: "var(--default-hover)", borderColor: "var(--field-border-hover)" },
 		backgroundColor: "var(--default)",
 		borderColor: isFocused ? "var(--field-border-focus)" : "var(--field-border)",

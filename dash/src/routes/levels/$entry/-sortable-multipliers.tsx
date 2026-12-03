@@ -1,13 +1,11 @@
-import { type Multiplier, MultiplierDisplay } from "./-04-multiplier.tsx";
+import { type Multiplier, MultiplierDisplay, MultiplierValue } from "./-04-multiplier.tsx";
 import { SortableSection } from "./-sortable-section.tsx";
 
 export function SortableMultipliers({ globalMultiplier, multipliers }: SortableMultipliersProps) {
 	const headerContent =
 		globalMultiplier === 1 ? null : (
 			<div className="flex items-center gap-4">
-				<span className="flex size-9 items-center justify-center rounded-lg border border-white/25 bg-darker text-[#fff]">
-					{globalMultiplier}
-				</span>
+				<MultiplierValue multiplier={globalMultiplier} />
 				<p className="text-sm">Global</p>
 			</div>
 		);

@@ -73,8 +73,8 @@ function ProfilePage() {
 	const avatarUrl = userAvatar(user.id, user.avatar, { size: 256 });
 
 	return (
-		<div className="container mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
-			<Card className="border border-white/10">
+		<div className="container mx-auto w-full max-w-4xl space-y-6 px-4 py-8 text-foreground">
+			<Card>
 				<Card.Content className="p-4 sm:p-6">
 					<div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
 						<div className="shrink-0 overflow-hidden rounded-full">
@@ -128,25 +128,25 @@ function ProfilePage() {
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					<BackgroundManager initialUrl={backgroundUrl} />
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					<AccentColorPicker avatarUrl={avatarUrl} initialColor={user.accentColour} />
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					<PremiumGuildManager guilds={guilds} premium={user.premium} premiumGuild={user.premiumGuild} />
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					{apiKeys ? (
 						<ApiKeys guilds={guilds} initialKeys={apiKeys} />

@@ -48,7 +48,7 @@ export function ImportStatus({ formState, importStatus }: ImportStatusProps) {
 	if (importStatus.completedAt) {
 		return (
 			<div className="flex items-center gap-2">
-				<Done className="text-green" />
+				<Done className="text-success" />
 
 				<p>
 					The leveling import has completed successfully. {importStatus.progress.toLocaleString("en")} users were
@@ -85,7 +85,7 @@ function ImportFailed({ message }: { readonly message: string }) {
 			<p>The leveling import has failed.</p>
 
 			<div className="flex items-center gap-2">
-				<ErrorOutline className="text-red" />
+				<ErrorOutline className="text-danger" />
 				<p>{message}</p>
 			</div>
 		</>

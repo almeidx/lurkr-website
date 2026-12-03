@@ -5,7 +5,7 @@ import { TOPGG_URL } from "@/shared-links.ts";
 
 export function VoteBoost({ defaultValue }: { readonly defaultValue: boolean }) {
 	return (
-		<div className="flex h-6 gap-4 rounded-lg">
+		<div className="flex items-center gap-4">
 			<Text
 				docsPath="/guides/setting-up-leveling-multipliers#toggling-vote-boosting-leveling"
 				htmlFor="voteBoostedXp"

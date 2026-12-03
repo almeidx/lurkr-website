@@ -1,10 +1,10 @@
-import { Label as HeroLabel, ListBox, Select } from "@heroui/react";
+import { Plus } from "@gravity-ui/icons";
+import { Button, Label as HeroLabel, ListBox, Select } from "@heroui/react";
 import { useState } from "react";
 import { Label } from "@/components/dashboard/Label.tsx";
+import { RemoveButton } from "@/components/dashboard/RemoveButton.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
-import { Delete } from "@/components/icons/mdi/delete.tsx";
-import { PersonAdd } from "@/components/icons/mdi/person-add.tsx";
 import { MAX_AUTO_ROLE_FLAG_ROLES, MAX_AUTO_ROLE_FLAGS } from "@/lib/guild-config.ts";
 import type { AutoRoleFlag, Role } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
@@ -83,12 +83,12 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 				>
 					<HeroLabel>and the badge it will be applied on: </HeroLabel>
 
-					<Select.Trigger className="w-64">
+					<Select.Trigger className="w-72">
 						<Select.Value className="flex items-center gap-2 truncate" />
 						<Select.Indicator />
 					</Select.Trigger>
 
-					<Select.Popover className="w-80">
+					<Select.Popover className="w-(--trigger-width)">
 						<ListBox>
 							{Object.entries(BadgeInfo).map(([flag, { icon, name }]) => (
 								<ListBox.Item id={flag} key={`${flag}-badge-select`} textValue={name}>
@@ -101,14 +101,15 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 					</Select.Popover>
 				</Select>
 
-				<button
-					className="rounded-lg bg-green p-1 transition-colors not-disabled:hover:bg-green/75"
-					disabled={autoRoleFlags.length >= MAX_AUTO_ROLE_FLAGS || !newRoleIds.length || !flag}
-					onClick={handleCreate}
-					type="button"
+				<Button
+					aria-label="Add badge roles"
+					isDisabled={autoRoleFlags.length >= MAX_AUTO_ROLE_FLAGS || !newRoleIds.length || !flag}
+					isIconOnly
+					onPress={handleCreate}
+					variant="primary"
 				>
-					<PersonAdd className="size-6 text-white" />
-				</button>
+					<Plus />
+				</Button>
 			</div>
 
 			{autoRoleFlags.length ? (
@@ -120,17 +121,9 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 
 						return (
 							<div className="flex items-center gap-4" key={id}>
-								<button
-									className="group relative flex size-10 items-center justify-center rounded-lg border border-white bg-darker text-lg text-[#fff] md:text-xl"
-									onClick={() => handleDelete(id)}
-									type="button"
-								>
-									<div className="absolute hidden size-10 items-center justify-center rounded-lg border border-white bg-darker group-hover:flex">
-										<Delete className="size-5 text-[#ed4245]" />
-									</div>
-
-									<img alt={`${badgeInfo.name} badge`} height={22} src={badgeInfo.icon} width={22} />
-								</button>
+								<RemoveButton aria-label={`Remove the ${badgeInfo.name} badge roles`} onPress={() => handleDelete(id)}>
+									<img alt="" height={22} src={badgeInfo.icon} width={22} />
+								</RemoveButton>
 
 								<RoleSelector
 									defaultValues={mapRoleIdsToRoles(roleIds, roles)}

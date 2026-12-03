@@ -1,10 +1,13 @@
+import { Pagination } from "@heroui/react";
+import { paginationVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
-import clsx from "clsx";
 import {
 	LEADERBOARD_ENTRIES_PER_PAGE,
 	LEADERBOARD_MAX_PAGE,
 	leaderboardSearch,
 } from "@/routes/levels/$entry/-leaderboard-path.ts";
+
+const pageLinkClassName = paginationVariants().link();
 
 export function PageSelector({ amount, entry, page }: PageSelectorProps) {
 	const isPossiblyLastPage = amount < LEADERBOARD_ENTRIES_PER_PAGE;
@@ -20,37 +23,36 @@ export function PageSelector({ amount, entry, page }: PageSelectorProps) {
 	}
 
 	return (
-		<div className="flex items-center justify-center gap-1">
-			{pages.map((num) => {
-				const isDisabled = isPossiblyLastPage && num > page;
+		<Pagination className="justify-center">
+			<Pagination.Content className="self-center">
+				{pages.map((num) => {
+					const isDisabled = isPossiblyLastPage && num > page;
+					const isActive = page === num;
 
-				return isDisabled ? (
-					<div
-						className={clsx(
-							"flex size-10 items-center justify-center rounded-lg px-2 py-1 font-semibold opacity-50 transition-colors",
-							page === num ? "bg-light-gray" : "bg-dark-gray",
-						)}
-						key={`${page}-${num}`}
-					>
-						{num}
-					</div>
-				) : (
-					<Link
-						activeOptions={{ explicitUndefined: true }}
-						className={clsx(
-							"flex size-10 items-center justify-center rounded-lg px-2 py-1 font-semibold transition-colors",
-							page === num ? "bg-light-gray hover:bg-light-gray/75" : "bg-dark-gray hover:bg-dark-gray/75",
-						)}
-						key={`${page}-${num}`}
-						params={{ entry }}
-						search={leaderboardSearch(num)}
-						to="/levels/$entry"
-					>
-						{num}
-					</Link>
-				);
-			})}
-		</div>
+					return (
+						<Pagination.Item key={`${page}-${num}`}>
+							{isDisabled ? (
+								<span aria-disabled="true" className={pageLinkClassName}>
+									{num}
+								</span>
+							) : (
+								// The pages stay links, which `Pagination.Link` (a button) is not, so that crawlers can follow them
+								<Link
+									activeOptions={{ explicitUndefined: true }}
+									className={pageLinkClassName}
+									data-active={isActive ? "true" : undefined}
+									params={{ entry }}
+									search={leaderboardSearch(num)}
+									to="/levels/$entry"
+								>
+									{num}
+								</Link>
+							)}
+						</Pagination.Item>
+					);
+				})}
+			</Pagination.Content>
+		</Pagination>
 	);
 }
 

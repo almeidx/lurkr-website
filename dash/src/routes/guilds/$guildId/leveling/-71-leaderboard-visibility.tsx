@@ -1,4 +1,5 @@
 import { Label, ListBox, Select } from "@heroui/react";
+import { linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LeaderboardVisibility } from "@/lib/guild.ts";
@@ -32,7 +33,7 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 				<Label>
 					Choose the visibility for the{" "}
 					<Link
-						className="text-blurple"
+						className={linkVariants().base({ className: "underline" })}
 						params={{ entry: guildId }}
 						rel="noopener noreferrer"
 						target="_blank"

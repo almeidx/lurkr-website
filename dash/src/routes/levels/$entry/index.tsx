@@ -1,4 +1,4 @@
-import { buttonVariants } from "@heroui/styles";
+import { buttonVariants, linkVariants } from "@heroui/styles";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -235,7 +235,7 @@ function Leaderboard() {
 	} = data.leaderboard;
 
 	return (
-		<div className="container mx-auto flex flex-col py-4">
+		<div className="container mx-auto flex flex-col py-4 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-6">
 				<div className="flex gap-4">
 					<ImageWithFallback
@@ -247,7 +247,7 @@ function Leaderboard() {
 						width={36}
 					/>
 
-					<h1 className="text-2xl font-bold text-white md:text-3xl">{guild.name}</h1>
+					<h1 className="text-2xl font-bold md:text-3xl">{guild.name}</h1>
 				</div>
 
 				<p className="px-8 md:px-0">
@@ -263,7 +263,11 @@ function Leaderboard() {
 						page > 2 ? (
 							<p className="mb-4 text-center text-balance">
 								There are no users in this page. Try going back to{" "}
-								<Link className="text-blurple underline" params={{ entry: vanity ?? guild.id }} to="/levels/$entry">
+								<Link
+									className={linkVariants().base({ className: "underline" })}
+									params={{ entry: vanity ?? guild.id }}
+									to="/levels/$entry"
+								>
 									page 1
 								</Link>
 								?

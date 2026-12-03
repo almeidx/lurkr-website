@@ -1,3 +1,4 @@
+import { Spinner } from "@heroui/react";
 import { isHTTPError } from "ky";
 import { type DragEvent, useRef, useState } from "react";
 import { Confirmation } from "@/components/Confirmation.tsx";
@@ -7,10 +8,9 @@ import { Done } from "@/components/icons/mdi/done.tsx";
 import { ErrorOutline } from "@/components/icons/mdi/error-outline.tsx";
 import { SystemUpdate } from "@/components/icons/mdi/system-update.tsx";
 import { Upload } from "@/components/icons/mdi/upload.tsx";
-import { LoadingSpinner } from "@/components/LoadingSpinner.tsx";
 import { api } from "@/lib/api.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
-import { IMPORT_BUTTON_CLASS_NAME, ImportConfirmationMessage } from "./-begin-import-button.tsx";
+import { ImportConfirmationMessage } from "./-begin-import-button.tsx";
 
 type ImportState =
 	| { status: "idle" }
@@ -48,10 +48,10 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	function setDragActive(active: boolean) {
 		isDragging.current = active;
 		if (!dropzoneRef.current) return;
-		dropzoneRef.current.classList.toggle("border-green", active);
-		dropzoneRef.current.classList.toggle("bg-green/10", active);
-		dropzoneRef.current.classList.toggle("border-white/25", !active);
-		dropzoneRef.current.classList.toggle("hover:border-white/50", !active);
+		dropzoneRef.current.classList.toggle("border-accent", active);
+		dropzoneRef.current.classList.toggle("bg-accent-soft", active);
+		dropzoneRef.current.classList.toggle("border-field-border", !active);
+		dropzoneRef.current.classList.toggle("hover:border-field-border-hover", !active);
 	}
 
 	function handleDragOver(event: DragEvent<HTMLDivElement>) {
@@ -113,7 +113,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 
 			<div className="mt-2 flex flex-col gap-4">
 				<div
-					className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-white/25 p-6 transition-colors hover:border-white/50"
+					className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-field-border p-6 transition-colors hover:border-field-border-hover"
 					onClick={handleClick}
 					onDragLeave={handleDragLeave}
 					onDragOver={handleDragOver}
@@ -128,7 +128,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 					role="button"
 					tabIndex={0}
 				>
-					<Upload className="size-8 text-white/50" />
+					<Upload className="size-8 text-muted" />
 
 					{file ? (
 						<p className="text-center text-white/75">
@@ -157,19 +157,19 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 					buttonText={
 						isUploading ? (
 							<>
+								<Spinner color="current" size="sm" />
 								Importing…
-								<LoadingSpinner size={20} />
 							</>
 						) : (
 							<>
 								Import
-								<SystemUpdate className="size-5 drop-shadow-regular" />
+								<SystemUpdate />
 							</>
 						)
 					}
-					className={IMPORT_BUTTON_CLASS_NAME}
 					disabled={!file || isUploading}
 					onConfirm={handleImport}
+					variant="primary"
 				>
 					<ImportConfirmationMessage />
 				</Confirmation>
@@ -177,14 +177,14 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 
 			{importState.status === "success" && (
 				<div className="mt-4 flex items-center gap-2">
-					<Done className="text-green" />
+					<Done className="text-success" />
 					<p>Import completed successfully. {importState.count.toLocaleString("en")} users were imported.</p>
 				</div>
 			)}
 
 			{importState.status === "error" && (
 				<div className="mt-4 flex items-center gap-2">
-					<ErrorOutline className="text-red" />
+					<ErrorOutline className="text-danger" />
 					<p>{importState.message}</p>
 				</div>
 			)}

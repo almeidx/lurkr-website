@@ -83,7 +83,7 @@ export function LevelUpMessageConditions({ settings }: LevelUpMessageConditionsP
 				type="number"
 			/>
 
-			<div className="flex h-6 gap-4 rounded-lg">
+			<div className="flex items-center gap-4">
 				<Text
 					docsPath="/guides/customize-level-up-messages#when-to-send-the-level-up-message"
 					htmlFor="xpAnnounceOnlyXpRoles"

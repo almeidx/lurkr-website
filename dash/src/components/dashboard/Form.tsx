@@ -1,3 +1,4 @@
+import { Label, Surface } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
 import { createContext, type PropsWithChildren, use, useActionState, useEffect } from "react";
 import { toast } from "sonner";
@@ -37,13 +38,13 @@ export function Form({ title, action, children, description, settingId, defaultV
 	return (
 		<DashboardPage description={description} title={title}>
 			<form action={formAction} className="mb-12 flex flex-col gap-4">
-				<div className="flex flex-col gap-5 md:flex-row">
+				<div className="flex flex-col gap-3 md:flex-row md:items-center">
 					{settingId ? (
-						<div className="flex w-fit gap-4 rounded-lg border border-[#ffe87c80] bg-[#ffe87c26] px-4 py-2">
-							<p>Turn this system on or off</p>
+						<Surface className="flex w-fit items-center gap-4 rounded-2xl px-4 py-2">
+							<Label htmlFor={settingId}>Turn this system on or off</Label>
 
-							<Toggle id={settingId} initialValue={defaultValue} />
-						</div>
+							<Toggle id={settingId} initialValue={defaultValue ?? false} />
+						</Surface>
 					) : null}
 
 					<SaveButton pending={isPending} success={state?.ok ?? null} />

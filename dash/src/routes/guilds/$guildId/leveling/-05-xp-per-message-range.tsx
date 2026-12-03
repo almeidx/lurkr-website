@@ -29,7 +29,7 @@ export function XpPerMessageRange({ defaultMin, defaultMax }: XpPerMessageRangeP
 				</div>
 
 				<div className="hidden items-center justify-center md:flex">
-					<div className="h-16 w-px bg-white/20" />
+					<div className="h-16 w-px bg-separator-tertiary" />
 				</div>
 
 				<div className="flex flex-col gap-2">

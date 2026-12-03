@@ -73,10 +73,10 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 	function setDragActive(active: boolean) {
 		isDragging.current = active;
 		if (!dropzoneRef.current) return;
-		dropzoneRef.current.classList.toggle("border-primary", active);
-		dropzoneRef.current.classList.toggle("bg-primary/10", active);
-		dropzoneRef.current.classList.toggle("border-white/15", !active);
-		dropzoneRef.current.classList.toggle("bg-white/3", !active);
+		dropzoneRef.current.classList.toggle("border-accent", active);
+		dropzoneRef.current.classList.toggle("bg-accent-soft", active);
+		dropzoneRef.current.classList.toggle("border-field-border", !active);
+		dropzoneRef.current.classList.toggle("hover:border-field-border-hover", !active);
 	}
 
 	function handleDrop(event: DragEvent) {
@@ -129,7 +129,7 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 			/>
 
 			{backgroundUrl ? (
-				<div className="overflow-hidden rounded-xl border border-white/10">
+				<div className="overflow-hidden rounded-2xl border border-border">
 					<img
 						alt="Your rank card background"
 						className="aspect-4/1 w-full object-cover"
@@ -140,7 +140,7 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 				</div>
 			) : (
 				<button
-					className="flex aspect-4/2 w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-white/15 bg-white/3 transition-colors hover:border-white/30 hover:bg-white/5 sm:aspect-4/1"
+					className="flex aspect-4/2 w-full cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-field-border transition-colors hover:border-field-border-hover sm:aspect-4/1"
 					onClick={() => fileInputRef.current?.click()}
 					onDragLeave={handleDragLeave}
 					onDragOver={handleDragOver}
@@ -156,7 +156,7 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 				</button>
 			)}
 
-			{error && <p className="text-sm text-red">{error}</p>}
+			{error && <p className="text-sm text-danger">{error}</p>}
 
 			<Suspense>
 				{pendingFile && (

@@ -140,7 +140,7 @@ export function Textarea({
 
 			{mounted && (
 				<ComboboxPopover
-					className="z-10000 rounded-lg border border-white/25 bg-darker px-2 py-1"
+					className="z-10000 flex flex-col gap-1 rounded-2xl bg-overlay p-1 text-sm text-overlay-foreground shadow-overlay outline-none"
 					fitViewport
 					getAnchorRect={() => (ref.current ? getAnchorRect(ref.current) : null)}
 					hidden={!hasMatches}
@@ -148,7 +148,7 @@ export function Textarea({
 				>
 					{matches.map((value) => (
 						<ComboboxItem
-							className="flex items-center gap-2 data-active-item:bg-gray-950"
+							className="flex min-h-9 cursor-(--cursor-interactive) items-center gap-2 rounded-xl px-2 py-1.5 outline-none data-active-item:bg-default"
 							data-id={value.id}
 							focusOnHover
 							key={value.id}

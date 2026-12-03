@@ -57,6 +57,8 @@
 		--default-foreground: oklch(99.11% 0 0);
 		--field-background: var(--default);
 		--field-border: oklch(53.2% 0.003 19.59);
+		/* The focused border takes the colour of the focus ring, so that the two read as one ring */
+		--field-border-focus: var(--focus);
 		--field-foreground: oklch(99.11% 0 0);
 		--field-placeholder: oklch(70.5% 0.003 19.59);
 		--focus: oklch(72.04% 0.1746 19.59);

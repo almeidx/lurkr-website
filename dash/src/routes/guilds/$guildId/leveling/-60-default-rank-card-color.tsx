@@ -1,4 +1,4 @@
-import { Button, Popover } from "@heroui/react";
+import { Button, ColorSwatch, Popover } from "@heroui/react";
 import { inputVariants } from "@heroui/styles";
 import { useState } from "react";
 import { HexColorInput } from "react-colorful";
@@ -26,13 +26,14 @@ export function DefaultRankCardColor({ defaultAccentColour }: DefaultRankCardCol
 			<HexColorInput
 				className={inputVariants({ className: "w-52 md:w-64", variant: "secondary" })}
 				color={color}
+				aria-label="Rank card colour"
 				id="accentColour"
 				name="accentColour"
 				onChange={setColor}
 				prefixed
 			/>
 
-			<div aria-hidden className="size-7 rounded-lg" style={{ backgroundColor: color }} />
+			<ColorSwatch color={color} shape="square" />
 		</div>
 	);
 }

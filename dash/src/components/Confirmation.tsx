@@ -1,21 +1,22 @@
-import { Button, Modal } from "@heroui/react";
-import { type MouseEvent, type PropsWithChildren, type ReactNode, useId, useRef, useState } from "react";
+import { Button, type ButtonProps, Modal } from "@heroui/react";
+import { type PropsWithChildren, type ReactNode, useId, useRef, useState } from "react";
 
 export function Confirmation({
-	className,
 	children,
 	buttonText,
 	onConfirm,
 	disabled = false,
+	size,
 	useSubmitButton = false,
+	variant,
 }: ConfirmationProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const descriptionId = useId();
 
-	function handleOpen(event: MouseEvent<HTMLButtonElement>) {
+	function handleOpen() {
 		// Safari does not focus a clicked button, and the modal returns focus to the focused element when it closes.
-		event.currentTarget.focus();
+		triggerRef.current?.focus();
 		setIsOpen(true);
 	}
 
@@ -32,9 +33,9 @@ export function Confirmation({
 
 	return (
 		<>
-			<button className={className} disabled={disabled} onClick={handleOpen} ref={triggerRef} type="button">
+			<Button isDisabled={disabled} onPress={handleOpen} ref={triggerRef} size={size} variant={variant}>
 				{buttonText}
-			</button>
+			</Button>
 
 			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
 				<Modal.Container placement="top">
@@ -63,8 +64,9 @@ export function Confirmation({
 
 interface ConfirmationProps extends PropsWithChildren {
 	readonly buttonText: ReactNode;
-	readonly className: string;
 	onConfirm?(): void | Promise<void>;
 	disabled?: boolean;
+	readonly size?: ButtonProps["size"];
 	useSubmitButton?: boolean;
+	readonly variant: ButtonProps["variant"];
 }

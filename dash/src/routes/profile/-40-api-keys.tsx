@@ -75,12 +75,9 @@ export function ApiKeys({ guilds, initialKeys }: ApiKeysProps) {
 									<Table.Cell className="font-medium">{item.name}</Table.Cell>
 									<Table.Cell>
 										<Chip
-											className={
-												item.permission === ApiKeyPermission.Read
-													? "bg-green/20 text-green"
-													: "bg-yellow/20 text-yellow"
-											}
+											color={item.permission === ApiKeyPermission.Read ? "success" : "warning"}
 											size="sm"
+											variant="soft"
 										>
 											{item.permission === ApiKeyPermission.Read ? "Read" : "Read/Write"}
 										</Chip>

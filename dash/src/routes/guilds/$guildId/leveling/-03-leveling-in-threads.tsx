@@ -3,7 +3,7 @@ import { Toggle } from "@/components/Toggle.tsx";
 
 export function LevelingInThreads({ defaultValue }: { readonly defaultValue: boolean }) {
 	return (
-		<div className="flex h-6 gap-4 rounded-lg">
+		<div className="flex items-center gap-4">
 			<Text
 				docsPath="/guides/leveling-automation#toggling-leveling-in-threads"
 				htmlFor="xpInThreads"

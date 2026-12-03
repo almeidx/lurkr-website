@@ -46,7 +46,7 @@ function DangerZone() {
 						Reset all settings, leveling database, member counts, and milestones for your server…
 					</Text>
 
-					<p className="text-lg tracking-tighter text-red md:text-xl">
+					<p className="text-lg tracking-tighter text-danger md:text-xl">
 						CAUTION: This action is irreversible! Please make sure you want to do this before proceeding.
 					</p>
 

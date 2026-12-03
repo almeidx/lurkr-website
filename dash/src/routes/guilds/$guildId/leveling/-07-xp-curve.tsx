@@ -1,3 +1,4 @@
+import { Button, Description, Label as HeroLabel, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { useCallback, useMemo, useState } from "react";
 import {
 	Area,
@@ -122,23 +123,26 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 			<div className="flex flex-col gap-3">
 				<Label>Select a preset or customize the XP curve…</Label>
 
-				<div className="flex flex-wrap gap-2">
+				<ToggleButtonGroup
+					aria-label="XP curve preset"
+					className="flex-wrap justify-start"
+					disallowEmptySelection
+					isDetached
+					onSelectionChange={(keys) => {
+						const [preset] = keys;
+						if (preset) handlePresetChange(preset as XpCurvePresetName | "custom");
+					}}
+					selectedKeys={[selectedPreset]}
+					selectionMode="single"
+				>
 					{PRESET_OPTIONS.map((option) => (
-						<button
-							className={`flex flex-col gap-0.5 rounded-lg border px-4 py-2.5 text-left transition-colors ${
-								selectedPreset === option.value
-									? "border-[#0072f5] bg-[#0072f5]/10"
-									: "border-white/15 bg-light-gray hover:border-white/30"
-							}`}
-							key={option.value}
-							onClick={() => handlePresetChange(option.value)}
-							type="button"
-						>
-							<span className="text-sm font-medium text-white">{option.label}</span>
-							<span className="text-xs text-white/50">{option.description}</span>
-						</button>
+						<ToggleButton id={option.value} key={option.value}>
+							{option.label}
+						</ToggleButton>
 					))}
-				</div>
+				</ToggleButtonGroup>
+
+				<Description>{PRESET_OPTIONS.find((option) => option.value === selectedPreset)?.description}</Description>
 			</div>
 
 			{selectedPreset === "custom" && (
@@ -150,7 +154,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 					<div className="flex flex-wrap gap-3">
 						{COEFFICIENT_LABELS.map((label, index) => (
 							<div className="flex flex-col gap-1" key={label}>
-								<span className="text-xs text-white/50">{label}</span>
+								<HeroLabel htmlFor={`xpCurveCoeff${index}`}>{label}</HeroLabel>
 								<Input
 									className="w-28 min-w-0!"
 									defaultValue={coefficients[index] ?? ""}
@@ -165,7 +169,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 						))}
 					</div>
 
-					{validationError && <p className="text-sm text-red-400">{validationError}</p>}
+					{validationError && <p className="text-xs text-danger">{validationError}</p>}
 				</div>
 			)}
 
@@ -173,51 +177,43 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 				<div className="flex items-center justify-between">
 					<Label small>XP required per level</Label>
 
-					<button
-						className={`rounded-md border px-3 py-1 text-xs transition-colors ${
-							showComparison
-								? "border-white/25 bg-white/10 text-white"
-								: "border-white/10 text-white/40 hover:border-white/20 hover:text-white/60"
-						}`}
-						onClick={() => setShowComparison((prev) => !prev)}
-						type="button"
-					>
+					<Button onPress={() => setShowComparison((prev) => !prev)} size="sm" variant="tertiary">
 						{showComparison ? "Hide" : "Compare"} presets
-					</button>
+					</Button>
 				</div>
 
-				<ResponsiveContainer className="rounded-2.5xl bg-black/30" height={280} width="100%">
+				<ResponsiveContainer className="rounded-2xl bg-surface-secondary" height={280} width="100%">
 					<ComposedChart data={chartData} margin={{ bottom: 20, left: 50, right: 20, top: 20 }}>
 						<defs>
 							<linearGradient id="xpGradient" x1="0" x2="0" y1="0" y2="1">
-								<stop offset="0%" stopColor="#0072f5" stopOpacity={0.3} />
-								<stop offset="100%" stopColor="#0072f5" stopOpacity={0} />
+								<stop offset="0%" stopColor="var(--accent)" stopOpacity={0.3} />
+								<stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
 							</linearGradient>
 						</defs>
 
-						<CartesianGrid stroke="#2c2c2c" strokeDasharray="3 3" strokeOpacity={0.5} vertical={false} />
+						<CartesianGrid stroke="var(--separator-tertiary)" strokeDasharray="3 3" vertical={false} />
 
 						<XAxis
-							axisLine={{ stroke: "#666" }}
+							axisLine={{ stroke: "var(--border-tertiary)" }}
 							dataKey="level"
-							label={{ fill: "#888", offset: -10, position: "insideBottom", value: "Level" }}
-							stroke="#666"
-							tick={{ fill: "#888", fontSize: 11 }}
-							tickLine={{ stroke: "#666" }}
+							label={{ fill: "var(--muted)", offset: -10, position: "insideBottom", value: "Level" }}
+							stroke="var(--border-tertiary)"
+							tick={{ fill: "var(--muted)", fontSize: 12 }}
+							tickLine={{ stroke: "var(--border-tertiary)" }}
 						/>
 						<YAxis
-							axisLine={{ stroke: "#666" }}
-							stroke="#666"
-							tick={{ fill: "#888", fontSize: 11 }}
+							axisLine={{ stroke: "var(--border-tertiary)" }}
+							stroke="var(--border-tertiary)"
+							tick={{ fill: "var(--muted)", fontSize: 12 }}
 							tickFormatter={(value) => formatNumber(value)}
-							tickLine={{ stroke: "#666" }}
+							tickLine={{ stroke: "var(--border-tertiary)" }}
 							width={60}
 						/>
 
 						<Tooltip
 							// oxlint-disable-next-line react/no-unstable-nested-components -- recharts render callback, invoked as a function rather than rendered as a component
 							content={(props) => <XpCurveTooltip {...props} showComparison={showComparison} />}
-							cursor={{ stroke: "rgba(255, 255, 255, 0.2)" }}
+							cursor={{ stroke: "var(--muted)" }}
 						/>
 
 						{showComparison &&
@@ -234,15 +230,15 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 								/>
 							))}
 
-						<Area dataKey="active" fill="url(#xpGradient)" stroke="#0072f5" strokeWidth={2} type="monotone" />
+						<Area dataKey="active" fill="url(#xpGradient)" stroke="var(--accent)" strokeWidth={2} type="monotone" />
 					</ComposedChart>
 				</ResponsiveContainer>
 
 				{showComparison && (
-					<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+					<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
 						<span className="flex items-center gap-1.5">
-							<span className="inline-block h-0.5 w-4 rounded bg-[#0072f5]" />
-							<span className="text-white/60">Active</span>
+							<span className="inline-block h-0.5 w-4 rounded bg-accent" />
+							Active
 						</span>
 						{PRESET_NAMES.map((name) => (
 							<span className="flex items-center gap-1.5" key={name}>
@@ -250,14 +246,14 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 									className="inline-block h-0.5 w-4 rounded opacity-50"
 									style={{ background: PRESET_COLORS[name], borderStyle: "dashed" }}
 								/>
-								<span className="text-white/40">{PRESET_LABELS[name]}</span>
+								{PRESET_LABELS[name]}
 							</span>
 						))}
 					</div>
 				)}
 			</div>
 
-			<div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/50">
+			<div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
 				{SUMMARY_LEVELS.map((level) => (
 					<span key={level}>
 						Level {level}: {formatNumber(shownXp(activeCoefficients, level))} XP
@@ -272,15 +268,15 @@ function XpCurveTooltip({ active, payload, showComparison }: TooltipContentProps
 	if (!active || !payload?.length) return null;
 	const data = payload[0]!.payload;
 	return (
-		<div className="flex flex-col gap-1 rounded-md border border-[#555] bg-[#333] p-2">
-			<p className="mb-0.5 text-xs text-white/50">Level {data.level}</p>
-			<p className="text-sm text-white">
-				<span className="mr-1.5 inline-block size-2 rounded-full bg-[#0072f5]" />
+		<div className="flex flex-col gap-1 rounded-xl bg-overlay p-2 text-overlay-foreground shadow-overlay">
+			<p className="mb-0.5 text-xs text-muted">Level {data.level}</p>
+			<p className="text-sm">
+				<span className="mr-1.5 inline-block size-2 rounded-full bg-accent" />
 				{formatNumber(data.active)} XP
 			</p>
 			{showComparison &&
 				PRESET_NAMES.map((name) => (
-					<p className="text-xs text-white/50" key={name}>
+					<p className="text-xs text-muted" key={name}>
 						<span className="mr-1.5 inline-block size-1.5 rounded-full" style={{ background: PRESET_COLORS[name] }} />
 						{PRESET_LABELS[name]}: {formatNumber(data[name])} XP
 					</p>

@@ -1,5 +1,6 @@
+import { Plus, TrashBin } from "@gravity-ui/icons";
+import { Button } from "@heroui/react";
 import { type Dispatch, Fragment, type SetStateAction } from "react";
-import { Close } from "@/components/icons/mdi/close.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
@@ -26,98 +27,94 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 	}
 
 	return (
-		<div className="flex flex-col gap-2">
-			<Label htmlFor="embed-fields" small sub={`Max. ${MAX_EMBED_FIELDS}`}>
-				Fields
-			</Label>
+		<div className="flex flex-col gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<Label small sub={`Max. ${MAX_EMBED_FIELDS}`}>
+					Fields
+				</Label>
 
-			<button
-				className="rounded-lg border border-white/25 bg-light-gray px-3 py-2 transition-colors hover:bg-light-gray/50 disabled:cursor-not-allowed disabled:opacity-50"
-				disabled={fields.length >= MAX_EMBED_FIELDS}
-				onClick={handleAddNewField}
-				type="button"
-			>
-				Add new field
-			</button>
+				<Button isDisabled={fields.length >= MAX_EMBED_FIELDS} onPress={handleAddNewField} size="sm" variant="tertiary">
+					<Plus />
+					Add new field
+				</Button>
+			</div>
 
-			<div className="flex flex-col gap-2">
-				{fields.map((field, index, self) => (
-					<Fragment
-						// oxlint-disable-next-line react/no-array-index-key -- fields have no unique identifier
-						key={`field-${index}`}
-					>
-						<div className="flex flex-col gap-4">
-							<div className="flex gap-4">
-								<div className="flex flex-1 flex-col gap-2">
-									<div className="flex gap-2">
-										<Label
-											htmlFor={`embed-field-name-${index}`}
-											small
-											sub={`Max. ${EMBED_FIELD_NAME_MAX_LENGTH} chars`}
-										>
-											Field Name
-										</Label>
+			{fields.map((field, index) => (
+				<Fragment
+					// oxlint-disable-next-line react/no-array-index-key -- fields have no unique identifier
+					key={`field-${index}`}
+				>
+					{index === 0 ? null : <Separator variant="secondary" />}
 
-										<button onClick={() => handleDeleteField(index)} type="button">
-											<Close className="text-red" />
-										</button>
-									</div>
+					<div className="flex flex-col gap-4">
+						<div className="flex items-end gap-4">
+							<div className="flex min-w-0 flex-1 flex-col gap-2">
+								<Label htmlFor={`embed-field-name-${index}`} small sub={`Max. ${EMBED_FIELD_NAME_MAX_LENGTH} chars`}>
+									Field Name
+								</Label>
 
-									<Input
-										id={`embed-field-name-${index}`}
-										maxLength={EMBED_FIELD_NAME_MAX_LENGTH}
-										min={1}
-										onChange={(event) => handleFieldChange(index, (field) => ({ ...field, name: event.target.value }))}
-										placeholder="Enter field name"
-										required
-										value={field.name}
-									/>
-								</div>
+								<Input
+									className="min-w-0!"
+									id={`embed-field-name-${index}`}
+									maxLength={EMBED_FIELD_NAME_MAX_LENGTH}
+									min={1}
+									onChange={(event) => handleFieldChange(index, (field) => ({ ...field, name: event.target.value }))}
+									placeholder="Enter field name"
+									required
+									value={field.name}
+								/>
+							</div>
 
-								<div className="flex flex-col gap-4">
-									<Label htmlFor={`embed-field-inline-${index}`} small>
-										Inline
-									</Label>
+							<div className="flex flex-col gap-2">
+								<Label htmlFor={`embed-field-inline-${index}`} small>
+									Inline
+								</Label>
 
+								<div className="flex h-10 items-center md:h-9">
 									<Toggle
 										checked={field.inline}
 										id={`embed-field-inline-${index}`}
-										onChange={(event) =>
-											handleFieldChange(index, (field) => ({ ...field, inline: event.target.checked }))
-										}
+										onChange={(inline) => handleFieldChange(index, (field) => ({ ...field, inline }))}
 									/>
 								</div>
 							</div>
 
-							<div className="flex basis-1/2 flex-col gap-2">
-								<Label htmlFor={`embed-field-value-${index}`} small sub={`Max. ${EMBED_FIELD_VALUE_MAX_LENGTH} chars`}>
-									Field Value
-								</Label>
-
-								<Textarea
-									emojis={emojis}
-									id={`embed-field-value-${index}`}
-									max={EMBED_FIELD_VALUE_MAX_LENGTH}
-									min={1}
-									placeholder="Enter field value"
-									placeholders={placeholders}
-									required
-									roles={roles}
-									setValue={(value) =>
-										handleFieldChange(index, (field) => ({
-											...field,
-											value: typeof value === "function" ? value(field.value) : value,
-										}))
-									}
-									value={field.value}
-								/>
-							</div>
+							<Button
+								aria-label={`Remove field ${index + 1}`}
+								isIconOnly
+								onPress={() => handleDeleteField(index)}
+								variant="danger-soft"
+							>
+								<TrashBin />
+							</Button>
 						</div>
 
-						{index === self.length - 1 ? null : <Separator />}
-					</Fragment>
-				))}
-			</div>
+						<div className="flex flex-col gap-2">
+							<Label htmlFor={`embed-field-value-${index}`} small sub={`Max. ${EMBED_FIELD_VALUE_MAX_LENGTH} chars`}>
+								Field Value
+							</Label>
+
+							<Textarea
+								emojis={emojis}
+								id={`embed-field-value-${index}`}
+								max={EMBED_FIELD_VALUE_MAX_LENGTH}
+								min={1}
+								placeholder="Enter field value"
+								placeholders={placeholders}
+								required
+								roles={roles}
+								setValue={(value) =>
+									handleFieldChange(index, (field) => ({
+										...field,
+										value: typeof value === "function" ? value(field.value) : value,
+									}))
+								}
+								value={field.value}
+							/>
+						</div>
+					</div>
+				</Fragment>
+			))}
 		</div>
 	);
 }

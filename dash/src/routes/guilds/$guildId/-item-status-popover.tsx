@@ -6,7 +6,7 @@ export function ItemStatusPopover({ children, description }: PropsWithChildren<{
 
 	return (
 		<Popover>
-			<Popover.Trigger aria-label="Show status details" className="absolute inset-0 z-10">
+			<Popover.Trigger aria-label="Show status details" className="absolute inset-0 z-10 rounded-xl">
 				{children}
 			</Popover.Trigger>
 

@@ -63,10 +63,10 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 			<div>
 				<Link
 					className={clsx(
-						"relative flex w-full rounded-lg px-3 py-2 font-bold",
+						"relative flex w-full rounded-3xl px-3 py-2 font-bold",
 						guild.premium
-							? "border border-white text-white"
-							: "text-black before:absolute before:inset-1 before:rounded-lg before:bg-linear-(--patreon-gradient) before:blur-lg after:absolute after:inset-0 after:z-10 after:rounded-lg after:bg-linear-(--patreon-gradient)",
+							? "border border-foreground text-foreground"
+							: "text-black before:absolute before:inset-1 before:rounded-3xl before:bg-linear-(--patreon-gradient) before:blur-lg after:absolute after:inset-0 after:z-10 after:rounded-3xl after:bg-linear-(--patreon-gradient)",
 					)}
 					to="/premium"
 				>
@@ -82,16 +82,16 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 							<li key={to}>
 								<Link
 									activeOptions={{ exact: true }}
-									activeProps={{ className: "bg-white/10" }}
-									className="flex items-center gap-7 rounded-xl py-2 pr-5 pl-3 transition-colors hover:bg-white/10"
+									activeProps={{ className: "bg-default" }}
+									className="flex items-center gap-7 rounded-2xl py-2 pr-5 pl-3 transition-colors hover:bg-default"
 									params={{ guildId: guild.id }}
 									to={to}
 								>
-									<div className="flex size-9 items-center justify-center rounded-xl bg-darker">
+									<div className="flex size-9 items-center justify-center rounded-xl bg-surface">
 										<Icon className={clsx("size-5", iconClassName)} />
 									</div>
 
-									<span className={clsx("font-semibold", danger && "text-red")}>{label}</span>
+									<span className={clsx("font-semibold", danger && "text-danger")}>{label}</span>
 								</Link>
 							</li>
 						))}

@@ -1,3 +1,5 @@
-export function Separator() {
-	return <hr aria-orientation="horizontal" className="my-2 border-t border-white/50 opacity-75" />;
+import { Separator as HeroSeparator, type SeparatorProps } from "@heroui/react";
+
+export function Separator({ variant }: Pick<SeparatorProps, "variant">) {
+	return <HeroSeparator className="my-2" variant={variant} />;
 }

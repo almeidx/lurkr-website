@@ -7,9 +7,14 @@ export function DocsBubble({ tooltip, path }: DocsBubblePropos) {
 	}
 
 	const link = (
-		<a href={`/docs${path}`} rel="noopener noreferrer" target="_blank">
+		<a
+			className="ml-2 inline-flex shrink-0 rounded-full"
+			href={`/docs${path}`}
+			rel="noopener noreferrer"
+			target="_blank"
+		>
 			<span className="sr-only">Open documentation in a new tab</span>
-			<Help aria-hidden className="ml-2 size-5" fill="url(#icon-gradient-tertiary)" />
+			<Help aria-hidden className="size-5" fill="url(#icon-gradient-tertiary)" />
 		</a>
 	);
 

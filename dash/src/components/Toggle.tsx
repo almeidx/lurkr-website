@@ -1,28 +1,40 @@
-import type { ComponentProps } from "react";
+import { Switch } from "@heroui/react";
 
-export function Toggle({ id, disabled, initialValue, ...props }: ToggleProps) {
+export function Toggle(props: ToggleProps) {
+	const { "aria-label": ariaLabel, id } = props;
+
+	const control = (
+		<Switch.Content>
+			<Switch.Control>
+				<Switch.Thumb />
+			</Switch.Control>
+		</Switch.Content>
+	);
+
+	if ("checked" in props) {
+		return (
+			<Switch aria-label={ariaLabel} id={id} isSelected={props.checked} name={id} onChange={props.onChange}>
+				{control}
+			</Switch>
+		);
+	}
+
 	return (
-		<label className="relative flex h-6 w-11 cursor-pointer items-center" htmlFor={id}>
-			<input
-				className="peer sr-only"
-				defaultChecked={initialValue}
-				disabled={disabled}
-				id={id}
-				name={id}
-				type="checkbox"
-				{...props}
-			/>
-			<div className="peer h-6 w-11 rounded-full border-red-800 bg-red peer-checked:bg-green after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white" />
-		</label>
+		// `key` is required here to prevent rollback to previous setting after saving
+		<Switch
+			aria-label={ariaLabel}
+			defaultSelected={props.initialValue}
+			id={id}
+			key={String(props.initialValue)}
+			name={id}
+		>
+			{control}
+		</Switch>
 	);
 }
 
-type ToggleProps =
-	| {
-			readonly disabled?: boolean;
-			readonly id: string;
-			readonly initialValue: boolean;
-	  }
-	| (ComponentProps<"input"> & {
-			initialValue?: boolean;
-	  });
+type ToggleProps = {
+	readonly "aria-label"?: string;
+	/** Also the form field the toggle is submitted in: as `on` when it is on, and not at all when it is off. */
+	readonly id?: string;
+} & ({ readonly checked: boolean; onChange(checked: boolean): void } | { readonly initialValue: boolean });

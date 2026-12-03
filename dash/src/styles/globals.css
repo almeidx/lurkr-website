@@ -14,12 +14,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-	*,
-	::after,
-	::before,
-	::backdrop,
-	::file-selector-button {
-		border-color: var(--color-gray-200, currentColor);
+	/* Focusable elements that are not HeroUI components get the focus ring of the ones that are */
+	:where(a, button, [role="button"]):not([data-rac]):focus-visible {
+		@apply focus-ring;
+	}
+
+	::placeholder {
+		color: var(--field-placeholder);
 	}
 }
 
@@ -72,36 +73,12 @@
 	text-shadow: 1.5px 1.5px 0px rgba(0, 33, 66, 0.95);
 }
 
-/* Hand-written `slider-thumb:` utilities that style the WebKit range input thumb (used by the dashboard Slider) */
-.slider-thumb\:size-4::-webkit-slider-thumb {
-	width: 1rem;
-	height: 1rem;
-}
-.slider-thumb\:appearance-none::-webkit-slider-thumb {
-	-webkit-appearance: none;
-	appearance: none;
-}
-.slider-thumb\:rounded-full::-webkit-slider-thumb {
-	border-radius: 9999px;
-}
-.slider-thumb\:border-none::-webkit-slider-thumb {
-	border-style: none;
-}
-.slider-thumb\:bg-primary::-webkit-slider-thumb {
-	--tw-bg-opacity: 1;
-	background-color: rgb(255 112 119 / var(--tw-bg-opacity, 1));
-}
-
 body {
 	text-rendering: optimizeLegibility;
 }
 
 img {
 	@apply select-none;
-}
-
-*::placeholder {
-	@apply text-white/50!;
 }
 
 button:not([disabled]) {
@@ -146,6 +123,32 @@ button[disabled] {
 	.input-group__prefix,
 	.input-group__suffix {
 		border-width: 0;
+	}
+
+	/* hero ui: with a field border, the offset ring of a select trigger is a second ring around its border */
+	.select__trigger {
+		--ring-offset-width: 0px;
+	}
+
+	/* The dashboard Slider is a native range input. Like HeroUI's slider, it shows the focus ring on its thumb */
+	.slider-input {
+		@apply h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none;
+
+		&::-webkit-slider-thumb {
+			@apply size-4 appearance-none rounded-full border-none bg-accent;
+		}
+
+		&::-moz-range-thumb {
+			@apply size-4 rounded-full border-none bg-accent;
+		}
+
+		&:focus-visible::-webkit-slider-thumb {
+			@apply focus-ring;
+		}
+
+		&:focus-visible::-moz-range-thumb {
+			@apply focus-ring;
+		}
 	}
 }
 

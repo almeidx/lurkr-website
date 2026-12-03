@@ -1,4 +1,4 @@
-import { Button, Popover } from "@heroui/react";
+import { Button, ColorSwatch, Popover } from "@heroui/react";
 import { inputVariants } from "@heroui/styles";
 import { type SetStateAction, useMemo, useState } from "react";
 import { HexColorInput } from "react-colorful";
@@ -146,10 +146,10 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 	}
 
 	return (
-		<div className="flex flex-col gap-2">
+		<div className="flex flex-col gap-4">
 			<input name="xpMessageEmbed" type="hidden" value={embed} />
 
-			<div className="flex flex-col-reverse items-start justify-between gap-2 xl:flex-row">
+			<div className="flex flex-col-reverse items-start justify-between gap-4 xl:flex-row">
 				<div className="flex flex-col gap-2">
 					<Label htmlFor="embed-color" small>
 						Color
@@ -177,26 +177,18 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 							prefixed
 						/>
 
-						<div aria-hidden className="size-7 rounded-lg" style={{ backgroundColor: embedState.color }} />
+						<ColorSwatch color={embedState.color} shape="square" />
 					</div>
 				</div>
 
 				<div className="flex gap-2">
-					<button
-						className="rounded-lg border border-white/25 bg-light-gray px-3 py-2 transition-colors hover:bg-light-gray/50"
-						onClick={handleCopyEmbed}
-						type="button"
-					>
+					<Button onPress={handleCopyEmbed} size="sm" variant="tertiary">
 						Copy Embed
-					</button>
+					</Button>
 
-					<button
-						className="rounded-lg border border-white/25 bg-light-gray px-3 py-2 transition-colors hover:bg-light-gray/50"
-						onClick={handleOverwriteJson}
-						type="button"
-					>
+					<Button onPress={handleOverwriteJson} size="sm" variant="tertiary">
 						Overwrite JSON
-					</button>
+					</Button>
 				</div>
 			</div>
 
@@ -254,7 +246,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				/>
 			</div>
 
-			<Separator />
+			<Separator variant="secondary" />
 
 			<div className="flex flex-col gap-2">
 				<Label htmlFor="embed-author-name" small sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}>
@@ -307,7 +299,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 			</div>
 
-			<Separator />
+			<Separator variant="secondary" />
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
@@ -345,7 +337,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 			</div>
 
-			<Separator />
+			<Separator variant="secondary" />
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
@@ -379,7 +371,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 			</div>
 
-			<Separator />
+			<Separator variant="secondary" />
 
 			<EmbedFieldsBuilder
 				emojis={emojis}

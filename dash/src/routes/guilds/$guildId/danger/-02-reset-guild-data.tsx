@@ -24,13 +24,9 @@ export function ResetGuildData({ guildId }: { readonly guildId: Snowflake }) {
 	}
 
 	return (
-		<Confirmation
-			buttonText="Reset All"
-			className="text-shadow-regular flex w-fit items-center gap-2 rounded-lg bg-red px-2 py-1 text-lg font-semibold md:text-xl"
-			onConfirm={handleResetAllConfirm}
-		>
+		<Confirmation buttonText="Reset All" onConfirm={handleResetAllConfirm} variant="danger">
 			Are you sure you want to delete all of your server settings, leveling leaderboard, member counts insights, and
-			milestones? <span className="font-bold text-red">This action is irreversible.</span>
+			milestones? <span className="font-bold text-danger">This action is irreversible.</span>
 		</Confirmation>
 	);
 }

@@ -74,7 +74,7 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 		<div className="mb-3 flex max-w-lg items-center gap-4 px-2.5">
 			<div className="flex-1">
 				<input
-					className="slider-thumb:size-4 slider-thumb:appearance-none slider-thumb:rounded-full slider-thumb:border-none slider-thumb:bg-primary h-1.5 w-full cursor-pointer appearance-none rounded-2xl outline-none"
+					className="slider-input"
 					defaultValue={initialValue}
 					id={id}
 					max={max}
@@ -92,6 +92,7 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 
 			{text ? (
 				<input
+					aria-label="Value"
 					className={inputVariants({ className: "w-24 p-0 text-center text-2xl text-white/75", variant: "secondary" })}
 					defaultValue={initialText}
 					onBlur={handleTextBlur}
@@ -101,6 +102,7 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 				/>
 			) : (
 				<input
+					aria-label="Value"
 					className={inputVariants({ className: "p-0 text-center text-2xl text-white/75", variant: "secondary" })}
 					defaultValue={initialValue}
 					max={max}
@@ -118,7 +120,7 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 
 function computeBackground(value: number, min: number, max: number): string {
 	const progress = ((value - min) / (max - min)) * 100;
-	return `linear-gradient(to right, #00000000 ${progress}%, #474747 ${progress}%)${GRADIENT_TRACK}`;
+	return `linear-gradient(to right, #00000000 ${progress}%, var(--default) ${progress}%)${GRADIENT_TRACK}`;
 }
 
 interface SliderProps {

@@ -1,3 +1,4 @@
+import { Button } from "@heroui/react";
 import { useState } from "react";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { Textarea } from "@/components/dashboard/Textarea.tsx";
@@ -15,19 +16,15 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 
 	return (
 		<div className="flex max-w-3xl flex-col gap-2">
-			<div className="flex items-center justify-between">
+			<div className="flex items-center justify-between gap-2">
 				<Label htmlFor="xpMessage" sub={`Max. ${MAX_XP_MESSAGE_LENGTH.toLocaleString("en")} chars`}>
 					Set the level up message to say something custom…
 				</Label>
 
-				<button
-					className="text-shadow-regular flex items-center gap-2 rounded-lg bg-red px-2 py-1 transition-colors hover:bg-red/70"
-					onClick={handleReset}
-					type="button"
-				>
+				<Button className="shrink-0" onPress={handleReset} size="sm" variant="tertiary">
 					Reset
-					<RestartAlt className="text-[#fff] drop-shadow-regular" />
-				</button>
+					<RestartAlt />
+				</Button>
 			</div>
 
 			<Textarea

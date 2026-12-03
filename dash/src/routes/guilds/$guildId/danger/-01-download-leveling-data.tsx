@@ -1,10 +1,10 @@
-import clsx from "clsx";
+import { Button, Spinner } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import { isHTTPError } from "ky";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink } from "@/components/ExternalLink.tsx";
 import { FileDownload } from "@/components/icons/mdi/file-download.tsx";
-import { LoadingSpinner } from "@/components/LoadingSpinner.tsx";
 import { api } from "@/lib/api.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
@@ -44,42 +44,36 @@ export function DownloadLevelingData({ guildId, levelingSystemEnabled }: Downloa
 
 	if (levelingSystemEnabled && dataExport?.url) {
 		return (
-			<ExternalLink
-				className="text-shadow-regular flex w-fit items-center gap-2 rounded-lg bg-light-gray px-2 py-1 text-lg font-semibold md:text-xl"
-				href={dataExport.url}
-			>
+			<ExternalLink className={buttonVariants({ variant: "secondary" })} href={dataExport.url}>
 				Download export
-				<FileDownload className="drop-shadow-regular" />
+				<FileDownload />
 			</ExternalLink>
 		);
 	}
 
 	return (
-		<button
-			className={clsx(
-				"text-shadow-regular flex w-fit items-center gap-2 rounded-lg bg-light-gray px-2 py-1 text-lg font-semibold md:text-xl",
-				(!levelingSystemEnabled || isLoading) && "pointer-events-none opacity-50",
-			)}
-			disabled={!levelingSystemEnabled || isLoading}
-			onClick={handleCreateExport}
-			type="button"
+		<Button
+			isDisabled={!levelingSystemEnabled}
+			isPending={levelingSystemEnabled && isLoading}
+			onPress={handleCreateExport}
+			variant="secondary"
 		>
 			{levelingSystemEnabled ? (
 				isLoading ? (
 					<>
+						<Spinner color="current" size="sm" />
 						Loading…
-						<LoadingSpinner />
 					</>
 				) : (
 					<>
 						Create export
-						<FileDownload className="drop-shadow-regular" />
+						<FileDownload />
 					</>
 				)
 			) : (
 				"Leveling system is disabled"
 			)}
-		</button>
+		</Button>
 	);
 }
 

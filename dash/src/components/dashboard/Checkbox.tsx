@@ -1,18 +1,22 @@
+import { Checkbox as HeroCheckbox } from "@heroui/react";
 import type { PropsWithChildren } from "react";
 
-export function Checkbox({ defaultValue, id }: CheckboxProps) {
+export function Checkbox({ children, defaultValue, id }: CheckboxProps) {
 	return (
-		<input
-			className="size-5 rounded-lg accent-primary"
-			defaultChecked={defaultValue}
-			id={id}
-			name={id}
-			type="checkbox"
-		/>
+		// `key` is required here to prevent rollback to previous setting after saving
+		<HeroCheckbox defaultSelected={defaultValue} id={id} key={String(defaultValue)} name={id} variant="secondary">
+			<HeroCheckbox.Content>
+				<HeroCheckbox.Control>
+					<HeroCheckbox.Indicator />
+				</HeroCheckbox.Control>
+
+				{children}
+			</HeroCheckbox.Content>
+		</HeroCheckbox>
 	);
 }
 
 interface CheckboxProps extends PropsWithChildren {
-	defaultValue: boolean;
-	id: string;
+	readonly defaultValue: boolean;
+	readonly id: string;
 }

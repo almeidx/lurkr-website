@@ -1,4 +1,4 @@
-import { Tooltip } from "@heroui/react";
+import { Button, Tooltip } from "@heroui/react";
 import { type PropsWithChildren, useState } from "react";
 
 export function CreateMultiplierButton({
@@ -17,20 +17,26 @@ export function CreateMultiplierButton({
 		multiplierCount >= maxMultipliers || !newTargets.length || !newMultiplier || multiplierIsInUse;
 
 	const btn = (
-		<button
-			className="rounded-lg bg-green p-1 transition-colors not-disabled:hover:bg-green/75 disabled:opacity-50"
-			disabled={isButtonDisabled}
-			onClick={handleCreateMultiplier}
-			type="button"
+		<Button
+			aria-label="Add multiplier"
+			isDisabled={isButtonDisabled}
+			isIconOnly
+			onPress={handleCreateMultiplier}
+			variant="primary"
 		>
 			{children}
-		</button>
+		</Button>
 	);
 
 	if (isButtonDisabled) {
 		return (
 			<Tooltip isOpen={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
-				<Tooltip.Trigger onBlur={() => setIsTooltipOpen(false)} onFocus={() => setIsTooltipOpen(true)}>
+				<Tooltip.Trigger
+					aria-label="Add multiplier"
+					className="rounded-3xl"
+					onBlur={() => setIsTooltipOpen(false)}
+					onFocus={() => setIsTooltipOpen(true)}
+				>
 					{btn}
 				</Tooltip.Trigger>
 

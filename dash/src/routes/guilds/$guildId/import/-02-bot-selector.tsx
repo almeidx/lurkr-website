@@ -1,4 +1,4 @@
-import { FieldError, Label, ListBox, Select } from "@heroui/react";
+import { FieldError, Label, Link, ListBox, Select } from "@heroui/react";
 import { useState } from "react";
 import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
@@ -28,7 +28,7 @@ export function BotSelector() {
 	const [selectedBot, setSelectedBot] = useState<LevelingImportBot | null>(null);
 
 	return (
-		<div className="flex flex-col gap-2 rounded-lg">
+		<div className="flex flex-col gap-2">
 			<Select
 				isRequired
 				name="bot"
@@ -65,9 +65,9 @@ export function BotSelector() {
 			{selectedBot === null ? (
 				<p className="text-sm text-white/40">
 					For Polaris imports, you can request a manual import with your JSON data in our{" "}
-					<a className="text-blue underline" href={SUPPORT_SERVER_INVITE} rel="noopener noreferrer" target="_blank">
+					<Link className="text-sm underline" href={SUPPORT_SERVER_INVITE} rel="noopener noreferrer" target="_blank">
 						support server
-					</a>
+					</Link>
 					.
 				</p>
 			) : null}

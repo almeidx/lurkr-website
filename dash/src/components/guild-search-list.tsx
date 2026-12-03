@@ -1,5 +1,5 @@
+import { buttonVariants, inputVariants } from "@heroui/styles";
 import { Link, type LinkProps } from "@tanstack/react-router";
-import clsx from "clsx";
 import { matchSorter } from "match-sorter";
 import { type ChangeEvent, type PropsWithChildren, useState } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -34,7 +34,8 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 		<>
 			<div className="mt-12 flex items-center gap-4">
 				<input
-					className="h-10 w-72 rounded-lg bg-light-gray px-4 py-3 shadow-xs md:w-96"
+					aria-label="Search servers"
+					className={inputVariants({ className: "w-72 md:w-96" })}
 					onChange={handleTermChange}
 					placeholder={guilds.length || !linkById ? "Enter a server name or id…" : "Enter a server id…"}
 					type="text"
@@ -42,16 +43,14 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 				/>
 
 				<GuildAnchor
-					className={clsx(
-						"flex size-9 items-center justify-center rounded-lg bg-green",
-						!target && "cursor-not-allowed bg-green-400/50",
-					)}
+					className={buttonVariants({ isIconOnly: true, variant: "primary" })}
+					disabled={!target}
 					link={target ?? CURRENT_PAGE}
 				>
 					<span className="sr-only">
 						{target?.invite ? "Add Lurkr to the searched server" : "Go to the searched server"}
 					</span>
-					<Send className="size-7" />
+					<Send />
 				</GuildAnchor>
 			</div>
 
@@ -59,17 +58,17 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
 					{filteredGuilds.map((guild, idx) => (
 						<GuildAnchor
-							className="group relative flex size-20 items-center justify-center rounded-lg border border-white/25 bg-darker"
+							className="group relative flex size-20 items-center justify-center rounded-2xl border border-border bg-surface"
 							key={guild.id}
 							link={link(guild)}
 						>
 							<div
-								className="invisible absolute -top-14 -left-11 z-50 w-40 rounded-lg bg-darker px-3 py-2 text-white shadow-md outline outline-white/25 group-focus-within:visible group-hover:visible"
+								className="invisible absolute -top-14 -left-11 z-50 w-40 rounded-xl bg-overlay px-3 py-2 text-sm text-overlay-foreground shadow-overlay group-focus-within:visible group-hover:visible"
 								role="tooltip"
 							>
 								<p className="truncate text-center">{guild.name}</p>
 
-								<div className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-darker shadow-md [box-shadow:0_-1px_0_rgba(255,255,255,0.25)_inset,-1px_0_0_rgba(255,255,255,0.25)_inset]" />
+								<div className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-overlay" />
 							</div>
 
 							<ImageWithFallback
@@ -89,13 +88,18 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 	);
 }
 
-function GuildAnchor({ children, className, link }: PropsWithChildren<{ className: string; link: GuildLink }>) {
+function GuildAnchor({
+	children,
+	className,
+	disabled,
+	link,
+}: PropsWithChildren<{ className: string; disabled?: boolean; link: GuildLink }>) {
 	return link.invite ? (
-		<a className={className} href={link.href}>
+		<a aria-disabled={disabled} className={className} href={link.href}>
 			{children}
 		</a>
 	) : (
-		<Link className={className} {...link.to}>
+		<Link aria-disabled={disabled} className={className} {...link.to}>
 			{children}
 		</Link>
 	);

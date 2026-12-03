@@ -1,3 +1,4 @@
+import { Chip } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -61,13 +62,15 @@ function Dashboard() {
 				</div>
 			</div>
 
-			<h3 className="mt-10 mb-4 flex items-center gap-2 text-2xl font-semibold">
+			<h3 className="mt-10 mb-4 flex items-center text-2xl font-semibold">
 				Configuration Overview
 				<DocsBubble
 					path="/config-commands/config/troubleshoot"
 					tooltip="Learn more about the config troubleshoot system"
 				/>
-				<span className="ml-2 inline-block rounded-full bg-red px-2 text-sm font-bold text-white uppercase">BETA</span>
+				<Chip className="ml-2" color="danger" variant="primary">
+					BETA
+				</Chip>
 			</h3>
 
 			<p className="text-xl tracking-tighter text-white/75">Click on the glowing options to find out more!</p>
