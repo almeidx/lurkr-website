@@ -32,11 +32,25 @@ const clearServerToken = createIsomorphicFn().server(() => {
 	}
 });
 
+// Without a token the API can only refuse a request for the user's own data, so it isn't asked.
+function refuseWithoutAsking(request: Request) {
+	return new URL(request.url).pathname.includes("/users/@me")
+		? Response.json({ message: "Unauthorized" }, { status: 401, statusText: "Unauthorized" })
+		: request;
+}
+
 const forwardTokenCookie: BeforeRequestHook = ({ request }) => {
-	const token = getServerToken();
-	if (token) {
-		request.headers.set("Authorization", `Bearer ${token}`);
+	if (!import.meta.env.SSR) {
+		return request;
 	}
+
+	const token = getServerToken();
+	if (!token) {
+		return refuseWithoutAsking(request);
+	}
+
+	request.headers.set("Authorization", `Bearer ${token}`);
+	return request;
 };
 
 const clearMalformedToken: AfterResponseHook = ({ response }) => {
