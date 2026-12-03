@@ -1,4 +1,4 @@
-import { Card } from "@heroui/react";
+import { Card, Typography } from "@heroui/react";
 import type { PropsWithChildren } from "react";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 
@@ -8,10 +8,14 @@ export function Section(props: SectionProps) {
 	return (
 		<Card className="gap-4 px-6 py-8" id={id}>
 			{name && (
-				<h3 className="flex items-center text-xl font-semibold md:text-2xl">
+				<Typography
+					className="flex items-center"
+					render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>}
+					type="h5"
+				>
 					{name}
 					{"docsPath" in props && <DocsBubble path={props.docsPath} tooltip={props.tooltip} />}
-				</h3>
+				</Typography>
 			)}
 
 			{children}

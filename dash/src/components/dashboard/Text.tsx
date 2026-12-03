@@ -1,21 +1,31 @@
-import clsx from "clsx";
+import { Label, Typography } from "@heroui/react";
 import type { PropsWithChildren } from "react";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 
 export function Text(props: TextProps) {
 	const { children, htmlFor } = props;
 
-	const Element = htmlFor ? "label" : "span";
-	const hasDocsPath = "docsPath" in props;
-
-	return (
-		<Element
-			className={clsx("text-lg tracking-tight text-white/75 md:text-xl", hasDocsPath && "flex items-center")}
-			htmlFor={htmlFor}
+	const text = htmlFor ? (
+		<Label htmlFor={htmlFor}>{children}</Label>
+	) : (
+		<Typography
+			color="muted"
+			render={({ children, ...domProps }) => <span {...domProps}>{children}</span>}
+			type="body-sm"
 		>
 			{children}
-			{hasDocsPath ? <DocsBubble path={props.docsPath} tooltip={props.tooltip} /> : null}
-		</Element>
+		</Typography>
+	);
+
+	if (!("docsPath" in props)) {
+		return text;
+	}
+
+	return (
+		<span className="flex items-center">
+			{text}
+			<DocsBubble path={props.docsPath} tooltip={props.tooltip} />
+		</span>
 	);
 }
 

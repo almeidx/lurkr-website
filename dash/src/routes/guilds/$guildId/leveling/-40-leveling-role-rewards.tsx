@@ -77,7 +77,7 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 			</Label>
 
 			<div className="flex flex-wrap items-center gap-3">
-				<p className="text-lg tracking-tight text-white/75 md:text-xl">Select your role: </p>
+				<p className="text-sm text-muted">Select your role: </p>
 
 				<RoleSelector
 					defaultValues={[]}
@@ -87,7 +87,7 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 					roles={roles}
 				/>
 
-				<p className="text-lg tracking-tight text-white/75 md:text-xl">and the level to reward it at: </p>
+				<p className="text-sm text-muted">and the level to reward it at: </p>
 
 				<Input
 					id="newXpRoleRewardLevel"
