@@ -23,10 +23,10 @@
 	},
 	"nano-staged": {
 		"*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
-			"oxlint --fix",
-			"oxfmt --write"
+			"oxlint --fix --no-error-on-unmatched-pattern",
+			"oxfmt --write --no-error-on-unmatched-pattern"
 		],
-		"*.{json,jsonc,css}": "oxfmt --write"
+		"*.{json,jsonc,css}": "oxfmt --write --no-error-on-unmatched-pattern"
 	},
 	"engines": {
 		"node": ">=26"
