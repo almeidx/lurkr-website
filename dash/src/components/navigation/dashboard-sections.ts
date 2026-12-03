@@ -21,7 +21,7 @@ interface DashboardSection {
 
 export const DASHBOARD_SECTIONS: readonly DashboardSection[] = [
 	{ icon: Settings, label: "Overview", to: "/guilds/$guildId" },
-	{ icon: TrendingUp, iconClassName: "text-brand", label: "Leveling", to: "/guilds/$guildId/leveling" },
+	{ icon: TrendingUp, iconClassName: "text-accent", label: "Leveling", to: "/guilds/$guildId/leveling" },
 	{ icon: SmartToy, label: "Import Bots", to: "/guilds/$guildId/import" },
 	{ icon: RocketLaunch, iconClassName: "text-[#82cbff]", label: "Multipliers", to: "/guilds/$guildId/multipliers" },
 	{ icon: FormatListBulleted, iconClassName: "text-[#d2ffae]", label: "Role Management", to: "/guilds/$guildId/roles" },

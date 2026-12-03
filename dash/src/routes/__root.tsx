@@ -81,7 +81,7 @@ function RootDocument({ children }: PropsWithChildren) {
 			<head>
 				<HeadContent />
 			</head>
-			<body className="flex min-h-screen flex-col scroll-smooth bg-background font-sans text-white antialiased selection:bg-primary selection:text-white">
+			<body className="flex min-h-screen flex-col scroll-smooth bg-background font-sans text-foreground antialiased selection:bg-accent selection:text-accent-foreground">
 				{children}
 
 				<SvgGradients />

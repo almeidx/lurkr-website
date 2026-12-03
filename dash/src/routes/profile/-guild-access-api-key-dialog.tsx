@@ -100,7 +100,7 @@ export function GuildAccessApiKeyDialog({
 																width={24}
 															/>
 														) : (
-															<span className="flex size-6 items-center justify-center rounded-full bg-white/10 text-[10px] font-medium">
+															<span className="flex size-6 items-center justify-center rounded-full bg-default text-[10px] font-medium">
 																{guild.name.charAt(0)}
 															</span>
 														)}

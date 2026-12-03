@@ -31,20 +31,7 @@
 
 	--breakpoint-xs: 30rem;
 
-	--color-white: #e2e2e2;
 	--color-blurple: #5865f2;
-	--color-primary: #ff7077;
-
-	--color-darker: #1e1f22;
-
-	--color-light-gray: #474747;
-	--color-dark-gray: #232323;
-
-	--color-red: #df4444;
-	--color-yellow: #fbb748;
-	--color-green: #3ea25e;
-
-	--color-brand: #ff7077;
 
 	--animate-pulse-success: pulse-success 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
@@ -91,11 +78,6 @@ button[disabled] {
 	-webkit-user-drag: none;
 	-moz-user-drag: none;
 	-o-user-drag: none;
-}
-
-.prose-blue-400 {
-	--tw-prose-links: rgba(96 165 250);
-	--tw-prose-invert-links: rgba(96 165 250);
 }
 
 :root {
