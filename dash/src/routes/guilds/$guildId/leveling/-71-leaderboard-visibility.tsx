@@ -4,8 +4,6 @@ import { useState } from "react";
 import { LeaderboardVisibility } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
-const ITEM_CLASS_NAME = "rounded-lg text-base data-focus-visible:bg-white/10 data-hovered:bg-white/5";
-
 export function EditLeaderboardVisibility({ defaultValue, guildId, nsfw }: EditLeaderboardVisibilityProps) {
 	const initialValue =
 		nsfw && defaultValue === LeaderboardVisibility.Public ? LeaderboardVisibility.MembersOnly : defaultValue;
@@ -22,7 +20,6 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 	return (
 		<div className="flex flex-col gap-2">
 			<Select
-				className="gap-2"
 				onChange={(key) => {
 					if (key) setValue(key as LeaderboardVisibility);
 				}}
@@ -31,7 +28,7 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 				{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
 				<input name="leaderboardVisibility" type="hidden" value={value} />
 
-				<Label className="text-lg font-normal tracking-tight text-white/75 md:text-xl">
+				<Label>
 					Choose the visibility for the{" "}
 					<Link
 						className="text-blurple"
@@ -45,27 +42,22 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 					:
 				</Label>
 
-				<Select.Trigger className="h-10 w-56 items-center rounded-lg border-0 bg-light-gray shadow-dim-inner">
-					<Select.Value className="text-base sm:text-base" />
+				<Select.Trigger className="w-56">
+					<Select.Value />
 					<Select.Indicator />
 				</Select.Trigger>
 
-				<Select.Popover className="rounded-lg bg-light-gray shadow-dim-inner">
+				<Select.Popover>
 					<ListBox>
-						<ListBox.Item
-							className={ITEM_CLASS_NAME}
-							id={LeaderboardVisibility.Public}
-							isDisabled={nsfw}
-							textValue="Public"
-						>
+						<ListBox.Item id={LeaderboardVisibility.Public} isDisabled={nsfw} textValue="Public">
 							Public
 							<ListBox.ItemIndicator />
 						</ListBox.Item>
-						<ListBox.Item className={ITEM_CLASS_NAME} id={LeaderboardVisibility.MembersOnly} textValue="Members-only">
+						<ListBox.Item id={LeaderboardVisibility.MembersOnly} textValue="Members-only">
 							Members-only
 							<ListBox.ItemIndicator />
 						</ListBox.Item>
-						<ListBox.Item className={ITEM_CLASS_NAME} id={LeaderboardVisibility.ManagersOnly} textValue="Managers-only">
+						<ListBox.Item id={LeaderboardVisibility.ManagersOnly} textValue="Managers-only">
 							Managers-only
 							<ListBox.ItemIndicator />
 						</ListBox.Item>

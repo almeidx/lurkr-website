@@ -35,7 +35,6 @@ function XpGainIntervalSelect({ initialValue }: { readonly initialValue: string 
 
 	return (
 		<Select
-			className="gap-2"
 			onChange={(key) => {
 				if (key) setValue(key.toString());
 			}}
@@ -46,9 +45,7 @@ function XpGainIntervalSelect({ initialValue }: { readonly initialValue: string 
 			<input name="xpGainInterval" type="hidden" value={value} />
 
 			<div className="flex items-center">
-				<Label className="text-lg font-normal tracking-tight text-white/75 md:text-xl">
-					Choose how long users must wait between XP-earning messages…
-				</Label>
+				<Label>Choose how long users must wait between XP-earning messages…</Label>
 
 				<DocsBubble
 					path="/guides/leveling-automation#xp-gain-cooldown"
@@ -56,20 +53,15 @@ function XpGainIntervalSelect({ initialValue }: { readonly initialValue: string 
 				/>
 			</div>
 
-			<Select.Trigger className="h-10 w-48 items-center rounded-lg border-0 bg-light-gray shadow-dim-inner">
-				<Select.Value className="text-base font-medium text-white sm:text-base" />
+			<Select.Trigger className="w-48">
+				<Select.Value />
 				<Select.Indicator />
 			</Select.Trigger>
 
-			<Select.Popover className="rounded-lg bg-light-gray shadow-dim-inner" maxHeight={256}>
+			<Select.Popover maxHeight={256}>
 				<ListBox>
 					{XP_GAIN_INTERVALS.map(({ value, label }) => (
-						<ListBox.Item
-							className="rounded-lg text-lg font-medium tracking-tight text-white data-focus-visible:bg-white/10 data-hovered:bg-white/5"
-							id={value.toString()}
-							key={value}
-							textValue={label}
-						>
+						<ListBox.Item id={value.toString()} key={value} textValue={label}>
 							{label}
 							<ListBox.ItemIndicator />
 						</ListBox.Item>

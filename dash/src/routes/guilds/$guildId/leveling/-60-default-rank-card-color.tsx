@@ -1,4 +1,4 @@
-import { Popover } from "@heroui/react";
+import { Button, Popover } from "@heroui/react";
 import { useState } from "react";
 import { HexColorInput } from "react-colorful";
 import { ColorPicker } from "@/components/dashboard/ColorPicker.tsx";
@@ -11,12 +11,12 @@ export function DefaultRankCardColor({ defaultAccentColour }: DefaultRankCardCol
 	return (
 		<div className="flex items-center gap-2">
 			<Popover>
-				<Popover.Trigger aria-label="Pick a color" className="h-10 rounded-lg bg-light-gray px-3 py-2">
+				<Button aria-label="Pick a color" isIconOnly variant="secondary">
 					<Colorize />
-				</Popover.Trigger>
+				</Button>
 
-				<Popover.Content className="rounded-lg" offset={16}>
-					<Popover.Dialog aria-label="Color picker" className="p-0">
+				<Popover.Content offset={16}>
+					<Popover.Dialog aria-label="Color picker">
 						<ColorPicker onChange={setColor} value={color} />
 					</Popover.Dialog>
 				</Popover.Content>

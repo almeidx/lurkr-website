@@ -30,34 +30,25 @@ export function BotSelector() {
 	return (
 		<div className="flex flex-col gap-2 rounded-lg">
 			<Select
-				className="gap-2"
 				isRequired
 				name="bot"
 				onChange={(key) => setSelectedBot(key as LevelingImportBot | null)}
 				placeholder="Select your current bot"
 				value={selectedBot}
 			>
-				<Label className="text-lg font-normal tracking-tight text-white/75 after:content-none md:text-xl">
-					Select your current bot:{" "}
-				</Label>
+				<Label>Select your current bot: </Label>
 
-				<Select.Trigger className="h-10 w-56 items-center rounded-lg border-0 bg-light-gray shadow-dim-inner">
-					<Select.Value className="flex items-center gap-2 text-base sm:text-base" />
+				<Select.Trigger className="w-56">
+					<Select.Value className="flex items-center gap-2" />
 					<Select.Indicator />
 				</Select.Trigger>
 
 				<FieldError />
 
-				<Select.Popover className="w-(--trigger-width) rounded-lg bg-light-gray shadow-dim-inner">
+				<Select.Popover className="w-(--trigger-width)">
 					<ListBox>
 						{bots.map(({ name, icon, disabled, disabledReason }) => (
-							<ListBox.Item
-								className="gap-2 rounded-lg text-lg tracking-tight text-white/75 data-focus-visible:text-white data-hovered:text-white"
-								id={name}
-								isDisabled={disabled}
-								key={name}
-								textValue={name}
-							>
+							<ListBox.Item id={name} isDisabled={disabled} key={name} textValue={name}>
 								<img alt={`${name} icon`} className="size-5 rounded-full" height={20} src={icon} width={20} />
 								<span className="flex flex-col">
 									<span>{name}</span>

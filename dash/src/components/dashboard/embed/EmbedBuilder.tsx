@@ -1,4 +1,4 @@
-import { Popover } from "@heroui/react";
+import { Button, Popover } from "@heroui/react";
 import { type SetStateAction, useMemo, useState } from "react";
 import { HexColorInput } from "react-colorful";
 import { toast } from "sonner";
@@ -156,12 +156,12 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 					<div className="flex items-center gap-2">
 						<Popover>
-							<Popover.Trigger aria-label="Pick a color" className="h-10 rounded-lg bg-light-gray px-3 py-2">
+							<Button aria-label="Pick a color" isIconOnly variant="secondary">
 								<Colorize />
-							</Popover.Trigger>
+							</Button>
 
-							<Popover.Content className="rounded-lg" offset={16}>
-								<Popover.Dialog aria-label="Color picker" className="p-0">
+							<Popover.Content offset={16}>
+								<Popover.Dialog aria-label="Color picker">
 									<ColorPicker onChange={(color) => handleChange("color", color)} value={embedState.color} />
 								</Popover.Dialog>
 							</Popover.Content>

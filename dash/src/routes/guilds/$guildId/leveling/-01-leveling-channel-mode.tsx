@@ -6,7 +6,7 @@ export function LevelingChannelMode({ defaultValue }: { readonly defaultValue: X
 		// `key` is required here to prevent rollback to previous setting after saving
 		<RadioGroup
 			aria-label="Leveling channel mode"
-			className="w-fit gap-4"
+			className="w-fit"
 			defaultValue={defaultValue}
 			key={defaultValue}
 			name="xpChannelMode"

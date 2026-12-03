@@ -37,7 +37,6 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel, defaultVal
 		<div className="flex w-fit flex-col gap-2">
 			<RadioGroup
 				aria-label="Level up message channel"
-				className="gap-4"
 				name="xpAnnounceChannelType"
 				onChange={(newValue) => setValue(newValue as XpAnnouncementChannelType)}
 				value={value}

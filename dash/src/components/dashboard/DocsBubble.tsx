@@ -21,9 +21,7 @@ export function DocsBubble({ tooltip, path }: DocsBubblePropos) {
 		<Tooltip delay={100}>
 			<Focusable>{link}</Focusable>
 
-			<Tooltip.Content className="max-w-prose rounded-lg border border-white/25 bg-darker px-3 py-2 text-base break-normal">
-				{tooltip}
-			</Tooltip.Content>
+			<Tooltip.Content className="max-w-prose break-normal">{tooltip}</Tooltip.Content>
 		</Tooltip>
 	);
 }

@@ -4,7 +4,7 @@ export function RoleMultiplierPriority({ defaultValue }: { readonly defaultValue
 	return (
 		<RadioGroup
 			aria-label="Role multiplier priority"
-			className="w-fit gap-4"
+			className="w-fit"
 			defaultValue={defaultValue.toString()}
 			key={defaultValue.toString()}
 			name="prioritiseMultiplierRoleHierarchy"

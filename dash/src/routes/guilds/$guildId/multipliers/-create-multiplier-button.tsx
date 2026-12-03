@@ -34,7 +34,7 @@ export function CreateMultiplierButton({
 					{btn}
 				</Tooltip.Trigger>
 
-				<Tooltip.Content className="max-w-xs rounded-lg border bg-darker p-2 text-base leading-relaxed tracking-tight break-normal md:max-w-prose">
+				<Tooltip.Content className="max-w-xs break-normal md:max-w-prose">
 					{multiplierCount >= maxMultipliers
 						? "You've reached the maximum number of multipliers."
 						: multiplierIsInUse

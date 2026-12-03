@@ -36,7 +36,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 
 	return (
 		<Disclosure>
-			<Disclosure.Trigger className="flex w-full items-center gap-1 rounded-lg border border-white/25 bg-dark-gray px-2 py-3 hover:bg-dark-gray/50 aria-expanded:mb-0 aria-expanded:rounded-t-lg aria-expanded:rounded-b-none">
+			<Disclosure.Trigger className="flex w-full items-center gap-1">
 				<div className="flex max-w-[15%] min-w-14 justify-center rounded-s-lg">
 					<div
 						className="text-shadow-regular flex size-8 items-center justify-center rounded-full font-bold"

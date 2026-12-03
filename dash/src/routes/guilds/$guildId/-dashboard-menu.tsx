@@ -1,5 +1,5 @@
 import { ChevronDown } from "@gravity-ui/icons";
-import { Dropdown, Label, RouterProvider } from "@heroui/react";
+import { Button, Dropdown, Label, RouterProvider } from "@heroui/react";
 import { Link, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -17,7 +17,7 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 			{/* Menu items with an `href` are links, which this makes navigate through the router instead of reloading. */}
 			<RouterProvider navigate={(href) => void router.navigate({ href })}>
 				<Dropdown>
-					<Dropdown.Trigger className="flex w-full max-w-66 items-center justify-between rounded-lg bg-dark-gray px-3 py-2 shadow-inner">
+					<Button className="w-full max-w-66 justify-between" variant="secondary">
 						<div className="flex items-center gap-2 rounded-lg">
 							<ImageWithFallback
 								alt={`${guild.name}'s icon`}
@@ -32,13 +32,12 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 						</div>
 
 						<ChevronDown aria-hidden className="size-4 shrink-0" />
-					</Dropdown.Trigger>
+					</Button>
 
-					<Dropdown.Popover className="w-(--trigger-width) rounded-lg bg-dark-gray" maxHeight={384}>
+					<Dropdown.Popover className="w-(--trigger-width)" maxHeight={384}>
 						<Dropdown.Menu aria-label="Servers">
 							{guilds.map((guild) => (
 								<Dropdown.Item
-									className="gap-2 rounded-lg px-1.5 py-2 data-focus-visible:bg-white/10 data-hovered:bg-white/10"
 									href={router.buildLocation({ params: { guildId: guild.id }, to: "/guilds/$guildId" }).href}
 									id={guild.id}
 									key={guild.id}
@@ -53,7 +52,7 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 										width={32}
 									/>
 
-									<Label className="line-clamp-1 text-base font-normal">{guild.name}</Label>
+									<Label className="line-clamp-1">{guild.name}</Label>
 								</Dropdown.Item>
 							))}
 						</Dropdown.Menu>

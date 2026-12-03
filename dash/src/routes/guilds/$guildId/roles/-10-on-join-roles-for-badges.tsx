@@ -80,24 +80,17 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 					}}
 					value={flag}
 				>
-					<HeroLabel className="text-lg font-normal tracking-tight text-white/75 md:text-xl">
-						and the badge it will be applied on:{" "}
-					</HeroLabel>
+					<HeroLabel>and the badge it will be applied on: </HeroLabel>
 
-					<Select.Trigger className="h-10 w-64 items-center rounded-lg border-0 bg-light-gray shadow-dim-inner">
-						<Select.Value className="flex items-center gap-2 truncate text-base sm:text-base" />
+					<Select.Trigger className="w-64">
+						<Select.Value className="flex items-center gap-2 truncate" />
 						<Select.Indicator />
 					</Select.Trigger>
 
-					<Select.Popover className="w-80 rounded-lg bg-light-gray shadow-dim-inner">
+					<Select.Popover className="w-80">
 						<ListBox>
 							{Object.entries(BadgeInfo).map(([flag, { icon, name }]) => (
-								<ListBox.Item
-									className="gap-2 rounded-lg text-lg tracking-tight text-white/75 data-focus-visible:text-white data-hovered:text-white md:text-xl"
-									id={flag}
-									key={`${flag}-badge-select`}
-									textValue={name}
-								>
+								<ListBox.Item id={flag} key={`${flag}-badge-select`} textValue={name}>
 									<img alt={`${name} badge`} height={22} src={icon} width={22} />
 									{name}
 									<ListBox.ItemIndicator />
