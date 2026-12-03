@@ -1,5 +1,6 @@
-import { Menu, MenuButton, MenuButtonArrow, MenuItem, MenuProvider } from "@ariakit/react";
-import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "@gravity-ui/icons";
+import { Dropdown, Label, RouterProvider } from "@heroui/react";
+import { Link, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { Patreon } from "@/components/icons/Patreon.tsx";
@@ -9,49 +10,56 @@ import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 
 export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
+	const router = useRouter();
+
 	return (
 		<div className="flex flex-col items-center gap-6 bg-transparent py-0 pr-8 pl-12 md:sticky md:top-12">
-			<MenuProvider>
-				<MenuButton className="flex w-full max-w-66 items-center justify-between rounded-lg bg-dark-gray px-3 py-2 shadow-inner">
-					<div className="flex items-center gap-2 rounded-lg">
-						<ImageWithFallback
-							alt={`${guild.name}'s icon`}
-							className="size-7 rounded-lg"
-							fallback={fallbackAvatarImg}
-							height={28}
-							src={guildIcon(guild.id, guild.icon)}
-							width={28}
-						/>
+			{/* Menu items with an `href` are links, which this makes navigate through the router instead of reloading. */}
+			<RouterProvider navigate={(href) => void router.navigate({ href })}>
+				<Dropdown>
+					<Dropdown.Trigger className="flex w-full max-w-66 items-center justify-between rounded-lg bg-dark-gray px-3 py-2 shadow-inner">
+						<div className="flex items-center gap-2 rounded-lg">
+							<ImageWithFallback
+								alt={`${guild.name}'s icon`}
+								className="size-7 rounded-lg"
+								fallback={fallbackAvatarImg}
+								height={28}
+								src={guildIcon(guild.id, guild.icon)}
+								width={28}
+							/>
 
-						<p className="line-clamp-1">{guild.name}</p>
-					</div>
+							<p className="line-clamp-1">{guild.name}</p>
+						</div>
 
-					<MenuButtonArrow />
-				</MenuButton>
+						<ChevronDown aria-hidden className="size-4 shrink-0" />
+					</Dropdown.Trigger>
 
-				<Menu className="z-50 flex max-h-96 flex-col overflow-y-auto rounded-lg bg-dark-gray" gutter={8} sameWidth>
-					{guilds.map((guild) => (
-						<MenuItem key={guild.id}>
-							<Link
-								className="flex cursor-pointer items-center gap-2 px-1.5 py-2 hover:bg-white/10"
-								params={{ guildId: guild.id }}
-								to="/guilds/$guildId"
-							>
-								<ImageWithFallback
-									alt={`${guild.name}'s icon`}
-									className="rounded-lg"
-									fallback={fallbackAvatarImg}
-									height={32}
-									src={guildIcon(guild.id, guild.icon)}
-									width={32}
-								/>
+					<Dropdown.Popover className="w-(--trigger-width) rounded-lg bg-dark-gray" maxHeight={384}>
+						<Dropdown.Menu aria-label="Servers">
+							{guilds.map((guild) => (
+								<Dropdown.Item
+									className="gap-2 rounded-lg px-1.5 py-2 data-focus-visible:bg-white/10 data-hovered:bg-white/10"
+									href={router.buildLocation({ params: { guildId: guild.id }, to: "/guilds/$guildId" }).href}
+									id={guild.id}
+									key={guild.id}
+									textValue={guild.name}
+								>
+									<ImageWithFallback
+										alt={`${guild.name}'s icon`}
+										className="rounded-lg"
+										fallback={fallbackAvatarImg}
+										height={32}
+										src={guildIcon(guild.id, guild.icon)}
+										width={32}
+									/>
 
-								<p className="line-clamp-1">{guild.name}</p>
-							</Link>
-						</MenuItem>
-					))}
-				</Menu>
-			</MenuProvider>
+									<Label className="line-clamp-1 text-base font-normal">{guild.name}</Label>
+								</Dropdown.Item>
+							))}
+						</Dropdown.Menu>
+					</Dropdown.Popover>
+				</Dropdown>
+			</RouterProvider>
 
 			<div>
 				<Link
