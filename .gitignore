@@ -1,5 +1,4 @@
-.claude/worktrees/
-.cursor/worktrees.json
+.claude/
 .playwright-mcp/
 .source/
 .tanstack/
@@ -12,4 +11,3 @@ node_modules/
 *.env*
 !.env.example
 tsconfig.tsbuildinfo
-package-lock.json
