@@ -8,6 +8,7 @@ export function RoleMultiplierPriority({ defaultValue }: { readonly defaultValue
 			defaultValue={defaultValue.toString()}
 			key={defaultValue.toString()}
 			name="prioritiseMultiplierRoleHierarchy"
+			variant="secondary"
 		>
 			<Radio value="false">Highest multiplier value</Radio>
 			<Radio value="true">Highest role in the hierarchy</Radio>

@@ -40,6 +40,7 @@ function XpGainIntervalSelect({ initialValue }: { readonly initialValue: string 
 			}}
 			placeholder="Select cooldown time"
 			value={value}
+			variant="secondary"
 		>
 			{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
 			<input name="xpGainInterval" type="hidden" value={value} />

@@ -37,6 +37,7 @@
 		/* Border Radius */
 		--radius: 0.5rem;
 		--field-radius: 0.75rem;
+		--field-border-width: 1px;
 
 		/* Tooltip timing */
 		--tooltip-delay: 700ms;
@@ -47,28 +48,33 @@
 	[data-theme="dark"] {
 		--accent: oklch(72.04% 0.1746 19.59);
 		--accent-foreground: oklch(15% 0.03 19.59);
-		--background: oklch(12% 0.0015 19.59);
-		--border: oklch(28% 0.0015 19.59);
+		/* The neutrals keep the contrast steps of HeroUI's default dark theme, starting from the site's page colour */
+		--background: oklch(20.46% 0 0);
+		--border: oklch(31.4% 0.0015 19.59);
 		--danger: oklch(59.4% 0.1973 356.52);
 		--danger-foreground: oklch(99.11% 0 0);
-		--default: oklch(27.4% 0.0015 19.59);
+		--default: oklch(30.9% 0.0015 19.59);
 		--default-foreground: oklch(99.11% 0 0);
-		--field-background: oklch(27% 0.003 19.59);
+		--field-background: var(--default);
+		--field-border: oklch(53.2% 0.003 19.59);
 		--field-foreground: oklch(99.11% 0 0);
 		--field-placeholder: oklch(70.5% 0.003 19.59);
 		--focus: oklch(72.04% 0.1746 19.59);
 		--foreground: oklch(99.11% 0 0);
 		--muted: oklch(70.5% 0.003 19.59);
-		--overlay: oklch(21.03% 0.003 19.59);
+		--overlay: oklch(26.6% 0.003 19.59);
 		--overlay-foreground: oklch(99.11% 0 0);
 		--scrollbar: oklch(70.5% 0.0015 19.59);
-		--segment: oklch(39.64% 0.0015 19.59);
+		--segment: oklch(42.5% 0.0015 19.59);
 		--segment-foreground: oklch(99.11% 0 0);
-		--separator: oklch(25% 0.0015 19.59);
+		--separator: oklch(28.8% 0.0015 19.59);
 		--success: oklch(79% 0.17 150);
 		--success-foreground: oklch(21.03% 0.0059 150);
-		--surface: oklch(24% 0.004 19.59);
+		--surface: oklch(25.62% 0 0);
 		--surface-foreground: oklch(99.11% 0 0);
+		--surface-secondary: oklch(29.4% 0.0015 19.59);
+		--surface-shadow: 0 0 0 1px oklch(100% 0 0 / 8%) inset;
+		--surface-tertiary: oklch(30.7% 0.0015 19.59);
 		--warning: oklch(82.03% 0.1392 48.23);
 		--warning-foreground: oklch(21.03% 0.0059 48.23);
 		color-scheme: dark;

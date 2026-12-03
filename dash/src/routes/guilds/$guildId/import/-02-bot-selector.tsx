@@ -35,6 +35,7 @@ export function BotSelector() {
 				onChange={(key) => setSelectedBot(key as LevelingImportBot | null)}
 				placeholder="Select your current bot"
 				value={selectedBot}
+				variant="secondary"
 			>
 				<Label>Select your current bot: </Label>
 

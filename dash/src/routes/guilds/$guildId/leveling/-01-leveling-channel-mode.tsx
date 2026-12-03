@@ -10,6 +10,7 @@ export function LevelingChannelMode({ defaultValue }: { readonly defaultValue: X
 			defaultValue={defaultValue}
 			key={defaultValue}
 			name="xpChannelMode"
+			variant="secondary"
 		>
 			<Radio value={XpChannelMode.Whitelist}>Allow leveling only in these channels…</Radio>
 			<Radio value={XpChannelMode.Blacklist}>Allow leveling in all channels except…</Radio>

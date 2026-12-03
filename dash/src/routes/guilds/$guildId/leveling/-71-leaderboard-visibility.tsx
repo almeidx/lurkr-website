@@ -24,6 +24,7 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 					if (key) setValue(key as LeaderboardVisibility);
 				}}
 				value={value}
+				variant="secondary"
 			>
 				{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
 				<input name="leaderboardVisibility" type="hidden" value={value} />

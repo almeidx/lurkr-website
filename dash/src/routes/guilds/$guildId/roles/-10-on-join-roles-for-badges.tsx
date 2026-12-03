@@ -79,6 +79,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 						if (key) setFlag(key.toString());
 					}}
 					value={flag}
+					variant="secondary"
 				>
 					<HeroLabel>and the badge it will be applied on: </HeroLabel>
 

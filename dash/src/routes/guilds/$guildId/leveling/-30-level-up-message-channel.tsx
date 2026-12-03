@@ -40,6 +40,7 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel, defaultVal
 				name="xpAnnounceChannelType"
 				onChange={(newValue) => setValue(newValue as XpAnnouncementChannelType)}
 				value={value}
+				variant="secondary"
 			>
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.Direct}>
 					<span className="flex items-center">
