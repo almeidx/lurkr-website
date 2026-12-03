@@ -11,7 +11,7 @@
 		--accent-foreground: oklch(15% 0.03 19.59);
 		--background: oklch(97.02% 0.0015 19.59);
 		--border: oklch(90% 0.0015 19.59);
-		--danger: oklch(65.32% 0.2335 357.63);
+		--danger: oklch(65.32% 0.2335 24.88);
 		--danger-foreground: oklch(99.11% 0 0);
 		--default: oklch(94% 0.0015 19.59);
 		--default-foreground: oklch(21.03% 0.0059 19.59);
@@ -51,7 +51,7 @@
 		/* The neutrals keep the contrast steps of HeroUI's default dark theme, starting from the site's page colour */
 		--background: oklch(20.46% 0 0);
 		--border: oklch(31.4% 0.0015 19.59);
-		--danger: oklch(59.4% 0.1973 356.52);
+		--danger: oklch(61.02% 0.192 24.88);
 		--danger-foreground: oklch(99.11% 0 0);
 		--default: oklch(30.9% 0.0015 19.59);
 		--default-foreground: oklch(99.11% 0 0);
