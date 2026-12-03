@@ -7,5 +7,12 @@
 	},
 	"exclude": ["node_modules", "dist"],
 	"extends": "../tsconfig.json",
-	"include": ["./src/**/*.ts", "./src/**/*.tsx", "./vite.config.ts", "./vite/**/*.ts"]
+	"include": [
+		"./src/**/*.ts",
+		"./src/**/*.tsx",
+		"./tests/**/*.ts",
+		"./vite.config.ts",
+		"./vite/**/*.ts",
+		"./vitest.config.ts"
+	]
 }
