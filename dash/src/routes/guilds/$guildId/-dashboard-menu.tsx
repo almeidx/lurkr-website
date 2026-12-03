@@ -1,5 +1,6 @@
 import { ChevronDown } from "@gravity-ui/icons";
-import { Button, Dropdown, Label, RouterProvider } from "@heroui/react";
+import { Dropdown, Label, RouterProvider } from "@heroui/react";
+import { selectVariants } from "@heroui/styles";
 import { Link, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -9,6 +10,10 @@ import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.t
 import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 
+// The server picker opens a menu of links, so it is a dropdown, but it has to read like the other pickers: its
+// trigger takes the styles of a select's.
+const picker = selectVariants();
+
 export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 	const router = useRouter();
 
@@ -17,22 +22,23 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 			{/* Menu items with an `href` are links, which this makes navigate through the router instead of reloading. */}
 			<RouterProvider navigate={(href) => void router.navigate({ href })}>
 				<Dropdown>
-					<Button className="w-full max-w-66 justify-between" variant="secondary">
-						<div className="flex items-center gap-2 rounded-lg">
-							<ImageWithFallback
-								alt={`${guild.name}'s icon`}
-								className="size-7 rounded-lg"
-								fallback={fallbackAvatarImg}
-								height={28}
-								src={guildIcon(guild.id, guild.icon)}
-								width={28}
-							/>
+					<Dropdown.Trigger
+						aria-label={`Server: ${guild.name}`}
+						className={picker.trigger({ className: "w-full max-w-66 items-center gap-3" })}
+					>
+						<ImageWithFallback
+							alt=""
+							className="size-9 shrink-0 rounded-xl"
+							fallback={fallbackAvatarImg}
+							height={36}
+							src={guildIcon(guild.id, guild.icon)}
+							width={36}
+						/>
 
-							<p className="line-clamp-1">{guild.name}</p>
-						</div>
+						<span className={picker.value({ className: "truncate font-semibold" })}>{guild.name}</span>
 
-						<ChevronDown aria-hidden className="size-4 shrink-0" />
-					</Button>
+						<ChevronDown aria-hidden className={picker.indicator({ className: "size-4" })} />
+					</Dropdown.Trigger>
 
 					<Dropdown.Popover className="w-(--trigger-width)" maxHeight={384}>
 						<Dropdown.Menu aria-label="Servers">
