@@ -54,7 +54,7 @@ const getProfile = createServerFn().handler(async () => {
 });
 
 export const Route = createFileRoute("/profile/")({
-	beforeLoad: async ({ location, preload }) => requireSignIn({ data: { location, preload } }),
+	beforeLoad: async ({ location, matches, preload }): Promise<void> => requireSignIn({ location, matches, preload }),
 	component: ProfilePage,
 	// The sections save on their own and keep what they saved, so loader data kept for the next visit would be stale.
 	gcTime: 0,
