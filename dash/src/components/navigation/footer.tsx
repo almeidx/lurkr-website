@@ -16,7 +16,7 @@ export function Footer() {
 	const currentYear = getCurrentYear();
 
 	return (
-		<footer className="border-t border-separator bg-black/20">
+		<footer className="border-t border-separator bg-background-secondary">
 			<div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10">
 				<div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
 					<div className="flex w-full flex-col items-start gap-4 md:w-auto">
@@ -99,7 +99,7 @@ export function Footer() {
 						<Tooltip>
 							<Tooltip.Trigger>
 								<a
-									className={`${footerIconLinkClasses} hover:bg-[#FF3366]/20 hover:text-[#FF3366]`}
+									className={`${footerIconLinkClasses} hover:bg-topgg/20 hover:text-topgg`}
 									href={`${TOPGG_URL}&utm_campaign=footer`}
 									rel="external noopener noreferrer"
 									target="_blank"

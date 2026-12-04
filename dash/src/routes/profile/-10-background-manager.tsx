@@ -1,9 +1,10 @@
 import { Button } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
-import { type ChangeEvent, type DragEvent, lazy, Suspense, useRef, useState } from "react";
+import { type ChangeEvent, lazy, Suspense, useRef, useState } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import Picture from "~icons/gravity-ui/picture";
 import TrashBin from "~icons/gravity-ui/trash-bin";
+import { FileDropzone } from "@/components/FileDropzone.tsx";
 import { api } from "@/lib/api.ts";
 import { getUserBackground } from "./-get-user-background.ts";
 
@@ -22,8 +23,6 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 	const [error, setError] = useState<string | null>(null);
 	const [pendingFile, setPendingFile] = useState<File | null>(null);
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-	const isDragging = useRef(false);
-	const dropzoneRef = useRef<HTMLButtonElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	function validateAndOpenCrop(file: File) {
@@ -73,30 +72,8 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 		if (file) validateAndOpenCrop(file);
 	}
 
-	function setDragActive(active: boolean) {
-		isDragging.current = active;
-		if (!dropzoneRef.current) return;
-		dropzoneRef.current.classList.toggle("border-accent", active);
-		dropzoneRef.current.classList.toggle("bg-accent-soft", active);
-		dropzoneRef.current.classList.toggle("border-field-border", !active);
-		dropzoneRef.current.classList.toggle("hover:border-field-border-hover", !active);
-	}
-
-	function handleDrop(event: DragEvent) {
-		event.preventDefault();
-		setDragActive(false);
-		const file = event.dataTransfer.files[0];
+	function handleFileDrop(file: File | null) {
 		if (file) validateAndOpenCrop(file);
-	}
-
-	function handleDragOver(event: DragEvent) {
-		event.preventDefault();
-		if (!isDragging.current) setDragActive(true);
-	}
-
-	function handleDragLeave(event: DragEvent) {
-		event.preventDefault();
-		setDragActive(false);
 	}
 
 	return (
@@ -148,28 +125,17 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 					/>
 				</div>
 			) : (
-				<Button
-					className="aspect-4/2 h-auto w-full rounded-2xl border-2 border-dashed border-field-border font-normal whitespace-normal hover:border-field-border-hover sm:aspect-4/1"
+				<FileDropzone
+					className="aspect-4/2 sm:aspect-4/1"
+					onFileDrop={handleFileDrop}
 					onPress={() => fileInputRef.current?.click()}
-					ref={dropzoneRef}
-					// React Aria's Button drops drag handlers, so they go on the element it renders
-					render={(domProps) => (
-						<button
-							{...domProps}
-							onDragLeave={handleDragLeave}
-							onDragOver={handleDragOver}
-							onDrop={handleDrop}
-							type="button"
-						/>
-					)}
-					variant="outline"
 				>
-					<div className="flex flex-col items-center gap-2 text-muted">
+					<span className="flex flex-col items-center gap-2 text-muted">
 						<ArrowUpFromLine className="size-8" />
-						<p className="text-sm">Drag & drop or click to upload</p>
-						<p className="text-xs">JPEG, PNG, or WebP. Max 5 MB.</p>
-					</div>
-				</Button>
+						<span className="text-sm">Drag & drop or click to upload</span>
+						<span className="text-xs">JPEG, PNG, or WebP. Max 5 MB.</span>
+					</span>
+				</FileDropzone>
 			)}
 
 			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}

@@ -19,7 +19,7 @@ export function WrappedNotice({ year }: { readonly year: number }) {
 	return (
 		<div className="mx-4 mt-6 max-w-3xl md:mx-0">
 			<div className="rounded-2xl bg-gradient-lurkr p-px">
-				<Alert className="rounded-[15px]">
+				<Alert className="rounded-[calc(var(--radius-2xl)-1px)]">
 					<Alert.Indicator>
 						<Avatar>
 							<Avatar.Fallback>

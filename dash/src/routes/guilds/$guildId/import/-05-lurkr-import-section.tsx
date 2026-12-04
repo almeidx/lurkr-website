@@ -1,6 +1,6 @@
 import { Description, Spinner } from "@heroui/react";
 import { isHTTPError } from "ky";
-import { type DragEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Done from "~icons/material-symbols/check";
 import ErrorOutline from "~icons/material-symbols/error-outline";
 import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
@@ -8,6 +8,7 @@ import Upload from "~icons/material-symbols/upload";
 import { Confirmation } from "@/components/Confirmation.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
+import { FileDropzone } from "@/components/FileDropzone.tsx";
 import { api } from "@/lib/api.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { ImportConfirmationMessage } from "./-begin-import-button.tsx";
@@ -20,10 +21,8 @@ type ImportState =
 
 export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const [file, setFile] = useState<File | null>(null);
-	const isDragging = useRef(false);
 	const [importState, setImportState] = useState<ImportState>({ status: "idle" });
 	const inputRef = useRef<HTMLInputElement>(null);
-	const dropzoneRef = useRef<HTMLDivElement>(null);
 
 	function handleFileSelect(selectedFile: File | null) {
 		if (!selectedFile) {
@@ -43,36 +42,6 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	function handleInputChange(event: React.ChangeEvent<HTMLInputElement>) {
 		const selectedFile = event.target.files?.[0] ?? null;
 		handleFileSelect(selectedFile);
-	}
-
-	function setDragActive(active: boolean) {
-		isDragging.current = active;
-		if (!dropzoneRef.current) return;
-		dropzoneRef.current.classList.toggle("border-accent", active);
-		dropzoneRef.current.classList.toggle("bg-accent-soft", active);
-		dropzoneRef.current.classList.toggle("border-field-border", !active);
-		dropzoneRef.current.classList.toggle("hover:border-field-border-hover", !active);
-	}
-
-	function handleDragOver(event: DragEvent<HTMLDivElement>) {
-		event.preventDefault();
-		if (!isDragging.current) setDragActive(true);
-	}
-
-	function handleDragLeave(event: DragEvent<HTMLDivElement>) {
-		event.preventDefault();
-		setDragActive(false);
-	}
-
-	function handleDrop(event: DragEvent<HTMLDivElement>) {
-		event.preventDefault();
-		setDragActive(false);
-		const droppedFile = event.dataTransfer.files[0] ?? null;
-		handleFileSelect(droppedFile);
-	}
-
-	function handleClick() {
-		inputRef.current?.click();
 	}
 
 	async function handleImport() {
@@ -112,43 +81,30 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 			<Label sub="Restore leveling data from a previous export">Upload your Lurkr export file</Label>
 
 			<div className="mt-2 flex flex-col gap-4">
-				<div
-					className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-field-border p-6 transition-colors hover:border-field-border-hover"
-					onClick={handleClick}
-					onDragLeave={handleDragLeave}
-					onDragOver={handleDragOver}
-					onDrop={handleDrop}
-					onKeyDown={(event) => {
-						if (event.key === "Enter" || event.key === " ") {
-							handleClick();
-						}
-					}}
-					ref={dropzoneRef}
-					// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- drag-and-drop dropzone; a button element cannot host drop handlers
-					role="button"
-					tabIndex={0}
-				>
-					<Upload className="size-8 text-muted" />
+				<FileDropzone className="p-6" onFileDrop={handleFileSelect} onPress={() => inputRef.current?.click()}>
+					<span className="flex flex-col items-center gap-3">
+						<Upload className="m-0 size-8 text-muted" />
 
-					{file ? (
-						<p className="text-center text-sm text-muted">
-							Selected: <span className="font-medium text-foreground">{file.name}</span>
-						</p>
-					) : (
-						<p className="text-center text-sm text-muted">
-							Drag and drop your <span className="font-medium text-foreground">.json</span> file here, or click to
-							browse
-						</p>
-					)}
+						{file ? (
+							<span className="text-center text-sm text-muted">
+								Selected: <span className="font-medium text-foreground">{file.name}</span>
+							</span>
+						) : (
+							<span className="text-center text-sm text-muted">
+								Drag and drop your <span className="font-medium text-foreground">.json</span> file here, or click to
+								browse
+							</span>
+						)}
+					</span>
+				</FileDropzone>
 
-					<input
-						accept="application/json,.json"
-						className="hidden"
-						onChange={handleInputChange}
-						ref={inputRef}
-						type="file"
-					/>
-				</div>
+				<input
+					accept="application/json,.json"
+					className="hidden"
+					onChange={handleInputChange}
+					ref={inputRef}
+					type="file"
+				/>
 
 				<Description>Export your Lurkr leveling data from the Danger Zone tab in the dashboard.</Description>
 

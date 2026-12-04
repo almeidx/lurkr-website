@@ -44,7 +44,7 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 
 				{/* Gradient border overlay for Ultimate column - hidden on mobile */}
 				<div className="pointer-events-none absolute top-0 right-0 z-10 hidden h-full w-32 rounded-2xl bg-[conic-gradient(from_180deg,#a2fbec,#f985ff,#4d54fe,#f985ff,#a2fbec)] p-px md:block">
-					<div className="h-full w-full rounded-[15px] bg-surface" />
+					<div className="h-full w-full rounded-[calc(var(--radius-2xl)-1px)] bg-surface" />
 				</div>
 
 				<Surface className="overflow-hidden rounded-2xl">

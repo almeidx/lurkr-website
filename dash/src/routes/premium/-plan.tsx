@@ -60,7 +60,7 @@ export function PremiumPlan({
 						tier === 2 && "bg-linear-to-br from-[#a2fbec] via-[#f985ff] to-[#4d54fe]",
 					)}
 				>
-					<Card className="h-full rounded-[14px]">
+					<Card className="h-full rounded-[calc(var(--radius-2xl)-2px)]">
 						<CardContent
 							buttonText={buttonText}
 							funny={funny}
