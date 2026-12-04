@@ -1,7 +1,6 @@
 import { Button } from "@heroui/react";
 import { type SetStateAction, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { getDotPath, safeParse } from "valibot";
 import { Separator } from "@/components/Separator.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { BRAND_COLOR } from "@/utils/constants.ts";
@@ -13,12 +12,12 @@ import {
 	EMBED_URL_MAX_LENGTH,
 	EMBED_URL_MIN_LENGTH,
 } from "@/utils/embed-limits.ts";
-import { embedSchema } from "@/utils/embed-schema.ts";
 import { ColorPicker } from "../ColorPicker.tsx";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
 import { type PlaceholderValue, Textarea } from "../Textarea.tsx";
 import { EmbedFieldsBuilder } from "./EmbedFieldsBuilder.tsx";
+import { OverwriteJsonDialog } from "./OverwriteJsonDialog.tsx";
 
 export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: EmbedBuilderProps) {
 	function generateDefaultEmbedState(val: Embed) {
@@ -122,24 +121,9 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 		toast.success("Copied to clipboard");
 	}
 
-	function handleOverwriteJson() {
-		// oxlint-disable-next-line eslint/no-alert -- intentional prompt for pasting embed JSON
-		const json = prompt("Enter the JSON you want to overwrite the embed with:", embed);
-
-		if (json === null) {
-			return;
-		}
-
-		const result = parseEmbedFromJson(json);
-
-		if (!result.ok) {
-			// oxlint-disable-next-line eslint/no-alert -- intentional validation feedback dialog
-			alert(result.error);
-			return;
-		}
-
-		setEmbedState(generateDefaultEmbedState(result.embed));
-		setFields(result.embed.fields?.map((field) => ({ ...field, inline: field.inline ?? false })) ?? []);
+	function handleOverwriteJson(embed: Embed) {
+		setEmbedState(generateDefaultEmbedState(embed));
+		setFields(embed.fields?.map((field) => ({ ...field, inline: field.inline ?? false })) ?? []);
 	}
 
 	return (
@@ -164,9 +148,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 						Copy Embed
 					</Button>
 
-					<Button onPress={handleOverwriteJson} size="sm" variant="tertiary">
-						Overwrite JSON
-					</Button>
+					<OverwriteJsonDialog currentJson={embed} onApply={handleOverwriteJson} />
 				</div>
 			</div>
 
@@ -348,41 +330,6 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			/>
 		</div>
 	);
-}
-
-const MAX_REPORTED_EMBED_ISSUES = 3;
-
-function parseEmbedFromJson(json: string): { embed: Embed; ok: true } | { error: string; ok: false } {
-	let parsed: unknown;
-
-	try {
-		parsed = JSON.parse(json);
-	} catch {
-		return { error: "Invalid JSON", ok: false };
-	}
-
-	// The schema's `object()` lets arrays through, as they have no unknown-key check to fail.
-	if (Array.isArray(parsed)) {
-		return { error: "Invalid embed: expected a JSON object", ok: false };
-	}
-
-	const result = safeParse(embedSchema, parsed);
-
-	if (result.success) {
-		return { embed: result.output, ok: true };
-	}
-
-	const reasons = result.issues.slice(0, MAX_REPORTED_EMBED_ISSUES).map((issue) => {
-		const path = getDotPath(issue);
-		return path ? `${path}: ${issue.message}` : issue.message;
-	});
-	const omitted = result.issues.length - reasons.length;
-
-	if (omitted > 0) {
-		reasons.push(`…and ${omitted} more`);
-	}
-
-	return { error: `Invalid embed:\n${reasons.join("\n")}`, ok: false };
 }
 
 interface EmbedBuilderProps {
