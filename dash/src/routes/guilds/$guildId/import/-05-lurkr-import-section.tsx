@@ -132,7 +132,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 
 			{importState.status === "success" && (
 				<div className="mt-4 flex items-center gap-2">
-					<Done className="text-success" />
+					<Done className="text-success-soft-foreground" />
 					<p>Import completed successfully. {importState.count.toLocaleString("en")} users were imported.</p>
 				</div>
 			)}

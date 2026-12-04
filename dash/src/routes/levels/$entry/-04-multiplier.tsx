@@ -57,7 +57,12 @@ function ChannelDisplay({ name, type }: Channel) {
 
 	return (
 		<Chip className="max-w-full shrink">
-			<img alt="Channel icon" className="size-3 shrink-0" height={12} src={channelIcon} width={12} />
+			{/* The icons are white artwork: as a mask they take the colour of the chip's text */}
+			<span
+				aria-hidden
+				className="size-3 shrink-0 bg-current mask-contain mask-center mask-no-repeat"
+				style={{ maskImage: `url("${channelIcon}")` }}
+			/>
 			<Chip.Label className="truncate">{name}</Chip.Label>
 		</Chip>
 	);

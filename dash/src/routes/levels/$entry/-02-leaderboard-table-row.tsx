@@ -1,6 +1,6 @@
 import { Disclosure, Surface } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { type CSSProperties, lazy, Suspense } from "react";
 import { toast } from "sonner";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
@@ -41,7 +41,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 					<div className="flex justify-center">
 						<div
 							className="flex size-8 items-center justify-center rounded-full font-bold text-shadow-regular"
-							style={{ backgroundColor: getRankColor(row.rank) }}
+							style={getRankStyle(row.rank)}
 							title={row.rank.toString()}
 						>
 							{row.rank > 999 ? ":D" : row.rank}
@@ -108,8 +108,12 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 	);
 }
 
-function getRankColor(rank: number) {
-	return rank === 1 ? "#faa61a" : rank === 2 ? "#cad5db" : rank === 3 ? "#a54e00" : "#171717";
+function getRankStyle(rank: number): CSSProperties {
+	if (rank === 1) return { backgroundColor: "#faa61a" };
+	if (rank === 2) return { backgroundColor: "#cad5db" };
+	// Bronze is too dark for the label of the light theme, so it keeps a white one in both
+	if (rank === 3) return { backgroundColor: "#a54e00", color: "var(--snow)" };
+	return { backgroundColor: "var(--background)" };
 }
 
 interface LeaderboardTableRowProps {

@@ -54,13 +54,22 @@
 	--color-blurple: #5865f2;
 	--color-topgg: #ff3366;
 
-	--text-shadow-regular: 1.5px 1.5px 0px rgb(0 33 66 / 0.95);
+	--text-shadow-regular: 1.5px 1.5px 0px var(--lurkr-text-shadow);
 
 	--lurkr-gradient: 92.52deg, #ff7077 0%, #ffe87c 100%;
 	--lurkr-gradient-alt: 93deg, #ffe87c 0%, #804994 100%;
 	--lurkr-max-gradient: 90deg, #aad6c6 1%, #fa9079 33%, #fcc953 66%, #74da9c 100%;
 	--lurkr-ultimate-gradient: 90deg, #a2fbec 1%, #f985ff 33%, #904dff 66%, #4d54fe 100%;
 	--patreon-gradient: 93.24deg, #ff424d 0%, #ff7077 100%;
+}
+
+/* The icons of the homepage's showcases, in the brand's pastels */
+@theme inline {
+	--color-showcase-sky: color-mix(in oklab, #60d1f6, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-lime: color-mix(in oklab, #d2ffae, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-yellow: color-mix(in oklab, #ffe87c, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-purple: color-mix(in oklab, #a475b5, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-green: color-mix(in oklab, #b6fe94, var(--foreground) var(--lurkr-pastel-shade));
 }
 
 @layer components {
@@ -156,14 +165,24 @@
 
 @utility text-gradient-lurkr-max {
 	color: transparent;
-	background-image: linear-gradient(to right, #aad6c6, #fa9079, #74da9c);
+	background-image: linear-gradient(
+		to right in srgb,
+		color-mix(in oklab, #aad6c6, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #fa9079, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #74da9c, var(--foreground) var(--lurkr-pastel-shade))
+	);
 	-webkit-background-clip: text;
 	background-clip: text;
 }
 
 @utility text-gradient-lurkr-ultimate {
 	color: transparent;
-	background-image: linear-gradient(to right, #a2fbec, #f985ff, #4d54fe);
+	background-image: linear-gradient(
+		to right in srgb,
+		color-mix(in oklab, #a2fbec, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #f985ff, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #4d54fe, var(--foreground) var(--lurkr-pastel-shade))
+	);
 	-webkit-background-clip: text;
 	background-clip: text;
 }

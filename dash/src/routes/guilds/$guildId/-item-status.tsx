@@ -19,10 +19,10 @@ export function ItemStatus({ description, name, type }: ItemStatusProps) {
 			>
 				<PopoverWrapper description={description}>
 					{type === "success" ? (
-						<Check className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-success" />
+						<Check className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-success-soft-foreground" />
 					) : type === "warning" ? (
 						<ShowChart
-							className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-warning"
+							className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-warning-soft-foreground"
 							key={`warning-${name}`}
 						/>
 					) : type === "error" ? (

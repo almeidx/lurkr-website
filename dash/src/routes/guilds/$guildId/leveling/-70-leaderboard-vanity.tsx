@@ -61,7 +61,7 @@ export function LeaderboardVanity({ defaultValue }: { defaultValue: string | nul
 			/>
 
 			{available ? (
-				<Check className="text-success" />
+				<Check className="text-success-soft-foreground" />
 			) : available === false ? (
 				<div className="text-danger-soft-foreground">
 					<Close />

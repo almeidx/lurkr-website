@@ -53,7 +53,7 @@ function Status() {
 					<ShardsContainer shards={data.shards} totalShards={data.totalShards} />
 				) : (
 					<div className="flex flex-col items-center justify-center gap-4 text-center">
-						<ReportProblem className="size-16 animate-pulse text-warning" />
+						<ReportProblem className="size-16 animate-pulse text-warning-soft-foreground" />
 						<p className="text-2xl font-bold text-foreground">The bot is unreachable</p>
 						<p>We are having trouble connecting to the bot API.</p>
 					</div>

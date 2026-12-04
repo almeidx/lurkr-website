@@ -1,3 +1,7 @@
+function shaded(colour: string) {
+	return { stopColor: `color-mix(in oklab, ${colour}, var(--foreground) var(--lurkr-pastel-shade))` };
+}
+
 export function SvgGradients() {
 	return (
 		<>
@@ -10,8 +14,8 @@ export function SvgGradients() {
 					y1="6"
 					y2="-2.82183"
 				>
-					<stop stopColor="#d2ffae" />
-					<stop offset="1" stopColor="#804994" />
+					<stop style={shaded("#d2ffae")} />
+					<stop offset="1" style={shaded("#804994")} />
 				</linearGradient>
 			</svg>
 
@@ -32,8 +36,8 @@ export function SvgGradients() {
 			<svg aria-hidden className="absolute size-0" focusable="false">
 				<defs>
 					<linearGradient id="percentual-gradient" x1="0%" x2="100%" y1="0%" y2="0%">
-						<stop offset="0%" stopColor="#ffe87c" />
-						<stop offset="100%" stopColor="#ff7077" />
+						<stop offset="0%" style={shaded("#ffe87c")} />
+						<stop offset="100%" style={shaded("#ff7077")} />
 					</linearGradient>
 				</defs>
 			</svg>

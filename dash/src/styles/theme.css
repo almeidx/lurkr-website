@@ -1,7 +1,6 @@
 :root {
 	--eclipse: oklch(21.03% 0 0);
 
-	--accent: oklch(72.04% 0.1746 19.59);
 	--accent-foreground: oklch(15% 0.03 19.59);
 	--success: oklch(79% 0.17 150);
 
@@ -11,27 +10,52 @@
 	--tooltip-close-delay: 0ms;
 }
 
+/* Neutral greys, like the dark page colour, so that the coral and the status colours are the only hues */
 :root,
 .light,
 [data-theme="light"] {
 	color-scheme: light;
 
-	--background: oklch(97.02% 0.0015 19.59);
-	--border: oklch(90% 0.0015 19.59);
-	--danger: oklch(65.32% 0.2335 24.88);
-	--default: oklch(94% 0.0015 19.59);
-	--default-foreground: oklch(21.03% 0.0059 19.59);
-	--field-background: oklch(100% 0.0008 19.59);
-	--field-foreground: oklch(21.03% 0.0059 19.59);
-	--field-placeholder: oklch(55.17% 0.003 19.59);
-	--foreground: oklch(21.03% 0.0059 19.59);
-	--muted: oklch(55.17% 0.003 19.59);
-	--overlay: oklch(100% 0.0004 19.59);
-	--segment: oklch(100% 0.0015 19.59);
-	--segment-foreground: oklch(21.03% 0.0059 19.59);
-	--separator: oklch(92% 0.0015 19.59);
-	--surface: oklch(100% 0.0008 19.59);
+	--foreground: var(--eclipse);
+	--background: oklch(97.02% 0 0);
+	--surface: var(--white);
+	--surface-secondary: oklch(95.24% 0 0);
+	--surface-tertiary: oklch(93.73% 0 0);
+	--overlay: var(--white);
+	--default: oklch(94% 0 0);
+	--default-foreground: var(--eclipse);
+	--segment: var(--white);
+	--segment-foreground: var(--foreground);
+	/* 4.5:1 on --default, the darkest fill it sits on */
+	--muted: oklch(50% 0 0);
+	--border: oklch(90% 0 0);
+	--separator: oklch(92% 0 0);
+
+	/* The Lurkr coral, darkened until a focus ring or a checked control is 3:1 against the page and its dark label stays
+	   over 4.5:1 when hovered */
+	--accent: oklch(66% 0.19 19.59);
+	/* The derived ones are 4.5:1 and 4:1 on their soft fills over the page */
+	--accent-soft-foreground: color-mix(in oklab, var(--accent) 60%, var(--foreground) 40%);
+	--success-soft-foreground: color-mix(in oklab, var(--success) 50%, var(--foreground) 50%);
+
 	--warning: oklch(78.19% 0.159 44.22);
+	/* The site's red (#df4444), darkened until the white label of a danger button has a contrast of 4.5:1 */
+	--danger: oklch(58% 0.192 24.88);
+	/* HeroUI lightens a colour on hover, which would take the label back under 4.5:1 */
+	--danger-hover: color-mix(in oklab, var(--danger) 90%, black 10%);
+
+	--field-background: var(--surface);
+	--field-foreground: var(--foreground);
+	--field-placeholder: var(--muted);
+	/* 3:1 against the surfaces and overlays a field sits on */
+	--field-border: oklch(62% 0 0);
+	/* The focused border takes the colour of the focus ring, so that the two read as one ring */
+	--field-border-focus: var(--focus);
+
+	/* The navy shadow of the big headings only reads on a dark page */
+	--lurkr-text-shadow: transparent;
+	/* How far the brand's pastels move towards the text colour where they are text or icons: 4.5:1 on white at 55% */
+	--lurkr-pastel-shade: 55%;
 }
 
 .dark,
@@ -56,10 +80,12 @@
 	--separator: oklch(28.8% 0 0);
 	--surface-shadow: 0 0 0 1px oklch(100% 0 0 / 8%) inset;
 
+	--accent: oklch(72.04% 0.1746 19.59);
+	--accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);
+	--success-soft-foreground: color-mix(in oklab, var(--success) 80%, var(--foreground) 30%);
+
 	--warning: oklch(82.03% 0.1392 48.23);
-	/* The site's red (#df4444), darkened until the white label of a danger button has a contrast of 4.5:1 */
 	--danger: oklch(58% 0.192 24.88);
-	/* HeroUI lightens a colour on hover, which would take the label back under 4.5:1 */
 	--danger-hover: color-mix(in oklab, var(--danger) 90%, black 10%);
 	/* The derived one is 4.5:1 on --default, where a hovered danger menu item puts it; this one is 5.1:1 */
 	--danger-soft-foreground: color-mix(in oklab, var(--danger) 65%, var(--foreground) 35%);
@@ -67,8 +93,9 @@
 	--field-background: var(--default);
 	--field-foreground: var(--foreground);
 	--field-placeholder: var(--muted);
-	/* 3:1 against the surfaces and overlays a field sits on */
 	--field-border: oklch(55% 0 0);
-	/* The focused border takes the colour of the focus ring, so that the two read as one ring */
 	--field-border-focus: var(--focus);
+
+	--lurkr-text-shadow: oklch(24.62% 0.0732 251.76 / 95%);
+	--lurkr-pastel-shade: 0%;
 }

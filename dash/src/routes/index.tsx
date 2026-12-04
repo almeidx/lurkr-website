@@ -156,7 +156,7 @@ function Homepage() {
 					index={0}
 					title="Import & Never Lose Progress"
 				>
-					<CloudDownload className="size-9 text-[#60d1f6]" />
+					<CloudDownload className="size-9 text-showcase-sky" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -178,7 +178,7 @@ function Homepage() {
 					index={2}
 					title="Customizable Rank Cards"
 				>
-					<Brush className="size-9 text-[#d2ffae]" />
+					<Brush className="size-9 text-showcase-lime" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -189,7 +189,7 @@ function Homepage() {
 					index={3}
 					title="Endless Role Rewards"
 				>
-					<MilitaryTech className="size-9 text-[#ffe87c]" />
+					<MilitaryTech className="size-9 text-showcase-yellow" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -200,7 +200,7 @@ function Homepage() {
 					index={4}
 					title="In-Depth Leveling Multipliers"
 				>
-					<Speed className="size-9 text-[#a475b5]" />
+					<Speed className="size-9 text-showcase-purple" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -211,7 +211,7 @@ function Homepage() {
 					index={5}
 					title="Fair Pricing for All"
 				>
-					<AttachMoney className="size-9 text-[#b6fe94]" />
+					<AttachMoney className="size-9 text-showcase-green" />
 				</Showcase>
 
 				<ShowcaseSeparator />
