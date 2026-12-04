@@ -82,13 +82,13 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 				</Link>
 
 				<aside className="mt-6 mb-2">
-					<ul className="flex flex-col whitespace-nowrap">
+					<ul className="flex flex-col gap-1 whitespace-nowrap">
 						{DASHBOARD_SECTIONS.map(({ icon: Icon, label, to }) => (
 							<li key={to}>
 								<Link
 									activeOptions={{ exact: true }}
 									activeProps={{ className: "bg-default" }}
-									className="flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hover:bg-default"
+									className="flex items-center gap-4 rounded-2xl py-3 pr-5 pl-4 transition-colors hover:bg-default"
 									params={{ guildId: guild.id }}
 									to={to}
 								>
