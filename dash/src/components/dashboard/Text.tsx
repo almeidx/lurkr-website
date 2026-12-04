@@ -1,4 +1,5 @@
-import { Label, Typography } from "@heroui/react";
+import { Label } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 
@@ -10,13 +11,7 @@ export function Text(props: TextProps) {
 			{children}
 		</Label>
 	) : (
-		<Typography
-			color="muted"
-			render={({ children, ...domProps }) => <span {...domProps}>{children}</span>}
-			type="body-sm"
-		>
-			{children}
-		</Typography>
+		<span className={typographyVariants({ color: "muted", type: "body-sm" }).base()}>{children}</span>
 	);
 
 	if (!("docsPath" in props)) {

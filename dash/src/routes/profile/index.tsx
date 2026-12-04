@@ -1,4 +1,5 @@
-import { Card, Chip, Typography } from "@heroui/react";
+import { Card, Chip } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import Fingerprint from "~icons/gravity-ui/fingerprint";
@@ -91,13 +92,9 @@ function ProfilePage() {
 
 						<div className="flex flex-1 flex-col items-center gap-3 pb-1 sm:items-start">
 							<div className="text-center sm:text-left">
-								<Typography
-									className="text-center sm:text-start"
-									render={({ children, ...domProps }) => <h1 {...domProps}>{children}</h1>}
-									type="h3"
-								>
+								<h1 className={typographyVariants({ type: "h3" }).base({ className: "text-center sm:text-start" })}>
 									{greeting}
-								</Typography>
+								</h1>
 								<p className="text-sm text-muted">Manage your profile settings and rank card customization.</p>
 							</div>
 

@@ -1,4 +1,4 @@
-import { Typography } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
@@ -87,9 +87,7 @@ export function ImportForm({ guildId, data }: { guildId: Snowflake; data: GetImp
 			{!isRateLimited && (formState !== null || importStatus) ? (
 				<Section>
 					<div className="flex flex-wrap items-center gap-4">
-						<Typography render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>} type="h5">
-							Import Status
-						</Typography>
+						<h3 className={typographyVariants({ type: "h5" }).base()}>Import Status</h3>
 
 						{importStatus && importStatusCreatedAt && (
 							<ImportStatusTitle completedAt={importStatusCompletedAt} createdAt={importStatusCreatedAt} />

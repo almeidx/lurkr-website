@@ -1,4 +1,5 @@
-import { Card, Typography } from "@heroui/react";
+import { Card } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 
@@ -8,14 +9,10 @@ export function Section(props: SectionProps) {
 	return (
 		<Card className="gap-4 px-6 py-8" id={id}>
 			{name && (
-				<Typography
-					className="flex items-center"
-					render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>}
-					type="h5"
-				>
+				<h3 className={typographyVariants({ type: "h5" }).base({ className: "flex items-center" })}>
 					{name}
 					{"docsPath" in props && <DocsBubble path={props.docsPath} tooltip={props.tooltip} />}
-				</Typography>
+				</h3>
 			)}
 
 			{children}

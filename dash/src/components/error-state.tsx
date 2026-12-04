@@ -1,4 +1,5 @@
-import { Surface, Typography } from "@heroui/react";
+import { Surface } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
 
 export function ErrorState({ statusCode, title, description, children }: ErrorStateProps) {
@@ -9,14 +10,7 @@ export function ErrorState({ statusCode, title, description, children }: ErrorSt
 					<span className="text-4xl font-extrabold text-default-foreground">{statusCode}</span>
 				</div>
 
-				<Typography
-					align="center"
-					className="mb-3"
-					render={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
-					type="h3"
-				>
-					{title}
-				</Typography>
+				<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "mb-3" })}>{title}</h2>
 				<p className="mx-auto mb-8 max-w-sm text-muted">{description}</p>
 
 				{children}

@@ -1,5 +1,5 @@
-import { Chip, Table, Typography } from "@heroui/react";
-import { linkVariants } from "@heroui/styles";
+import { Chip, Table } from "@heroui/react";
+import { linkVariants, typographyVariants } from "@heroui/styles";
 import { useState } from "react";
 import Key from "~icons/gravity-ui/key";
 import { ApiKeyPermission, type UserGuildInfo } from "@/lib/guild.ts";
@@ -42,9 +42,7 @@ export function ApiKeys({ guilds, initialKeys }: ApiKeysProps) {
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-2">
 						<Key className="size-5 text-muted" />
-						<Typography render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>} type="h5">
-							API Keys
-						</Typography>
+						<h3 className={typographyVariants({ type: "h5" }).base()}>API Keys</h3>
 					</div>
 					{keys.length < MAX_API_KEYS ? <CreateApiKeyDialog revalidateApiKeys={fetchKeys} /> : null}
 				</div>

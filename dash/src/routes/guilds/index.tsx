@@ -1,4 +1,4 @@
-import { Typography } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
@@ -50,13 +50,7 @@ function GuildList() {
 				/>
 
 				<div>
-					<Typography
-						className="mb-4"
-						render={({ children, ...domProps }) => <h1 {...domProps}>{children}</h1>}
-						type="h3"
-					>
-						{greeting}
-					</Typography>
+					<h1 className={typographyVariants({ type: "h3" }).base({ className: "mb-4" })}>{greeting}</h1>
 
 					<p className="text-base text-muted">
 						Which server would like to configure today? Below you can find a list of all of your servers you are able to

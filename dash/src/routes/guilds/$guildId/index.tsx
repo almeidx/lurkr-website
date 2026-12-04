@@ -1,4 +1,5 @@
-import { Chip, Typography } from "@heroui/react";
+import { Chip } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -53,13 +54,7 @@ function Dashboard() {
 				/>
 
 				<div>
-					<Typography
-						className="mb-4"
-						render={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
-						type="h3"
-					>
-						{greeting}
-					</Typography>
+					<h2 className={typographyVariants({ type: "h3" }).base({ className: "mb-4" })}>{greeting}</h2>
 
 					<p className="text-base whitespace-pre-wrap text-muted">
 						What would you like to configure {timePeriod}?{"\n"}
@@ -68,11 +63,7 @@ function Dashboard() {
 				</div>
 			</div>
 
-			<Typography
-				className="mt-10 mb-4 flex items-center"
-				render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>}
-				type="h5"
-			>
+			<h3 className={typographyVariants({ type: "h5" }).base({ className: "mt-10 mb-4 flex items-center" })}>
 				Configuration Overview
 				<DocsBubble
 					path="/config-commands/config/troubleshoot"
@@ -81,7 +72,7 @@ function Dashboard() {
 				<Chip className="ml-2" color="danger" variant="primary">
 					BETA
 				</Chip>
-			</Typography>
+			</h3>
 
 			<p className="text-sm text-muted">Click on the glowing options to find out more!</p>
 

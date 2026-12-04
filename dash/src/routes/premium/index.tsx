@@ -1,5 +1,5 @@
 import { Accordion, Typography } from "@heroui/react";
-import { linkVariants } from "@heroui/styles";
+import { linkVariants, typographyVariants } from "@heroui/styles";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
@@ -132,14 +132,9 @@ function Premium() {
 
 			<div className="flex w-full flex-col items-center gap-8">
 				<div className="text-center">
-					<Typography
-						align="center"
-						className="md:text-3xl"
-						render={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
-						type="h3"
-					>
+					<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "md:text-3xl" })}>
 						Compare Plans
-					</Typography>
+					</h2>
 					<p className="mt-2 text-muted">See the increased limits you get for supporting us</p>
 				</div>
 
@@ -150,14 +145,9 @@ function Premium() {
 			</div>
 
 			<div className="flex w-full max-w-3xl flex-col items-center gap-6">
-				<Typography
-					align="center"
-					className="md:text-3xl"
-					render={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
-					type="h3"
-				>
+				<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "md:text-3xl" })}>
 					Frequently Asked Questions
-				</Typography>
+				</h2>
 
 				<Accordion className="w-full">
 					<Accordion.Item id="subscription-expiry">

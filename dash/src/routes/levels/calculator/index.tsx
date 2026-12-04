@@ -1,4 +1,5 @@
 import { Accordion, Typography } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import MathOperations from "~icons/gravity-ui/math-operations";
 import SquareChartColumn from "~icons/gravity-ui/square-chart-column";
@@ -40,14 +41,9 @@ function CalculatorPage() {
 			</main>
 
 			<div className="flex w-full max-w-3xl flex-col items-center gap-6">
-				<Typography
-					align="center"
-					className="md:text-3xl"
-					render={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
-					type="h3"
-				>
+				<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "md:text-3xl" })}>
 					Frequently Asked Questions
-				</Typography>
+				</h2>
 
 				<Accordion className="w-full">
 					<Accordion.Item>

@@ -1,5 +1,5 @@
-import { Button, ListBox, Select, Surface, Typography } from "@heroui/react";
-import { linkVariants } from "@heroui/styles";
+import { Button, ListBox, Select, Surface } from "@heroui/react";
+import { linkVariants, typographyVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import Star from "~icons/gravity-ui/star";
@@ -69,9 +69,7 @@ export function PremiumGuildManager({ guilds, premium, premiumGuild }: PremiumGu
 			<div>
 				<div className="flex items-center gap-2">
 					<Star className="size-5 text-muted" />
-					<Typography render={({ children, ...domProps }) => <h3 {...domProps}>{children}</h3>} type="h5">
-						Premium Guild
-					</Typography>
+					<h3 className={typographyVariants({ type: "h5" }).base()}>Premium Guild</h3>
 				</div>
 				<p className="text-sm text-muted">
 					Assign your premium benefits to a server for increased configuration limits.
