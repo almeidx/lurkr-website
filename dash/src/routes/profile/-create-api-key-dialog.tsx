@@ -73,127 +73,125 @@ export function CreateApiKeyDialog({ revalidateApiKeys }: { revalidateApiKeys: (
 				Create API Key
 			</Button>
 
-			<Modal>
-				<Modal.Backdrop isOpen={isOpen} onOpenChange={handleCloseDialog}>
-					<Modal.Container placement="center">
-						<Modal.Dialog className="sm:max-w-md">
-							<Modal.CloseTrigger />
-							<Modal.Header>
-								<Modal.Heading>Create API Key</Modal.Heading>
-								<p className="text-sm text-muted">
-									{apiKey
-										? "Copy your API Key and save it securely. It will not be shown again."
-										: "Create a key to access Lurkr's API."}
-								</p>
-							</Modal.Header>
+			<Modal.Backdrop isOpen={isOpen} onOpenChange={handleCloseDialog}>
+				<Modal.Container placement="center">
+					<Modal.Dialog className="sm:max-w-md">
+						<Modal.CloseTrigger />
+						<Modal.Header>
+							<Modal.Heading>Create API Key</Modal.Heading>
+							<p className="text-sm text-muted">
+								{apiKey
+									? "Copy your API Key and save it securely. It will not be shown again."
+									: "Create a key to access Lurkr's API."}
+							</p>
+						</Modal.Header>
 
-							{apiKey ? (
-								<>
-									<Modal.Body className="pt-4">
-										<div className="space-y-3">
-											<div className="flex items-center gap-2">
-												<Input
-													aria-label="API Key"
-													className="flex-1 font-mono"
-													readOnly
-													value={apiKey}
-													variant="secondary"
-												/>
-												<Button
-													aria-label="Copy API Key to clipboard"
-													onPress={() => void handleCopyApiKey(apiKey)}
-													variant="secondary"
-												>
-													<Copy className="size-4" />
-												</Button>
-											</div>
-
-											<p className="text-sm text-muted">
-												After securing your API Key, grant it access to guilds using the actions menu.
-											</p>
-										</div>
-									</Modal.Body>
-									<Modal.Footer>
-										<Button onPress={() => handleCloseDialog(false)} variant="secondary">
-											Close
-										</Button>
-									</Modal.Footer>
-								</>
-							) : (
-								<form onSubmit={handleCreateApiKey}>
-									<Modal.Body className="overflow-visible pt-4">
-										<div className="space-y-4">
-											<TextField isRequired name="name">
-												<Label>Name</Label>
-												<Input placeholder="Enter a name" />
-											</TextField>
-
-											<Select
-												className="w-full"
-												onChange={(key) => {
-													if (key) setPermission(key as ApiKeyPermission);
-												}}
-												placeholder="Select permission"
-												value={permission}
+						{apiKey ? (
+							<>
+								<Modal.Body className="pt-4">
+									<div className="space-y-3">
+										<div className="flex items-center gap-2">
+											<Input
+												aria-label="API Key"
+												className="flex-1 font-mono"
+												readOnly
+												value={apiKey}
+												variant="secondary"
+											/>
+											<Button
+												aria-label="Copy API Key to clipboard"
+												onPress={() => void handleCopyApiKey(apiKey)}
+												variant="secondary"
 											>
-												<Label>Permission</Label>
-												<Select.Trigger>
-													<Select.Value />
-													<Select.Indicator />
-												</Select.Trigger>
-												<Select.Popover>
-													<ListBox>
-														<ListBox.Item id={ApiKeyPermission.Read} textValue="Read">
-															Read
+												<Copy className="size-4" />
+											</Button>
+										</div>
+
+										<p className="text-sm text-muted">
+											After securing your API Key, grant it access to guilds using the actions menu.
+										</p>
+									</div>
+								</Modal.Body>
+								<Modal.Footer>
+									<Button onPress={() => handleCloseDialog(false)} variant="secondary">
+										Close
+									</Button>
+								</Modal.Footer>
+							</>
+						) : (
+							<form onSubmit={handleCreateApiKey}>
+								<Modal.Body className="overflow-visible pt-4">
+									<div className="space-y-4">
+										<TextField isRequired name="name">
+											<Label>Name</Label>
+											<Input placeholder="Enter a name" />
+										</TextField>
+
+										<Select
+											className="w-full"
+											onChange={(key) => {
+												if (key) setPermission(key as ApiKeyPermission);
+											}}
+											placeholder="Select permission"
+											value={permission}
+										>
+											<Label>Permission</Label>
+											<Select.Trigger>
+												<Select.Value />
+												<Select.Indicator />
+											</Select.Trigger>
+											<Select.Popover>
+												<ListBox>
+													<ListBox.Item id={ApiKeyPermission.Read} textValue="Read">
+														Read
+														<ListBox.ItemIndicator />
+													</ListBox.Item>
+													<ListBox.Item id={ApiKeyPermission.Write} textValue="Read/Write">
+														Read/Write
+														<ListBox.ItemIndicator />
+													</ListBox.Item>
+												</ListBox>
+											</Select.Popover>
+										</Select>
+
+										<Select
+											className="w-full"
+											onChange={(key) => {
+												if (key) setExpiration(key as string);
+											}}
+											value={expiration}
+										>
+											<Label>Expiration</Label>
+											<Select.Trigger>
+												<Select.Value />
+												<Select.Indicator />
+											</Select.Trigger>
+											<Select.Popover>
+												<ListBox>
+													{EXPIRATION_OPTIONS.map((option) => (
+														<ListBox.Item id={option.id} key={option.id} textValue={option.label}>
+															{option.label}
 															<ListBox.ItemIndicator />
 														</ListBox.Item>
-														<ListBox.Item id={ApiKeyPermission.Write} textValue="Read/Write">
-															Read/Write
-															<ListBox.ItemIndicator />
-														</ListBox.Item>
-													</ListBox>
-												</Select.Popover>
-											</Select>
-
-											<Select
-												className="w-full"
-												onChange={(key) => {
-													if (key) setExpiration(key as string);
-												}}
-												value={expiration}
-											>
-												<Label>Expiration</Label>
-												<Select.Trigger>
-													<Select.Value />
-													<Select.Indicator />
-												</Select.Trigger>
-												<Select.Popover>
-													<ListBox>
-														{EXPIRATION_OPTIONS.map((option) => (
-															<ListBox.Item id={option.id} key={option.id} textValue={option.label}>
-																{option.label}
-																<ListBox.ItemIndicator />
-															</ListBox.Item>
-														))}
-													</ListBox>
-												</Select.Popover>
-											</Select>
-										</div>
-									</Modal.Body>
-									<Modal.Footer>
-										<Button onPress={() => handleCloseDialog(false)} variant="secondary">
-											Cancel
-										</Button>
-										<Button isDisabled={isBusy} type="submit" variant="primary">
-											{isBusy ? "Creating..." : "Create"}
-										</Button>
-									</Modal.Footer>
-								</form>
-							)}
-						</Modal.Dialog>
-					</Modal.Container>
-				</Modal.Backdrop>
-			</Modal>
+													))}
+												</ListBox>
+											</Select.Popover>
+										</Select>
+									</div>
+								</Modal.Body>
+								<Modal.Footer>
+									<Button onPress={() => handleCloseDialog(false)} variant="secondary">
+										Cancel
+									</Button>
+									<Button isDisabled={isBusy} type="submit" variant="primary">
+										{isBusy ? "Creating..." : "Create"}
+									</Button>
+								</Modal.Footer>
+							</form>
+						)}
+					</Modal.Dialog>
+				</Modal.Container>
+			</Modal.Backdrop>
 		</>
 	);
 }

@@ -21,29 +21,27 @@ export function DeleteApiKeyDialog({ keyId, keyName, open, onOpenChange, onDelet
 	}
 
 	return (
-		<Modal>
-			<Modal.Backdrop isOpen={open} onOpenChange={onOpenChange}>
-				<Modal.Container placement="center">
-					<Modal.Dialog className="sm:max-w-100">
-						<Modal.CloseTrigger />
-						<Modal.Header>
-							<Modal.Heading>Delete API Key</Modal.Heading>
-							<p className="text-sm text-muted">
-								Are you sure you want to delete the API key <b>{keyName}</b>? This action cannot be undone.
-							</p>
-						</Modal.Header>
-						<Modal.Footer>
-							<Button onPress={() => onOpenChange(false)} variant="secondary">
-								Cancel
-							</Button>
-							<Button isDisabled={isDeleting} onPress={handleDelete} variant="danger">
-								{isDeleting ? "Deleting..." : "Delete"}
-							</Button>
-						</Modal.Footer>
-					</Modal.Dialog>
-				</Modal.Container>
-			</Modal.Backdrop>
-		</Modal>
+		<Modal.Backdrop isOpen={open} onOpenChange={onOpenChange}>
+			<Modal.Container placement="center">
+				<Modal.Dialog className="sm:max-w-100">
+					<Modal.CloseTrigger />
+					<Modal.Header>
+						<Modal.Heading>Delete API Key</Modal.Heading>
+						<p className="text-sm text-muted">
+							Are you sure you want to delete the API key <b>{keyName}</b>? This action cannot be undone.
+						</p>
+					</Modal.Header>
+					<Modal.Footer>
+						<Button onPress={() => onOpenChange(false)} variant="secondary">
+							Cancel
+						</Button>
+						<Button isDisabled={isDeleting} onPress={handleDelete} variant="danger">
+							{isDeleting ? "Deleting..." : "Delete"}
+						</Button>
+					</Modal.Footer>
+				</Modal.Dialog>
+			</Modal.Container>
+		</Modal.Backdrop>
 	);
 }
 
