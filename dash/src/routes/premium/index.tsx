@@ -160,9 +160,12 @@ function Premium() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							Currently, your server configured with premium limits will retain those settings (even if they exceed free
-							limits) and continue to work. This may change in the future, but for now your configuration stays intact.
+						<Accordion.Panel>
+							<Accordion.Body>
+								Currently, your server configured with premium limits will retain those settings (even if they exceed
+								free limits) and continue to work. This may change in the future, but for now your configuration stays
+								intact.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 
@@ -176,17 +179,19 @@ function Premium() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							You can join the{" "}
-							<a
-								className={linkVariants().base({ className: "underline" })}
-								href={SUPPORT_SERVER_INVITE}
-								rel="external noopener noreferrer"
-								target="_blank"
-							>
-								support server
-							</a>
-							, explain your use case, and mention @almeida or @cmddata to request a bigger limit increase.
+						<Accordion.Panel>
+							<Accordion.Body>
+								You can join the{" "}
+								<a
+									className={linkVariants().base({ className: "underline" })}
+									href={SUPPORT_SERVER_INVITE}
+									rel="external noopener noreferrer"
+									target="_blank"
+								>
+									support server
+								</a>
+								, explain your use case, and mention @almeida or @cmddata to request a bigger limit increase.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 
@@ -200,9 +205,11 @@ function Premium() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							No. This would go against the philosophy of Lurkr. We created premium tiers because running the bot still
-							has costs for us, but all features will always remain free.
+						<Accordion.Panel>
+							<Accordion.Body>
+								No. This would go against the philosophy of Lurkr. We created premium tiers because running the bot
+								still has costs for us, but all features will always remain free.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 
@@ -216,10 +223,12 @@ function Premium() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							The Max plan is for users who want to support the development of Lurkr while gaining some benefits
-							compared to the free plan. The Ultimate plan is primarily made for larger servers that need higher
-							configuration limits.
+						<Accordion.Panel>
+							<Accordion.Body>
+								The Max plan is for users who want to support the development of Lurkr while gaining some benefits
+								compared to the free plan. The Ultimate plan is primarily made for larger servers that need higher
+								configuration limits.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 				</Accordion>

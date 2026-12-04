@@ -4,7 +4,7 @@
 @import "@heroui/styles";
 @import "@fontsource-variable/open-sans";
 @import "./theme.css" layer(theme);
-@import "./scrollbar.css";
+@import "./scrollbar.css" layer(base);
 
 @plugin "@tailwindcss/typography";
 
@@ -22,6 +22,26 @@
 	::placeholder {
 		color: var(--field-placeholder);
 	}
+
+	:root {
+		--reveal-delay: 200ms;
+	}
+
+	body {
+		text-rendering: optimizeLegibility;
+	}
+
+	img {
+		@apply select-none;
+	}
+
+	button:not([disabled]) {
+		@apply cursor-pointer;
+	}
+
+	button[disabled] {
+		@apply cursor-not-allowed;
+	}
 }
 
 @theme {
@@ -34,70 +54,45 @@
 	--color-blurple: #5865f2;
 	--color-topgg: #ff3366;
 
-	--animate-pulse-success: pulse-success 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-
-	--drop-shadow-regular: 1.5px 1.5px 0px rgba(0, 33, 66, 0.95);
+	--text-shadow-regular: 1.5px 1.5px 0px rgb(0 33 66 / 0.95);
 
 	--lurkr-gradient: 92.52deg, #ff7077 0%, #ffe87c 100%;
 	--lurkr-gradient-alt: 93deg, #ffe87c 0%, #804994 100%;
 	--lurkr-max-gradient: 90deg, #aad6c6 1%, #fa9079 33%, #fcc953 66%, #74da9c 100%;
 	--lurkr-ultimate-gradient: 90deg, #a2fbec 1%, #f985ff 33%, #904dff 66%, #4d54fe 100%;
 	--patreon-gradient: 93.24deg, #ff424d 0%, #ff7077 100%;
-
-	@keyframes pulse-success {
-		0%,
-		100% {
-			background-color: rgba(62, 162, 94, 1);
-		}
-		50% {
-			background-color: rgba(62, 162, 94, 0.6);
-		}
-	}
-}
-
-.text-shadow-regular {
-	text-shadow: 1.5px 1.5px 0px rgba(0, 33, 66, 0.95);
-}
-
-body {
-	text-rendering: optimizeLegibility;
-}
-
-img {
-	@apply select-none;
-}
-
-button:not([disabled]) {
-	@apply cursor-pointer;
-}
-
-button[disabled] {
-	@apply cursor-not-allowed;
-}
-
-.no-drag {
-	-webkit-user-drag: none;
-	-moz-user-drag: none;
-	-o-user-drag: none;
-}
-
-:root {
-	--reveal-delay: 200ms;
-}
-
-/* react-fast-marquee */
-.rfm-child {
-	@apply mr-4;
 }
 
 @layer components {
-	/* hero ui: The accordion content bleeds out of the collapsable title */
-	.accordion__panel {
-		@apply px-4;
+	.surface--default {
+		@apply shadow-surface;
 	}
 
-	.surface--default {
-		border: 1px solid oklch(100% 0 0 / 8%);
+	/* hero ui: these paint text in `--danger`, a fill colour that is under 4.5:1 on the surfaces */
+	.field-error {
+		@apply text-danger-soft-foreground;
+	}
+
+	.label--required,
+	[data-required="true"]:not([role="group"]):not([role="radiogroup"]):not([role="checkboxgroup"]) > .label,
+	[data-required="true"]:not([data-slot="radio"]):not([data-slot="checkbox"]) > .label {
+		@apply after:text-danger-soft-foreground;
+	}
+
+	.label--invalid,
+	[data-invalid="true"] .label,
+	[aria-invalid="true"] .label {
+		@apply text-danger-soft-foreground;
+	}
+
+	.menu-item--danger {
+		.menu-item__indicator {
+			@apply text-danger-soft-foreground;
+		}
+
+		[data-slot="label"] {
+			@apply text-danger-soft-foreground;
+		}
 	}
 
 	/* hero ui: with a field border, these draw a divider that the value then sits flush against */
@@ -124,12 +119,21 @@ button[disabled] {
 		@apply outline-none;
 	}
 
-	/* hero ui: these triggers keep the browser's outline, which shows instead of the focus ring when the browser counts
-	   a key press as keyboard use and React Aria does not (Shift on its own) */
-	.accordion__trigger:focus-visible,
-	.disclosure__trigger:focus-visible {
-		@apply focus-ring;
+	/* hero ui: unlike a button, these triggers keep the browser's outline, which shows instead of the focus ring when the
+	   browser counts a key press as keyboard use and React Aria does not (Shift on its own) */
+	.accordion__trigger,
+	.disclosure__trigger {
+		@apply outline-none;
 	}
+
+	/* react-fast-marquee */
+	.rfm-child {
+		@apply mr-4;
+	}
+}
+
+@utility no-drag {
+	-webkit-user-drag: none;
 }
 
 @utility fill-icon-gradient-tertiary {

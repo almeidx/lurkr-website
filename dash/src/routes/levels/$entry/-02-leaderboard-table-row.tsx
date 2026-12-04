@@ -40,7 +40,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1 text-left transition-colors hover:bg-default">
 					<div className="flex justify-center">
 						<div
-							className="text-shadow-regular flex size-8 items-center justify-center rounded-full font-bold"
+							className="flex size-8 items-center justify-center rounded-full font-bold text-shadow-regular"
 							style={{ backgroundColor: getRankColor(row.rank) }}
 							title={row.rank.toString()}
 						>

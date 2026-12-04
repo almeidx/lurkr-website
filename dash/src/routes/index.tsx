@@ -73,7 +73,7 @@ function Homepage() {
 
 			<div className="flex flex-col items-center gap-4 xl:gap-0">
 				<div className="flex flex-col items-center gap-4 xl:mr-20 xl:flex-row">
-					<p className="text-shadow-regular text-3xl font-bold xl:text-4xl xl:whitespace-nowrap">
+					<p className="text-3xl font-bold text-shadow-regular xl:text-4xl xl:whitespace-nowrap">
 						Level Up your Server.
 					</p>
 					<img
@@ -83,7 +83,7 @@ function Homepage() {
 						src={logoImg}
 						width={288}
 					/>
-					<p className="text-shadow-regular text-3xl font-bold xl:text-4xl xl:whitespace-nowrap">Finally, for Free.</p>
+					<p className="text-3xl font-bold text-shadow-regular xl:text-4xl xl:whitespace-nowrap">Finally, for Free.</p>
 				</div>
 
 				<div className="flex gap-5">
@@ -106,23 +106,23 @@ function Homepage() {
 			<div className="flex w-full items-center justify-center border-t border-b border-border-tertiary">
 				<div className="grid w-full max-w-xl grid-cols-4 place-items-center px-4 py-2 md:px-8 xl:max-w-7xl xl:py-6">
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
 							{formatNumber(guildCount, false)}
 						</span>
 						<p className="text-xs text-muted xl:place-self-end xl:text-base">servers</p>
 					</div>
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
 							{formatNumber(memberCount, false)}
 						</span>
 						<p className="text-xs text-muted xl:place-self-end xl:text-base">members</p>
 					</div>
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">{formatNumber(uptime)}%</span>
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">{formatNumber(uptime)}%</span>
 						<p className="text-xs text-muted xl:place-self-end xl:text-base">uptime</p>
 					</div>
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
 							{formatNumber(messageCount, false)}
 						</span>
 						<p className="text-xs text-muted xl:place-self-end xl:text-base">messages</p>
@@ -132,7 +132,7 @@ function Homepage() {
 
 			{featured.length ? (
 				<>
-					<p className="text-shadow-regular mx-4 text-center text-3xl font-bold md:mx-0 xl:text-4xl xl:whitespace-nowrap">
+					<p className="mx-4 text-center text-3xl font-bold text-shadow-regular md:mx-0 xl:text-4xl xl:whitespace-nowrap">
 						Trusted by Discord Servers <span className="italic">you</span> know!
 					</p>
 

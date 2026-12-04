@@ -1,7 +1,12 @@
-/* Scrollbars take their colours from the HeroUI theme (`--scrollbar-thumb` and `--scrollbar-track`) */
+/* HeroUI's scrollbar tokens, for the page and every scroll area that is not one of its components */
 * {
-	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-	scrollbar-width: thin;
+	scrollbar-width: var(--scrollbar-width);
+	scrollbar-color: var(--scrollbar-color);
+}
+
+/* The viewport scrolls on the root element, and `scrollbar-gutter` on `body` does not propagate to it */
+html {
+	scrollbar-gutter: stable;
 }
 
 /* For the browsers that don't support `scrollbar-color` */
@@ -18,9 +23,4 @@
 ::-webkit-scrollbar-thumb {
 	background-color: var(--scrollbar-thumb);
 	border-radius: 0.75rem;
-}
-
-/* The viewport scrolls on the root element, and `scrollbar-gutter` on `body` does not propagate to it */
-html {
-	scrollbar-gutter: stable;
 }

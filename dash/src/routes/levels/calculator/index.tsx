@@ -56,10 +56,12 @@ function CalculatorPage() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							XP is awarded per message based on a random value between your Min and Max XP settings (default 15 and 40,
-							respectively). This calculation happens only once per interval (default 60 seconds) to ensure fair
-							progression and prevent spam.
+						<Accordion.Panel>
+							<Accordion.Body>
+								XP is awarded per message based on a random value between your Min and Max XP settings (default 15 and
+								40, respectively). This calculation happens only once per interval (default 60 seconds) to ensure fair
+								progression and prevent spam.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 					<Accordion.Item>
@@ -72,10 +74,12 @@ function CalculatorPage() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							The Leveling Multiplier directly affects how fast users level up. A multiplier of 2.0x means users will
-							level up twice as fast, requiring half the usual number of messages. A multiplier of 0.5x makes leveling
-							twice as slow.
+						<Accordion.Panel>
+							<Accordion.Body>
+								The Leveling Multiplier directly affects how fast users level up. A multiplier of 2.0x means users will
+								level up twice as fast, requiring half the usual number of messages. A multiplier of 0.5x makes leveling
+								twice as slow.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 					<Accordion.Item>
@@ -88,10 +92,12 @@ function CalculatorPage() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							The cooldown (XP Gain Interval) exists to prevent users from spamming short messages just to gain XP. It
-							encourages meaningful conversation by limiting XP gain to a set interval, regardless of how many messages
-							are sent within that time.
+						<Accordion.Panel>
+							<Accordion.Body>
+								The cooldown (XP Gain Interval) exists to prevent users from spamming short messages just to gain XP. It
+								encourages meaningful conversation by limiting XP gain to a set interval, regardless of how many
+								messages are sent within that time.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 					<Accordion.Item>
@@ -104,10 +110,12 @@ function CalculatorPage() {
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							Required XP increases with each level, so higher levels take significantly more XP to reach. This
-							calculator uses the default curve, {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n. Server admins
-							can change the curve in the dashboard.
+						<Accordion.Panel>
+							<Accordion.Body>
+								Required XP increases with each level, so higher levels take significantly more XP to reach. This
+								calculator uses the default curve, {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n. Server
+								admins can change the curve in the dashboard.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 				</Accordion>

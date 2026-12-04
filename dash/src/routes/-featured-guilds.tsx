@@ -32,7 +32,7 @@ function FeaturedGuild({ id, icon, name, memberCount, partner, verified, index }
 		<Surface className="flex items-center gap-4 rounded-lg px-3 py-2 select-none md:gap-6">
 			<ImageWithFallback
 				alt={`${name}'s icon`}
-				className="no-drag size-14 rounded-full md:size-16"
+				className="size-14 rounded-full no-drag md:size-16"
 				height={64}
 				loading={index < 4 ? "eager" : "lazy"}
 				src={guildIcon(id, icon, { format: "webp", size: 64 })}
@@ -44,7 +44,7 @@ function FeaturedGuild({ id, icon, name, memberCount, partner, verified, index }
 					className="flex max-w-[70%] items-center gap-2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap sm:max-w-64 sm:text-xl md:max-w-64 lg:text-2xl"
 					title={name}
 				>
-					<img alt={alt} className="no-drag size-5 rounded-full" height={20} src={iconSrc} width={20} />
+					<img alt={alt} className="size-5 rounded-full no-drag" height={20} src={iconSrc} width={20} />
 					{name}
 				</p>
 				<p className="text-muted md:text-lg">
