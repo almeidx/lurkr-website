@@ -11,9 +11,7 @@ import TrendingUp from "~icons/material-symbols/trending-up";
 import Warning from "~icons/material-symbols/warning";
 
 interface DashboardSection {
-	readonly danger?: boolean;
 	readonly icon: ComponentType<SVGProps<SVGSVGElement>>;
-	readonly iconClassName?: string;
 	readonly label: string;
 	/** The section's route, to link to with a `guildId` param. */
 	readonly to: Extract<LinkProps["to"], `/guilds/$guildId${string}`>;
@@ -21,17 +19,12 @@ interface DashboardSection {
 
 export const DASHBOARD_SECTIONS: readonly DashboardSection[] = [
 	{ icon: Settings, label: "Overview", to: "/guilds/$guildId" },
-	{ icon: TrendingUp, iconClassName: "text-accent", label: "Leveling", to: "/guilds/$guildId/leveling" },
+	{ icon: TrendingUp, label: "Leveling", to: "/guilds/$guildId/leveling" },
 	{ icon: SmartToy, label: "Import Bots", to: "/guilds/$guildId/import" },
-	{ icon: RocketLaunch, iconClassName: "text-[#82cbff]", label: "Multipliers", to: "/guilds/$guildId/multipliers" },
-	{ icon: FormatListBulleted, iconClassName: "text-[#d2ffae]", label: "Role Management", to: "/guilds/$guildId/roles" },
-	{ icon: Signpost, iconClassName: "text-[#804994]", label: "Milestones", to: "/guilds/$guildId/milestones" },
-	{ icon: EmojiEmotions, iconClassName: "text-[#ffe87c]", label: "Emoji List", to: "/guilds/$guildId/emojis" },
-	{
-		icon: MiscellaneousServices,
-		iconClassName: "text-[#73ffc4]",
-		label: "Miscellaneous",
-		to: "/guilds/$guildId/miscellaneous",
-	},
-	{ danger: true, icon: Warning, iconClassName: "text-[#ff9254]", label: "Danger Zone", to: "/guilds/$guildId/danger" },
+	{ icon: RocketLaunch, label: "Multipliers", to: "/guilds/$guildId/multipliers" },
+	{ icon: FormatListBulleted, label: "Role Management", to: "/guilds/$guildId/roles" },
+	{ icon: Signpost, label: "Milestones", to: "/guilds/$guildId/milestones" },
+	{ icon: EmojiEmotions, label: "Emoji List", to: "/guilds/$guildId/emojis" },
+	{ icon: MiscellaneousServices, label: "Miscellaneous", to: "/guilds/$guildId/miscellaneous" },
+	{ icon: Warning, label: "Danger Zone", to: "/guilds/$guildId/danger" },
 ];

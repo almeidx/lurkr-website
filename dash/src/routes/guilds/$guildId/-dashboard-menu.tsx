@@ -1,7 +1,6 @@
 import { Dropdown, Label, RouterProvider } from "@heroui/react";
 import { buttonVariants, selectVariants } from "@heroui/styles";
 import { Link, useRouter } from "@tanstack/react-router";
-import clsx from "clsx";
 import Patreon from "~icons/fa-brands/patreon";
 import ChevronDown from "~icons/gravity-ui/chevron-down";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -84,7 +83,7 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 
 				<aside className="mt-6 mb-2">
 					<ul className="flex flex-col gap-1 whitespace-nowrap">
-						{DASHBOARD_SECTIONS.map(({ danger, icon: Icon, iconClassName, label, to }) => (
+						{DASHBOARD_SECTIONS.map(({ icon: Icon, label, to }) => (
 							<li key={to}>
 								<Link
 									activeOptions={{ exact: true }}
@@ -94,10 +93,10 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 									to={to}
 								>
 									<div className="flex size-9 items-center justify-center rounded-xl bg-surface">
-										<Icon className={clsx("size-5", iconClassName)} />
+										<Icon className="size-5" />
 									</div>
 
-									<span className={clsx("font-semibold", danger && "text-danger-soft-foreground")}>{label}</span>
+									<span className="font-semibold">{label}</span>
 								</Link>
 							</li>
 						))}
