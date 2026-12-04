@@ -78,23 +78,21 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 					to="/premium"
 				>
 					<Patreon />
-					{guild.premium ? "Perks Active" : "Get Premium"}
+					{guild.premium ? "Perks Active" : "Get increased limits"}
 				</Link>
 
 				<aside className="mt-6 mb-2">
-					<ul className="flex flex-col gap-1 whitespace-nowrap">
+					<ul className="flex flex-col whitespace-nowrap">
 						{DASHBOARD_SECTIONS.map(({ icon: Icon, label, to }) => (
 							<li key={to}>
 								<Link
 									activeOptions={{ exact: true }}
 									activeProps={{ className: "bg-default" }}
-									className="flex items-center gap-7 rounded-2xl py-2 pr-5 pl-3 transition-colors hover:bg-default"
+									className="flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hover:bg-default"
 									params={{ guildId: guild.id }}
 									to={to}
 								>
-									<div className="flex size-9 items-center justify-center rounded-xl bg-surface">
-										<Icon className="size-5" />
-									</div>
+									<Icon className="size-5 shrink-0" />
 
 									<span className="font-semibold">{label}</span>
 								</Link>
