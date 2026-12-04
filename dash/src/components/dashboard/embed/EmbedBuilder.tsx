@@ -1,10 +1,7 @@
-import { Button, ColorSwatch, Popover } from "@heroui/react";
-import { inputVariants } from "@heroui/styles";
+import { Button } from "@heroui/react";
 import { type SetStateAction, useMemo, useState } from "react";
-import { HexColorInput } from "react-colorful";
 import { toast } from "sonner";
 import { getDotPath, safeParse } from "valibot";
-import Colorize from "~icons/material-symbols/colorize";
 import { Separator } from "@/components/Separator.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { BRAND_COLOR } from "@/utils/constants.ts";
@@ -153,30 +150,13 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				<div className="flex flex-col gap-2">
 					<Label htmlFor="embed-color">Color</Label>
 
-					<div className="flex items-center gap-2">
-						<Popover>
-							<Button aria-label="Pick a color" isIconOnly variant="secondary">
-								<Colorize />
-							</Button>
-
-							<Popover.Content offset={16}>
-								<Popover.Dialog aria-label="Color picker">
-									<ColorPicker onChange={(color) => handleChange("color", color)} value={embedState.color} />
-								</Popover.Dialog>
-							</Popover.Content>
-						</Popover>
-
-						<HexColorInput
-							className={inputVariants({ className: "w-52 md:w-64", variant: "secondary" })}
-							color={embedState.color}
-							id="embed-color"
-							name="embed-color"
-							onChange={(color) => handleChange("color", color)}
-							prefixed
-						/>
-
-						<ColorSwatch color={embedState.color} shape="square" />
-					</div>
+					<ColorPicker
+						aria-label="Color"
+						id="embed-color"
+						name="embed-color"
+						onChange={(color) => handleChange("color", color)}
+						value={embedState.color}
+					/>
 				</div>
 
 				<div className="flex gap-2">
