@@ -10,13 +10,16 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 	const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
 	const [isBusy, setIsBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [imageSrc, setImageSrc] = useState<string>();
 	const imgRef = useRef<HTMLImageElement>(null);
 
-	const imageSrc = URL.createObjectURL(file);
-
 	useEffect(() => {
-		return () => URL.revokeObjectURL(imageSrc);
-	}, [imageSrc]);
+		const url = URL.createObjectURL(file);
+		// oxlint-disable-next-line react/set-state-in-effect -- the object URL has to be created where it is revoked: one made during render is revoked by StrictMode's effect re-run while still in use
+		setImageSrc(url);
+
+		return () => URL.revokeObjectURL(url);
+	}, [file]);
 
 	const onImageLoad = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
 		const { width, height } = event.currentTarget;
