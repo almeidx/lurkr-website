@@ -6,6 +6,7 @@ import Briefcase from "~icons/gravity-ui/briefcase";
 import ThumbsUp from "~icons/gravity-ui/thumbs-up";
 import Discord from "~icons/simple-icons/discord";
 import logoImg from "@/assets/logo.webp";
+import { ColorSchemeSwitch } from "@/components/navigation/color-scheme-switch.tsx";
 import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/shared-links.ts";
 
 const footerLinkClasses = linkVariants().base({ className: "text-muted no-underline hover:text-foreground" });
@@ -127,9 +128,12 @@ export function Footer() {
 
 				<Separator />
 
-				<p className="text-center text-xs text-muted" suppressHydrationWarning>
-					© {currentYear} Lurkr Team. All rights reserved.
-				</p>
+				<div className="flex flex-col-reverse items-center gap-4 sm:flex-row sm:justify-between">
+					<p className="text-xs text-muted" suppressHydrationWarning>
+						© {currentYear} Lurkr Team. All rights reserved.
+					</p>
+					<ColorSchemeSwitch />
+				</div>
 			</div>
 		</footer>
 	);
