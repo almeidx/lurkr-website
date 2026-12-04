@@ -20,6 +20,7 @@
 	border-radius: 0.75rem;
 }
 
-body {
+/* The viewport scrolls on the root element, and `scrollbar-gutter` on `body` does not propagate to it */
+html {
 	scrollbar-gutter: stable;
 }
