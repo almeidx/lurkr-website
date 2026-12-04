@@ -14,7 +14,6 @@ export function AutomaticallyPublishChannels({ channels, defaultValues, premium 
 			inputId="automatically-publish-announcement-channels"
 			label="Channel"
 			limit="autoPublishChannels"
-			menuPlacement="top"
 			premium={premium}
 		/>
 	);

@@ -4,7 +4,7 @@ import type { PropsWithChildren } from "react";
 export function Label({ children, htmlFor, sub }: LabelProps) {
 	return (
 		<span className="flex flex-wrap items-baseline gap-x-2">
-			{/* Without a field to point to, it is text: the selectors already wrap it in the label of their input */}
+			{/* Without a field to point to, it is text, which the picker or list it is in takes as its label */}
 			<HeroLabel elementType={htmlFor ? "label" : "span"} htmlFor={htmlFor}>
 				{children}
 			</HeroLabel>

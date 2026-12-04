@@ -174,7 +174,6 @@ function TargetSelector({
 			aria-label={ariaLabel}
 			inputId={inputId}
 			max={max}
-			menuPlacement="top" // Placing the menu on top always to avoid overflow
 			onChange={(values) => onChange(values.map(({ id }) => id))}
 		/>
 	);

@@ -1,71 +1,85 @@
-import { type KeyboardEventHandler, type PropsWithChildren, useState } from "react";
-import type { StylesConfig } from "react-select";
-import CreatableSelect from "react-select/creatable";
-import { baseSelectStyles, selectControlStyles, selectMenuStyles } from "./select-styles.ts";
+import { CloseButton, InputGroup, Tag, TagGroup } from "@heroui/react";
+import { type KeyboardEvent, type PropsWithChildren, useState } from "react";
 
-const creatableComponents = {
-	DropdownIndicator: null,
-};
-
-const creatableSelectStyles: StylesConfig<string, true> = {
-	...baseSelectStyles,
-	control: (baseStyles, state) => ({
-		...selectControlStyles(baseStyles, state),
-		minWidth: undefined,
-	}),
-	menu: (baseStyles) => ({
-		...selectMenuStyles(baseStyles),
-		maxWidth: undefined,
-		minWidth: undefined,
-	}),
-};
-
+/** A list of entries the user types in: Enter or Tab adds what was typed, and it is submitted as a JSON array. */
 export function CreatableList({ children, defaultValues, inputId, max, placeholder, settingId }: CreatableListProps) {
 	const [inputValue, setInputValue] = useState("");
 	const [values, setValues] = useState<readonly string[]>(defaultValues);
 
-	const handleKeyDown: KeyboardEventHandler = (event) => {
-		if (!inputValue) return;
+	const labelId = `${inputId}-label`;
 
-		switch (event.key) {
-			case "Enter":
-			case "Tab": {
-				setValues((prev) => [...new Set([...prev, inputValue])]);
+	// As before, `max` only applies to removals: nothing stops more entries from being added, which fails on save,
+	// and a removal that still leaves too many is ignored.
+	function remove(newValues: readonly string[]) {
+		if (newValues.length > max) return;
+
+		setValues(newValues);
+	}
+
+	function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+		if (inputValue) {
+			if (event.key === "Enter" || event.key === "Tab") {
+				setValues([...new Set([...values, inputValue])]);
 				setInputValue("");
 				event.preventDefault();
 			}
+		} else if (event.key === "Backspace" || event.key === "Delete") {
+			remove(values.slice(0, -1));
+		} else if (event.key === " ") {
+			// An entry can't start with a typed space
+			event.preventDefault();
 		}
-	};
+	}
 
 	return (
 		<>
-			<input className="hidden size-0" name={settingId} readOnly type="hidden" value={JSON.stringify(values)} />
+			<input name={settingId} type="hidden" value={JSON.stringify(values)} />
 
-			<label className="flex flex-col gap-2" htmlFor={inputId}>
-				{children}
+			<div className="flex flex-col gap-2">
+				<label htmlFor={inputId} id={labelId}>
+					{children}
+				</label>
 
-				<CreatableSelect
-					components={creatableComponents}
-					getOptionLabel={(option) => option}
-					getOptionValue={(option) => option}
-					inputId={inputId}
-					inputValue={inputValue}
-					instanceId={`${inputId}-select`}
-					isClearable
-					isMulti
-					menuIsOpen={false}
-					onChange={(newValue) => {
-						if (newValue.length > max) return;
+				<InputGroup className="w-full max-w-3xl flex-wrap" isInvalid={values.length > max} variant="secondary">
+					{values.length ? (
+						<TagGroup
+							aria-labelledby={labelId}
+							className="max-w-full py-2 ps-3"
+							onRemove={(keys) => remove(values.filter((value) => !keys.has(value)))}
+							size="sm"
+							variant="surface"
+						>
+							<TagGroup.List>
+								{values.map((value) => (
+									<Tag className="max-w-full" id={value} key={value} textValue={value}>
+										<span className="truncate whitespace-pre">{value}</span>
+										<Tag.RemoveButton aria-label="Remove" />
+									</Tag>
+								))}
+							</TagGroup.List>
+						</TagGroup>
+					) : null}
 
-						setValues(newValue);
-					}}
-					onInputChange={(newValue) => setInputValue(newValue)}
-					onKeyDown={handleKeyDown}
-					placeholder={placeholder}
-					styles={creatableSelectStyles}
-					value={values}
-				/>
-			</label>
+					<InputGroup.Input
+						className="min-w-24"
+						id={inputId}
+						onBlur={() => setInputValue("")}
+						onChange={(event) => setInputValue(event.target.value)}
+						onKeyDown={handleKeyDown}
+						placeholder={values.length ? undefined : placeholder}
+						value={inputValue}
+					/>
+
+					{values.length ? (
+						<CloseButton
+							aria-label="Remove all"
+							className="me-2 bg-transparent"
+							excludeFromTabOrder
+							onPress={() => remove([])}
+						/>
+					) : null}
+				</InputGroup>
+			</div>
 		</>
 	);
 }

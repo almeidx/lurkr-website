@@ -1,23 +1,24 @@
-import { type PropsWithChildren, useState } from "react";
-import Select, { type StylesConfig } from "react-select";
+import type { PropsWithChildren } from "react";
+import Comments from "~icons/gravity-ui/comments";
+import Hashtag from "~icons/gravity-ui/hashtag";
+import Megaphone from "~icons/gravity-ui/megaphone";
+import Volume from "~icons/gravity-ui/volume";
+import { MultiSelect } from "@/components/dashboard/MultiSelect.tsx";
 import { type Channel, ChannelType } from "@/lib/guild.ts";
-import { mapChannelIdsToChannels } from "@/utils/map-channel-ids-to-channels.ts";
-import { baseSelectStyles, selectMenuStyles, selectMultiValueLabelStyles } from "./select-styles.ts";
+import { groupChannelsByCategory } from "@/utils/group-channels-by-category.ts";
 
-const baseChannelSelectStyles: StylesConfig<Channel, true> = {
-	...baseSelectStyles,
-	menu: (baseStyles) => ({
-		...selectMenuStyles(baseStyles),
-		zIndex: "999999",
-	}),
-	multiValueLabel: (baseStyles) => ({
-		...selectMultiValueLabelStyles(baseStyles),
-		":before": {
-			content: "'#'",
-			margin: "0 0.2rem",
-		},
-	}),
-};
+function channelIcon({ type }: Channel) {
+	switch (type) {
+		case ChannelType.GuildVoice:
+			return <Volume className="shrink-0 text-muted" />;
+		case ChannelType.GuildAnnouncement:
+			return <Megaphone className="shrink-0 text-muted" />;
+		case ChannelType.GuildForum:
+			return <Comments className="shrink-0 text-muted" />;
+		default:
+			return <Hashtag className="shrink-0 text-muted" />;
+	}
+}
 
 export function ChannelSelector({
 	"aria-label": ariaLabel,
@@ -27,86 +28,27 @@ export function ChannelSelector({
 	disabled,
 	inputId,
 	max,
-	menuPlacement = "auto",
 	onChange,
 	settingId,
 	required,
 }: ChannelSelectorProps) {
-	const [values, setValues] = useState(defaultValues as Readonly<typeof defaultValues>);
-
-	const nonCategorizedName = "Non categorized";
-
-	const categorized = channels.reduce((acc, channel) => {
-		const parent = mapChannelIdsToChannels(channel.parentId, channels)[0] ?? null;
-
-		if (channel.type !== ChannelType.GuildCategory) {
-			if (acc.has(parent)) {
-				acc.get(parent)!.push(channel);
-			} else {
-				acc.set(parent, [channel]);
-			}
-		}
-
-		return acc;
-	}, new Map<Channel | null, Channel[]>());
-
-	const channelOptions = [...categorized.entries()]
-		.map(([parent, items]) => ({
-			label: parent?.name ?? nonCategorizedName,
-			options: items,
-		}))
-		.sort((a, b) => {
-			if (a.label === nonCategorizedName) return -1;
-			if (b.label === nonCategorizedName) return 1;
-
-			return a.label.localeCompare(b.label);
-		});
-
-	const channelSelectStyles: StylesConfig<Channel, true> = {
-		...baseChannelSelectStyles,
-		container: (baseStyles) => ({
-			...baseStyles,
-			opacity: disabled ? "var(--disabled-opacity)" : undefined,
-		}),
-	};
-
 	return (
-		<>
-			<input
-				className="hidden size-0"
-				name={settingId}
-				readOnly
-				type="hidden"
-				value={values.map(({ id }) => id).join(",")}
-			/>
-
-			<label className="flex flex-col gap-2" htmlFor={inputId}>
-				{children}
-
-				<Select
-					closeMenuOnSelect={false}
-					getOptionLabel={(option) => option.name}
-					getOptionValue={(option) => option.id}
-					aria-label={ariaLabel}
-					inputId={inputId}
-					instanceId={`${inputId}-select`}
-					isDisabled={disabled}
-					isMulti
-					menuPlacement={menuPlacement}
-					onChange={(newValues) => {
-						if (newValues.length > max) return;
-
-						setValues(newValues);
-						onChange?.(newValues);
-					}}
-					options={channelOptions}
-					placeholder="e.g. general"
-					required={required}
-					styles={channelSelectStyles}
-					value={values}
-				/>
-			</label>
-		</>
+		<MultiSelect
+			aria-label={ariaLabel}
+			defaultValues={defaultValues}
+			disabled={disabled}
+			icon={channelIcon}
+			inputId={inputId}
+			max={max}
+			noun="channels"
+			onChange={onChange}
+			placeholder="e.g. general"
+			required={required}
+			sections={groupChannelsByCategory(channels)}
+			settingId={settingId}
+		>
+			{children}
+		</MultiSelect>
 	);
 }
 
@@ -114,12 +56,11 @@ interface ChannelSelectorProps extends PropsWithChildren {
 	readonly channels: Channel[];
 	readonly defaultValues: Channel[];
 	readonly disabled?: boolean;
-	/** Names the input, for when the children have no label for it. */
+	/** Names the picker, for when the children have no label for it. */
 	readonly "aria-label"?: string;
-	/** Id for the input where the user can type */
+	/** Id of the button that opens the list */
 	readonly inputId: string;
 	readonly max: number;
-	readonly menuPlacement?: "auto" | "top" | "bottom";
 	onChange?(newValues: readonly Channel[]): void;
 	/** Form field to submit the selected ids in, comma-separated. Without it, they aren't submitted. */
 	readonly settingId?: string;

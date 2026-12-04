@@ -53,7 +53,6 @@ catalog:
   react-dom: ^19.3.1
   react-fast-marquee: ^1.6.5
   react-image-crop: ^11.1.2
-  react-select: ^5.10.2
   react: ^19.3.1
   recharts: ^3.11.3
   sharp: ^0.35.6

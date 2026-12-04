@@ -105,9 +105,22 @@ button[disabled] {
 		border-width: 0;
 	}
 
-	/* hero ui: with a field border, the offset ring of a select trigger is a second ring around its border */
-	.select__trigger {
+	/* hero ui: with a field border, the offset ring of these triggers is a second ring around their border */
+	.select__trigger,
+	.autocomplete__trigger {
 		--ring-offset-width: 0px;
+	}
+
+	/* hero ui: the trigger of an autocomplete shows a focus ring for anything focused inside it, also for a tag, which
+	   has a ring of its own */
+	.autocomplete__trigger:has([data-slot="tag-group"]:focus-within) {
+		@apply ring-0;
+		border-color: var(--field-border);
+	}
+
+	/* hero ui: the button that opens an autocomplete has no width, and its trigger shows the focus ring for it */
+	.autocomplete__trigger > button {
+		@apply outline-none;
 	}
 
 	/* hero ui: these triggers keep the browser's outline, which shows instead of the focus ring when the browser counts
