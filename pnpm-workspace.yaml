@@ -31,10 +31,10 @@ catalog:
   "@types/textarea-caret": ^3.0.4
   "@vitejs/plugin-react": ^6.3.0
   clsx: ^2.1.1
-  fumadocs-core: ^16.19.8
-  fumadocs-mdx: ^15.6.4
-  fumadocs-openapi: 12.6.8
-  fumadocs-ui: "npm:@fumadocs/base-ui@^16.19.8"
+  fumadocs-core: ^16.19.9
+  fumadocs-mdx: ^15.6.5
+  fumadocs-openapi: 12.6.9
+  fumadocs-ui: "npm:@fumadocs/base-ui@^16.19.9"
   fumapress: ^2.0.3
   hono: ^4.13.23
   husky: ^9.1.7
@@ -49,7 +49,7 @@ catalog:
   oxlint: ^1.96.0
   parse-duration: ^2.1.11
   pretty-ms: ^10.0.0
-  react-colorful: ^5.8.2
+  react-colorful: ^5.9.0
   react-dom: ^19.3.1
   react-fast-marquee: ^1.6.5
   react-image-crop: ^11.1.2
@@ -64,7 +64,7 @@ catalog:
   typescript: ~7.0.2
   unplugin-icons: ^24.0.0
   valibot: ^1.5.0
-  vite: ^8.4.0
+  vite: ^8.4.1
   vitest: ^5.1.2
   wrangler: ^4.170.0
 minimumReleaseAgeExclude:
