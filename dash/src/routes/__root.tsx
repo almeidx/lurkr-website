@@ -111,7 +111,7 @@ function RootLayout() {
 			{import.meta.env.DEV ? null : <VersionChecker initialVersion={buildId} />}
 
 			<NavigationProgress />
-			<Toaster closeButton richColors />
+			<Toaster closeButton richColors theme="dark" />
 		</>
 	);
 }
