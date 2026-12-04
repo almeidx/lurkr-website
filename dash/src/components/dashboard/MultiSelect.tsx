@@ -12,6 +12,7 @@ import {
 	Virtualizer,
 } from "@heroui/react";
 import { type PropsWithChildren, type ReactNode, useState } from "react";
+import { reconcileSelection } from "@/utils/reconcile-selection.ts";
 
 /** A searchable list to pick up to `max` options from, which shows the picked ones as removable tags. */
 export function MultiSelect<Option extends BaseOption>({
@@ -39,22 +40,23 @@ export function MultiSelect<Option extends BaseOption>({
 	const isFull = values.length >= max;
 
 	function select(newValues: readonly Option[]) {
-		if (newValues.length > max) return;
-
 		setValues(newValues);
 		onChange?.(newValues);
 	}
 
 	function handleChange(keys: Key[]) {
-		const options = sections.flatMap(({ items }) => items);
-		const added = keys.filter((key) => !ids.includes(key as string));
+		const newValues = reconcileSelection(
+			values,
+			keys,
+			sections.flatMap(({ items }) => items),
+			max,
+		);
 
 		setSearch("");
-		// The list reports the selection in its own order: the values are submitted in the order they were picked in.
-		select([
-			...values.filter(({ id }) => keys.includes(id)),
-			...added.flatMap((key) => options.find(({ id }) => id === key) ?? []),
-		]);
+
+		if (newValues !== values) {
+			select(newValues);
+		}
 	}
 
 	function renderOption(option: Option) {
