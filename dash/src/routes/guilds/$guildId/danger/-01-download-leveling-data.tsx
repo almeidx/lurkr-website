@@ -1,8 +1,7 @@
-import { Button, Spinner } from "@heroui/react";
+import { Button, Spinner, toast } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import FileDownload from "~icons/material-symbols/download";
 import { ExternalLink } from "@/components/ExternalLink.tsx";
 import { api } from "@/lib/api.ts";
@@ -25,7 +24,7 @@ export function DownloadLevelingData({ guildId, levelingExport, levelingSystemEn
 			await api.post(`levels/${guildId}/export`);
 			await router.invalidate();
 		} catch (error) {
-			toast.error(extractErrorMessage(error, "Failed to create the export."));
+			toast.danger(extractErrorMessage(error, "Failed to create the export."));
 		}
 
 		setIsLoading(false);

@@ -1,5 +1,5 @@
+import { toast } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { Confirmation } from "@/components/Confirmation.tsx";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
@@ -16,10 +16,10 @@ export function ResetGuildData({ guildId }: { readonly guildId: Snowflake }) {
 				await router.invalidate();
 				toast.success("Server data reset");
 			} else {
-				toast.error("Failed to reset server data", { description: result.error });
+				toast.danger("Failed to reset server data", { description: result.error });
 			}
 		} catch (error) {
-			toast.error(extractErrorMessage(error, "Failed to reset server data."));
+			toast.danger(extractErrorMessage(error, "Failed to reset server data."));
 		}
 	}
 

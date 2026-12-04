@@ -1,6 +1,5 @@
-import { Button, Modal } from "@heroui/react";
+import { Button, Modal, toast } from "@heroui/react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { api } from "@/lib/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -15,7 +14,7 @@ export function DeleteApiKeyDialog({ keyId, keyName, open, onOpenChange, onDelet
 			onDeleted();
 			onOpenChange(false);
 		} catch (error) {
-			toast.error(extractErrorMessage(error, "Failed to delete API key."));
+			toast.danger(extractErrorMessage(error, "Failed to delete API key."));
 			setIsDeleting(false);
 		}
 	}

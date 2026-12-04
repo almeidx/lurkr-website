@@ -1,7 +1,6 @@
-import { Disclosure, Surface } from "@heroui/react";
+import { Disclosure, Surface, toast } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
 import { type CSSProperties, lazy, Suspense } from "react";
-import { toast } from "sonner";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { RadialProgressBar } from "@/components/RadialProgressBar.tsx";
@@ -27,10 +26,10 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 				await router.invalidate();
 				toast.success(`Reset ${row.user.username}'s level`);
 			} else {
-				toast.error("Failed to reset level", { description: result.error });
+				toast.danger("Failed to reset level", { description: result.error });
 			}
 		} catch (error) {
-			toast.error(extractErrorMessage(error, "Failed to reset level."));
+			toast.danger(extractErrorMessage(error, "Failed to reset level."));
 		}
 	}
 

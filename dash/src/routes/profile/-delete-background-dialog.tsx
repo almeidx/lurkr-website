@@ -1,6 +1,5 @@
-import { Button, Modal } from "@heroui/react";
+import { Button, Modal, toast } from "@heroui/react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 export function DeleteBackgroundDialog({ onConfirm, onClose }: DeleteBackgroundDialogProps) {
@@ -12,7 +11,7 @@ export function DeleteBackgroundDialog({ onConfirm, onClose }: DeleteBackgroundD
 		try {
 			await onConfirm();
 		} catch (error) {
-			toast.error(extractErrorMessage(error, "Failed to delete background."));
+			toast.danger(extractErrorMessage(error, "Failed to delete background."));
 			setIsDeleting(false);
 		}
 	}

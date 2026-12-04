@@ -1,9 +1,9 @@
 import latinFontUrl from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
+import { Toast } from "@heroui/react";
 import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import { type PropsWithChildren, useState } from "react";
-import { Toaster } from "sonner";
 import { CookieNotice } from "@/components/cookie-notice.tsx";
 import { NavigationProgress } from "@/components/navigation-progress.tsx";
 import { Footer } from "@/components/navigation/footer.tsx";
@@ -20,7 +20,6 @@ import {
 	parseColorSchemePreference,
 	persistColorSchemePreference,
 	SYSTEM_COLOR_SCHEME_SCRIPT,
-	useColorScheme,
 	useResolvedColorScheme,
 } from "@/lib/color-scheme.ts";
 import { BUILD_ID } from "@/utils/build-id.ts";
@@ -115,6 +114,9 @@ function RootDocument({ children }: PropsWithChildren) {
 					{children}
 				</ColorSchemeContext>
 
+				{/* Above the cookie notice (z-100003), which is above modals */}
+				<Toast.Provider className="z-100004" placement="bottom end" />
+
 				<SvgGradients />
 				<Scripts />
 			</body>
@@ -124,7 +126,6 @@ function RootDocument({ children }: PropsWithChildren) {
 
 function RootLayout() {
 	const { buildId, hasAcceptedCookies, user } = Route.useLoaderData();
-	const { colorScheme } = useColorScheme();
 
 	return (
 		<>
@@ -143,7 +144,6 @@ function RootLayout() {
 			{import.meta.env.DEV ? null : <VersionChecker initialVersion={buildId} />}
 
 			<NavigationProgress />
-			<Toaster closeButton richColors theme={colorScheme} />
 		</>
 	);
 }

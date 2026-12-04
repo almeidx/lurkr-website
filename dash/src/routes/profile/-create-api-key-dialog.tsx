@@ -1,6 +1,5 @@
-import { Button, Input, Label, ListBox, Modal, Select, TextField } from "@heroui/react";
+import { Button, Input, Label, ListBox, Modal, Select, TextField, toast } from "@heroui/react";
 import { type SubmitEvent, useRef, useState } from "react";
-import { toast } from "sonner";
 import Copy from "~icons/gravity-ui/copy";
 import { api } from "@/lib/api.ts";
 import { ApiKeyPermission } from "@/lib/guild.ts";
@@ -44,7 +43,7 @@ export function CreateApiKeyDialog({ revalidateApiKeys }: { revalidateApiKeys: (
 			setApiKey(result.key);
 		} catch (error) {
 			console.error("Failed to create API key", error);
-			toast.error(extractErrorMessage(error, "Failed to create API key."));
+			toast.danger(extractErrorMessage(error, "Failed to create API key."));
 		}
 
 		isBusyRef.current = false;

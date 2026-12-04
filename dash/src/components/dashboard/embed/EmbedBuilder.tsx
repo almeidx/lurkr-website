@@ -1,6 +1,5 @@
-import { Button } from "@heroui/react";
+import { Button, toast } from "@heroui/react";
 import { type SetStateAction, useMemo, useState } from "react";
-import { toast } from "sonner";
 import { Separator } from "@/components/Separator.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { BRAND_COLOR } from "@/utils/constants.ts";

@@ -1,6 +1,5 @@
-import { Button, Checkbox, Modal } from "@heroui/react";
+import { Button, Checkbox, Modal, toast } from "@heroui/react";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { api } from "@/lib/api.ts";
 import type { UserGuildInfo } from "@/lib/guild.ts";
@@ -44,7 +43,7 @@ export function GuildAccessApiKeyDialog({
 				return next;
 			});
 
-			toast.error(extractErrorMessage(error, "Failed to update guild access"));
+			toast.danger(extractErrorMessage(error, "Failed to update guild access"));
 		}
 
 		setPendingGuilds((prev) => {

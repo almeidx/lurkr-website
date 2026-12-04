@@ -135,6 +135,19 @@
 		@apply outline-none;
 	}
 
+	/* hero ui: the close button of a toast only shows under the pointer, so it stays invisible while it has keyboard
+	   focus, and on touch screens, where it is the only way to dismiss a toast */
+	.toast__close-button:focus-visible,
+	.toast__close-button[data-focus-visible="true"] {
+		@apply pointer-events-auto opacity-100;
+	}
+
+	@media (hover: none) {
+		.toast[data-frontmost="true"]:not([data-exiting="true"]) .toast__close-button {
+			@apply pointer-events-auto opacity-100;
+		}
+	}
+
 	/* react-fast-marquee */
 	.rfm-child {
 		@apply mr-4;

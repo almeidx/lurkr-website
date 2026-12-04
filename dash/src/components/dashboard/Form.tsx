@@ -1,7 +1,6 @@
-import { Label, Surface } from "@heroui/react";
+import { Label, Surface, toast } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
 import { createContext, type PropsWithChildren, use, useActionState, useEffect } from "react";
-import { toast } from "sonner";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { SaveButton } from "@/components/dashboard/SaveButton.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
@@ -31,7 +30,7 @@ export function Form({ title, action, children, description, settingId, defaultV
 	useEffect(() => {
 		if (state?.ok === false) {
 			console.error("Failed to save settings", state.error);
-			toast.error("Failed to save settings", { description: state.error });
+			toast.danger("Failed to save settings", { description: state.error });
 		}
 	}, [state]);
 
