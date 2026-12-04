@@ -26,12 +26,15 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 						<Tabs.List className="w-full">
 							<Tabs.Tab className="flex-1" id={PremiumTier.None}>
 								Free
+								<Tabs.Indicator />
 							</Tabs.Tab>
 							<Tabs.Tab className="flex-1" id={PremiumTier.Basic}>
 								<span className="text-gradient-lurkr-max">Max</span>
+								<Tabs.Indicator />
 							</Tabs.Tab>
 							<Tabs.Tab className="flex-1" id={PremiumTier.Guild}>
 								<span className="text-gradient-lurkr-ultimate">Ultimate</span>
+								<Tabs.Indicator />
 							</Tabs.Tab>
 						</Tabs.List>
 					</Tabs.ListContainer>
