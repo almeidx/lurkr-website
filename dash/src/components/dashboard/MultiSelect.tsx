@@ -37,7 +37,8 @@ export function MultiSelect<Option extends BaseOption>({
 	const { contains } = useFilter({ sensitivity: "base" });
 
 	const ids = values.map(({ id }) => id);
-	const isFull = values.length >= max;
+	// A picker of one value is never full: a pick replaces its value
+	const isFull = max > 1 && values.length >= max;
 
 	function select(newValues: readonly Option[]) {
 		setValues(newValues);

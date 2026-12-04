@@ -36,4 +36,16 @@ describe("reconcileSelection", () => {
 	it("leaves out a key that is not an option", () => {
 		expect(reconcileSelection(pick("a"), ["a", "z"], options, 5)).toEqual(pick("a"));
 	});
+
+	it("replaces the value of a picker of one", () => {
+		expect(reconcileSelection(pick("a"), ["a", "c"], options, 1)).toEqual(pick("c"));
+	});
+
+	it("empties a picker of one when its value is taken away", () => {
+		expect(reconcileSelection(pick("a"), [], options, 1)).toEqual([]);
+	});
+
+	it("picks the first value of a picker of one", () => {
+		expect(reconcileSelection([], ["b"], options, 1)).toEqual(pick("b"));
+	});
 });
