@@ -1,4 +1,4 @@
-import { Button, Disclosure, Dropdown, Label, Separator } from "@heroui/react";
+import { Button, Disclosure, Dropdown, Label, RouterProvider, Separator } from "@heroui/react";
 import { Link, useRouter } from "@tanstack/react-router";
 import ArrowRightFromSquare from "~icons/gravity-ui/arrow-right-from-square";
 import ArrowUpRightFromSquare from "~icons/gravity-ui/arrow-up-right-from-square";
@@ -28,67 +28,62 @@ export function ProfileButton({ avatar, globalName, id, username }: User) {
 	const router = useRouter();
 	const signOut = useSignOut();
 
-	function handleAction(key: string | number) {
-		switch (key) {
-			case "profile":
-				void router.navigate({ to: "/profile" });
-				break;
-			case "servers":
-				void router.navigate({ to: "/guilds" });
-				break;
-			case "support":
-				window.open(SUPPORT_SERVER_INVITE, "_blank", "noopener,noreferrer");
-				break;
-			case "logout":
-				void signOut();
-				break;
-		}
+	function menuLink(to: "/guilds" | "/profile") {
+		return { href: router.buildLocation({ to }).href, onHoverStart: () => void router.preloadRoute({ to }) };
 	}
 
 	return (
 		<>
 			<div className="hidden md:block">
-				<Dropdown>
-					<Button variant="tertiary">
-						<ImageWithFallback
-							alt="Your profile picture"
-							className="aspect-square rounded-full"
-							fallback={fallbackAvatarImg}
-							height={24}
-							loading="eager"
-							src={userAvatar(id, avatar, { size: 32 })}
-							width={24}
-						/>
+				<RouterProvider navigate={(href) => void router.navigate({ href })}>
+					<Dropdown>
+						<Button variant="tertiary">
+							<ImageWithFallback
+								alt="Your profile picture"
+								className="aspect-square rounded-full"
+								fallback={fallbackAvatarImg}
+								height={24}
+								loading="eager"
+								src={userAvatar(id, avatar, { size: 32 })}
+								width={24}
+							/>
 
-						<span className="max-w-32 truncate text-sm xl:max-w-56">{globalName ?? username}</span>
-					</Button>
+							<span className="max-w-32 truncate text-sm xl:max-w-56">{globalName ?? username}</span>
+						</Button>
 
-					<Dropdown.Popover className="min-w-48">
-						<Dropdown.Menu onAction={handleAction}>
-							<Dropdown.Item id="profile" textValue="Your profile">
-								<Person aria-hidden className={MENU_ICON_CLASSES} />
-								<Label>Your profile</Label>
-							</Dropdown.Item>
+						<Dropdown.Popover className="min-w-48">
+							<Dropdown.Menu>
+								<Dropdown.Item {...menuLink("/profile")} id="profile" textValue="Your profile">
+									<Person aria-hidden className={MENU_ICON_CLASSES} />
+									<Label>Your profile</Label>
+								</Dropdown.Item>
 
-							<Dropdown.Item id="servers" textValue="Your servers">
-								<Server aria-hidden className={MENU_ICON_CLASSES} />
-								<Label>Your servers</Label>
-							</Dropdown.Item>
+								<Dropdown.Item {...menuLink("/guilds")} id="servers" textValue="Your servers">
+									<Server aria-hidden className={MENU_ICON_CLASSES} />
+									<Label>Your servers</Label>
+								</Dropdown.Item>
 
-							<Separator />
+								<Separator />
 
-							<Dropdown.Item id="support" textValue="Support server">
-								<ArrowUpRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
-								<Label>Support server</Label>
-							</Dropdown.Item>
+								<Dropdown.Item
+									href={SUPPORT_SERVER_INVITE}
+									id="support"
+									rel="noopener noreferrer"
+									target="_blank"
+									textValue="Support server"
+								>
+									<ArrowUpRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
+									<Label>Support server</Label>
+								</Dropdown.Item>
 
-							<Dropdown.Item id="logout" textValue="Logout">
-								<ArrowRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
-								<Label>Logout</Label>
-							</Dropdown.Item>
-						</Dropdown.Menu>
-					</Dropdown.Popover>
-				</Dropdown>
+								<Dropdown.Item id="logout" onAction={() => void signOut()} textValue="Logout">
+									<ArrowRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
+									<Label>Logout</Label>
+								</Dropdown.Item>
+							</Dropdown.Menu>
+						</Dropdown.Popover>
+					</Dropdown>
+				</RouterProvider>
 			</div>
 
 			<MobileProfileMenu avatar={avatar} globalName={globalName} id={id} username={username} />

@@ -28,7 +28,7 @@ const getMonthlyProgress = createServerFn()
 	});
 
 export const Route = createFileRoute("/levels/$entry/me/")({
-	beforeLoad: async ({ location, preload }) => requireSignIn({ data: { location, preload } }),
+	beforeLoad: async ({ location, matches, preload }): Promise<void> => requireSignIn({ location, matches, preload }),
 	component: MyLevel,
 	head: () => pageHead({ description: "View your leveling progress over time.", title: "Your Leveling Progress" }),
 	loader: async ({ params }) => getMonthlyProgress({ data: params.entry }),

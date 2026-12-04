@@ -4,22 +4,32 @@ import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { getGuildSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { assertGuildId, getGuildSettings } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { DownloadLevelingData } from "./-01-download-leveling-data.tsx";
 import { ResetGuildData } from "./-02-reset-guild-data.tsx";
+import { getLevelingExport } from "./-actions.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/danger/")({
 	component: DangerZone,
 	errorComponent: GuildError,
 	head: () =>
 		pageHead({ description: "Dangerous actions regarding your server configuration", title: "Danger Dashboard" }),
-	loader: async ({ params }) => getGuildSettings({ data: params.guildId }),
+	loader: async ({ params }) => {
+		assertGuildId(params.guildId);
+
+		const [{ settings }, levelingExport] = await Promise.all([
+			getGuildSettings({ data: params.guildId }),
+			getLevelingExport({ data: params.guildId }),
+		]);
+
+		return { levelingExport, settings };
+	},
 });
 
 function DangerZone() {
 	const { guildId } = Route.useParams();
-	const { settings } = Route.useLoaderData();
+	const { levelingExport, settings } = Route.useLoaderData();
 
 	return (
 		<DashboardPage
@@ -35,7 +45,11 @@ function DangerZone() {
 						Download the leveling database for your server…
 					</Text>
 
-					<DownloadLevelingData guildId={guildId} levelingSystemEnabled={settings.levels} />
+					<DownloadLevelingData
+						guildId={guildId}
+						levelingExport={levelingExport}
+						levelingSystemEnabled={settings.levels}
+					/>
 
 					<Separator />
 
