@@ -1,7 +1,8 @@
+import { Focusable, Tooltip } from "@heroui/react";
 import { buttonVariants, inputVariants } from "@heroui/styles";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { matchSorter } from "match-sorter";
-import { type ChangeEvent, type PropsWithChildren, useState } from "react";
+import { type ChangeEvent, type ComponentProps, useState } from "react";
 import Send from "~icons/material-symbols/send";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
@@ -55,32 +56,31 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 			</div>
 
 			{guilds.length ? (
-				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12 px-10">
+				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
 					{filteredGuilds.map((guild, idx) => (
-						<GuildAnchor
-							className="group relative flex size-20 items-center justify-center rounded-2xl border border-border bg-surface"
-							key={guild.id}
-							link={link(guild)}
-						>
-							<div
-								className="invisible absolute -top-14 -left-11 z-50 w-40 rounded-xl bg-overlay px-3 py-2 text-sm text-overlay-foreground shadow-overlay group-focus-within:visible group-hover:visible"
-								role="tooltip"
-							>
-								<p className="truncate text-center">{guild.name}</p>
+						<Tooltip closeDelay={0} delay={0} key={guild.id}>
+							<Focusable>
+								<GuildAnchor
+									className="flex size-20 items-center justify-center rounded-2xl border border-border bg-surface"
+									link={link(guild)}
+								>
+									<ImageWithFallback
+										alt={`${guild.name} server icon`}
+										className="size-19 rounded-full"
+										fallback={fallbackAvatarImg}
+										height={76}
+										loading={idx < 25 ? "eager" : "lazy"}
+										src={guildIcon(guild.id, guild.icon)}
+										width={76}
+									/>
+								</GuildAnchor>
+							</Focusable>
 
-								<div className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-overlay" />
-							</div>
-
-							<ImageWithFallback
-								alt={`${guild.name} server icon`}
-								className="size-19 rounded-full"
-								fallback={fallbackAvatarImg}
-								height={76}
-								loading={idx < 25 ? "eager" : "lazy"}
-								src={guildIcon(guild.id, guild.icon)}
-								width={76}
-							/>
-						</GuildAnchor>
+							<Tooltip.Content className="max-w-40" placement="top" showArrow>
+								<Tooltip.Arrow />
+								<p className="truncate">{guild.name}</p>
+							</Tooltip.Content>
+						</Tooltip>
 					))}
 				</div>
 			) : null}
@@ -88,21 +88,22 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 	);
 }
 
-function GuildAnchor({
-	children,
-	className,
-	disabled,
-	link,
-}: PropsWithChildren<{ className: string; disabled?: boolean; link: GuildLink }>) {
+function GuildAnchor({ children, disabled, link, ...props }: GuildAnchorProps) {
 	return link.invite ? (
-		<a aria-disabled={disabled} className={className} href={link.href}>
+		<a {...props} aria-disabled={disabled} href={link.href}>
 			{children}
 		</a>
 	) : (
-		<Link aria-disabled={disabled} className={className} {...link.to}>
+		<Link {...props} aria-disabled={disabled} {...link.to}>
 			{children}
 		</Link>
 	);
+}
+
+interface GuildAnchorProps extends Omit<ComponentProps<"a">, "href"> {
+	readonly className: string;
+	readonly disabled?: boolean;
+	readonly link: GuildLink;
 }
 
 export type GuildLink =
