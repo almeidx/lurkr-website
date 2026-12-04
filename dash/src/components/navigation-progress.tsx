@@ -1,3 +1,4 @@
+import { ProgressBar } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
 import { type CSSProperties, useEffect, useState } from "react";
 
@@ -9,10 +10,10 @@ const HIDE_DELAY_MS = 450;
 const REVEAL_DELAY_MS = 200;
 const SAFETY_TIMEOUT_MS = 30_000;
 
-const PHASE_STYLE: Record<Phase, CSSProperties> = {
-	done: { opacity: 0, transition: FINISH_TRANSITION, width: "100%" },
-	idle: { opacity: 0, transition: "none", width: "0%" },
-	loading: { opacity: 1, transition: TRICKLE_TRANSITION, width: "90%" },
+const PHASE_PROGRESS: Record<Phase, { style: CSSProperties; value: number }> = {
+	done: { style: { opacity: 0, transition: FINISH_TRANSITION }, value: 100 },
+	idle: { style: { opacity: 0, transition: "none" }, value: 0 },
+	loading: { style: { opacity: 1, transition: TRICKLE_TRANSITION }, value: 90 },
 };
 
 export function NavigationProgress() {
@@ -60,11 +61,18 @@ export function NavigationProgress() {
 
 	return (
 		<>
-			<div
-				aria-hidden
-				className="pointer-events-none fixed top-0 left-0 z-100000 h-0.5 bg-accent shadow-[0_0_8px_var(--accent)]"
-				style={PHASE_STYLE[phase]}
-			/>
+			{/* Hidden from assistive technology, which gets the delayed announcement below instead of a constant progress
+			bar. ProgressBar does not forward `aria-hidden`, hence the wrapper. */}
+			<div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-100000">
+				<ProgressBar aria-label="Page loading" className="gap-0" value={PHASE_PROGRESS[phase].value}>
+					<ProgressBar.Track className="h-0.5 overflow-visible rounded-none bg-transparent">
+						<ProgressBar.Fill
+							className="rounded-none shadow-[0_0_8px_var(--accent)]"
+							style={PHASE_PROGRESS[phase].style}
+						/>
+					</ProgressBar.Track>
+				</ProgressBar>
+			</div>
 			<output className="sr-only">{announcing && phase === "loading" ? "Loading page…" : null}</output>
 		</>
 	);
