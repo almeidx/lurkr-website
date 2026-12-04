@@ -76,3 +76,11 @@ minimumReleaseAgeExclude:
   - fumapress@2.0.3
 overrides:
   react-is: ^19.3.1
+permissions:
+  "@tanstack/react-router":
+    skills: [react-router]
+  "@tanstack/react-start":
+    skills: [react-start]
+skills:
+  dirs:
+    - .agents/skills
