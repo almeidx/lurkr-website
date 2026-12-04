@@ -1,7 +1,7 @@
 import { Typography } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { ReportProblem } from "@/components/icons/mdi/report-problem.tsx";
+import ReportProblem from "~icons/material-symbols/warning";
 import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { Time } from "@/utils/time.ts";

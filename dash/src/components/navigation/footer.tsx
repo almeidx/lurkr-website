@@ -1,17 +1,20 @@
-import { Briefcase, ThumbsUp } from "@gravity-ui/icons";
 import { Separator, Tooltip } from "@heroui/react";
 import { buttonVariants, linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
+import GitHub from "~icons/fa-brands/github";
+import Briefcase from "~icons/gravity-ui/briefcase";
+import ThumbsUp from "~icons/gravity-ui/thumbs-up";
+import Discord from "~icons/simple-icons/discord";
 import logoImg from "@/assets/logo.webp";
-import { Discord } from "@/components/icons/Discord.tsx";
-import { GitHub } from "@/components/icons/GitHub.tsx";
 import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/shared-links.ts";
 
 const footerLinkClasses = linkVariants().base({ className: "text-muted no-underline hover:text-foreground" });
-const currentYear = new Date().getFullYear();
 const footerIconLinkClasses = buttonVariants({ className: "text-muted", isIconOnly: true, variant: "tertiary" });
 
 export function Footer() {
+	// Can't be top-level otherwise defaults to 1970 in workers
+	const currentYear = getCurrentYear();
+
 	return (
 		<footer className="border-t border-separator bg-black/20">
 			<div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10">
@@ -130,4 +133,8 @@ export function Footer() {
 			</div>
 		</footer>
 	);
+}
+
+function getCurrentYear() {
+	return new Date().getFullYear();
 }

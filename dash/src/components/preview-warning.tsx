@@ -1,8 +1,8 @@
-import { TriangleExclamation } from "@gravity-ui/icons";
 import { CloseButton } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
 import clsx from "clsx";
 import { useEffect, useState } from "react";
+import TriangleExclamation from "~icons/gravity-ui/triangle-exclamation";
 
 export function PreviewWarning() {
 	const [isClosed, setIsClosed] = useState(false);

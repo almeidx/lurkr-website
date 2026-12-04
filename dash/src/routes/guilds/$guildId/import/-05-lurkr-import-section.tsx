@@ -1,13 +1,13 @@
 import { Description, Spinner } from "@heroui/react";
 import { isHTTPError } from "ky";
 import { type DragEvent, useRef, useState } from "react";
+import Done from "~icons/material-symbols/check";
+import ErrorOutline from "~icons/material-symbols/error-outline";
+import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
+import Upload from "~icons/material-symbols/upload";
 import { Confirmation } from "@/components/Confirmation.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
-import { Done } from "@/components/icons/mdi/done.tsx";
-import { ErrorOutline } from "@/components/icons/mdi/error-outline.tsx";
-import { SystemUpdate } from "@/components/icons/mdi/system-update.tsx";
-import { Upload } from "@/components/icons/mdi/upload.tsx";
 import { api } from "@/lib/api.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { ImportConfirmationMessage } from "./-begin-import-button.tsx";

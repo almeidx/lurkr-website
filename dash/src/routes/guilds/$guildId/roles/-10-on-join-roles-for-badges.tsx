@@ -1,6 +1,6 @@
-import { Plus } from "@gravity-ui/icons";
 import { Button, Label as HeroLabel, ListBox, Select } from "@heroui/react";
 import { useState } from "react";
+import Plus from "~icons/gravity-ui/plus";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { RemoveButton } from "@/components/dashboard/RemoveButton.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";

@@ -1,5 +1,5 @@
 import { Focusable, Tooltip } from "@heroui/react";
-import { Help } from "@/components/icons/mdi/help.tsx";
+import Help from "~icons/material-symbols/help";
 
 export function DocsBubble({ tooltip, path }: DocsBubblePropos) {
 	if (!path.startsWith("/")) {
@@ -14,7 +14,7 @@ export function DocsBubble({ tooltip, path }: DocsBubblePropos) {
 			target="_blank"
 		>
 			<span className="sr-only">Open documentation in a new tab</span>
-			<Help aria-hidden className="size-5" fill="url(#icon-gradient-tertiary)" />
+			<Help aria-hidden className="size-5 fill-icon-gradient-tertiary" />
 		</a>
 	);
 

@@ -1,8 +1,8 @@
 import { isHTTPError } from "ky";
 import { type ChangeEvent, useRef, useState } from "react";
+import Check from "~icons/material-symbols/check";
+import Close from "~icons/material-symbols/close";
 import { Input } from "@/components/dashboard/Input.tsx";
-import { Check } from "@/components/icons/mdi/check.tsx";
-import { Close } from "@/components/icons/mdi/close.tsx";
 import { api } from "@/lib/api.ts";
 import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH, VANITY_REGEX_SOURCE } from "@/lib/guild-config.ts";
 

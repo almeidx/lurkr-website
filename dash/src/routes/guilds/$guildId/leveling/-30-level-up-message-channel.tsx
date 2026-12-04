@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
+import DoNotDisturbAlt from "~icons/material-symbols/block-outline";
+import Chat from "~icons/material-symbols/chat";
+import ChatBubble from "~icons/material-symbols/chat-bubble";
+import Topic from "~icons/material-symbols/topic";
 import { ChannelSelector } from "@/components/dashboard/ChannelSelector.tsx";
 import { Radio, RadioGroup } from "@/components/dashboard/Radio.tsx";
-import { ChatBubble } from "@/components/icons/mdi/chat-bubble.tsx";
-import { Chat } from "@/components/icons/mdi/chat.tsx";
-import { DoNotDisturbAlt } from "@/components/icons/mdi/do-not-disturb.tsx";
-import { Topic } from "@/components/icons/mdi/topic.tsx";
 import { type Channel, XpAnnouncementChannelType } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { mapChannelIdsToChannels } from "@/utils/map-channel-ids-to-channels.ts";
@@ -44,28 +44,28 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel, defaultVal
 			>
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.Direct}>
 					<span className="flex items-center">
-						<Chat className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+						<Chat className="mr-2 fill-icon-gradient-tertiary" />
 						Direct messages
 					</span>
 				</Radio>
 
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.SameChannel}>
 					<span className="flex items-center">
-						<Topic className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+						<Topic className="mr-2 fill-icon-gradient-tertiary" />
 						The same channel
 					</span>
 				</Radio>
 
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.None}>
 					<span className="flex items-center">
-						<DoNotDisturbAlt className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+						<DoNotDisturbAlt className="mr-2 fill-icon-gradient-tertiary" />
 						None
 					</span>
 				</Radio>
 
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.Custom}>
 					<span className="flex items-center">
-						<ChatBubble className="mr-2 text-[#fff]" fill="url(#icon-gradient-tertiary)" />
+						<ChatBubble className="mr-2 fill-icon-gradient-tertiary" />
 						Custom Channel
 					</span>
 				</Radio>

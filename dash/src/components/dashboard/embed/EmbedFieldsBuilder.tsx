@@ -1,6 +1,7 @@
-import { Plus, TrashBin } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { type Dispatch, Fragment, type SetStateAction } from "react";
+import Plus from "~icons/gravity-ui/plus";
+import TrashBin from "~icons/gravity-ui/trash-bin";
 import { Separator } from "@/components/Separator.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";

@@ -1,14 +1,14 @@
 import type { LinkProps } from "@tanstack/react-router";
 import type { ComponentType, SVGProps } from "react";
-import { EmojiEmotions } from "@/components/icons/mdi/emoji-emotions.tsx";
-import { FormatListBulleted } from "@/components/icons/mdi/format-list-bulleted.tsx";
-import { MiscellaneousServices } from "@/components/icons/mdi/miscellaneous-services.tsx";
-import { RocketLaunch } from "@/components/icons/mdi/rocket-launch.tsx";
-import { Settings } from "@/components/icons/mdi/settings.tsx";
-import { Signpost } from "@/components/icons/mdi/signpost.tsx";
-import { SmartToy } from "@/components/icons/mdi/smart-toy.tsx";
-import { TrendingUp } from "@/components/icons/mdi/trending-up.tsx";
-import { Warning } from "@/components/icons/mdi/warning.tsx";
+import FormatListBulleted from "~icons/material-symbols/format-list-bulleted";
+import MiscellaneousServices from "~icons/material-symbols/manufacturing";
+import EmojiEmotions from "~icons/material-symbols/mood";
+import RocketLaunch from "~icons/material-symbols/rocket-launch";
+import Settings from "~icons/material-symbols/settings";
+import Signpost from "~icons/material-symbols/signpost";
+import SmartToy from "~icons/material-symbols/smart-toy";
+import TrendingUp from "~icons/material-symbols/trending-up";
+import Warning from "~icons/material-symbols/warning";
 
 interface DashboardSection {
 	readonly danger?: boolean;

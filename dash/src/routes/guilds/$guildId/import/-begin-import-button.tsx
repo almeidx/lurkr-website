@@ -1,7 +1,7 @@
 import { Tooltip } from "@heroui/react";
 import { useState } from "react";
+import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import { Confirmation } from "@/components/Confirmation.tsx";
-import { SystemUpdate } from "@/components/icons/mdi/system-update.tsx";
 
 export function ImportConfirmationMessage() {
 	return (

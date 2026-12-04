@@ -1,6 +1,6 @@
-import { Plus } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { useState } from "react";
+import Plus from "~icons/gravity-ui/plus";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";

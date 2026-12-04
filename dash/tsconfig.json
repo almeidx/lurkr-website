@@ -3,7 +3,7 @@
 		"paths": {
 			"@/*": ["./src/*"]
 		},
-		"types": ["node", "react", "vite/client"]
+		"types": ["node", "react", "vite/client", "unplugin-icons/types/react"]
 	},
 	"exclude": ["node_modules", "dist"],
 	"extends": "../tsconfig.json",

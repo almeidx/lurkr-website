@@ -1,7 +1,8 @@
-import { Check, Xmark } from "@gravity-ui/icons";
 import { Chip, Separator, Surface, Tabs } from "@heroui/react";
 import clsx from "clsx";
 import { useState } from "react";
+import Check from "~icons/gravity-ui/check";
+import Xmark from "~icons/gravity-ui/xmark";
 import { PremiumTier } from "@/lib/auth.ts";
 import type { ConfigLimitComparison, LevelingFeature } from "@/routes/premium/-features.ts";
 

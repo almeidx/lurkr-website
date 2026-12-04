@@ -1,4 +1,3 @@
-import { Palette } from "@gravity-ui/icons";
 import {
 	Button,
 	ColorArea,
@@ -11,6 +10,7 @@ import {
 	Typography,
 } from "@heroui/react";
 import { useState } from "react";
+import Palette from "~icons/gravity-ui/palette";
 import { api } from "@/lib/api.ts";
 import { averageImageColor } from "@/utils/average-image-color.ts";
 import { DEFAULT_ACCENT_COLOR } from "@/utils/constants.ts";

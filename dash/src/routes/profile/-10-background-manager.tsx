@@ -1,6 +1,8 @@
-import { ArrowUpFromLine, Picture, TrashBin } from "@gravity-ui/icons";
 import { Button, Typography } from "@heroui/react";
 import { type ChangeEvent, type DragEvent, lazy, Suspense, useRef, useState } from "react";
+import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
+import Picture from "~icons/gravity-ui/picture";
+import TrashBin from "~icons/gravity-ui/trash-bin";
 import { api } from "@/lib/api.ts";
 import { getUserBackground } from "./-get-user-background.ts";
 

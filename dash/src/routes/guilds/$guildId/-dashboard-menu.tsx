@@ -1,10 +1,10 @@
-import { ChevronDown } from "@gravity-ui/icons";
 import { Dropdown, Label, RouterProvider } from "@heroui/react";
 import { buttonVariants, selectVariants } from "@heroui/styles";
 import { Link, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
+import Patreon from "~icons/fa-brands/patreon";
+import ChevronDown from "~icons/gravity-ui/chevron-down";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
-import { Patreon } from "@/components/icons/Patreon.tsx";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.ts";
 import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";

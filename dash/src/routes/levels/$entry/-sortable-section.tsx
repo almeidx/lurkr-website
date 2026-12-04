@@ -1,6 +1,7 @@
-import { ChevronDown, ChevronUp } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { useState } from "react";
+import ChevronDown from "~icons/gravity-ui/chevron-down";
+import ChevronUp from "~icons/gravity-ui/chevron-up";
 import { SidebarSection } from "@/components/leaderboard/SidebarSection.tsx";
 
 export function SortableSection<T>({

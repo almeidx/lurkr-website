@@ -1,6 +1,6 @@
-import { TrashBin } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import type { PropsWithChildren } from "react";
+import TrashBin from "~icons/gravity-ui/trash-bin";
 
 /** Shows what an entry of a list is for, e.g. its level, until it is hovered or focused: then it shows that it removes it. */
 export function RemoveButton({ "aria-label": ariaLabel, children, onPress }: RemoveButtonProps) {

@@ -1,7 +1,7 @@
-import { Copy } from "@gravity-ui/icons";
 import { Button, Input, Label, ListBox, Modal, Select, TextField } from "@heroui/react";
 import { type SubmitEvent, useRef, useState } from "react";
 import { toast } from "sonner";
+import Copy from "~icons/gravity-ui/copy";
 import { api } from "@/lib/api.ts";
 import { ApiKeyPermission } from "@/lib/guild.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";

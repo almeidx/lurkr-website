@@ -1,5 +1,5 @@
-import { Plus } from "@gravity-ui/icons";
 import { type Dispatch, type SetStateAction, useState } from "react";
+import Plus from "~icons/gravity-ui/plus";
 import { ChannelSelector } from "@/components/dashboard/ChannelSelector.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
