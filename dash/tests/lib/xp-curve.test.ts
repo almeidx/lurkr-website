@@ -88,13 +88,32 @@ describe("xpCurveError", () => {
 		expect(xpCurveError([0, 0.001])).toContain("XP must strictly increase");
 	});
 
-	it("rejects a curve that is past its peak, even while its XP is above the previous sampled level", () => {
-		expect(xpForLevel([0, 16, -1], 10)).toBeGreaterThan(xpForLevel([0, 16, -1], 5));
-		expect(xpCurveError([0, 16, -1])).toContain("The curve decreases at level 10");
+	it("rejects a curve that is past its peak, naming the first level that needs less XP", () => {
+		expect(xpCurveError([0, 16, -1])).toBe(
+			"XP must strictly increase with each level. Level 9 requires 63 XP, same as or less than level 8 (64 XP).",
+		);
+	});
+
+	it("rejects a dip between levels that are far apart", () => {
+		const curve = [0, 36, -10.5, 1];
+		expect(xpForLevel(curve, 3)).toBe(41);
+		expect(xpForLevel(curve, 4)).toBe(40);
+		expect(xpForLevel(curve, 5)).toBeGreaterThan(xpForLevel(curve, 2));
+
+		expect(xpCurveError(curve)).toContain("Level 4 requires 40 XP, same as or less than level 3 (41 XP)");
 	});
 
 	it("rejects a curve that only starts falling at high levels", () => {
-		expect(xpCurveError([0, 1000, -1])).not.toBeNull();
+		expect(xpCurveError([0, 1000, -1])).toContain("Level 501 requires");
+	});
+
+	it("checks every level up to the highest one a role reward can be set for", () => {
+		expect(xpCurveError([0, 19_998, -1])).toContain("Level 10000 requires 99980000 XP");
+		expect(xpCurveError([0, 20_000, -1])).toBeNull();
+	});
+
+	it("rejects a curve whose steps are too shallow to need more XP at every level", () => {
+		expect(xpCurveError([0, 0.6])).toContain("Level 2 requires 1 XP, same as or less than level 1 (1 XP)");
 	});
 });
 
