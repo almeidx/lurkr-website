@@ -1,5 +1,6 @@
 import { Checkbox as HeroCheckbox } from "@heroui/react";
 import type { PropsWithChildren } from "react";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 export function Checkbox({ children, defaultValue, id }: CheckboxProps) {
 	return (
@@ -18,5 +19,5 @@ export function Checkbox({ children, defaultValue, id }: CheckboxProps) {
 
 interface CheckboxProps extends PropsWithChildren {
 	readonly defaultValue: boolean;
-	readonly id: string;
+	readonly id: SettingField;
 }

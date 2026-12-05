@@ -2,6 +2,7 @@ import { Button, toast } from "@heroui/react";
 import { type SetStateAction, useMemo, useState } from "react";
 import { Separator } from "@/components/Separator.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { BRAND_COLOR } from "@/utils/constants.ts";
 import {
 	EMBED_AUTHOR_NAME_MAX_LENGTH,
@@ -127,7 +128,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 	return (
 		<div className="flex flex-col gap-4">
-			<input name="xpMessageEmbed" type="hidden" value={embed} />
+			<input name={"xpMessageEmbed" satisfies SettingField} type="hidden" value={embed} />
 
 			<div className="flex flex-col-reverse items-start justify-between gap-4 xl:flex-row">
 				<div className="flex flex-col gap-2">

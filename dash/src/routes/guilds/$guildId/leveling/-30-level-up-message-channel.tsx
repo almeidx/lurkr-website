@@ -6,6 +6,7 @@ import Topic from "~icons/material-symbols/topic";
 import { ChannelSelector } from "@/components/dashboard/ChannelSelector.tsx";
 import { Radio, RadioGroup } from "@/components/dashboard/Radio.tsx";
 import { type Channel, XpAnnouncementChannelType } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { mapChannelIdsToChannels } from "@/utils/map-channel-ids-to-channels.ts";
 
@@ -37,7 +38,7 @@ function LevelUpMessageChannelInner({ channels, defaultCustomChannel, defaultVal
 		<div className="flex w-fit flex-col gap-2">
 			<RadioGroup
 				aria-label="Level up message channel"
-				name="xpAnnounceChannelType"
+				name={"xpAnnounceChannelType" satisfies SettingField}
 				onChange={(newValue) => setValue(newValue as XpAnnouncementChannelType)}
 				value={value}
 				variant="secondary"

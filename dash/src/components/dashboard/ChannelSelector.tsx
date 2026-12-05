@@ -5,6 +5,7 @@ import Megaphone from "~icons/gravity-ui/megaphone";
 import Volume from "~icons/gravity-ui/volume";
 import { MultiSelect } from "@/components/dashboard/MultiSelect.tsx";
 import { type Channel, ChannelType } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { groupChannelsByCategory } from "@/utils/group-channels-by-category.ts";
 
 function channelIcon({ type }: Channel) {
@@ -63,6 +64,6 @@ interface ChannelSelectorProps extends PropsWithChildren {
 	readonly max: number;
 	onChange?(newValues: readonly Channel[]): void;
 	/** Form field to submit the selected ids in, comma-separated. Without it, they aren't submitted. */
-	readonly settingId?: string;
+	readonly settingId?: SettingField;
 	readonly required?: boolean;
 }

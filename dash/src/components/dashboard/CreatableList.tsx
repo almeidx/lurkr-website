@@ -1,5 +1,6 @@
 import { CloseButton, FieldError, InputGroup, Tag, TagGroup, TextField } from "@heroui/react";
 import { type KeyboardEvent, type PropsWithChildren, useState } from "react";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 /**
  * A list of up to `max` entries the user types in: Enter or Tab adds what was typed, and it is submitted as a JSON
@@ -117,5 +118,5 @@ interface CreatableListProps extends PropsWithChildren {
 	readonly inputId: string;
 	readonly max: number;
 	readonly placeholder: string;
-	readonly settingId: string;
+	readonly settingId: SettingField;
 }

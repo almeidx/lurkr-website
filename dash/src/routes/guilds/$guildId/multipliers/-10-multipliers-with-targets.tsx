@@ -3,6 +3,7 @@ import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { type Channel, type Role, type XpMultiplier, XpMultiplierType } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { existingIds } from "@/utils/existing-ids.ts";
 import { TargetMultipliers } from "./-11-target-multipliers.tsx";
 import { RoleMultiplierPriority } from "./-12-role-multiplier-priority.tsx";
@@ -23,7 +24,7 @@ export function MultipliersWithTargets({
 
 	return (
 		<>
-			<input name="xpMultipliers" type="hidden" value={JSON.stringify(multipliers)} />
+			<input name={"xpMultipliers" satisfies SettingField} type="hidden" value={JSON.stringify(multipliers)} />
 
 			<Section name="Role Multipliers">
 				<Text

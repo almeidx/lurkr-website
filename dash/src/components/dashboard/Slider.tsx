@@ -1,6 +1,7 @@
 import { Slider as HeroSlider } from "@heroui/react";
 import { inputVariants } from "@heroui/styles";
 import { type ChangeEvent, type FocusEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange, step, steps, text }: SliderProps) {
 	const thumbInputRef = useRef<HTMLInputElement>(null);
@@ -164,7 +165,7 @@ function snapToStep(value: number, min: number, max: number, step: number) {
 
 interface SliderProps {
 	readonly defaultValue: number;
-	readonly id: string;
+	readonly id: SettingField;
 	readonly max: number;
 	readonly min: number;
 	readonly step: number;

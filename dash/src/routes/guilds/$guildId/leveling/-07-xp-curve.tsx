@@ -8,6 +8,7 @@ import {
 	XP_CURVE_PRESETS,
 	type XpCurvePresetName,
 } from "@/lib/guild-config.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { describeXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
@@ -86,7 +87,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<input name="xpCurve" type="hidden" value={JSON.stringify(activeCoefficients)} />
+			<input name={"xpCurve" satisfies SettingField} type="hidden" value={JSON.stringify(activeCoefficients)} />
 
 			<div className="flex flex-col gap-3">
 				<Label>Select a preset or customize the XP curve…</Label>

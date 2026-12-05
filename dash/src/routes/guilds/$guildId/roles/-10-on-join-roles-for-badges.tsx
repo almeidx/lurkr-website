@@ -7,6 +7,7 @@ import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { MAX_AUTO_ROLE_FLAG_ROLES, MAX_AUTO_ROLE_FLAGS } from "@/lib/guild-config.ts";
 import type { AutoRoleFlag, Role } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { existingIds } from "@/utils/existing-ids.ts";
 import { mapRoleIdsToRoles } from "@/utils/map-role-ids-to-roles.ts";
@@ -63,7 +64,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 
 	return (
 		<>
-			<input name="autoRoleFlags" type="hidden" value={JSON.stringify(autoRoleFlags)} />
+			<input name={"autoRoleFlags" satisfies SettingField} type="hidden" value={JSON.stringify(autoRoleFlags)} />
 
 			<div className="flex flex-wrap items-center gap-3">
 				<Text htmlFor="role-selector">Select your roles: </Text>

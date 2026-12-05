@@ -3,6 +3,7 @@ import { linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LeaderboardVisibility } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
 export function EditLeaderboardVisibility({ defaultValue, guildId, nsfw }: EditLeaderboardVisibilityProps) {
@@ -28,7 +29,7 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 				variant="secondary"
 			>
 				{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
-				<input name="leaderboardVisibility" type="hidden" value={value} />
+				<input name={"leaderboardVisibility" satisfies SettingField} type="hidden" value={value} />
 
 				<Label>
 					Choose the visibility for the{" "}

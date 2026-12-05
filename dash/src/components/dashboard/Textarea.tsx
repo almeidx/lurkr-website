@@ -15,6 +15,7 @@ import {
 } from "react";
 import getCaretCoordinates from "textarea-caret";
 import type { Emoji, Role } from "@/lib/guild.ts";
+import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
 import { emojiImage } from "@/utils/discord-cdn.ts";
 
@@ -184,7 +185,7 @@ export function Textarea({
 
 interface TextareaWithAutocompleteProps {
 	readonly emojis: Emoji[];
-	readonly id: string;
+	readonly id: EmbedBuilderField | SettingField;
 	readonly max: number;
 	readonly min: number;
 	readonly placeholder: string;
