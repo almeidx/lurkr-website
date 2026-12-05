@@ -35,7 +35,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 	}
 
 	return (
-		<Disclosure className="col-span-full grid grid-cols-subgrid">
+		<Disclosure className="col-span-full grid grid-cols-subgrid" id={row.userId}>
 			<Disclosure.Heading className="col-span-full grid grid-cols-subgrid">
 				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1 text-left transition-colors hover:bg-default">
 					<div className="flex justify-center">
