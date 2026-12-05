@@ -24,6 +24,8 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 		})),
 	);
 	const [newRoleIds, setNewRoleIds] = useState<Snowflake[]>([]);
+	// Changed by every added badge, for the picker of the next one to start empty as `newRoleIds` does
+	const [newRolesKey, setNewRolesKey] = useState(0);
 
 	const [flag, setFlag] = useState(UserFlags.ActiveDeveloper.toString());
 
@@ -45,6 +47,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 		);
 
 		setNewRoleIds([]);
+		setNewRolesKey((key) => key + 1);
 		setFlag(UserFlags.ActiveDeveloper.toString());
 	}
 
@@ -69,6 +72,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 					defaultValues={[]}
 					aria-label="Roles of the new badge"
 					inputId="role-selector"
+					key={newRolesKey}
 					max={MAX_AUTO_ROLE_FLAG_ROLES}
 					onChange={(newRoles) => setNewRoleIds(newRoles.map(({ id }) => id))}
 					roles={roles}

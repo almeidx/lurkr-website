@@ -27,6 +27,8 @@ export function TargetMultipliers({
 	type,
 }: TargetMultipliersProps) {
 	const [newTargets, setNewTargets] = useState<readonly Snowflake[]>([]);
+	// Changed by every added multiplier, for the picker of the next one to start empty as `newTargets` does
+	const [newTargetsKey, setNewTargetsKey] = useState(0);
 	const [newMultiplier, setNewMultiplier] = useState("");
 
 	const typeMultipliers = multipliers.filter((multiplier) => multiplier.type === type);
@@ -56,6 +58,7 @@ export function TargetMultipliers({
 		);
 
 		setNewTargets([]);
+		setNewTargetsKey((key) => key + 1);
 		setNewMultiplier("");
 	}
 
@@ -78,6 +81,7 @@ export function TargetMultipliers({
 					aria-label={`New multiplier ${targetName}`}
 					channels={channels}
 					inputId={`${targetNoun}-selector`}
+					key={newTargetsKey}
 					max={maxTargets}
 					onChange={setNewTargets}
 					roles={roles}
