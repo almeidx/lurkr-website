@@ -7,7 +7,8 @@ import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";
 
 export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 	return (
-		<div className="flex flex-col items-center gap-6 bg-transparent py-0 pr-8 pl-4 md:sticky md:top-12">
+		// The picker and the links stretch to one width: centred on their own, a long server name made the picker wider
+		<div className="flex flex-col gap-6 bg-transparent py-0 pr-8 pl-4 md:sticky md:top-12">
 			<GuildPicker className="max-w-66" guild={guild} guilds={guilds} />
 
 			<div>
