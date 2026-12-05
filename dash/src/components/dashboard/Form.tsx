@@ -1,6 +1,15 @@
 import { Label, Surface, toast } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
-import { createContext, type PropsWithChildren, use, useActionState, useEffect } from "react";
+import {
+	createContext,
+	type FormEvent,
+	type PropsWithChildren,
+	startTransition,
+	use,
+	useActionState,
+	useEffect,
+} from "react";
+import { requestFormReset } from "react-dom";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { SaveButton } from "@/components/dashboard/SaveButton.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
@@ -18,14 +27,24 @@ export function useLastSave(): SuccessfulSave | null {
 
 export function Form({ title, action, children, description, settingId, defaultValue }: FormProps) {
 	const router = useRouter();
-	const [state, formAction, isPending] = useActionState(async (_state: SaveResult | null, form: FormData) => {
-		const result = await action(formValues(form));
+	const [state, save, isPending] = useActionState(async (_state: SaveResult | null, { form, values }: Submission) => {
+		const result = await action(values);
 		if (result.ok) {
 			await router.invalidate();
+			// Once the saved values are the defaults, the fields are reset to them. A failed save keeps the edits instead.
+			startTransition(() => requestFormReset(form));
 		}
 
 		return result;
 	}, null);
+
+	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		// Not `<form action>`, which React resets after a failed save too, throwing the edits away
+		event.preventDefault();
+		const form = event.currentTarget;
+		const values = formValues(new FormData(form));
+		startTransition(() => save({ form, values }));
+	}
 
 	useEffect(() => {
 		if (state?.ok === false) {
@@ -36,7 +55,7 @@ export function Form({ title, action, children, description, settingId, defaultV
 
 	return (
 		<DashboardPage description={description} title={title}>
-			<form action={formAction} className="mb-12 flex flex-col gap-4">
+			<form className="mb-12 flex flex-col gap-4" onSubmit={handleSubmit}>
 				<div className="flex flex-col gap-3 md:flex-row md:items-center">
 					{settingId ? (
 						<Surface className="flex w-fit items-center gap-4 rounded-2xl px-4 py-2">
@@ -53,6 +72,11 @@ export function Form({ title, action, children, description, settingId, defaultV
 			</form>
 		</DashboardPage>
 	);
+}
+
+interface Submission {
+	readonly form: HTMLFormElement;
+	readonly values: Record<string, string>;
 }
 
 type FormProps = PropsWithChildren<{
