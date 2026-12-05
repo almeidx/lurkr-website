@@ -1,11 +1,13 @@
 import path from "node:path";
 import openapiPlugin from "fumadocs-openapi/press";
 import { createOpenAPI } from "fumadocs-openapi/server";
-import { createPress, type HeadTag, recommendedPreset } from "fumapress";
+import { createPress, type HeadTag, recommendedPreset, type WakuAppShape, type WakuPlugin } from "fumapress";
 import { oramaSearchPlugin } from "fumapress/plugins/orama-search";
 import logoSmall from "@/assets/logo-small.webp";
+import { ThemeCookie } from "@/components/ThemeCookie.tsx";
 import { OpenAPIPage } from "@/openapi.tsx";
 import { BASE_URL, GITHUB_REPOSITORY_NAME, GITHUB_REPOSITORY_OWNER } from "@/shared-links.ts";
+import { THEME_COOKIE_SCRIPT } from "@/theme-cookie.ts";
 import { docs } from "./.source/server";
 
 const BRAND_COLOR = "#ff7077";
@@ -20,6 +22,12 @@ const slugify = (value: string) =>
 const openapi = createOpenAPI({
 	input: [path.resolve("./openapi.json")],
 });
+
+// The docs share their colour scheme with the dashboard through its `theme` cookie
+const themeCookiePlugin: WakuPlugin<WakuAppShape, { slots: "theme-cookie" }> = {
+	name: "theme-cookie",
+	slots: ({ page }) => (page ? [] : [{ component: ThemeCookie, name: "theme-cookie", region: "layout-wrapper" }]),
+};
 
 export const app = createPress({
 	docs: docs.toFumadocsSource(),
@@ -56,7 +64,7 @@ export const app = createPress({
 		},
 		per: "operation",
 	}),
-}).plugins(oramaSearchPlugin(), openapiPlugin({ ClientAPIPage: OpenAPIPage, server: openapi }));
+}).plugins(oramaSearchPlugin(), openapiPlugin({ ClientAPIPage: OpenAPIPage, server: openapi }), themeCookiePlugin);
 
 export default app.config({
 	head({ page }): HeadTag[] {
@@ -111,6 +119,19 @@ export default app.config({
 					</>
 				),
 			},
+		},
+		renderRoot({ children, head, lang }) {
+			return (
+				<html lang={lang ?? "en"} suppressHydrationWarning>
+					<head>
+						<script>{THEME_COOKIE_SCRIPT}</script>
+						{head}
+					</head>
+					<body className="flex min-h-screen flex-col" data-version="1.0">
+						{children}
+					</body>
+				</html>
+			);
 		},
 	},
 });
