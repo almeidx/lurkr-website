@@ -1,7 +1,7 @@
-import { Button } from "@heroui/react";
+import { Button, toast } from "@heroui/react";
 import { Link, useLocation } from "@tanstack/react-router";
 import clsx from "clsx";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Menu from "~icons/material-symbols/menu";
 import logoSmallImg from "@/assets/logo-small.webp";
 import type * as MobileMenuModule from "@/components/navigation/mobile-menu.tsx";
@@ -25,6 +25,11 @@ export const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
 export const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
 
 const importMobileMenu = async () => import("@/components/navigation/mobile-menu.tsx");
+
+function prefetchMobileMenu() {
+	// A failed prefetch is retried by the press that opens the menu
+	importMobileMenu().catch(() => {});
+}
 
 // Signed-out visitors never download the profile menu. Server-rendered, it keeps its HTML until its code has loaded.
 const ProfileButton = lazy(async () => ({
@@ -51,6 +56,7 @@ export function Navbar({ user }: { readonly user: Promise<User | null> }) {
 	// The closed drawer renders nothing, so its code is only loaded when it is first opened. It is rendered once loaded
 	// rather than suspending, which would hold back its reveal.
 	const [mobileMenu, setMobileMenu] = useState<typeof MobileMenuModule | null>(null);
+	const openRequest = useRef(0);
 	const pathname = useLocation({ select: (location) => location.pathname });
 
 	const guildId = /^\/guilds\/(\d+)/.exec(pathname)?.[1];
@@ -58,6 +64,7 @@ export function Navbar({ user }: { readonly user: Promise<User | null> }) {
 
 	/* oxlint-disable react/set-state-in-effect, react/exhaustive-effect-dependencies -- close the mobile menu on navigation; no event to hook into, re-run only when the route changes */
 	useEffect(() => {
+		openRequest.current++;
 		setMenuOpen(false);
 	}, [pathname]);
 	/* oxlint-enable react/set-state-in-effect, react/exhaustive-effect-dependencies */
@@ -65,14 +72,34 @@ export function Navbar({ user }: { readonly user: Promise<User | null> }) {
 	useEffect(() => {
 		const mq = window.matchMedia("(min-width: 768px)");
 		const handler = () => {
-			if (mq.matches) setMenuOpen(false);
+			if (mq.matches) {
+				openRequest.current++;
+				setMenuOpen(false);
+			}
 		};
 		mq.addEventListener("change", handler);
 		return () => mq.removeEventListener("change", handler);
 	}, []);
 
+	// A press only opens the menu if no navigation, switch to the desktop layout or later press happened while its code
+	// was loading.
 	async function openMenu() {
-		setMobileMenu(await importMobileMenu());
+		const request = ++openRequest.current;
+
+		let module: typeof MobileMenuModule;
+		try {
+			module = await importMobileMenu();
+		} catch {
+			if (request === openRequest.current) {
+				toast.danger("Couldn't open the menu", { description: "Check your connection and try again." });
+			}
+			return;
+		}
+
+		setMobileMenu(module);
+		if (request !== openRequest.current) {
+			return;
+		}
 		setMenuOpen(true);
 	}
 
@@ -117,10 +144,10 @@ export function Navbar({ user }: { readonly user: Promise<User | null> }) {
 						<Button
 							aria-label="Open menu"
 							className="md:hidden"
-							onFocus={() => void importMobileMenu()}
-							onHoverStart={() => void importMobileMenu()}
+							onFocus={prefetchMobileMenu}
+							onHoverStart={prefetchMobileMenu}
 							onPress={() => void openMenu()}
-							onPressStart={() => void importMobileMenu()}
+							onPressStart={prefetchMobileMenu}
 							variant="ghost"
 						>
 							<Menu aria-hidden className="size-5" />
