@@ -29,7 +29,7 @@ This repository uses the [pnpm] package manager, so you should have basic knowle
 - `cd lurkr-website`
 - `npm install --global pnpm`
 - `pnpm install --frozen-lockfile`
-- `cp dash/.env.local.example dash/.env.local`
+- `cp dash/.env.example dash/.env`
 
 #### Running the website
 
@@ -56,10 +56,10 @@ Both the dashboard (`dash/`) and the documentation site (`docs/`) are deployed o
 > GitHub [@almeidx]
 
 [lurkr.gg]: https://lurkr.gg
-[git]: https://git-scm.com/
+[git]: https://git-scm.com
 [node.js]: https://nodejs.org
-[cloudflare workers]: https://workers.cloudflare.com/
-[pnpm]: https://pnpm.io/
+[cloudflare workers]: https://www.cloudflare.com/products/workers/
+[pnpm]: https://pnpm.io
 [gnu agplv3]: https://github.com/almeidx/lurkr-website/blob/main/LICENSE
 [almeidx]: https://almeidx.dev
 [@almeidx]: https://github.com/almeidx
