@@ -25,7 +25,7 @@ const NAV_LINKS = [
 
 const DOCS_HREF = "/docs";
 
-const DESKTOP_LINK_CLASSES = "rounded-xl px-3 py-1.5 text-sm transition-colors";
+const DESKTOP_LINK_CLASSES = "rounded-xl px-2 py-1.5 text-sm transition-colors lg:px-3";
 const MOBILE_LINK_CLASSES = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors";
 const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
 const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
@@ -63,14 +63,15 @@ export function Navbar({ children }: PropsWithChildren) {
 	return (
 		<>
 			<header className="sticky top-0 z-50 border-b border-separator bg-background/80 backdrop-blur-lg">
-				<div className="container mx-auto flex items-center justify-between px-4 py-2.5 md:grid md:grid-cols-[1fr_auto_1fr]">
-					<Link className="flex w-fit items-center gap-2.5" to="/">
+				{/* The links are only centred once there is room for that and for the user's name on either side of them */}
+				<div className="container mx-auto flex items-center justify-between gap-3 px-4 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+					<Link className="flex w-fit shrink-0 items-center gap-2.5" to="/">
 						<img alt="Lurkr logo" className="size-9" height={36} src={logoSmallImg} width={36} />
 						<span className="text-lg font-semibold">Lurkr</span>
 					</Link>
 
-					<nav className="hidden md:block">
-						<ul className="flex items-center gap-1">
+					<nav className="hidden shrink-0 md:block">
+						<ul className="flex items-center gap-0.5 lg:gap-1">
 							{NAV_LINKS.map(({ label, to }) => (
 								<li key={to}>
 									<Link
@@ -92,8 +93,8 @@ export function Navbar({ children }: PropsWithChildren) {
 						</ul>
 					</nav>
 
-					<div className="flex items-center gap-3 md:justify-end">
-						<div className="hidden md:block">{children}</div>
+					<div className="flex min-w-0 items-center gap-3 md:justify-end">
+						<div className="hidden min-w-0 md:block">{children}</div>
 
 						<Button aria-label="Open menu" className="md:hidden" onPress={() => setMenuOpen(true)} variant="ghost">
 							<Menu aria-hidden className="size-5" />
