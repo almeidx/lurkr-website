@@ -78,13 +78,41 @@ describe("coerceToFloat", () => {
 	it.each([
 		["1.5", 1.5],
 		["2", 2],
+		["0.01", 0.01],
+		[".5", 0.5],
+		["-1.5", -1.5],
+		["+2", 2],
+		[" 1.25 ", 1.25],
+		["1e-2", 0.01],
+		["2.5E1", 25],
 		[0.25, 0.25],
 	])("reads %j as %d", (value, expected) => {
 		expect(safeParse(coerceToFloat, value).output).toBe(expected);
 	});
 
-	it.each(["abc", ""])("rejects %j", (value) => {
+	it.each([
+		"abc",
+		"",
+		"   ",
+		"1.5abc",
+		"2x",
+		"1.2.3",
+		".",
+		"e5",
+		"0x10",
+		"Infinity",
+		"-Infinity",
+		"NaN",
+		"1e400",
+		Number.POSITIVE_INFINITY,
+		Number.NaN,
+	])("rejects %j", (value) => {
 		expect(safeParse(coerceToFloat, value).success).toBe(false);
+	});
+
+	it("says that junk is not a number", () => {
+		expect(safeParse(coerceToFloat, "2x").issues?.map((issue) => issue.message)).toEqual(["Expected a number"]);
+		expect(safeParse(coerceToFloat, "1e400").issues?.map((issue) => issue.message)).toEqual(["Expected a number"]);
 	});
 });
 
