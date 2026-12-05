@@ -1,5 +1,5 @@
 import { Button, Drawer, Separator } from "@heroui/react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useMatch } from "@tanstack/react-router";
 import clsx from "clsx";
 import { type PropsWithChildren, useEffect, useState } from "react";
 import ArrowBackIos from "~icons/material-symbols/arrow-back-ios";
@@ -12,6 +12,7 @@ import TrendingUp from "~icons/material-symbols/trending-up";
 import WorkspacePremium from "~icons/material-symbols/workspace-premium";
 import logoSmallImg from "@/assets/logo-small.webp";
 import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.ts";
+import { GuildPicker } from "@/components/navigation/guild-picker.tsx";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
 const NAV_LINKS = [
@@ -41,6 +42,7 @@ export function Navbar({ children }: PropsWithChildren) {
 
 	const guildId = /^\/guilds\/(\d+)/.exec(pathname)?.[1];
 	const showDashboardLinks = !!guildId;
+	const dashboard = useMatch({ from: "/guilds/$guildId", select: (match) => match.loaderData, shouldThrow: false });
 	const activeNavLink = getActiveNavLink(pathname);
 
 	/* oxlint-disable react/set-state-in-effect, react/exhaustive-effect-dependencies -- close the mobile menu on navigation; no event to hook into, re-run only when the route changes */
@@ -111,6 +113,9 @@ export function Navbar({ children }: PropsWithChildren) {
 							{showDashboardLinks && guildId ? (
 								<>
 									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
+									{dashboard ? (
+										<GuildPicker className="mb-2" guild={dashboard.guild} guilds={dashboard.guilds} />
+									) : null}
 									<DashboardMobileLinks guildId={guildId} />
 									<Separator className="my-3" />
 									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>
