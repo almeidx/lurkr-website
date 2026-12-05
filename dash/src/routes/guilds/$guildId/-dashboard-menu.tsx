@@ -7,7 +7,7 @@ import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";
 
 export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 	return (
-		<div className="flex flex-col items-center gap-6 bg-transparent py-0 pr-8 pl-12 md:sticky md:top-12">
+		<div className="flex flex-col items-center gap-6 bg-transparent py-0 pr-8 pl-4 md:sticky md:top-12">
 			<GuildPicker className="max-w-66" guild={guild} guilds={guilds} />
 
 			<div>
@@ -33,7 +33,7 @@ export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
 								<Link
 									activeOptions={{ exact: true }}
 									activeProps={{ className: "bg-default" }}
-									className="flex items-center gap-4 rounded-2xl py-3 pr-5 pl-4 transition-colors hover:bg-default"
+									className="flex items-center gap-5 rounded-2xl px-5 py-3 transition-colors hover:bg-default"
 									params={{ guildId: guild.id }}
 									to={to}
 								>

@@ -8,10 +8,10 @@ import { RoleDisplay } from "./-03-role-reward.tsx";
 
 export function MultiplierDisplay({ multiplier, targets, type }: Multiplier) {
 	return (
-		<div className="flex items-center gap-4">
+		<div className="contents">
 			<MultiplierValue multiplier={multiplier} />
 
-			<div className="flex flex-1 flex-wrap gap-2 overflow-x-hidden">
+			<div className="flex flex-wrap gap-2 overflow-x-hidden">
 				{/* Global multiplier comes without targets key */}
 				{targets ? (
 					targets.map((target) =>
@@ -31,7 +31,7 @@ export function MultiplierDisplay({ multiplier, targets, type }: Multiplier) {
 
 export function MultiplierValue({ multiplier }: { readonly multiplier: number }) {
 	return (
-		<Chip className="min-w-9 justify-center" color="accent" size="lg" variant="soft">
+		<Chip className="w-full min-w-9 justify-center" color="accent" size="lg" variant="soft">
 			{multiplier}
 		</Chip>
 	);

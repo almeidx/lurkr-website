@@ -1,4 +1,5 @@
 .claude/
+.gridlines/
 .playwright-mcp/
 .source/
 .tanstack/

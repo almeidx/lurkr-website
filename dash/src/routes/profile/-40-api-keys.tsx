@@ -38,23 +38,22 @@ export function ApiKeys({ guilds, initialKeys }: ApiKeysProps) {
 
 	return (
 		<>
-			<div className="space-y-2">
-				<div className="flex items-center justify-between">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<div>
 					<div className="flex items-center gap-2">
 						<Key className="size-5 text-muted" />
 						<h3 className={typographyVariants({ type: "h5" }).base()}>API Keys</h3>
 					</div>
-					{keys.length < MAX_API_KEYS ? <CreateApiKeyDialog revalidateApiKeys={fetchKeys} /> : null}
+					<p className="text-sm text-muted">
+						Overview of all registered API keys. Learn more about the API{" "}
+						{/* oxlint-disable-next-line jsx-a11y/anchor-ambiguous-text -- the sentence around it gives the context */}
+						<a className={linkClasses} href="/docs/api">
+							here
+						</a>
+						.
+					</p>
 				</div>
-
-				<p className="text-sm text-muted">
-					Overview of all registered API keys. Learn more about the API{" "}
-					{/* oxlint-disable-next-line jsx-a11y/anchor-ambiguous-text -- the sentence around it gives the context */}
-					<a className={linkClasses} href="/docs/api">
-						here
-					</a>
-					.
-				</p>
+				{keys.length < MAX_API_KEYS ? <CreateApiKeyDialog revalidateApiKeys={fetchKeys} /> : null}
 			</div>
 
 			<Table>

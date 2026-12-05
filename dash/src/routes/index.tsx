@@ -72,7 +72,8 @@ function Homepage() {
 			{wrappedNoticeYear === null ? null : <WrappedNotice year={wrappedNoticeYear} />}
 
 			<div className="flex flex-col items-center gap-4 xl:gap-0">
-				<div className="flex flex-col items-center gap-4 xl:mr-20 xl:flex-row">
+				{/* The first line is the longer one: the margin puts the logo's artwork back over the centre of the buttons */}
+				<div className="flex flex-col items-center gap-4 xl:mr-22 xl:flex-row">
 					<p className="text-3xl font-bold text-shadow-regular xl:text-4xl xl:whitespace-nowrap">
 						Level Up your Server.
 					</p>

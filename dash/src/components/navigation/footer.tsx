@@ -19,12 +19,13 @@ export function Footer() {
 	return (
 		<footer className="border-t border-separator">
 			<div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10">
-				<div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+				{/* The logo, the column headings and the social links share the first row's centre line */}
+				<div className="flex flex-col items-start justify-between gap-8 md:flex-row">
 					<div className="flex w-full flex-col items-start gap-4 md:w-auto">
 						<Link className="flex items-center gap-3 transition-opacity hover:opacity-80" to="/">
 							<img
 								alt="Lurkr logo"
-								className="size-10"
+								className="-ml-1.5 size-10"
 								decoding="async"
 								height={40}
 								loading="lazy"
@@ -40,7 +41,7 @@ export function Footer() {
 
 					<div className="grid w-full grid-cols-2 gap-6 md:flex md:w-auto md:flex-row md:gap-12">
 						<div className="flex flex-col items-start gap-3">
-							<p className="text-sm font-semibold text-foreground">Product</p>
+							<p className="text-sm font-semibold text-foreground md:flex md:h-10 md:items-center">Product</p>
 							<div className="flex flex-col gap-2 text-left md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-2">
 								<a className={footerLinkClasses} href={BOT_INVITE} rel="external noopener noreferrer" target="_blank">
 									Invite
@@ -58,7 +59,7 @@ export function Footer() {
 						</div>
 
 						<div className="flex flex-col items-start gap-3">
-							<p className="text-sm font-semibold text-foreground">Legal</p>
+							<p className="text-sm font-semibold text-foreground md:flex md:h-10 md:items-center">Legal</p>
 							<div className="flex flex-col gap-2 text-left">
 								<Link className={footerLinkClasses} to="/privacy">
 									Privacy
@@ -70,7 +71,7 @@ export function Footer() {
 						</div>
 					</div>
 
-					<div className="flex w-full items-center justify-start gap-3 md:w-auto">
+					<div className="flex w-full items-center justify-start gap-3 md:h-10 md:w-auto">
 						<Tooltip>
 							<Focusable>
 								<a

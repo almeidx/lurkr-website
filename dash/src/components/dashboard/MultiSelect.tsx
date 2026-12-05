@@ -83,7 +83,7 @@ export function MultiSelect<Option extends BaseOption>({
 			<Autocomplete
 				allowsEmptyCollection
 				aria-label={ariaLabel}
-				className="relative max-w-3xl min-w-64 gap-2"
+				className="relative max-w-3xl min-w-52 gap-2 sm:min-w-64"
 				// The form reset that follows a save sets the value to this one
 				defaultValue={ids}
 				id={inputId}

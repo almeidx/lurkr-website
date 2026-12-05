@@ -37,7 +37,7 @@ export function GuildPicker({ className, guild, guilds }: GuildPickerProps) {
 					<ChevronDown aria-hidden className={picker.indicator({ className: "size-4" })} />
 				</Dropdown.Trigger>
 
-				<Dropdown.Popover className="w-(--trigger-width)" maxHeight={384}>
+				<Dropdown.Popover className="w-(--trigger-width) min-w-0" maxHeight={384}>
 					<Dropdown.Menu aria-label="Servers">
 						{guilds.map((guild) => (
 							<Dropdown.Item

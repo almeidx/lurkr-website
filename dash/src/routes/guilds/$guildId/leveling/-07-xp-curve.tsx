@@ -151,7 +151,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 				</Disclosure.Heading>
 
 				<Disclosure.Content>
-					<Disclosure.Body>
+					<Disclosure.Body className="-mx-2">
 						{/* Mounted on first open, so the chart library is only downloaded when someone looks at it */}
 						{hasOpenedChart && (
 							<Suspense

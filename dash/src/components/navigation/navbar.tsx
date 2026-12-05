@@ -26,7 +26,8 @@ const NAV_LINKS = [
 const DOCS_HREF = "/docs";
 
 const DESKTOP_LINK_CLASSES = "rounded-xl px-2 py-1.5 text-sm transition-colors lg:px-3";
-const MOBILE_LINK_CLASSES = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors";
+// Icons sit 20px into the row and labels 20px after them, which puts both on the server picker's icon and name
+const MOBILE_LINK_CLASSES = "flex items-center gap-5 rounded-xl py-2.5 pr-3 pl-5 text-sm transition-colors";
 const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
 const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
 
@@ -66,7 +67,8 @@ export function Navbar({ children }: PropsWithChildren) {
 				{/* The links are only centred once there is room for that and for the user's name on either side of them */}
 				<div className="container mx-auto flex items-center justify-between gap-3 px-4 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
 					<Link className="flex w-fit shrink-0 items-center gap-2.5" to="/">
-						<img alt="Lurkr logo" className="size-9" height={36} src={logoSmallImg} width={36} />
+						{/* The artwork has 5px of empty space on each side: the pull puts its ink on the page's edge line */}
+						<img alt="Lurkr logo" className="-ml-1.5 size-9" height={36} src={logoSmallImg} width={36} />
 						<span className="text-lg font-semibold">Lurkr</span>
 					</Link>
 
@@ -96,7 +98,14 @@ export function Navbar({ children }: PropsWithChildren) {
 					<div className="flex min-w-0 items-center gap-3 md:justify-end">
 						<div className="hidden min-w-0 md:block">{children}</div>
 
-						<Button aria-label="Open menu" className="md:hidden" onPress={() => setMenuOpen(true)} variant="ghost">
+						{/* Pulled out by its own inset, so the icon ends on the page's edge line */}
+						<Button
+							aria-label="Open menu"
+							className="-mr-3 md:hidden"
+							isIconOnly
+							onPress={() => setMenuOpen(true)}
+							variant="ghost"
+						>
 							<Menu aria-hidden className="size-5" />
 						</Button>
 					</div>
@@ -107,19 +116,20 @@ export function Navbar({ children }: PropsWithChildren) {
 				<Drawer.Content placement="right">
 					<Drawer.Dialog>
 						<Drawer.CloseTrigger />
-						<Drawer.Header>
+						{/* The heading starts on the icon column, like the section labels below it */}
+						<Drawer.Header className="px-5">
 							<Drawer.Heading>Menu</Drawer.Heading>
 						</Drawer.Header>
 						<Drawer.Body className="py-4">
 							{showDashboardLinks && guildId ? (
 								<>
-									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
+									<p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
 									{dashboard ? (
 										<GuildPicker className="mb-2" guild={dashboard.guild} guilds={dashboard.guilds} />
 									) : null}
 									<DashboardMobileLinks guildId={guildId} />
 									<Separator className="my-3" />
-									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>
+									<p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>
 								</>
 							) : null}
 							<MobileNavLinks activeNavLink={activeNavLink} />

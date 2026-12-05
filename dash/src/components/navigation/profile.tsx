@@ -12,7 +12,7 @@ import { userAvatar } from "@/utils/discord-cdn.ts";
 
 const MENU_ICON_CLASSES = "size-4 shrink-0 text-muted";
 const MOBILE_ITEM_CLASSES =
-	"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted transition-colors hover:bg-default hover:text-foreground";
+	"flex w-full items-center gap-5 rounded-xl py-2.5 pr-3 pl-5 text-sm text-muted transition-colors hover:bg-default hover:text-foreground";
 
 function useSignOut() {
 	const router = useRouter();
@@ -51,7 +51,7 @@ export function ProfileButton({ avatar, globalName, id, username }: User) {
 							<span className="max-w-56 truncate text-sm">{globalName ?? username}</span>
 						</Button>
 
-						<Dropdown.Popover className="min-w-48">
+						<Dropdown.Popover className="min-w-48" placement="bottom end">
 							<Dropdown.Menu>
 								<Dropdown.Item {...menuLink("/profile")} id="profile" textValue="Your profile">
 									<Person aria-hidden className={MENU_ICON_CLASSES} />

@@ -4,12 +4,12 @@ import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
 
 export function RoleRewardDisplay({ level, roles }: RoleReward) {
 	return (
-		<div className="flex items-center gap-4">
-			<Chip className="min-w-9 justify-center" color="accent" size="lg" variant="soft">
+		<div className="contents">
+			<Chip className="w-full min-w-9 justify-center" color="accent" size="lg" variant="soft">
 				{level}
 			</Chip>
 
-			<div className="flex flex-1 flex-wrap gap-2 overflow-x-hidden">
+			<div className="flex flex-wrap gap-2 overflow-x-hidden">
 				{roles.map((role) => (
 					<RoleDisplay key={role.id} {...role} />
 				))}

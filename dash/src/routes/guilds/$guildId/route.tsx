@@ -65,7 +65,7 @@ function DashboardLayout() {
 	return (
 		<div className="flex justify-center text-foreground">
 			<div className="relative container mt-5 flex">
-				<div className="hidden flex-col py-4 md:mr-8 md:flex md:border-r md:border-border">
+				<div className="hidden flex-col py-4 md:mr-4 md:flex md:border-r md:border-border">
 					<DashboardMenu guild={layout.guild} guilds={layout.guilds} />
 				</div>
 
