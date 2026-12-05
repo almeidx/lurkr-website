@@ -142,34 +142,56 @@ function RootLayout() {
 // React Compiler can't compile an `import()` inside a component
 const importToastRegion = async () => import("@/components/toast-region.tsx");
 
-// The region renders nothing until there is a toast, so its code is only loaded for the first one. That waits for the
-// page to be visible: the region pauses the toasts' timers while the page is hidden, but only from when it is mounted.
-// It is rendered once loaded rather than suspending, which would hold back its reveal.
+// The region renders nothing until there is a toast, so its code is only loaded for the first one. It is only mounted
+// while the page is visible: the region pauses the toasts' timers while the page is hidden, but only from when it is
+// mounted. It is rendered once loaded rather than suspending, which would hold back its reveal. A failed load is retried
+// on the next change to the toasts or to the page's visibility.
 function DeferredToastRegion() {
 	const [toastRegion, setToastRegion] = useState<typeof ToastRegionModule | null>(null);
 
 	useEffect(() => {
 		const controller = new AbortController();
-		let unsubscribe = () => {};
+		let loaded: typeof ToastRegionModule | null = null;
+		let isLoading = false;
+		const unsubscribe = toastQueue.subscribe(update);
 
-		function loadOnFirstToast() {
-			if (document.hidden || toastQueue.visibleToasts.length === 0) {
+		function stop() {
+			unsubscribe();
+			controller.abort();
+		}
+
+		function update() {
+			if (controller.signal.aborted || document.hidden) {
 				return;
 			}
 
-			unsubscribe();
-			controller.abort();
-			void importToastRegion().then(setToastRegion);
+			if (loaded) {
+				stop();
+				setToastRegion(loaded);
+				return;
+			}
+
+			if (isLoading || toastQueue.visibleToasts.length === 0) {
+				return;
+			}
+
+			isLoading = true;
+			importToastRegion().then(
+				(module) => {
+					isLoading = false;
+					loaded = module;
+					update();
+				},
+				() => {
+					isLoading = false;
+				},
+			);
 		}
 
-		unsubscribe = toastQueue.subscribe(loadOnFirstToast);
-		document.addEventListener("visibilitychange", loadOnFirstToast, { signal: controller.signal });
-		loadOnFirstToast();
+		document.addEventListener("visibilitychange", update, { signal: controller.signal });
+		update();
 
-		return () => {
-			unsubscribe();
-			controller.abort();
-		};
+		return stop;
 	}, []);
 
 	return toastRegion ? <toastRegion.ToastRegion /> : null;
