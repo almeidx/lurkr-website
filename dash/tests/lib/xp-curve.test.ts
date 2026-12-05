@@ -126,4 +126,15 @@ describe("describeXpCurve", () => {
 	it("does not mark a formula as approximate when nothing was rounded", () => {
 		expect(describeXpCurve([0, 0.25, 1.5])).toBe("1.5n² + 0.25n");
 	});
+
+	it("leaves out terms that round to zero and marks the formula as approximate", () => {
+		expect(describeXpCurve([100, 0.001])).toBe("≈100");
+		expect(describeXpCurve([0.004, 50, -0.001])).toBe("≈50n");
+		expect(describeXpCurve([-0.002, 2, 0.003])).toBe("≈2n");
+	});
+
+	it("reads ≈0 when every term rounds to zero", () => {
+		expect(describeXpCurve([0, 0.001])).toBe("≈0");
+		expect(describeXpCurve([0.004, -0.001, 0.0049])).toBe("≈0");
+	});
 });

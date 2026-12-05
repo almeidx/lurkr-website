@@ -64,22 +64,24 @@ export function xpCurveError(curve: XpCurve): string | null {
 
 const POWERS = ["", "n", "n²", "n³", "n⁴"];
 
-/** The curve as a formula, e.g. `50n² − 100n + 150`. Coefficients are rounded to two decimals, marked by `≈`. */
+/**
+ * The curve as a formula, e.g. `50n² − 100n + 150`. Coefficients are rounded to two decimals, marked by `≈`; terms that
+ * round to zero are left out, and a curve with no term left reads `≈0`.
+ */
 export function describeXpCurve(curve: XpCurve): string {
 	let isRounded = false;
 	let formula = "";
 
 	for (let exponent = curve.length - 1; exponent >= 0; exponent--) {
 		const coefficient = curve[exponent]!;
-		if (coefficient === 0) continue;
-
 		const magnitude = Math.round(Math.abs(coefficient) * 100) / 100;
 		isRounded ||= magnitude !== Math.abs(coefficient);
+		if (magnitude === 0) continue;
 
 		const sign = coefficient < 0 ? "−" : "+";
 		formula += formula ? ` ${sign} ` : sign === "−" ? "−" : "";
 		formula += `${magnitude === 1 && exponent > 0 ? "" : magnitude}${POWERS[exponent]}`;
 	}
 
-	return isRounded ? `≈${formula}` : formula;
+	return `${isRounded ? "≈" : ""}${formula || "0"}`;
 }
