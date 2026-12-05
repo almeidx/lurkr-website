@@ -16,8 +16,9 @@ import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 Set in the gridlines pass of 2026-12-05. Keep new rows on these lines and fix
 misses in the container's padding, not with a margin on one item.
 
-- **Frame:** the navbar, the footer, the guild dashboard and the leaderboard
-  share the container's 16px inset. Measure ink, not boxes: the logo artwork
+- **Frame:** the navbar, the footer and the guild dashboard share the
+  container's 16px inset. The leaderboard is narrower on purpose (`max-w-6xl`),
+  so a row's name and numbers stay close. Measure ink, not boxes: the logo artwork
   has empty space around it and is pulled out by `-ml-1.5`, and a ghost button
   at the edge is pulled out by its own padding so its icon or label ends on
   the line (the mobile menu button, the leaderboard sort button, the API key

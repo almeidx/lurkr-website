@@ -255,7 +255,7 @@ function Leaderboard() {
 				</p>
 			</header>
 
-			<main className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-12 px-4 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_24rem]">
+			<main className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-12 px-4 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_24rem]">
 				<div className="space-y-4">
 					<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} />
 
