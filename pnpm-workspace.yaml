@@ -9,13 +9,13 @@ catalog:
   "@almeidx/version-check-vite": ^1.1.0
   "@ariakit/react": ^0.4.44
   "@base-ui/react": ^1.9.0
-  "@cloudflare/vite-plugin": ^1.70.2
+  "@cloudflare/vite-plugin": ^1.72.1
   "@fontsource-variable/open-sans": ^5.3.0
   "@heroui/react": 3.2.8
   "@heroui/styles": 3.2.8
   "@iconify-json/fa-brands": ^1.2.2
   "@iconify-json/gravity-ui": ^1.2.16
-  "@iconify-json/material-symbols": ^1.2.101
+  "@iconify-json/material-symbols": ^1.2.102
   "@iconify-json/simple-icons": ^1.2.105
   "@svgr/core": ^8.1.0
   "@svgr/plugin-jsx": ^8.1.0
@@ -31,10 +31,10 @@ catalog:
   "@types/textarea-caret": ^3.0.4
   "@vitejs/plugin-react": ^6.3.1
   clsx: ^2.1.1
-  fumadocs-core: ^16.19.9
-  fumadocs-mdx: ^15.6.5
-  fumadocs-openapi: 12.6.9
-  fumadocs-ui: "npm:@fumadocs/base-ui@^16.19.9"
+  fumadocs-core: ^16.19.11
+  fumadocs-mdx: ^15.6.6
+  fumadocs-openapi: 12.6.11
+  fumadocs-ui: "npm:@fumadocs/base-ui@^16.19.11"
   fumapress: ^2.0.3
   hono: ^4.13.23
   husky: ^9.1.7
@@ -60,10 +60,10 @@ catalog:
   textarea-caret: ^3.1.0
   typescript: ~7.0.2
   unplugin-icons: ^24.0.0
-  valibot: ^1.5.0
+  valibot: ^1.6.0
   vite: ^8.4.1
   vitest: ^5.1.2
-  wrangler: ^4.170.0
+  wrangler: ^4.171.0
 minimumReleaseAgeExclude:
   - "@fumadocs/base-ui@16.19.6"
   - "@fumadocs/json-schema@0.3.6"
