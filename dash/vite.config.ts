@@ -11,11 +11,24 @@ import { staticFiles } from "./vite/static-files.ts";
 // 1Password uses a named pipe for the `.env file that makes vite crash.
 const envIsPipe = statSync(new URL(".env", import.meta.url), { throwIfNoEntry: false })?.isFIFO() ?? false;
 
+// The loaders of the dashboard routes import the API client and validation schemas, which would otherwise be in the entry
+// chunk every page loads. Bundled with the route's component, they are fetched with it, on intent or at hydration.
+const DASHBOARD_ROUTE_ID = /^\/(?:guilds|profile)\//;
+
 export default defineConfig(({ command }) => ({
 	plugins: [
 		tailwindcss(),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),
-		tanstackStart(),
+		tanstackStart({
+			router: {
+				codeSplittingOptions: {
+					splitBehavior: ({ routeId }) =>
+						DASHBOARD_ROUTE_ID.test(routeId)
+							? [["loader", "component"], ["errorComponent"], ["notFoundComponent"]]
+							: undefined,
+				},
+			},
+		}),
 		versionCheck({
 			buildId:
 				command === "build" ? process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) || Date.now().toString(36) : undefined,

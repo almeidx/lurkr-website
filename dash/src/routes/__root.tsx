@@ -3,7 +3,7 @@ import { Toast } from "@heroui/react";
 import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
-import { type PropsWithChildren, useState } from "react";
+import type { PropsWithChildren } from "react";
 import { CookieNotice } from "@/components/cookie-notice.tsx";
 import { NavigationProgress } from "@/components/navigation-progress.tsx";
 import { Footer } from "@/components/navigation/footer.tsx";
@@ -15,11 +15,11 @@ import { SvgGradients } from "@/components/svg-gradients.tsx";
 import { VersionChecker } from "@/components/version-checker.tsx";
 import { getCurrentUser } from "@/lib/auth.ts";
 import {
+	COLOR_SCHEME_SCRIPT,
 	ColorSchemeContext,
-	type ColorSchemePreference,
 	parseColorSchemePreference,
-	persistColorSchemePreference,
-	SYSTEM_COLOR_SCHEME_SCRIPT,
+	setColorSchemePreference,
+	useColorSchemePreference,
 	useResolvedColorScheme,
 } from "@/lib/color-scheme.ts";
 import { BUILD_ID } from "@/utils/build-id.ts";
@@ -93,24 +93,18 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: PropsWithChildren) {
 	// The shell also wraps the error of a failed root loader, which has no data
-	const initialPreference = Route.useLoaderData({ select: (data) => data?.colorScheme ?? "system" });
-	const [preference, setPreference] = useState(initialPreference);
+	const preference = useColorSchemePreference(Route.useLoaderData({ select: (data) => data?.colorScheme ?? "system" }));
 	const colorScheme = useResolvedColorScheme(preference);
 
-	function changePreference(newPreference: ColorSchemePreference) {
-		persistColorSchemePreference(newPreference);
-		setPreference(newPreference);
-	}
-
 	return (
-		// Under the "system" preference, the script may replace the class before React hydrates
+		// The head script may replace the class before React hydrates
 		<html className={colorScheme} lang="en" suppressHydrationWarning>
 			<head>
-				{preference === "system" && <ScriptOnce>{SYSTEM_COLOR_SCHEME_SCRIPT}</ScriptOnce>}
+				<ScriptOnce>{COLOR_SCHEME_SCRIPT}</ScriptOnce>
 				<HeadContent />
 			</head>
 			<body className="flex min-h-screen flex-col scroll-smooth bg-background font-sans text-foreground antialiased selection:bg-accent selection:text-accent-foreground">
-				<ColorSchemeContext value={{ colorScheme, preference, setPreference: changePreference }}>
+				<ColorSchemeContext value={{ colorScheme, preference, setPreference: setColorSchemePreference }}>
 					{children}
 				</ColorSchemeContext>
 

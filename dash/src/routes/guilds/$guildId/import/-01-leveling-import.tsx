@@ -1,5 +1,6 @@
 import { typographyVariants } from "@heroui/styles";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { type FormEvent, startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { requestFormReset } from "react-dom";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
@@ -14,10 +15,15 @@ import { ImportStatus, ImportStatusTitle } from "./-import-status.tsx";
 
 export function ImportForm({ guildId, data }: { guildId: Snowflake; data: GetImportStatusResponse | null }) {
 	const [importStatusState, setImportStatusState] = useState<GetImportStatusResponse | null>(null);
-	const [formState, formAction] = useActionState(
-		async (_state: unknown, form: FormData) => importBotData({ data: { guildId, values: formValues(form) } }),
-		null,
-	);
+	const [formState, startImport] = useActionState(async (_state: unknown, { form, values }: Submission) => {
+		const result = await importBotData({ data: { guildId, values } });
+		if (!("error" in result)) {
+			// A failed import keeps the choices instead, for the retry
+			startTransition(() => requestFormReset(form));
+		}
+
+		return result;
+	}, null);
 	const intervalRef = useRef<NodeJS.Timeout>(null);
 
 	const importStatus = importStatusState ?? data;
@@ -64,8 +70,22 @@ export function ImportForm({ guildId, data }: { guildId: Snowflake; data: GetImp
 		};
 	}, [guildId]);
 
+	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		// Not `<form action>`, which React resets after a failed import too
+		event.preventDefault();
+		const form = event.currentTarget;
+		const values = formValues(new FormData(form));
+		startTransition(() => startImport({ form, values }));
+	}
+
 	return (
-		<form action={formAction} className="flex flex-col gap-4">
+		<form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+			{/* A disabled default button stops Enter in a field from submitting the form: an import only starts from its
+			confirmation dialog, and before hydration the browser would otherwise submit the choices in the URL */}
+			<button disabled hidden type="submit">
+				Import
+			</button>
+
 			<Section
 				docsPath="/guides/importing-levels-from-other-bots"
 				name="Import your servers leveling data from a different bot"
@@ -103,4 +123,9 @@ export function ImportForm({ guildId, data }: { guildId: Snowflake; data: GetImp
 
 function dateIsYoungerThanHours(date: Date, hours: number) {
 	return Date.now() - date.getTime() < hours * Time.Hours;
+}
+
+interface Submission {
+	readonly form: HTMLFormElement;
+	readonly values: Record<string, string>;
 }

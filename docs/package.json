@@ -9,7 +9,7 @@
 		"build:cf": "pnpm run build",
 		"build:typecheck": "fumadocs-mdx && tsc --noEmit",
 		"deploy:cf": "pnpm run build && wrangler deploy",
-		"dev": "node scripts/fetch-openapi.mjs && fumapress dev",
+		"dev": "node scripts/fetch-openapi.mjs --allow-cached && fumapress dev",
 		"fetch:openapi": "node scripts/fetch-openapi.mjs",
 		"fmt": "oxlint --fix && oxfmt",
 		"fmt:content": "oxfmt --write content",
