@@ -11,6 +11,7 @@ export function MilestoneInterval({ defaultValue }: { readonly defaultValue: num
 		<>
 			<Text
 				docsPath="/guides/automatically-controlled-member-milestones#setting-the-milestones-interval"
+				htmlFor="milestonesInterval"
 				tooltip={`Choose how many members need to join before the next milestone is triggered. This needs to be a multiple of ${MILESTONES_INTERVAL_MULTIPLE_OF}.`}
 			>
 				Set the interval at which milestones will be announced…

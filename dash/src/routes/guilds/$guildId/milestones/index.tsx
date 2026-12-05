@@ -76,7 +76,6 @@ function Milestones() {
 					inputId="milestone-roles"
 					label="Roles"
 					limit="milestonesRoles"
-					menuPlacement="top"
 					premium={guild.premium}
 					roles={guild.roles}
 					unit="roles"

@@ -1,4 +1,5 @@
 import { Card, Chip } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import Fingerprint from "~icons/gravity-ui/fingerprint";
@@ -77,8 +78,8 @@ function ProfilePage() {
 	const avatarUrl = userAvatar(user.id, user.avatar, { size: 256 });
 
 	return (
-		<div className="container mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
-			<Card className="border border-white/10">
+		<div className="container mx-auto w-full max-w-4xl space-y-6 px-4 py-8 text-foreground">
+			<Card>
 				<Card.Content className="p-4 sm:p-6">
 					<div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
 						<div className="shrink-0 overflow-hidden rounded-full">
@@ -93,8 +94,10 @@ function ProfilePage() {
 
 						<div className="flex flex-1 flex-col items-center gap-3 pb-1 sm:items-start">
 							<div className="text-center sm:text-left">
-								<h1 className="text-2xl leading-tight font-bold">{greeting}</h1>
-								<p className="text-sm text-white/50">Manage your profile settings and rank card customization.</p>
+								<h1 className={typographyVariants({ type: "h3" }).base({ className: "text-center sm:text-start" })}>
+									{greeting}
+								</h1>
+								<p className="text-sm text-muted">Manage your profile settings and rank card customization.</p>
 							</div>
 
 							<div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
@@ -132,25 +135,25 @@ function ProfilePage() {
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					<BackgroundManager initialUrl={backgroundUrl} />
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					<AccentColorPicker avatarUrl={avatarUrl} initialColor={user.accentColour} />
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					<PremiumGuildManager guilds={guilds} premium={user.premium} premiumGuild={user.premiumGuild} />
 				</Card.Content>
 			</Card>
 
-			<Card className="border border-white/10">
+			<Card>
 				<Card.Content className="space-y-4 p-4 sm:p-6">
 					{apiKeys ? (
 						<ApiKeys guilds={guilds} initialKeys={apiKeys} />

@@ -1,4 +1,5 @@
-import { Accordion } from "@heroui/react";
+import { Accordion, Typography } from "@heroui/react";
+import { linkVariants, typographyVariants } from "@heroui/styles";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
@@ -17,6 +18,8 @@ import { PremiumPlan } from "@/routes/premium/-plan.tsx";
 import { ComparisonTable } from "@/routes/premium/-table.tsx";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 import { Time } from "@/utils/time.ts";
+
+const finePrintLinkClasses = linkVariants().base({ className: "text-muted underline hover:text-foreground" });
 
 const getCurrentPlan = createServerFn().handler(async () => {
 	try {
@@ -46,13 +49,17 @@ function Premium() {
 	const currentPlan = Route.useLoaderData();
 
 	return (
-		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12">
+		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-4 text-center">
-				<h1 className="bg-linear-to-br from-white to-white/50 bg-clip-text text-4xl font-bold text-transparent">
+				<Typography
+					align="center"
+					className="bg-linear-to-br from-foreground to-foreground/50 bg-clip-text text-transparent"
+					type="h1"
+				>
 					Support Lurkr Development
-				</h1>
+				</Typography>
 
-				<p className="max-w-lg text-center text-xl leading-relaxed tracking-tight text-white/80">
+				<p className="max-w-lg text-center text-xl leading-relaxed tracking-tight text-muted">
 					All features are free, forever. Supporting us just gets you increased limits and helps keep Lurkr running.
 				</p>
 			</header>
@@ -93,18 +100,18 @@ function Premium() {
 				/>
 			</div>
 
-			<p className="max-w-prose text-center text-sm text-balance text-white/50">
+			<p className="max-w-prose text-center text-sm text-balance text-muted">
 				Purchases are subject to our{" "}
-				<Link className="text-white/50 underline decoration-white/30 hover:text-white/70" to="/terms">
+				<Link className={finePrintLinkClasses} to="/terms">
 					Terms of Service
 				</Link>{" "}
 				&{" "}
-				<Link className="text-white/50 underline decoration-white/30 hover:text-white/70" to="/privacy">
+				<Link className={finePrintLinkClasses} to="/privacy">
 					Privacy Policy
 				</Link>{" "}
 				and to the{" "}
 				<a
-					className="text-white/50 underline decoration-white/30 hover:text-white/70"
+					className={finePrintLinkClasses}
 					href="https://www.patreon.com/policy/legal"
 					rel="external noopener noreferrer"
 					target="_blank"
@@ -113,7 +120,7 @@ function Premium() {
 				</a>{" "}
 				and{" "}
 				<a
-					className="text-white/50 underline decoration-white/30 hover:text-white/70"
+					className={finePrintLinkClasses}
 					href="https://support.patreon.com/hc/articles/205032045-Patreon-s-refund-policy"
 					rel="external noopener noreferrer"
 					target="_blank"
@@ -125,8 +132,10 @@ function Premium() {
 
 			<div className="flex w-full flex-col items-center gap-8">
 				<div className="text-center">
-					<h2 className="text-2xl font-bold md:text-3xl">Compare Plans</h2>
-					<p className="mt-2 text-white/60">See the increased limits you get for supporting us</p>
+					<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "md:text-3xl" })}>
+						Compare Plans
+					</h2>
+					<p className="mt-2 text-muted">See the increased limits you get for supporting us</p>
 				</div>
 
 				<div className="flex w-full flex-col items-center gap-8">
@@ -136,22 +145,27 @@ function Premium() {
 			</div>
 
 			<div className="flex w-full max-w-3xl flex-col items-center gap-6">
-				<h2 className="text-2xl font-bold md:text-3xl">Frequently Asked Questions</h2>
+				<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "md:text-3xl" })}>
+					Frequently Asked Questions
+				</h2>
 
 				<Accordion className="w-full">
 					<Accordion.Item id="subscription-expiry">
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<Clock className="text-zinc-400" />
+									<Clock className="text-muted" />
 									What happens if my subscription runs out?
 								</div>
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							Currently, your server configured with premium limits will retain those settings (even if they exceed free
-							limits) and continue to work. This may change in the future, but for now your configuration stays intact.
+						<Accordion.Panel>
+							<Accordion.Body>
+								Currently, your server configured with premium limits will retain those settings (even if they exceed
+								free limits) and continue to work. This may change in the future, but for now your configuration stays
+								intact.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 
@@ -159,23 +173,25 @@ function Premium() {
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<ArrowsExpand className="text-zinc-400" />
+									<ArrowsExpand className="text-muted" />
 									The premium limits are not enough!
 								</div>
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							You can join the{" "}
-							<a
-								className="text-white/70 underline decoration-white/30 hover:text-white"
-								href={SUPPORT_SERVER_INVITE}
-								rel="external noopener noreferrer"
-								target="_blank"
-							>
-								support server
-							</a>
-							, explain your use case, and mention @almeida or @cmddata to request a bigger limit increase.
+						<Accordion.Panel>
+							<Accordion.Body>
+								You can join the{" "}
+								<a
+									className={linkVariants().base({ className: "underline" })}
+									href={SUPPORT_SERVER_INVITE}
+									rel="external noopener noreferrer"
+									target="_blank"
+								>
+									support server
+								</a>
+								, explain your use case, and mention @almeida or @cmddata to request a bigger limit increase.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 
@@ -183,15 +199,17 @@ function Premium() {
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<LockOpen className="text-zinc-400" />
+									<LockOpen className="text-muted" />
 									Will features become paywalled?
 								</div>
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							No. This would go against the philosophy of Lurkr. We created premium tiers because running the bot still
-							has costs for us, but all features will always remain free.
+						<Accordion.Panel>
+							<Accordion.Body>
+								No. This would go against the philosophy of Lurkr. We created premium tiers because running the bot
+								still has costs for us, but all features will always remain free.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 
@@ -199,16 +217,18 @@ function Premium() {
 						<Accordion.Heading>
 							<Accordion.Trigger>
 								<div className="flex items-center gap-3">
-									<Person className="text-zinc-400" />
+									<Person className="text-muted" />
 									Who is this for?
 								</div>
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
-						<Accordion.Panel className="text-muted">
-							The Max plan is for users who want to support the development of Lurkr while gaining some benefits
-							compared to the free plan. The Ultimate plan is primarily made for larger servers that need higher
-							configuration limits.
+						<Accordion.Panel>
+							<Accordion.Body>
+								The Max plan is for users who want to support the development of Lurkr while gaining some benefits
+								compared to the free plan. The Ultimate plan is primarily made for larger servers that need higher
+								configuration limits.
+							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 				</Accordion>

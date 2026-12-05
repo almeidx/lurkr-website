@@ -1,9 +1,9 @@
 import { type Dispatch, type SetStateAction, useState } from "react";
-import AddComment from "~icons/material-symbols/add-comment";
-import Delete from "~icons/material-symbols/delete";
+import Plus from "~icons/gravity-ui/plus";
 import { ChannelSelector } from "@/components/dashboard/ChannelSelector.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
+import { RemoveButton } from "@/components/dashboard/RemoveButton.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { limitFor, limitLabel, MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/lib/guild-config.ts";
@@ -72,9 +72,10 @@ export function TargetMultipliers({
 	return (
 		<>
 			<div className="flex flex-wrap items-center gap-3">
-				<Text>Select your {targetName}:</Text>
+				<Text htmlFor={`${targetNoun}-selector`}>Select your {targetName}:</Text>
 
 				<TargetSelector
+					aria-label={`New multiplier ${targetName}`}
 					channels={channels}
 					inputId={`${targetNoun}-selector`}
 					max={maxTargets}
@@ -84,7 +85,7 @@ export function TargetMultipliers({
 					type={type}
 				/>
 
-				<Text>and the multiplier to apply to them:</Text>
+				<Text htmlFor={`new-${targetNoun}-multiplier`}>and the multiplier to apply to them:</Text>
 
 				<Input
 					id={`new-${targetNoun}-multiplier`}
@@ -106,7 +107,7 @@ export function TargetMultipliers({
 					newMultiplier={newMultiplier}
 					newTargets={newTargets}
 				>
-					<AddComment className="size-6 text-white" />
+					<Plus />
 				</CreateMultiplierButton>
 			</div>
 
@@ -118,20 +119,16 @@ export function TargetMultipliers({
 
 					{typeMultipliers.map(({ id, multiplier, targets }) => (
 						<div className="flex items-center gap-4" key={id}>
-							<button
-								className="group relative flex size-10 items-center justify-center rounded-lg border border-white/25 bg-darker text-lg text-[#fff] md:text-xl"
-								onClick={() => handleDeleteMultiplier(id)}
-								type="button"
+							<RemoveButton
+								aria-label={`Remove the ${multiplier}x ${targetNoun} multiplier`}
+								onPress={() => handleDeleteMultiplier(id)}
 							>
-								<div className="absolute hidden size-10 items-center justify-center rounded-lg border border-red bg-darker group-hover:flex">
-									<Delete className="size-5 text-[#ed4245]" />
-								</div>
-
 								{multiplier}
-							</button>
+							</RemoveButton>
 
 							<TargetSelector
 								channels={channels}
+								aria-label={`${multiplier}x multiplier ${targetName}`}
 								inputId={`${targetNoun}-multipliers-${id}`}
 								max={maxTargets}
 								onChange={(newTargets) => handleChangeTargets(id, newTargets)}
@@ -147,11 +144,21 @@ export function TargetMultipliers({
 	);
 }
 
-function TargetSelector({ channels, inputId, max, onChange, roles, targets, type }: TargetSelectorProps) {
+function TargetSelector({
+	"aria-label": ariaLabel,
+	channels,
+	inputId,
+	max,
+	onChange,
+	roles,
+	targets,
+	type,
+}: TargetSelectorProps) {
 	if (type === XpMultiplierType.Role) {
 		return (
 			<RoleSelector
 				defaultValues={mapRoleIdsToRoles(targets, roles)}
+				aria-label={ariaLabel}
 				inputId={inputId}
 				max={max}
 				onChange={(values) => onChange(values.map(({ id }) => id))}
@@ -164,9 +171,9 @@ function TargetSelector({ channels, inputId, max, onChange, roles, targets, type
 		<ChannelSelector
 			channels={channels}
 			defaultValues={mapChannelIdsToChannels(targets, channels)}
+			aria-label={ariaLabel}
 			inputId={inputId}
 			max={max}
-			menuPlacement="top" // Placing the menu on top always to avoid overflow
 			onChange={(values) => onChange(values.map(({ id }) => id))}
 		/>
 	);
@@ -174,6 +181,7 @@ function TargetSelector({ channels, inputId, max, onChange, roles, targets, type
 
 interface TargetSelectorProps {
 	readonly channels: Channel[];
+	readonly "aria-label": string;
 	readonly inputId: string;
 	readonly max: number;
 	onChange(targets: Snowflake[]): void;

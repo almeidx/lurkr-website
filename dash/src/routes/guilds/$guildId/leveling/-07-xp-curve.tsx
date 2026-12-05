@@ -1,15 +1,5 @@
-import { useCallback, useMemo, useState } from "react";
-import {
-	Area,
-	CartesianGrid,
-	ComposedChart,
-	Line,
-	ResponsiveContainer,
-	Tooltip,
-	type TooltipContentProps,
-	XAxis,
-	YAxis,
-} from "recharts";
+import { Button, Description, Disclosure, Label as HeroLabel, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import {
@@ -21,17 +11,13 @@ import {
 import { describeXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
+const XpCurveChart = lazy(async () => import("./-xp-curve-chart.tsx"));
+
 const COEFFICIENT_LABELS = ["Constant (c₀)", "Linear (c₁·n)", "Quadratic (c₂·n²)", "Cubic (c₃·n³)", "Quartic (c₄·n⁴)"];
-const CHART_LEVELS = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+const CHART_HEIGHT = 280;
 const SUMMARY_LEVELS = [1, 10, 50, 100];
 
-const PRESET_COLORS: Record<XpCurvePresetName, string> = {
-	amari: "#f59e0b",
-	lurkr: "#22c55e",
-	mee6: "#a855f7",
-};
-
-const PRESET_LABELS: Record<XpCurvePresetName, string> = {
+export const PRESET_LABELS: Record<XpCurvePresetName, string> = {
 	amari: "Amari",
 	lurkr: "Lurkr",
 	mee6: "MEE6",
@@ -49,7 +35,7 @@ const PRESET_OPTIONS: readonly { description: string; label: string; value: XpCu
 ];
 
 /** An invalid custom curve can go negative; that is shown as 0. */
-function shownXp(curve: readonly number[], level: number) {
+export function shownXp(curve: readonly number[], level: number) {
 	return Math.max(0, xpForLevel(curve, level));
 }
 
@@ -75,24 +61,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 
 	const validationError = useMemo(() => xpCurveError(activeCoefficients), [activeCoefficients]);
 
-	const [showComparison, setShowComparison] = useState(false);
-
-	const chartData = useMemo(
-		() =>
-			CHART_LEVELS.map((level) => {
-				const point: Record<string, number> = {
-					active: validationError ? 0 : shownXp(activeCoefficients, level),
-					level,
-				};
-				if (showComparison) {
-					for (const name of PRESET_NAMES) {
-						point[name] = shownXp(XP_CURVE_PRESETS[name], level);
-					}
-				}
-				return point;
-			}),
-		[activeCoefficients, validationError, showComparison],
-	);
+	const [hasOpenedChart, setHasOpenedChart] = useState(false);
 
 	const handlePresetChange = useCallback((preset: XpCurvePresetName | "custom") => {
 		setSelectedPreset(preset);
@@ -122,23 +91,26 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 			<div className="flex flex-col gap-3">
 				<Label>Select a preset or customize the XP curve…</Label>
 
-				<div className="flex flex-wrap gap-2">
+				<ToggleButtonGroup
+					aria-label="XP curve preset"
+					className="flex-wrap justify-start"
+					disallowEmptySelection
+					isDetached
+					onSelectionChange={(keys) => {
+						const [preset] = keys;
+						if (preset) handlePresetChange(preset as XpCurvePresetName | "custom");
+					}}
+					selectedKeys={[selectedPreset]}
+					selectionMode="single"
+				>
 					{PRESET_OPTIONS.map((option) => (
-						<button
-							className={`flex flex-col gap-0.5 rounded-lg border px-4 py-2.5 text-left transition-colors ${
-								selectedPreset === option.value
-									? "border-[#0072f5] bg-[#0072f5]/10"
-									: "border-white/15 bg-light-gray hover:border-white/30"
-							}`}
-							key={option.value}
-							onClick={() => handlePresetChange(option.value)}
-							type="button"
-						>
-							<span className="text-sm font-medium text-white">{option.label}</span>
-							<span className="text-xs text-white/50">{option.description}</span>
-						</button>
+						<ToggleButton id={option.value} key={option.value}>
+							{option.label}
+						</ToggleButton>
 					))}
-				</div>
+				</ToggleButtonGroup>
+
+				<Description>{PRESET_OPTIONS.find((option) => option.value === selectedPreset)?.description}</Description>
 			</div>
 
 			{selectedPreset === "custom" && (
@@ -150,7 +122,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 					<div className="flex flex-wrap gap-3">
 						{COEFFICIENT_LABELS.map((label, index) => (
 							<div className="flex flex-col gap-1" key={label}>
-								<span className="text-xs text-white/50">{label}</span>
+								<HeroLabel htmlFor={`xpCurveCoeff${index}`}>{label}</HeroLabel>
 								<Input
 									className="w-28 min-w-0!"
 									defaultValue={coefficients[index] ?? ""}
@@ -165,126 +137,43 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 						))}
 					</div>
 
-					{validationError && <p className="text-sm text-red-400">{validationError}</p>}
+					{validationError && <p className="text-xs text-danger-soft-foreground">{validationError}</p>}
 				</div>
 			)}
 
-			<div className="flex flex-col gap-2">
-				<div className="flex items-center justify-between">
-					<Label small>XP required per level</Label>
+			<Disclosure onExpandedChange={(isExpanded) => isExpanded && setHasOpenedChart(true)}>
+				<Disclosure.Heading>
+					<Button fullWidth slot="trigger" variant="secondary">
+						XP required per level
+						<Disclosure.Indicator />
+					</Button>
+				</Disclosure.Heading>
 
-					<button
-						className={`rounded-md border px-3 py-1 text-xs transition-colors ${
-							showComparison
-								? "border-white/25 bg-white/10 text-white"
-								: "border-white/10 text-white/40 hover:border-white/20 hover:text-white/60"
-						}`}
-						onClick={() => setShowComparison((prev) => !prev)}
-						type="button"
-					>
-						{showComparison ? "Hide" : "Compare"} presets
-					</button>
-				</div>
-
-				<ResponsiveContainer className="rounded-2.5xl bg-black/30" height={280} width="100%">
-					<ComposedChart data={chartData} margin={{ bottom: 20, left: 50, right: 20, top: 20 }}>
-						<defs>
-							<linearGradient id="xpGradient" x1="0" x2="0" y1="0" y2="1">
-								<stop offset="0%" stopColor="#0072f5" stopOpacity={0.3} />
-								<stop offset="100%" stopColor="#0072f5" stopOpacity={0} />
-							</linearGradient>
-						</defs>
-
-						<CartesianGrid stroke="#2c2c2c" strokeDasharray="3 3" strokeOpacity={0.5} vertical={false} />
-
-						<XAxis
-							axisLine={{ stroke: "#666" }}
-							dataKey="level"
-							label={{ fill: "#888", offset: -10, position: "insideBottom", value: "Level" }}
-							stroke="#666"
-							tick={{ fill: "#888", fontSize: 11 }}
-							tickLine={{ stroke: "#666" }}
-						/>
-						<YAxis
-							axisLine={{ stroke: "#666" }}
-							stroke="#666"
-							tick={{ fill: "#888", fontSize: 11 }}
-							tickFormatter={(value) => formatNumber(value)}
-							tickLine={{ stroke: "#666" }}
-							width={60}
-						/>
-
-						<Tooltip
-							// oxlint-disable-next-line react/no-unstable-nested-components -- recharts render callback, invoked as a function rather than rendered as a component
-							content={(props) => <XpCurveTooltip {...props} showComparison={showComparison} />}
-							cursor={{ stroke: "rgba(255, 255, 255, 0.2)" }}
-						/>
-
-						{showComparison &&
-							PRESET_NAMES.map((name) => (
-								<Line
-									dataKey={name}
-									dot={false}
-									key={name}
-									stroke={PRESET_COLORS[name]}
-									strokeDasharray="6 3"
-									strokeOpacity={0.4}
-									strokeWidth={1.5}
-									type="monotone"
+				<Disclosure.Content>
+					<Disclosure.Body>
+						{/* Mounted on first open, so the chart library is only downloaded when someone looks at it */}
+						{hasOpenedChart && (
+							<Suspense
+								fallback={<div className="rounded-2xl bg-surface-secondary" style={{ height: CHART_HEIGHT }} />}
+							>
+								<XpCurveChart
+									coefficients={activeCoefficients}
+									height={CHART_HEIGHT}
+									isInvalid={validationError !== null}
 								/>
-							))}
+							</Suspense>
+						)}
+					</Disclosure.Body>
+				</Disclosure.Content>
+			</Disclosure>
 
-						<Area dataKey="active" fill="url(#xpGradient)" stroke="#0072f5" strokeWidth={2} type="monotone" />
-					</ComposedChart>
-				</ResponsiveContainer>
-
-				{showComparison && (
-					<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-						<span className="flex items-center gap-1.5">
-							<span className="inline-block h-0.5 w-4 rounded bg-[#0072f5]" />
-							<span className="text-white/60">Active</span>
-						</span>
-						{PRESET_NAMES.map((name) => (
-							<span className="flex items-center gap-1.5" key={name}>
-								<span
-									className="inline-block h-0.5 w-4 rounded opacity-50"
-									style={{ background: PRESET_COLORS[name], borderStyle: "dashed" }}
-								/>
-								<span className="text-white/40">{PRESET_LABELS[name]}</span>
-							</span>
-						))}
-					</div>
-				)}
-			</div>
-
-			<div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/50">
+			<div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
 				{SUMMARY_LEVELS.map((level) => (
 					<span key={level}>
 						Level {level}: {formatNumber(shownXp(activeCoefficients, level))} XP
 					</span>
 				))}
 			</div>
-		</div>
-	);
-}
-
-function XpCurveTooltip({ active, payload, showComparison }: TooltipContentProps & { showComparison: boolean }) {
-	if (!active || !payload?.length) return null;
-	const data = payload[0]!.payload;
-	return (
-		<div className="flex flex-col gap-1 rounded-md border border-[#555] bg-[#333] p-2">
-			<p className="mb-0.5 text-xs text-white/50">Level {data.level}</p>
-			<p className="text-sm text-white">
-				<span className="mr-1.5 inline-block size-2 rounded-full bg-[#0072f5]" />
-				{formatNumber(data.active)} XP
-			</p>
-			{showComparison &&
-				PRESET_NAMES.map((name) => (
-					<p className="text-xs text-white/50" key={name}>
-						<span className="mr-1.5 inline-block size-1.5 rounded-full" style={{ background: PRESET_COLORS[name] }} />
-						{PRESET_LABELS[name]}: {formatNumber(data[name])} XP
-					</p>
-				))}
 		</div>
 	);
 }

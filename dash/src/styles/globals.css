@@ -4,7 +4,7 @@
 @import "@heroui/styles";
 @import "@fontsource-variable/open-sans";
 @import "./theme.css" layer(theme);
-@import "./scrollbar.css";
+@import "./scrollbar.css" layer(base);
 
 @plugin "@tailwindcss/typography";
 
@@ -14,12 +14,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-	*,
-	::after,
-	::before,
-	::backdrop,
-	::file-selector-button {
-		border-color: var(--color-gray-200, currentColor);
+	/* Focusable elements that are not HeroUI components get the focus ring of the ones that are */
+	:where(a, button, [role="button"]):not([data-rac]):focus-visible {
+		@apply focus-ring;
+	}
+
+	::placeholder {
+		color: var(--field-placeholder);
+	}
+
+	:root {
+		--reveal-delay: 200ms;
+	}
+
+	body {
+		text-rendering: optimizeLegibility;
+	}
+
+	img {
+		@apply select-none;
+	}
+
+	button:not([disabled]) {
+		@apply cursor-pointer;
+	}
+
+	button[disabled] {
+		@apply cursor-not-allowed;
 	}
 }
 
@@ -29,120 +50,112 @@
 		"Segoe UI Symbol", "Noto Color Emoji";
 
 	--breakpoint-xs: 30rem;
-	--shadow-dim-inner: 0px 0px 10px 0px #00000080 inset;
 
-	--color-background: #171717;
-	--color-white: #e2e2e2;
 	--color-blurple: #5865f2;
-	--color-primary: #ff7077;
+	--color-topgg: #ff3366;
 
-	--color-darker: #1e1f22;
-
-	--color-light-gray: #474747;
-	--color-dark-gray: #232323;
-
-	--color-red: #df4444;
-	--color-yellow: #fbb748;
-	--color-green: #3ea25e;
-
-	--color-brand: #ff7077;
-
-	--animate-pulse-success: pulse-success 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-
-	--radius-2\.5xl: 1.25rem;
-
-	--drop-shadow-regular: 1.5px 1.5px 0px rgba(0, 33, 66, 0.95);
+	--text-shadow-regular: 1.5px 1.5px 0px var(--lurkr-text-shadow);
 
 	--lurkr-gradient: 92.52deg, #ff7077 0%, #ffe87c 100%;
 	--lurkr-gradient-alt: 93deg, #ffe87c 0%, #804994 100%;
 	--lurkr-max-gradient: 90deg, #aad6c6 1%, #fa9079 33%, #fcc953 66%, #74da9c 100%;
 	--lurkr-ultimate-gradient: 90deg, #a2fbec 1%, #f985ff 33%, #904dff 66%, #4d54fe 100%;
 	--patreon-gradient: 93.24deg, #ff424d 0%, #ff7077 100%;
-
-	@keyframes pulse-success {
-		0%,
-		100% {
-			background-color: rgba(62, 162, 94, 1);
-		}
-		50% {
-			background-color: rgba(62, 162, 94, 0.6);
-		}
-	}
 }
 
-.text-shadow-regular {
-	text-shadow: 1.5px 1.5px 0px rgba(0, 33, 66, 0.95);
-}
-
-/* Hand-written `slider-thumb:` utilities that style the WebKit range input thumb (used by the dashboard Slider) */
-.slider-thumb\:size-4::-webkit-slider-thumb {
-	width: 1rem;
-	height: 1rem;
-}
-.slider-thumb\:appearance-none::-webkit-slider-thumb {
-	-webkit-appearance: none;
-	appearance: none;
-}
-.slider-thumb\:rounded-full::-webkit-slider-thumb {
-	border-radius: 9999px;
-}
-.slider-thumb\:border-none::-webkit-slider-thumb {
-	border-style: none;
-}
-.slider-thumb\:bg-primary::-webkit-slider-thumb {
-	--tw-bg-opacity: 1;
-	background-color: rgb(255 112 119 / var(--tw-bg-opacity, 1));
-}
-
-body {
-	text-rendering: optimizeLegibility;
-}
-
-img {
-	@apply select-none;
-}
-
-*::placeholder {
-	@apply text-white/50!;
-}
-
-button:not([disabled]) {
-	@apply cursor-pointer;
-}
-
-button[disabled] {
-	@apply cursor-not-allowed;
-}
-
-.no-drag {
-	-webkit-user-drag: none;
-	-moz-user-drag: none;
-	-o-user-drag: none;
-}
-
-.prose-blue-400 {
-	--tw-prose-links: rgba(96 165 250);
-	--tw-prose-invert-links: rgba(96 165 250);
-}
-
-:root {
-	--reveal-delay: 200ms;
-}
-
-/* react-fast-marquee */
-.rfm-child {
-	@apply mr-4;
+/* The icons of the homepage's showcases, in the brand's pastels */
+@theme inline {
+	--color-showcase-sky: color-mix(in oklab, #60d1f6, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-lime: color-mix(in oklab, #d2ffae, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-yellow: color-mix(in oklab, #ffe87c, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-purple: color-mix(in oklab, #a475b5, var(--foreground) var(--lurkr-pastel-shade));
+	--color-showcase-green: color-mix(in oklab, #b6fe94, var(--foreground) var(--lurkr-pastel-shade));
 }
 
 @layer components {
-	/* hero ui: The accordion content bleeds out of the collapsable title */
-	.accordion__panel {
-		@apply px-4;
+	.surface--default {
+		@apply shadow-surface;
 	}
 
-	.surface--default {
-		border: 1px solid oklch(100% 0 0 / 8%);
+	/* hero ui: these paint text in `--danger`, a fill colour that is under 4.5:1 on the surfaces */
+	.field-error {
+		@apply text-danger-soft-foreground;
 	}
+
+	.label--required,
+	[data-required="true"]:not([role="group"]):not([role="radiogroup"]):not([role="checkboxgroup"]) > .label,
+	[data-required="true"]:not([data-slot="radio"]):not([data-slot="checkbox"]) > .label {
+		@apply after:text-danger-soft-foreground;
+	}
+
+	.label--invalid,
+	[data-invalid="true"] .label,
+	[aria-invalid="true"] .label {
+		@apply text-danger-soft-foreground;
+	}
+
+	.menu-item--danger {
+		.menu-item__indicator {
+			@apply text-danger-soft-foreground;
+		}
+
+		[data-slot="label"] {
+			@apply text-danger-soft-foreground;
+		}
+	}
+
+	/* hero ui: with a field border, these draw a divider that the value then sits flush against */
+	.input-group__prefix,
+	.input-group__suffix {
+		border-width: 0;
+	}
+
+	/* hero ui: with a field border, the offset ring of these triggers is a second ring around their border */
+	.select__trigger,
+	.autocomplete__trigger {
+		--ring-offset-width: 0px;
+	}
+
+	/* hero ui: the trigger of an autocomplete shows a focus ring for anything focused inside it, also for a tag, which
+	   has a ring of its own */
+	.autocomplete__trigger:has([data-slot="tag-group"]:focus-within) {
+		@apply ring-0;
+		border-color: var(--field-border);
+	}
+
+	/* hero ui: the button that opens an autocomplete has no width, and its trigger shows the focus ring for it */
+	.autocomplete__trigger > button {
+		@apply outline-none;
+	}
+
+	/* hero ui: unlike a button, these triggers keep the browser's outline, which shows instead of the focus ring when the
+	   browser counts a key press as keyboard use and React Aria does not (Shift on its own) */
+	.accordion__trigger,
+	.disclosure__trigger {
+		@apply outline-none;
+	}
+
+	/* hero ui: the close button of a toast only shows under the pointer, so it stays invisible while it has keyboard
+	   focus, and on touch screens, where it is the only way to dismiss a toast */
+	.toast__close-button:focus-visible,
+	.toast__close-button[data-focus-visible="true"] {
+		@apply pointer-events-auto opacity-100;
+	}
+
+	@media (hover: none) {
+		.toast[data-frontmost="true"]:not([data-exiting="true"]) .toast__close-button {
+			@apply pointer-events-auto opacity-100;
+		}
+	}
+
+	/* react-fast-marquee */
+	.rfm-child {
+		@apply mr-4;
+	}
+}
+
+@utility no-drag {
+	-webkit-user-drag: none;
 }
 
 @utility fill-icon-gradient-tertiary {
@@ -165,14 +178,24 @@ button[disabled] {
 
 @utility text-gradient-lurkr-max {
 	color: transparent;
-	background-image: linear-gradient(to right, #aad6c6, #fa9079, #74da9c);
+	background-image: linear-gradient(
+		to right in srgb,
+		color-mix(in oklab, #aad6c6, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #fa9079, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #74da9c, var(--foreground) var(--lurkr-pastel-shade))
+	);
 	-webkit-background-clip: text;
 	background-clip: text;
 }
 
 @utility text-gradient-lurkr-ultimate {
 	color: transparent;
-	background-image: linear-gradient(to right, #a2fbec, #f985ff, #4d54fe);
+	background-image: linear-gradient(
+		to right in srgb,
+		color-mix(in oklab, #a2fbec, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #f985ff, var(--foreground) var(--lurkr-pastel-shade)),
+		color-mix(in oklab, #4d54fe, var(--foreground) var(--lurkr-pastel-shade))
+	);
 	-webkit-background-clip: text;
 	background-clip: text;
 }

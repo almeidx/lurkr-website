@@ -1,86 +1,81 @@
-import {
-	ComboboxItem,
-	ComboboxPopover,
-	ComboboxSelect,
-	ComboboxSelectArrow,
-	ComboboxSelectLabel,
-	useComboboxStore,
-	useStoreState,
-} from "@ariakit/react";
+import { Description, Label, ListBox, Select } from "@heroui/react";
+import { linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { LeaderboardVisibility } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
 export function EditLeaderboardVisibility({ defaultValue, guildId, nsfw }: EditLeaderboardVisibilityProps) {
 	const initialValue =
 		nsfw && defaultValue === LeaderboardVisibility.Public ? LeaderboardVisibility.MembersOnly : defaultValue;
-	const combobox = useComboboxStore({ defaultSelectedValue: initialValue });
-	const value = useStoreState(combobox, "selectedValue") as LeaderboardVisibility;
 
 	return (
-		<div className="flex flex-col gap-2">
-			<ComboboxSelectLabel className="text-lg tracking-tight text-white/75 md:text-xl" store={combobox}>
-				Choose the visibility for the{" "}
-				<Link
-					className="text-blurple"
-					params={{ entry: guildId }}
-					rel="noopener noreferrer"
-					target="_blank"
-					to="/levels/$entry"
-				>
-					web leaderboard
-				</Link>
-				:
-			</ComboboxSelectLabel>
-
-			<ComboboxSelect
-				className="flex h-10 w-56 items-center justify-between rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner"
-				name="leaderboardVisibility"
-				required
-				store={combobox}
-			>
-				<span>{getLabel(value)}</span>
-
-				<ComboboxSelectArrow />
-			</ComboboxSelect>
-
-			<ComboboxPopover
-				className="z-10000 flex w-40 flex-col gap-2 rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner md:w-56"
-				gutter={8}
-				sameWidth
-				store={combobox}
-			>
-				<ComboboxItem disabled={nsfw} store={combobox} value={LeaderboardVisibility.Public}>
-					Public
-				</ComboboxItem>
-				<ComboboxItem store={combobox} value={LeaderboardVisibility.MembersOnly}>
-					Members-only
-				</ComboboxItem>
-				<ComboboxItem store={combobox} value={LeaderboardVisibility.ManagersOnly}>
-					Managers-only
-				</ComboboxItem>
-			</ComboboxPopover>
-
-			<p className="text-white/75">{getSubtitle(value)}</p>
-
-			{nsfw ? (
-				<p className="text-white/75">
-					This server is flagged as age-restricted (NSFW) by Discord, so its web leaderboard cannot be public.
-				</p>
-			) : null}
-		</div>
+		// `key` is required here to prevent rollback to previous setting after saving
+		<LeaderboardVisibilitySelect guildId={guildId} initialValue={initialValue} key={initialValue} nsfw={nsfw} />
 	);
 }
 
-function getLabel(visibility: LeaderboardVisibility) {
-	switch (visibility) {
-		case LeaderboardVisibility.Public:
-			return "Public";
-		case LeaderboardVisibility.MembersOnly:
-			return "Members-only";
-		case LeaderboardVisibility.ManagersOnly:
-			return "Managers-only";
-	}
+function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: LeaderboardVisibilitySelectProps) {
+	const [value, setValue] = useState(initialValue);
+
+	return (
+		<div className="flex flex-col gap-2">
+			<Select
+				onChange={(key) => {
+					if (key) setValue(key as LeaderboardVisibility);
+				}}
+				value={value}
+				variant="secondary"
+			>
+				{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
+				<input name="leaderboardVisibility" type="hidden" value={value} />
+
+				<Label>
+					Choose the visibility for the{" "}
+					<Link
+						className={linkVariants().base({ className: "underline" })}
+						params={{ entry: guildId }}
+						rel="noopener noreferrer"
+						target="_blank"
+						to="/levels/$entry"
+					>
+						web leaderboard
+					</Link>
+					:
+				</Label>
+
+				<Select.Trigger className="w-56">
+					<Select.Value />
+					<Select.Indicator />
+				</Select.Trigger>
+
+				<Select.Popover>
+					<ListBox>
+						<ListBox.Item id={LeaderboardVisibility.Public} isDisabled={nsfw} textValue="Public">
+							Public
+							<ListBox.ItemIndicator />
+						</ListBox.Item>
+						<ListBox.Item id={LeaderboardVisibility.MembersOnly} textValue="Members-only">
+							Members-only
+							<ListBox.ItemIndicator />
+						</ListBox.Item>
+						<ListBox.Item id={LeaderboardVisibility.ManagersOnly} textValue="Managers-only">
+							Managers-only
+							<ListBox.ItemIndicator />
+						</ListBox.Item>
+					</ListBox>
+				</Select.Popover>
+			</Select>
+
+			<Description>{getSubtitle(value)}</Description>
+
+			{nsfw ? (
+				<Description>
+					This server is flagged as age-restricted (NSFW) by Discord, so its web leaderboard cannot be public.
+				</Description>
+			) : null}
+		</div>
+	);
 }
 
 function getSubtitle(visibility: LeaderboardVisibility) {
@@ -97,5 +92,11 @@ function getSubtitle(visibility: LeaderboardVisibility) {
 interface EditLeaderboardVisibilityProps {
 	readonly defaultValue: LeaderboardVisibility;
 	readonly guildId: Snowflake;
+	readonly nsfw: boolean;
+}
+
+interface LeaderboardVisibilitySelectProps {
+	readonly guildId: Snowflake;
+	readonly initialValue: LeaderboardVisibility;
 	readonly nsfw: boolean;
 }

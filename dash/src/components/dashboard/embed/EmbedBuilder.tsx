@@ -1,9 +1,5 @@
-import { Popover, PopoverDisclosure, PopoverProvider } from "@ariakit/react";
+import { Button, toast } from "@heroui/react";
 import { type SetStateAction, useMemo, useState } from "react";
-import { HexColorInput } from "react-colorful";
-import { toast } from "sonner";
-import { getDotPath, safeParse } from "valibot";
-import Colorize from "~icons/material-symbols/colorize";
 import { Separator } from "@/components/Separator.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { BRAND_COLOR } from "@/utils/constants.ts";
@@ -15,12 +11,12 @@ import {
 	EMBED_URL_MAX_LENGTH,
 	EMBED_URL_MIN_LENGTH,
 } from "@/utils/embed-limits.ts";
-import { embedSchema } from "@/utils/embed-schema.ts";
 import { ColorPicker } from "../ColorPicker.tsx";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
 import { type PlaceholderValue, Textarea } from "../Textarea.tsx";
 import { EmbedFieldsBuilder } from "./EmbedFieldsBuilder.tsx";
+import { OverwriteJsonDialog } from "./OverwriteJsonDialog.tsx";
 
 export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: EmbedBuilderProps) {
 	function generateDefaultEmbedState(val: Embed) {
@@ -124,82 +120,40 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 		toast.success("Copied to clipboard");
 	}
 
-	function handleOverwriteJson() {
-		// oxlint-disable-next-line eslint/no-alert -- intentional prompt for pasting embed JSON
-		const json = prompt("Enter the JSON you want to overwrite the embed with:", embed);
-
-		if (json === null) {
-			return;
-		}
-
-		const result = parseEmbedFromJson(json);
-
-		if (!result.ok) {
-			// oxlint-disable-next-line eslint/no-alert -- intentional validation feedback dialog
-			alert(result.error);
-			return;
-		}
-
-		setEmbedState(generateDefaultEmbedState(result.embed));
-		setFields(result.embed.fields?.map((field) => ({ ...field, inline: field.inline ?? false })) ?? []);
+	function handleOverwriteJson(embed: Embed) {
+		setEmbedState(generateDefaultEmbedState(embed));
+		setFields(embed.fields?.map((field) => ({ ...field, inline: field.inline ?? false })) ?? []);
 	}
 
 	return (
-		<div className="flex flex-col gap-2">
+		<div className="flex flex-col gap-4">
 			<input name="xpMessageEmbed" type="hidden" value={embed} />
 
-			<div className="flex flex-col-reverse items-start justify-between gap-2 xl:flex-row">
+			<div className="flex flex-col-reverse items-start justify-between gap-4 xl:flex-row">
 				<div className="flex flex-col gap-2">
-					<Label htmlFor="embed-color" small>
-						Color
-					</Label>
+					<Label htmlFor="embed-color">Color</Label>
 
-					<PopoverProvider>
-						<div className="flex items-center gap-2">
-							<PopoverDisclosure className="h-10 rounded-lg bg-light-gray px-3 py-2">
-								<Colorize />
-							</PopoverDisclosure>
-
-							<HexColorInput
-								className="w-52 rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner md:w-64"
-								color={embedState.color}
-								id="embed-color"
-								name="embed-color"
-								onChange={(color) => handleChange("color", color)}
-								prefixed
-							/>
-
-							<div aria-hidden className="size-7 rounded-lg" style={{ backgroundColor: embedState.color }} />
-						</div>
-
-						<Popover className="my-4">
-							<ColorPicker onChange={(color) => handleChange("color", color)} value={embedState.color} />
-						</Popover>
-					</PopoverProvider>
+					<ColorPicker
+						aria-label="Color"
+						id="embed-color"
+						name="embed-color"
+						onChange={(color) => handleChange("color", color)}
+						value={embedState.color}
+					/>
 				</div>
 
 				<div className="flex gap-2">
-					<button
-						className="rounded-lg border border-white/25 bg-light-gray px-3 py-2 transition-colors hover:bg-light-gray/50"
-						onClick={handleCopyEmbed}
-						type="button"
-					>
+					<Button onPress={handleCopyEmbed} size="sm" variant="tertiary">
 						Copy Embed
-					</button>
+					</Button>
 
-					<button
-						className="rounded-lg border border-white/25 bg-light-gray px-3 py-2 transition-colors hover:bg-light-gray/50"
-						onClick={handleOverwriteJson}
-						type="button"
-					>
-						Overwrite JSON
-					</button>
+					<OverwriteJsonDialog currentJson={embed} onApply={handleOverwriteJson} />
 				</div>
 			</div>
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-title" small sub={`Max. ${EMBED_TITLE_MAX_LENGTH} chars`}>
+					<Label htmlFor="embed-title" sub={`Max. ${EMBED_TITLE_MAX_LENGTH} chars`}>
 						Title
 					</Label>
 
@@ -218,9 +172,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-url" small>
-						URL
-					</Label>
+					<Label htmlFor="embed-url">URL</Label>
 
 					<Input
 						id="embed-url"
@@ -234,7 +186,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor="embed-description" small sub={`Max. ${EMBED_DESCRIPTION_MAX_LENGTH} chars`}>
+				<Label htmlFor="embed-description" sub={`Max. ${EMBED_DESCRIPTION_MAX_LENGTH} chars`}>
 					Description
 				</Label>
 
@@ -254,7 +206,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			<Separator />
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor="embed-author-name" small sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}>
+				<Label htmlFor="embed-author-name" sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}>
 					Author Name
 				</Label>
 
@@ -274,9 +226,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-author-icon" small>
-						Author Icon
-					</Label>
+					<Label htmlFor="embed-author-icon">Author Icon</Label>
 
 					<Input
 						id="embed-author-icon"
@@ -289,9 +239,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-author-url" small>
-						Author URL
-					</Label>
+					<Label htmlFor="embed-author-url">Author URL</Label>
 
 					<Input
 						id="embed-author-url"
@@ -308,7 +256,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-footer-text" small sub={`Max. ${EMBED_FOOTER_TEXT_MAX_LENGTH} chars`}>
+					<Label htmlFor="embed-footer-text" sub={`Max. ${EMBED_FOOTER_TEXT_MAX_LENGTH} chars`}>
 						Footer Text
 					</Label>
 
@@ -327,9 +275,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-footer-icon" small>
-						Footer Icon
-					</Label>
+					<Label htmlFor="embed-footer-icon">Footer Icon</Label>
 
 					<Input
 						id="embed-footer-icon"
@@ -346,9 +292,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-image-url" small>
-						Image URL
-					</Label>
+					<Label htmlFor="embed-image-url">Image URL</Label>
 
 					<Input
 						id="embed-image-url"
@@ -361,9 +305,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-thumbnail-url" small>
-						Thumbnail URL
-					</Label>
+					<Label htmlFor="embed-thumbnail-url">Thumbnail URL</Label>
 
 					<Input
 						id="embed-thumbnail-url"
@@ -387,41 +329,6 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			/>
 		</div>
 	);
-}
-
-const MAX_REPORTED_EMBED_ISSUES = 3;
-
-function parseEmbedFromJson(json: string): { embed: Embed; ok: true } | { error: string; ok: false } {
-	let parsed: unknown;
-
-	try {
-		parsed = JSON.parse(json);
-	} catch {
-		return { error: "Invalid JSON", ok: false };
-	}
-
-	// The schema's `object()` lets arrays through, as they have no unknown-key check to fail.
-	if (Array.isArray(parsed)) {
-		return { error: "Invalid embed: expected a JSON object", ok: false };
-	}
-
-	const result = safeParse(embedSchema, parsed);
-
-	if (result.success) {
-		return { embed: result.output, ok: true };
-	}
-
-	const reasons = result.issues.slice(0, MAX_REPORTED_EMBED_ISSUES).map((issue) => {
-		const path = getDotPath(issue);
-		return path ? `${path}: ${issue.message}` : issue.message;
-	});
-	const omitted = result.issues.length - reasons.length;
-
-	if (omitted > 0) {
-		reasons.push(`…and ${omitted} more`);
-	}
-
-	return { error: `Invalid embed:\n${reasons.join("\n")}`, ok: false };
 }
 
 interface EmbedBuilderProps {

@@ -13,11 +13,15 @@ export function CalculatorInput({
 }: CalculatorInputProps) {
 	return (
 		<TextField className={className} type="number" variant="secondary">
-			<Label className="text-small flex items-center gap-1.5 text-zinc-400">
+			<Label className="flex items-center gap-1.5 text-muted">
 				{label}
 				{tooltip && (
-					<ResponsiveTooltip content={<div className="max-w-xs text-center">{tooltip}</div>} delay={100}>
-						<div className="cursor-help transition-colors hover:text-white">
+					<ResponsiveTooltip
+						aria-label={`${label} help`}
+						content={<div className="max-w-xs text-center">{tooltip}</div>}
+						delay={100}
+					>
+						<div className="cursor-help transition-colors hover:text-foreground">
 							<CircleQuestionFill className="size-3.5 fill-current" />
 						</div>
 					</ResponsiveTooltip>

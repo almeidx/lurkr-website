@@ -30,13 +30,10 @@
 		"parse-duration": "catalog:",
 		"pretty-ms": "catalog:",
 		"react": "catalog:",
-		"react-colorful": "catalog:",
 		"react-dom": "catalog:",
 		"react-fast-marquee": "catalog:",
 		"react-image-crop": "catalog:",
-		"react-select": "catalog:",
 		"recharts": "catalog:",
-		"sonner": "catalog:",
 		"textarea-caret": "catalog:",
 		"valibot": "catalog:"
 	},

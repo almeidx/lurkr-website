@@ -1,3 +1,4 @@
+import { Surface } from "@heroui/react";
 import clsx from "clsx";
 import type { PropsWithChildren } from "react";
 
@@ -25,12 +26,12 @@ export function Showcase({
 
 				<div className="row-span-2 flex flex-col gap-4 text-center xl:grid xl:grid-cols-4">
 					<div className="hidden xl:flex xl:justify-end">
-						<div className="size-fit rounded-xl bg-darker p-3">{children}</div>
+						<Surface className="size-fit rounded-xl p-3">{children}</Surface>
 					</div>
 
 					<div className="col-span-3 flex flex-col xl:gap-4">
-						<p className="text-shadow-regular mt-3 text-xl font-bold xl:place-self-start xl:text-3xl">{title}</p>
-						<p className="max-w-md tracking-tighter text-white/75 xl:text-left xl:text-xl">{description}</p>
+						<p className="mt-3 text-xl font-bold text-shadow-regular xl:place-self-start xl:text-3xl">{title}</p>
+						<p className="max-w-md tracking-tighter text-muted xl:text-left xl:text-xl">{description}</p>
 					</div>
 				</div>
 			</div>

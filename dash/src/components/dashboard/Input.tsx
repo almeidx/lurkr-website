@@ -1,3 +1,4 @@
+import { inputVariants } from "@heroui/styles";
 import clsx from "clsx";
 import type { ComponentProps } from "react";
 
@@ -5,7 +6,7 @@ export function Input({ className, id, name = id, placeholder, ...props }: Input
 	return (
 		<input
 			{...props}
-			className={clsx("max-w-3xl min-w-48 rounded-lg bg-light-gray p-2 px-3 shadow-dim-inner", className)}
+			className={inputVariants({ className: clsx("max-w-3xl min-w-48", className), variant: "secondary" })}
 			id={id}
 			name={name ?? undefined}
 			placeholder={placeholder}

@@ -1,90 +1,100 @@
-import { Menu, MenuButton, MenuButtonArrow, MenuItem, MenuProvider } from "@ariakit/react";
-import { Link } from "@tanstack/react-router";
-import clsx from "clsx";
+import { Dropdown, Label, RouterProvider } from "@heroui/react";
+import { buttonVariants, selectVariants } from "@heroui/styles";
+import { Link, useRouter } from "@tanstack/react-router";
 import Patreon from "~icons/fa-brands/patreon";
+import ChevronDown from "~icons/gravity-ui/chevron-down";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.ts";
 import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 
+// The server picker opens a menu of links, so it is a dropdown, but it has to read like the other pickers: its
+// trigger takes the styles of a select's.
+const picker = selectVariants();
+
 export function DashboardMenu({ guild, guilds }: DashboardMenuProps) {
+	const router = useRouter();
+
 	return (
 		<div className="flex flex-col items-center gap-6 bg-transparent py-0 pr-8 pl-12 md:sticky md:top-12">
-			<MenuProvider>
-				<MenuButton className="flex w-full max-w-66 items-center justify-between rounded-lg bg-dark-gray px-3 py-2 shadow-inner">
-					<div className="flex items-center gap-2 rounded-lg">
+			{/* Menu items with an `href` are links, which this makes navigate through the router instead of reloading. */}
+			<RouterProvider navigate={(href) => void router.navigate({ href })}>
+				<Dropdown>
+					<Dropdown.Trigger
+						aria-label={`Server: ${guild.name}`}
+						className={picker.trigger({ className: "w-full max-w-66 items-center gap-3" })}
+					>
 						<ImageWithFallback
-							alt={`${guild.name}'s icon`}
-							className="size-7 rounded-lg"
+							alt=""
+							className="size-9 shrink-0 rounded-xl"
 							fallback={fallbackAvatarImg}
-							height={28}
+							height={36}
 							src={guildIcon(guild.id, guild.icon)}
-							width={28}
+							width={36}
 						/>
 
-						<p className="line-clamp-1">{guild.name}</p>
-					</div>
+						<span className={picker.value({ className: "truncate font-semibold" })}>{guild.name}</span>
 
-					<MenuButtonArrow />
-				</MenuButton>
+						<ChevronDown aria-hidden className={picker.indicator({ className: "size-4" })} />
+					</Dropdown.Trigger>
 
-				<Menu className="z-50 flex max-h-96 flex-col overflow-y-auto rounded-lg bg-dark-gray" gutter={8} sameWidth>
-					{guilds.map((guild) => (
-						<MenuItem key={guild.id}>
-							<Link
-								className="flex cursor-pointer items-center gap-2 px-1.5 py-2 hover:bg-white/10"
-								params={{ guildId: guild.id }}
-								to="/guilds/$guildId"
-							>
-								<ImageWithFallback
-									alt={`${guild.name}'s icon`}
-									className="rounded-lg"
-									fallback={fallbackAvatarImg}
-									height={32}
-									src={guildIcon(guild.id, guild.icon)}
-									width={32}
-								/>
+					<Dropdown.Popover className="w-(--trigger-width)" maxHeight={384}>
+						<Dropdown.Menu aria-label="Servers">
+							{guilds.map((guild) => (
+								<Dropdown.Item
+									href={router.buildLocation({ params: { guildId: guild.id }, to: "/guilds/$guildId" }).href}
+									id={guild.id}
+									key={guild.id}
+									textValue={guild.name}
+								>
+									<ImageWithFallback
+										alt={`${guild.name}'s icon`}
+										className="rounded-lg"
+										fallback={fallbackAvatarImg}
+										height={32}
+										src={guildIcon(guild.id, guild.icon)}
+										width={32}
+									/>
 
-								<p className="line-clamp-1">{guild.name}</p>
-							</Link>
-						</MenuItem>
-					))}
-				</Menu>
-			</MenuProvider>
+									<Label className="line-clamp-1">{guild.name}</Label>
+								</Dropdown.Item>
+							))}
+						</Dropdown.Menu>
+					</Dropdown.Popover>
+				</Dropdown>
+			</RouterProvider>
 
 			<div>
 				<Link
-					className={clsx(
-						"relative flex w-full rounded-lg px-3 py-2 font-bold",
-						guild.premium
-							? "border border-white text-white"
-							: "text-black before:absolute before:inset-1 before:rounded-lg before:bg-linear-(--patreon-gradient) before:blur-lg after:absolute after:inset-0 after:z-10 after:rounded-lg after:bg-linear-(--patreon-gradient)",
-					)}
+					className={buttonVariants({
+						className: guild.premium
+							? undefined
+							: "bg-linear-(--patreon-gradient) font-bold text-black before:absolute before:inset-1 before:-z-10 before:rounded-3xl before:bg-linear-(--patreon-gradient) before:blur-lg",
+						fullWidth: true,
+						size: "lg",
+						variant: guild.premium ? "outline" : "primary",
+					})}
 					to="/premium"
 				>
-					<span className="z-20 flex items-center justify-center gap-3 text-xl">
-						<Patreon className="size-6" />
-						{guild.premium ? "Perks Active" : "Get Premium"}
-					</span>
+					<Patreon />
+					{guild.premium ? "Perks Active" : "Get increased limits"}
 				</Link>
 
 				<aside className="mt-6 mb-2">
 					<ul className="flex flex-col gap-1 whitespace-nowrap">
-						{DASHBOARD_SECTIONS.map(({ danger, icon: Icon, iconClassName, label, to }) => (
+						{DASHBOARD_SECTIONS.map(({ icon: Icon, label, to }) => (
 							<li key={to}>
 								<Link
 									activeOptions={{ exact: true }}
-									activeProps={{ className: "bg-white/10" }}
-									className="flex items-center gap-7 rounded-xl py-2 pr-5 pl-3 transition-colors hover:bg-white/10"
+									activeProps={{ className: "bg-default" }}
+									className="flex items-center gap-4 rounded-2xl py-3 pr-5 pl-4 transition-colors hover:bg-default"
 									params={{ guildId: guild.id }}
 									to={to}
 								>
-									<div className="flex size-9 items-center justify-center rounded-xl bg-darker">
-										<Icon className={clsx("size-5", iconClassName)} />
-									</div>
+									<Icon className="size-5 shrink-0" />
 
-									<span className={clsx("font-semibold", danger && "text-red")}>{label}</span>
+									<span className="font-semibold">{label}</span>
 								</Link>
 							</li>
 						))}

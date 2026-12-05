@@ -1,62 +1,72 @@
-import { Dialog, DialogDescription, DialogDismiss, DialogHeading, useDialogStore } from "@ariakit/react";
-import type { MouseEvent, PropsWithChildren, ReactNode } from "react";
+import { Button, type ButtonProps, Modal } from "@heroui/react";
+import { type PropsWithChildren, type ReactNode, useId, useRef, useState } from "react";
 
 export function Confirmation({
-	className,
 	children,
 	buttonText,
 	onConfirm,
 	disabled = false,
+	size,
 	useSubmitButton = false,
+	variant,
 }: ConfirmationProps) {
-	const dialog = useDialogStore();
+	const [isOpen, setIsOpen] = useState(false);
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const descriptionId = useId();
 
-	function handleConfirm(_event: MouseEvent<HTMLButtonElement>) {
-		dialog.setState("open", false);
+	function handleOpen() {
+		// Safari does not focus a clicked button, and the modal returns focus to the focused element when it closes.
+		triggerRef.current?.focus();
+		setIsOpen(true);
+	}
+
+	function handleConfirm() {
+		setIsOpen(false);
 
 		void onConfirm?.();
+
+		// The modal is rendered outside of the surrounding form, so it has to be submitted through the trigger.
+		if (useSubmitButton) {
+			triggerRef.current?.form?.requestSubmit();
+		}
 	}
 
 	return (
 		<>
-			<button className={className} disabled={disabled} onClick={dialog.toggle} type="button">
+			<Button isDisabled={disabled} onPress={handleOpen} ref={triggerRef} size={size} variant={variant}>
 				{buttonText}
-			</button>
+			</Button>
 
-			<Dialog
-				backdrop={
-					<div className="backdrop-blur-0 z-100001 bg-black/10 opacity-0 transition-[opacity,backdrop-filter] duration-150 ease-in-out data-enter:opacity-100 data-enter:backdrop-blur-xs" />
-				}
-				className="fixed top-20 left-1/2 z-100002 -translate-x-1/2 scale-95 rounded-lg border border-white/25 bg-dark-gray px-4 py-3 opacity-0 transition-[opacity,transform] duration-150 ease-in-out data-enter:scale-100 data-enter:opacity-100"
-				portal={!useSubmitButton}
-				store={dialog}
-			>
-				<DialogHeading className="mb-4 flex items-center gap-2 text-xl font-bold">{buttonText}</DialogHeading>
+			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
+				<Modal.Container placement="top">
+					<Modal.Dialog aria-describedby={descriptionId}>
+						<Modal.Header>
+							<Modal.Heading className="flex items-center gap-2">{buttonText}</Modal.Heading>
+						</Modal.Header>
 
-				<DialogDescription className="mb-4 text-white/75">{children}</DialogDescription>
+						<Modal.Body id={descriptionId}>{children}</Modal.Body>
 
-				<div className="space-x-4">
-					<button
-						className="rounded-lg bg-green px-2 py-1 transition-colors hover:bg-green/75"
-						onClick={handleConfirm}
-						type={useSubmitButton ? "submit" : "button"}
-					>
-						Confirm
-					</button>
+						<Modal.Footer>
+							<Button slot="close" variant="secondary">
+								Cancel
+							</Button>
 
-					<DialogDismiss className="rounded-lg bg-red px-2 py-1 transition-colors hover:bg-red/75">
-						Cancel
-					</DialogDismiss>
-				</div>
-			</Dialog>
+							<Button onPress={handleConfirm} variant="danger">
+								Confirm
+							</Button>
+						</Modal.Footer>
+					</Modal.Dialog>
+				</Modal.Container>
+			</Modal.Backdrop>
 		</>
 	);
 }
 
 interface ConfirmationProps extends PropsWithChildren {
 	readonly buttonText: ReactNode;
-	readonly className: string;
 	onConfirm?(): void | Promise<void>;
 	disabled?: boolean;
+	readonly size?: ButtonProps["size"];
 	useSubmitButton?: boolean;
+	readonly variant: ButtonProps["variant"];
 }

@@ -1,22 +1,20 @@
-import clsx from "clsx";
+import { Description, Label as HeroLabel } from "@heroui/react";
 import type { PropsWithChildren } from "react";
 
-export function Label({ children, htmlFor, sub, small }: LabelProps) {
+export function Label({ children, htmlFor, sub }: LabelProps) {
 	return (
-		<label
-			className="flex flex-wrap items-center gap-x-2 gap-y-1 md:flex-nowrap md:items-end md:gap-x-2"
-			htmlFor={htmlFor}
-		>
-			<p className={clsx("tracking-tight text-white/75", small ? "text-md md:text-lg" : "text-lg md:text-xl")}>
+		<span className="flex flex-wrap items-baseline gap-x-2">
+			{/* Without a field to point to, it is text, which the picker or list it is in takes as its label */}
+			<HeroLabel elementType={htmlFor ? "label" : "span"} htmlFor={htmlFor}>
 				{children}
-			</p>{" "}
-			{sub ? <p className="mb-1 text-xs font-light text-white/50">({sub})</p> : null}
-		</label>
+			</HeroLabel>
+
+			{sub ? <Description>({sub})</Description> : null}
+		</span>
 	);
 }
 
 interface LabelProps extends PropsWithChildren {
 	readonly sub?: string;
 	readonly htmlFor?: string;
-	readonly small?: boolean;
 }

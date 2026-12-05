@@ -1,9 +1,9 @@
 import latinFontUrl from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { Toast } from "@heroui/react";
+import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
-import type { PropsWithChildren } from "react";
-import { Toaster } from "sonner";
+import { type PropsWithChildren, useState } from "react";
 import { CookieNotice } from "@/components/cookie-notice.tsx";
 import { NavigationProgress } from "@/components/navigation-progress.tsx";
 import { Footer } from "@/components/navigation/footer.tsx";
@@ -14,14 +14,30 @@ import { NotFound, RootError } from "@/components/route-errors.tsx";
 import { SvgGradients } from "@/components/svg-gradients.tsx";
 import { VersionChecker } from "@/components/version-checker.tsx";
 import { getCurrentUser } from "@/lib/auth.ts";
+import {
+	ColorSchemeContext,
+	type ColorSchemePreference,
+	parseColorSchemePreference,
+	persistColorSchemePreference,
+	SYSTEM_COLOR_SCHEME_SCRIPT,
+	useResolvedColorScheme,
+} from "@/lib/color-scheme.ts";
 import { BUILD_ID } from "@/utils/build-id.ts";
-import { BRAND_COLOR, COOKIE_NOTICE_ACK, COOKIE_NOTICE_COOKIE, DESCRIPTION, PUBLIC_URL } from "@/utils/constants.ts";
+import {
+	BRAND_COLOR,
+	COLOR_SCHEME_COOKIE,
+	COOKIE_NOTICE_ACK,
+	COOKIE_NOTICE_COOKIE,
+	DESCRIPTION,
+	PUBLIC_URL,
+} from "@/utils/constants.ts";
 import stylesheetUrl from "@/styles/globals.css?url";
 
 const isPreview = import.meta.env.VITE_ENVIRONMENT !== "prod" && !import.meta.env.DEV;
 
 const getDocumentState = createServerFn().handler(() => ({
 	buildId: BUILD_ID,
+	colorScheme: parseColorSchemePreference(getCookie(COLOR_SCHEME_COOKIE)),
 	hasAcceptedCookies: getCookie(COOKIE_NOTICE_COOKIE) === COOKIE_NOTICE_ACK,
 }));
 
@@ -76,13 +92,30 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: PropsWithChildren) {
+	// The shell also wraps the error of a failed root loader, which has no data
+	const initialPreference = Route.useLoaderData({ select: (data) => data?.colorScheme ?? "system" });
+	const [preference, setPreference] = useState(initialPreference);
+	const colorScheme = useResolvedColorScheme(preference);
+
+	function changePreference(newPreference: ColorSchemePreference) {
+		persistColorSchemePreference(newPreference);
+		setPreference(newPreference);
+	}
+
 	return (
-		<html className="dark" lang="en" style={{ colorScheme: "dark" }}>
+		// Under the "system" preference, the script may replace the class before React hydrates
+		<html className={colorScheme} lang="en" suppressHydrationWarning>
 			<head>
+				{preference === "system" && <ScriptOnce>{SYSTEM_COLOR_SCHEME_SCRIPT}</ScriptOnce>}
 				<HeadContent />
 			</head>
-			<body className="flex min-h-screen flex-col scroll-smooth bg-background font-sans text-white antialiased selection:bg-primary selection:text-white">
-				{children}
+			<body className="flex min-h-screen flex-col scroll-smooth bg-background font-sans text-foreground antialiased selection:bg-accent selection:text-accent-foreground">
+				<ColorSchemeContext value={{ colorScheme, preference, setPreference: changePreference }}>
+					{children}
+				</ColorSchemeContext>
+
+				{/* Above the cookie notice (z-100003), which is above modals */}
+				<Toast.Provider className="z-100004" placement="bottom end" />
 
 				<SvgGradients />
 				<Scripts />
@@ -111,7 +144,6 @@ function RootLayout() {
 			{import.meta.env.DEV ? null : <VersionChecker initialVersion={buildId} />}
 
 			<NavigationProgress />
-			<Toaster closeButton richColors />
 		</>
 	);
 }

@@ -1,3 +1,4 @@
+import { Description } from "@heroui/react";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
@@ -17,7 +18,9 @@ export function XpPerMessageRange({ defaultMin, defaultMax }: XpPerMessageRangeP
 
 			<div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
 				<div className="flex flex-col gap-2">
-					<Label sub={`Between ${MIN_XP_PER_MESSAGE}-${MAX_XP_PER_MESSAGE}`}>Minimum XP</Label>
+					<Label htmlFor="xpPerMessageMin" sub={`Between ${MIN_XP_PER_MESSAGE}-${MAX_XP_PER_MESSAGE}`}>
+						Minimum XP
+					</Label>
 					<Input
 						defaultValue={defaultMin}
 						id="xpPerMessageMin"
@@ -29,11 +32,13 @@ export function XpPerMessageRange({ defaultMin, defaultMax }: XpPerMessageRangeP
 				</div>
 
 				<div className="hidden items-center justify-center md:flex">
-					<div className="h-16 w-px bg-white/20" />
+					<div className="h-16 w-px bg-separator-tertiary" />
 				</div>
 
 				<div className="flex flex-col gap-2">
-					<Label sub={`Between ${MIN_XP_PER_MESSAGE}-${MAX_XP_PER_MESSAGE}`}>Maximum XP</Label>
+					<Label htmlFor="xpPerMessageMax" sub={`Between ${MIN_XP_PER_MESSAGE}-${MAX_XP_PER_MESSAGE}`}>
+						Maximum XP
+					</Label>
 					<Input
 						defaultValue={defaultMax}
 						id="xpPerMessageMax"
@@ -45,12 +50,10 @@ export function XpPerMessageRange({ defaultMin, defaultMax }: XpPerMessageRangeP
 				</div>
 			</div>
 
-			<div className="text-sm text-white/60">
-				<p>
-					Default: 15-40 XP per message. Each message will award a random amount of XP between your minimum and maximum
-					values.
-				</p>
-			</div>
+			<Description>
+				Default: 15-40 XP per message. Each message will award a random amount of XP between your minimum and maximum
+				values.
+			</Description>
 		</div>
 	);
 }

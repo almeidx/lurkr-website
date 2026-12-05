@@ -1,21 +1,28 @@
-import clsx from "clsx";
+import { Label } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 
 export function Text(props: TextProps) {
 	const { children, htmlFor } = props;
 
-	const Element = htmlFor ? "label" : "span";
-	const hasDocsPath = "docsPath" in props;
+	const text = htmlFor ? (
+		<Label htmlFor={htmlFor} id={`${htmlFor}-label`}>
+			{children}
+		</Label>
+	) : (
+		<span className={typographyVariants({ color: "muted", type: "body-sm" }).base()}>{children}</span>
+	);
+
+	if (!("docsPath" in props)) {
+		return text;
+	}
 
 	return (
-		<Element
-			className={clsx("text-lg tracking-tight text-white/75 md:text-xl", hasDocsPath && "flex items-center gap-2")}
-			htmlFor={htmlFor}
-		>
-			{children}
-			{hasDocsPath ? <DocsBubble path={props.docsPath} tooltip={props.tooltip} /> : null}
-		</Element>
+		<span className="flex items-center">
+			{text}
+			<DocsBubble path={props.docsPath} tooltip={props.tooltip} />
+		</span>
 	);
 }
 

@@ -1,4 +1,4 @@
-import { buttonVariants } from "@heroui/styles";
+import { buttonVariants, linkVariants } from "@heroui/styles";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -235,7 +235,7 @@ function Leaderboard() {
 	} = data.leaderboard;
 
 	return (
-		<div className="container mx-auto flex flex-col py-4">
+		<div className="container mx-auto flex flex-col py-4 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-6">
 				<div className="flex gap-4">
 					<ImageWithFallback
@@ -247,7 +247,7 @@ function Leaderboard() {
 						width={36}
 					/>
 
-					<h1 className="text-2xl font-bold text-white md:text-3xl">{guild.name}</h1>
+					<h1 className="text-2xl font-bold md:text-3xl">{guild.name}</h1>
 				</div>
 
 				<p className="px-8 md:px-0">
@@ -255,15 +255,19 @@ function Leaderboard() {
 				</p>
 			</header>
 
-			<main className="mx-auto mt-8 flex flex-col gap-12 lg:flex-row">
-				<div className="w-full space-y-4 px-4 md:px-0">
+			<main className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-12 px-4 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_24rem]">
+				<div className="space-y-4">
 					<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} />
 
 					{levels.length === 0 ? (
 						page > 2 ? (
 							<p className="mb-4 text-center text-balance">
 								There are no users in this page. Try going back to{" "}
-								<Link className="text-blurple underline" params={{ entry: vanity ?? guild.id }} to="/levels/$entry">
+								<Link
+									className={linkVariants().base({ className: "underline" })}
+									params={{ entry: vanity ?? guild.id }}
+									to="/levels/$entry"
+								>
 									page 1
 								</Link>
 								?
@@ -278,7 +282,7 @@ function Leaderboard() {
 					<PageSelector amount={levels.length} entry={entry} page={page} />
 				</div>
 
-				<div className="flex w-full flex-col gap-5 px-4 sm:w-80 md:w-96 md:px-0">
+				<div className="flex flex-col gap-5">
 					<SortableRoleRewards roleRewards={roleRewards} />
 
 					<SortableMultipliers globalMultiplier={xpGlobalMultiplier} multipliers={multipliers} />

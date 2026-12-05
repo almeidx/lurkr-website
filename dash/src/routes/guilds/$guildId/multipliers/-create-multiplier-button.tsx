@@ -1,5 +1,5 @@
-import { Tooltip, TooltipAnchor, TooltipProvider } from "@ariakit/react";
-import type { PropsWithChildren } from "react";
+import { Button, Tooltip } from "@heroui/react";
+import { type PropsWithChildren, useState } from "react";
 
 export function CreateMultiplierButton({
 	children,
@@ -10,34 +10,44 @@ export function CreateMultiplierButton({
 	newTargets,
 	existingMultiplierValues,
 }: CreateMultiplierButtonProps) {
+	const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+
 	const multiplierIsInUse = existingMultiplierValues.includes(Number.parseFloat(newMultiplier));
 	const isButtonDisabled =
 		multiplierCount >= maxMultipliers || !newTargets.length || !newMultiplier || multiplierIsInUse;
 
 	const btn = (
-		<button
-			className="rounded-lg bg-green p-1 transition-colors not-disabled:hover:bg-green/75 disabled:opacity-50"
-			disabled={isButtonDisabled}
-			onClick={handleCreateMultiplier}
-			type="button"
+		<Button
+			aria-label="Add multiplier"
+			isDisabled={isButtonDisabled}
+			isIconOnly
+			onPress={handleCreateMultiplier}
+			variant="primary"
 		>
 			{children}
-		</button>
+		</Button>
 	);
 
 	if (isButtonDisabled) {
 		return (
-			<TooltipProvider>
-				<TooltipAnchor>{btn}</TooltipAnchor>
+			<Tooltip isOpen={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
+				<Tooltip.Trigger
+					aria-label="Add multiplier"
+					className="rounded-3xl"
+					onBlur={() => setIsTooltipOpen(false)}
+					onFocus={() => setIsTooltipOpen(true)}
+				>
+					{btn}
+				</Tooltip.Trigger>
 
-				<Tooltip className="max-w-xs rounded-lg border bg-darker p-2 leading-relaxed tracking-tight md:max-w-prose">
+				<Tooltip.Content className="max-w-xs break-normal md:max-w-prose">
 					{multiplierCount >= maxMultipliers
 						? "You've reached the maximum number of multipliers."
 						: multiplierIsInUse
 							? "This multiplier value is already in use."
 							: "Please select, at least, one target and enter a multiplier value."}
-				</Tooltip>
-			</TooltipProvider>
+				</Tooltip.Content>
+			</Tooltip>
 		);
 	}
 

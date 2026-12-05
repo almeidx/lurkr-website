@@ -26,6 +26,8 @@ export const REDIRECT_TO_COOKIE = "redirectTo";
 export const COOKIE_NOTICE_COOKIE = "biscuits";
 export const COOKIE_NOTICE_ACK = "aye";
 
+export const COLOR_SCHEME_COOKIE = "theme";
+
 export const DEFAULT_ACCENT_COLOR = "#bebebe";
 
 export const NSFW_CONSENT_COOKIE = "nsfw-consent";

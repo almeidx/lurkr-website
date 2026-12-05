@@ -1,16 +1,17 @@
 import { Surface } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
 
 export function ErrorState({ statusCode, title, description, children }: ErrorStateProps) {
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center px-4">
 			<Surface className="rounded-2xl px-8 py-12 text-center">
-				<div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-white/5">
-					<span className="text-4xl font-extrabold text-white/80">{statusCode}</span>
+				<div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-default">
+					<span className="text-4xl font-extrabold text-default-foreground">{statusCode}</span>
 				</div>
 
-				<h2 className="mb-3 text-2xl font-semibold text-white">{title}</h2>
-				<p className="mx-auto mb-8 max-w-sm text-white/60">{description}</p>
+				<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "mb-3" })}>{title}</h2>
+				<p className="mx-auto mb-8 max-w-sm text-muted">{description}</p>
 
 				{children}
 			</Surface>

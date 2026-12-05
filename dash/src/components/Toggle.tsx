@@ -1,28 +1,75 @@
-import type { ComponentProps } from "react";
+import { Switch } from "@heroui/react";
+import { useEffect, useRef } from "react";
 
-export function Toggle({ id, disabled, initialValue, ...props }: ToggleProps) {
+export function Toggle(props: ToggleProps) {
+	const { "aria-label": ariaLabel, id } = props;
+
+	if ("checked" in props) {
+		return <ControlledToggle aria-label={ariaLabel} checked={props.checked} id={id} onChange={props.onChange} />;
+	}
+
 	return (
-		<label className="relative flex h-6 w-11 cursor-pointer items-center" htmlFor={id}>
-			<input
-				className="peer sr-only"
-				defaultChecked={initialValue}
-				disabled={disabled}
-				id={id}
-				name={id}
-				type="checkbox"
-				{...props}
-			/>
-			<div className="peer h-6 w-11 rounded-full border-red-800 bg-red peer-checked:bg-green after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white" />
-		</label>
+		// `key` is required here to prevent rollback to previous setting after saving
+		<Switch
+			aria-label={ariaLabel}
+			defaultSelected={props.initialValue}
+			id={id}
+			key={String(props.initialValue)}
+			name={id}
+		>
+			<Control />
+		</Switch>
 	);
 }
 
-type ToggleProps =
-	| {
-			readonly disabled?: boolean;
-			readonly id: string;
-			readonly initialValue: boolean;
-	  }
-	| (ComponentProps<"input"> & {
-			initialValue?: boolean;
-	  });
+/**
+ * The form reset that follows a save sets a switch back to its default, and its input back to its default checked
+ * state. Both have to follow `checked`: the first is otherwise the value the switch was mounted with, which
+ * `onChange` would be called with, and the second is one React doesn't set again until the next render.
+ */
+function ControlledToggle({ "aria-label": ariaLabel, checked, id, onChange }: BaseToggleProps & ControlledToggleProps) {
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		if (inputRef.current) {
+			inputRef.current.defaultChecked = checked;
+		}
+	}, [checked]);
+
+	return (
+		<Switch
+			aria-label={ariaLabel}
+			defaultSelected={checked}
+			id={id}
+			inputRef={inputRef}
+			isSelected={checked}
+			name={id}
+			onChange={onChange}
+		>
+			<Control />
+		</Switch>
+	);
+}
+
+function Control() {
+	return (
+		<Switch.Content>
+			<Switch.Control>
+				<Switch.Thumb />
+			</Switch.Control>
+		</Switch.Content>
+	);
+}
+
+interface BaseToggleProps {
+	readonly "aria-label"?: string;
+	/** Also the form field the toggle is submitted in: as `on` when it is on, and not at all when it is off. */
+	readonly id?: string;
+}
+
+interface ControlledToggleProps {
+	readonly checked: boolean;
+	onChange(checked: boolean): void;
+}
+
+type ToggleProps = BaseToggleProps & (ControlledToggleProps | { readonly initialValue: boolean });

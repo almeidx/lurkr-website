@@ -8,7 +8,7 @@ import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { mapRoleIdsToRoles } from "@/utils/map-role-ids-to-roles.ts";
 
 export function LimitedRoleSelector(props: LimitedRoleSelectorProps) {
-	const { defaultValues, inputId, label, limit, menuPlacement, premium, roles, unit } = props;
+	const { defaultValues, inputId, label, limit, premium, roles, unit } = props;
 
 	const labelElement = <Label sub={limitLabel(limit, unit)}>{label}</Label>;
 
@@ -17,7 +17,6 @@ export function LimitedRoleSelector(props: LimitedRoleSelectorProps) {
 			defaultValues={mapRoleIdsToRoles(defaultValues, roles)}
 			inputId={inputId}
 			max={limitFor(limit, premium)}
-			menuPlacement={menuPlacement}
 			roles={roles}
 			settingId={limit}
 		>
@@ -46,7 +45,6 @@ interface BaseLimitedRoleSelectorProps {
 	readonly inputId: string;
 	readonly label: ReactNode;
 	readonly limit: "autoRole" | "milestonesRoles" | "noRoleRewardRoles" | "noTopXpRoles" | "noXpRoles";
-	readonly menuPlacement?: "auto" | "top" | "bottom";
 	readonly premium: boolean;
 	readonly roles: Role[];
 	readonly unit?: string;

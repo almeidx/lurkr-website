@@ -45,5 +45,5 @@ export function RootError({ error, reset }: ErrorComponentProps) {
 }
 
 function ErrorDigest({ error }: { readonly error: unknown }) {
-	return error instanceof ServerError ? <p className="mt-4 font-mono text-xs text-white/40">{error.digest}</p> : null;
+	return error instanceof ServerError ? <p className="mt-4 font-mono text-xs text-muted">{error.digest}</p> : null;
 }

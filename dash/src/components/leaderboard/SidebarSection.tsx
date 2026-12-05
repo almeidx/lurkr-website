@@ -1,15 +1,16 @@
+import { Card } from "@heroui/react";
 import type { PropsWithChildren, ReactNode } from "react";
 
 export function SidebarSection({ title, titleAction, children }: SidebarSectionProps) {
 	return (
-		<div className="rounded-lg border border-white/25 bg-dark-gray px-2 py-1.5">
-			<div className="mb-2 flex items-center justify-between border-b border-white/25 pb-2">
-				<h3 className="text-lg">{title}</h3>
+		<Card>
+			<Card.Header className="flex-row items-center justify-between">
+				<Card.Title>{title}</Card.Title>
 				{titleAction}
-			</div>
+			</Card.Header>
 
-			{children}
-		</div>
+			<Card.Content>{children}</Card.Content>
+		</Card>
 	);
 }
 

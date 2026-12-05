@@ -11,7 +11,6 @@ export function LimitedChannelSelector({
 	inputId,
 	label,
 	limit,
-	menuPlacement,
 	premium,
 }: LimitedChannelSelectorProps) {
 	return (
@@ -20,7 +19,6 @@ export function LimitedChannelSelector({
 			defaultValues={mapChannelIdsToChannels(defaultValues, channels)}
 			inputId={inputId}
 			max={limitFor(limit, premium)}
-			menuPlacement={menuPlacement}
 			settingId={limit}
 		>
 			<Label sub={limitLabel(limit)}>{label}</Label>
@@ -34,6 +32,5 @@ interface LimitedChannelSelectorProps {
 	readonly inputId: string;
 	readonly label: string;
 	readonly limit: "autoPublishChannels" | "xpChannels";
-	readonly menuPlacement?: "auto" | "top" | "bottom";
 	readonly premium: boolean;
 }

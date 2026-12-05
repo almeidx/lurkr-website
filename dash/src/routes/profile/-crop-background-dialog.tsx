@@ -10,13 +10,16 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 	const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
 	const [isBusy, setIsBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [imageSrc, setImageSrc] = useState<string>();
 	const imgRef = useRef<HTMLImageElement>(null);
 
-	const imageSrc = URL.createObjectURL(file);
-
 	useEffect(() => {
-		return () => URL.revokeObjectURL(imageSrc);
-	}, [imageSrc]);
+		const url = URL.createObjectURL(file);
+		// oxlint-disable-next-line react/set-state-in-effect -- the object URL has to be created where it is revoked: one made during render is revoked by StrictMode's effect re-run while still in use
+		setImageSrc(url);
+
+		return () => URL.revokeObjectURL(url);
+	}, [file]);
 
 	const onImageLoad = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
 		const { width, height } = event.currentTarget;
@@ -39,44 +42,42 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 	}
 
 	return (
-		<Modal>
-			<Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
-				<Modal.Container placement="center">
-					<Modal.Dialog className="sm:max-w-2xl">
-						<Modal.CloseTrigger />
-						<Modal.Header>
-							<Modal.Heading>Crop Background</Modal.Heading>
-							<p className="text-sm text-white/50">
-								Drag to reposition the crop area. The image will be cropped to a 4:1 aspect ratio.
-							</p>
-						</Modal.Header>
-						<Modal.Body className="overflow-hidden">
-							{imageSrc && (
-								<ReactCrop
-									aspect={ASPECT_RATIO}
-									className="max-w-full [&_img]:max-w-full"
-									crop={crop}
-									keepSelection
-									onChange={(c) => setCrop(c)}
-									onComplete={(c) => setCompletedCrop(c)}
-								>
-									<img alt="Crop preview" className="max-h-[60vh]" onLoad={onImageLoad} ref={imgRef} src={imageSrc} />
-								</ReactCrop>
-							)}
-							{error && <p className="mt-2 text-sm text-red">{error}</p>}
-						</Modal.Body>
-						<Modal.Footer>
-							<Button onPress={onClose} variant="secondary">
-								Cancel
-							</Button>
-							<Button isDisabled={isBusy || !completedCrop} onPress={handleConfirm} variant="primary">
-								{isBusy ? "Uploading..." : "Crop & Upload"}
-							</Button>
-						</Modal.Footer>
-					</Modal.Dialog>
-				</Modal.Container>
-			</Modal.Backdrop>
-		</Modal>
+		<Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
+			<Modal.Container placement="center">
+				<Modal.Dialog className="sm:max-w-2xl">
+					<Modal.CloseTrigger />
+					<Modal.Header>
+						<Modal.Heading>Crop Background</Modal.Heading>
+						<p className="text-sm text-muted">
+							Drag to reposition the crop area. The image will be cropped to a 4:1 aspect ratio.
+						</p>
+					</Modal.Header>
+					<Modal.Body className="overflow-hidden">
+						{imageSrc && (
+							<ReactCrop
+								aspect={ASPECT_RATIO}
+								className="max-w-full [&_img]:max-w-full"
+								crop={crop}
+								keepSelection
+								onChange={(c) => setCrop(c)}
+								onComplete={(c) => setCompletedCrop(c)}
+							>
+								<img alt="Crop preview" className="max-h-[60vh]" onLoad={onImageLoad} ref={imgRef} src={imageSrc} />
+							</ReactCrop>
+						)}
+						{error && <p className="mt-2 text-sm text-danger-soft-foreground">{error}</p>}
+					</Modal.Body>
+					<Modal.Footer>
+						<Button onPress={onClose} variant="secondary">
+							Cancel
+						</Button>
+						<Button isDisabled={isBusy || !completedCrop} onPress={handleConfirm} variant="primary">
+							{isBusy ? "Uploading..." : "Crop & Upload"}
+						</Button>
+					</Modal.Footer>
+				</Modal.Dialog>
+			</Modal.Container>
+		</Modal.Backdrop>
 	);
 }
 

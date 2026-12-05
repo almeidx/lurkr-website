@@ -29,8 +29,7 @@ export function LevelUpMessageConditions({ settings }: LevelUpMessageConditionsP
 					<Label
 						sub={`Max. ${MAX_XP_ANNOUNCE_LEVELS} levels between ${MIN_XP_ANNOUNCE_LEVEL}-${MAX_XP_ANNOUNCE_LEVEL}`}
 					>
-						Set the <span className="font-semibold tracking-tight text-white">specific</span> levels you want the level
-						up message to be sent at…
+						Set the <span className="font-semibold">specific</span> levels you want the level up message to be sent at…
 					</Label>
 
 					<DocsBubble
@@ -41,9 +40,11 @@ export function LevelUpMessageConditions({ settings }: LevelUpMessageConditionsP
 			</CreatableList>
 
 			<div className="mt-2 flex items-center">
-				<Label sub={`Between level ${MIN_XP_ANNOUNCE_MINIMUM_LEVEL}-${MAX_XP_ANNOUNCE_MINIMUM_LEVEL}`}>
-					Set the <span className="font-semibold tracking-tight text-white">minimum</span> level you want the level up
-					message to be sent at…
+				<Label
+					htmlFor="xpAnnounceMinimumLevel"
+					sub={`Between level ${MIN_XP_ANNOUNCE_MINIMUM_LEVEL}-${MAX_XP_ANNOUNCE_MINIMUM_LEVEL}`}
+				>
+					Set the <span className="font-semibold">minimum</span> level you want the level up message to be sent at…
 				</Label>
 
 				<DocsBubble
@@ -63,9 +64,11 @@ export function LevelUpMessageConditions({ settings }: LevelUpMessageConditionsP
 			/>
 
 			<div className="mt-2 flex items-center">
-				<Label sub={`Between level ${MIN_XP_ANNOUNCE_MULTIPLE_OF}-${MAX_XP_ANNOUNCE_MULTIPLE_OF}`}>
-					Set the <span className="font-semibold tracking-tight text-white">factor</span> for levels you want the level
-					up message to be sent at…
+				<Label
+					htmlFor="xpAnnounceMultipleOf"
+					sub={`Between level ${MIN_XP_ANNOUNCE_MULTIPLE_OF}-${MAX_XP_ANNOUNCE_MULTIPLE_OF}`}
+				>
+					Set the <span className="font-semibold">factor</span> for levels you want the level up message to be sent at…
 				</Label>
 
 				<DocsBubble
@@ -83,7 +86,7 @@ export function LevelUpMessageConditions({ settings }: LevelUpMessageConditionsP
 				type="number"
 			/>
 
-			<div className="flex h-6 gap-4 rounded-lg">
+			<div className="flex items-center gap-4">
 				<Text
 					docsPath="/guides/customize-level-up-messages#when-to-send-the-level-up-message"
 					htmlFor="xpAnnounceOnlyXpRoles"

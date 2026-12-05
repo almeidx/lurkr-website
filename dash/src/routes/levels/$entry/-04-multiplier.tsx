@@ -1,3 +1,4 @@
+import { Chip } from "@heroui/react";
 import announcementChannel from "@/assets/channel-icons/announcement.svg";
 import forumChannel from "@/assets/channel-icons/forum.svg";
 import textChannel from "@/assets/channel-icons/text.svg";
@@ -8,9 +9,7 @@ import { RoleDisplay } from "./-03-role-reward.tsx";
 export function MultiplierDisplay({ multiplier, targets, type }: Multiplier) {
 	return (
 		<div className="flex items-center gap-4">
-			<span className="flex size-9 items-center justify-center rounded-lg border border-white/25 bg-darker text-[#fff]">
-				{multiplier}
-			</span>
+			<MultiplierValue multiplier={multiplier} />
 
 			<div className="flex flex-1 flex-wrap gap-2 overflow-x-hidden">
 				{/* Global multiplier comes without targets key */}
@@ -27,6 +26,14 @@ export function MultiplierDisplay({ multiplier, targets, type }: Multiplier) {
 				)}
 			</div>
 		</div>
+	);
+}
+
+export function MultiplierValue({ multiplier }: { readonly multiplier: number }) {
+	return (
+		<Chip className="min-w-9 justify-center" color="accent" size="lg" variant="soft">
+			{multiplier}
+		</Chip>
 	);
 }
 
@@ -49,10 +56,15 @@ function ChannelDisplay({ name, type }: Channel) {
 	}
 
 	return (
-		<div className="flex items-center gap-1 rounded-md border border-white/25 px-1.5">
-			<img alt="Channel icon" className="size-3" height={12} src={channelIcon} width={12} />
-			<p className="text-sm">{name}</p>
-		</div>
+		<Chip className="max-w-full shrink">
+			{/* The icons are white artwork: as a mask they take the colour of the chip's text */}
+			<span
+				aria-hidden
+				className="size-3 shrink-0 bg-current mask-contain mask-center mask-no-repeat"
+				style={{ maskImage: `url("${channelIcon}")` }}
+			/>
+			<Chip.Label className="truncate">{name}</Chip.Label>
+		</Chip>
 	);
 }
 

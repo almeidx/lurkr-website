@@ -1,12 +1,5 @@
-import {
-	ComboboxItem,
-	ComboboxPopover,
-	ComboboxSelect,
-	ComboboxSelectArrow,
-	ComboboxSelectLabel,
-	useComboboxStore,
-	useStoreState,
-} from "@ariakit/react";
+import { Description, FieldError, Label, Link, ListBox, Select } from "@heroui/react";
+import { useState } from "react";
 import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
 import polarisIcon from "@/assets/bots/polaris.svg";
@@ -32,84 +25,51 @@ const bots: BotEntry[] = [
 ];
 
 export function BotSelector() {
-	const combobox = useComboboxStore({ defaultSelectedValue: "" });
-	const selectedValue = useStoreState(combobox, "selectedValue");
-
-	const selectedBot = bots.find((bot) => bot.name === selectedValue);
+	const [selectedBot, setSelectedBot] = useState<LevelingImportBot | null>(null);
 
 	return (
-		<div className="flex flex-col gap-2 rounded-lg">
-			<ComboboxSelectLabel className="text-lg tracking-tight text-white/75 md:text-xl" store={combobox}>
-				Select your current bot:{" "}
-			</ComboboxSelectLabel>
-
-			<ComboboxSelect
-				className="flex h-10 w-56 items-center justify-between rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner"
-				id="bot"
+		<div className="flex flex-col gap-2">
+			<Select
+				isRequired
 				name="bot"
-				required
-				store={combobox}
+				onChange={(key) => setSelectedBot(key as LevelingImportBot | null)}
+				placeholder="Select your current bot"
+				value={selectedBot}
+				variant="secondary"
 			>
-				{selectedBot ? (
-					<div className="flex items-center gap-2">
-						<img
-							alt={`${selectedBot.name} icon`}
-							className="size-5 rounded-full"
-							height={20}
-							src={selectedBot.icon}
-							width={20}
-						/>
-						{selectedBot.name}
-					</div>
-				) : (
-					"Select your current bot"
-				)}
+				<Label>Select your current bot: </Label>
 
-				<ComboboxSelectArrow />
-			</ComboboxSelect>
+				<Select.Trigger className="w-56">
+					<Select.Value className="flex items-center gap-2" />
+					<Select.Indicator />
+				</Select.Trigger>
 
-			<ComboboxPopover
-				className="z-10000 flex w-40 flex-col gap-2 rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner md:w-56"
-				gutter={8}
-				sameWidth
-				store={combobox}
-			>
-				<ComboboxItem
-					className="flex cursor-pointer items-center gap-2 text-lg tracking-tight text-white/75 hover:text-white"
-					disabled
-					hidden
-					key="none"
-					store={combobox}
-					value=""
-				>
-					Select your current bot
-				</ComboboxItem>
+				<FieldError />
 
-				{bots.map(({ name, icon, disabled, disabledReason }) => (
-					<ComboboxItem
-						className="flex cursor-default items-center gap-2 text-lg tracking-tight text-white/75 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-active-item:text-white"
-						disabled={disabled}
-						key={name}
-						store={combobox}
-						value={name}
-					>
-						<img alt={`${name} icon`} className="size-5 rounded-full" height={20} src={icon} width={20} />
-						<span className="flex flex-col">
-							<span>{name}</span>
-							{disabledReason && <span className="text-xs text-white/40">{disabledReason}</span>}
-						</span>
-					</ComboboxItem>
-				))}
-			</ComboboxPopover>
+				<Select.Popover className="w-(--trigger-width)">
+					<ListBox>
+						{bots.map(({ name, icon, disabled, disabledReason }) => (
+							<ListBox.Item id={name} isDisabled={disabled} key={name} textValue={name}>
+								<img alt={`${name} icon`} className="size-5 rounded-full" height={20} src={icon} width={20} />
+								<span className="flex flex-col">
+									<span>{name}</span>
+									{disabledReason && <span className="text-xs text-muted">{disabledReason}</span>}
+								</span>
+								<ListBox.ItemIndicator />
+							</ListBox.Item>
+						))}
+					</ListBox>
+				</Select.Popover>
+			</Select>
 
-			{selectedValue === "" ? (
-				<p className="text-sm text-white/40">
+			{selectedBot === null ? (
+				<Description>
 					For Polaris imports, you can request a manual import with your JSON data in our{" "}
-					<a className="text-blue underline" href={SUPPORT_SERVER_INVITE} rel="noopener noreferrer" target="_blank">
+					<Link className="text-xs underline" href={SUPPORT_SERVER_INVITE} rel="noopener noreferrer" target="_blank">
 						support server
-					</a>
+					</Link>
 					.
-				</p>
+				</Description>
 			) : null}
 		</div>
 	);

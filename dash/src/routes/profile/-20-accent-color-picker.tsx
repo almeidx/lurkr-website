@@ -1,6 +1,8 @@
-import { Button, ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, Label, parseColor } from "@heroui/react";
+import { Button } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { useState } from "react";
 import Palette from "~icons/gravity-ui/palette";
+import { ColorPicker } from "@/components/dashboard/ColorPicker.tsx";
 import { api } from "@/lib/api.ts";
 import { averageImageColor } from "@/utils/average-image-color.ts";
 import { DEFAULT_ACCENT_COLOR } from "@/utils/constants.ts";
@@ -13,14 +15,13 @@ interface AccentColorPickerProps {
 
 export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPickerProps) {
 	const [savedColor, setSavedColor] = useState(initialColor);
-	const [color, setColor] = useState(() => parseColor(initialColor ?? DEFAULT_ACCENT_COLOR));
+	const [color, setColor] = useState(() => (initialColor ?? DEFAULT_ACCENT_COLOR).toLowerCase());
 	const [isSaving, setIsSaving] = useState(false);
 	const [isResetting, setIsResetting] = useState(false);
 	const [isInferring, setIsInferring] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	const currentHex = color.toString("hex").toLowerCase();
-	const hasChanges = currentHex !== (savedColor ?? DEFAULT_ACCENT_COLOR).toLowerCase();
+	const hasChanges = color !== (savedColor ?? DEFAULT_ACCENT_COLOR).toLowerCase();
 
 	async function handleSave() {
 		setError(null);
@@ -28,10 +29,10 @@ export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPicker
 
 		try {
 			await api.patch("users/@me", {
-				json: { accentColour: currentHex },
+				json: { accentColour: color },
 			});
 
-			setSavedColor(currentHex);
+			setSavedColor(color);
 		} catch (error) {
 			setError(extractErrorMessage(error, "Failed to update accent color."));
 		}
@@ -45,8 +46,7 @@ export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPicker
 		setIsInferring(true);
 
 		try {
-			const hex = await averageImageColor(avatarUrl);
-			setColor(parseColor(hex));
+			setColor(await averageImageColor(avatarUrl));
 		} catch (error) {
 			setError(extractErrorMessage(error, "Failed to get average color from avatar."));
 		}
@@ -63,7 +63,7 @@ export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPicker
 			});
 
 			setSavedColor(null);
-			setColor(parseColor(DEFAULT_ACCENT_COLOR));
+			setColor(DEFAULT_ACCENT_COLOR);
 		} catch (error) {
 			setError(extractErrorMessage(error, "Failed to reset accent color."));
 		}
@@ -74,51 +74,21 @@ export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPicker
 		<div className="space-y-4">
 			<div>
 				<div className="flex items-center gap-2">
-					<Palette className="size-5 text-white/60" />
-					<h3 className="text-xl font-semibold">Accent Color</h3>
+					<Palette className="size-5 text-muted" />
+					<h3 className={typographyVariants({ type: "h5" }).base()}>Accent Color</h3>
 				</div>
-				<p className="text-sm text-white/50">Used as the progress bar color of your rank card.</p>
+				<p className="text-sm text-muted">Used as the progress bar color of your rank card.</p>
 			</div>
 
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
 				<ColorPicker
-					onChange={(c) => {
-						setColor(c);
+					aria-label="Accent color"
+					onChange={(next) => {
+						setColor(next);
 						setError(null);
 					}}
 					value={color}
-				>
-					<ColorPicker.Trigger>
-						<ColorSwatch shape="square" size="lg" />
-						<Label className="font-mono text-sm">{currentHex}</Label>
-					</ColorPicker.Trigger>
-					<ColorPicker.Popover className="gap-2">
-						<ColorArea
-							aria-label="Color area"
-							className="max-w-full"
-							colorSpace="hsb"
-							xChannel="saturation"
-							yChannel="brightness"
-						>
-							<ColorArea.Thumb />
-						</ColorArea>
-						<ColorSlider aria-label="Hue slider" channel="hue" className="gap-1 px-1" colorSpace="hsb">
-							<Label>Hue</Label>
-							<ColorSlider.Output className="text-muted" />
-							<ColorSlider.Track>
-								<ColorSlider.Thumb />
-							</ColorSlider.Track>
-						</ColorSlider>
-						<ColorField aria-label="Hex color">
-							<ColorField.Group variant="secondary">
-								<ColorField.Prefix>
-									<ColorSwatch size="xs" />
-								</ColorField.Prefix>
-								<ColorField.Input />
-							</ColorField.Group>
-						</ColorField>
-					</ColorPicker.Popover>
-				</ColorPicker>
+				/>
 
 				<div className="flex flex-wrap gap-2">
 					{hasChanges && (
@@ -139,7 +109,7 @@ export function AccentColorPicker({ avatarUrl, initialColor }: AccentColorPicker
 				</div>
 			</div>
 
-			{error && <p className="text-sm text-red">{error}</p>}
+			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
 		</div>
 	);
 }

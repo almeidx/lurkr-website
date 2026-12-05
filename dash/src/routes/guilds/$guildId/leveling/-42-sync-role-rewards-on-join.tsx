@@ -3,7 +3,7 @@ import { Toggle } from "@/components/Toggle.tsx";
 
 export function SyncRoleRewardsOnJoin({ defaultValue }: { readonly defaultValue: boolean }) {
 	return (
-		<div className="flex gap-4">
+		<div className="flex items-center gap-4">
 			<Text
 				docsPath="/guides/leveling-role-rewards#syncing-role-rewards-on-join"
 				htmlFor="syncRoleRewardsOnJoin"

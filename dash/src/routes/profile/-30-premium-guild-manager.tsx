@@ -1,4 +1,5 @@
-import { Button, ListBox, Select } from "@heroui/react";
+import { Button, ListBox, Select, Surface } from "@heroui/react";
+import { linkVariants, typographyVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import Star from "~icons/gravity-ui/star";
@@ -67,10 +68,10 @@ export function PremiumGuildManager({ guilds, premium, premiumGuild }: PremiumGu
 		<div className="space-y-4">
 			<div>
 				<div className="flex items-center gap-2">
-					<Star className="size-5 text-white/60" />
-					<h3 className="text-xl font-semibold">Premium Guild</h3>
+					<Star className="size-5 text-muted" />
+					<h3 className={typographyVariants({ type: "h5" }).base()}>Premium Guild</h3>
 				</div>
-				<p className="text-sm text-white/50">
+				<p className="text-sm text-muted">
 					Assign your premium benefits to a server for increased configuration limits.
 				</p>
 			</div>
@@ -120,7 +121,7 @@ export function PremiumGuildManager({ guilds, premium, premiumGuild }: PremiumGu
 							</div>
 						</div>
 
-						{error && <p className="text-sm text-red">{error}</p>}
+						{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
 					</>
 				) : (
 					<SectionError
@@ -129,18 +130,15 @@ export function PremiumGuildManager({ guilds, premium, premiumGuild }: PremiumGu
 					/>
 				)
 			) : (
-				<div className="rounded-xl border border-white/10 bg-white/3 px-4 py-3">
-					<p className="text-sm text-white/70">
+				<Surface className="rounded-xl px-4 py-3" variant="secondary">
+					<p className="text-sm text-muted">
 						You need{" "}
-						<Link
-							className="font-medium text-white underline decoration-white/30 hover:decoration-white/60"
-							to="/premium"
-						>
+						<Link className={linkVariants().base({ className: "underline" })} to="/premium">
 							Lurkr Ultimate
 						</Link>{" "}
 						to assign premium benefits to a server.
 					</p>
-				</div>
+				</Surface>
 			)}
 		</div>
 	);

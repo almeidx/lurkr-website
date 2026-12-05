@@ -9,7 +9,14 @@ import { useState } from "react";
 // Web Awesome handles it nicely, it allows multiple triggers, and by default has `hover focus`
 // This adds focus handling, so that on focus the tooltip is opened, and on blur it is closed - works well on mobile
 
-export function ResponsiveTooltip({ children, content, isOpen, onOpenChange, ...props }: ResponsiveTooltipProps) {
+export function ResponsiveTooltip({
+	"aria-label": ariaLabel,
+	children,
+	content,
+	isOpen,
+	onOpenChange,
+	...props
+}: ResponsiveTooltipProps) {
 	const [localIsOpen, setLocalIsOpen] = useState(false);
 
 	return (
@@ -21,21 +28,22 @@ export function ResponsiveTooltip({ children, content, isOpen, onOpenChange, ...
 			}}
 			{...props}
 		>
-			<Tooltip.Trigger>
-				<button
-					className="focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-					onBlur={() => setLocalIsOpen(false)}
-					onFocus={() => setLocalIsOpen(true)}
-					type="button"
-				>
-					{children}
-				</button>
+			<Tooltip.Trigger<"button">
+				aria-label={ariaLabel}
+				className="rounded-lg"
+				onBlur={() => setLocalIsOpen(false)}
+				onFocus={() => setLocalIsOpen(true)}
+				// A real button: inside a <label>, a tap on the default <div> would move focus to the field and close the tooltip
+				render={(domProps) => <button {...domProps} type="button" />}
+			>
+				{children}
 			</Tooltip.Trigger>
-			<Tooltip.Content className="rounded-xl border border-white/10 px-3 py-2 shadow-xl">{content}</Tooltip.Content>
+			<Tooltip.Content className="max-w-prose break-normal">{content}</Tooltip.Content>
 		</Tooltip>
 	);
 }
 
 interface ResponsiveTooltipProps extends TooltipProps {
+	"aria-label"?: string;
 	content: React.ReactNode;
 }

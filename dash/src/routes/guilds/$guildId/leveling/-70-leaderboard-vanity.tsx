@@ -61,9 +61,9 @@ export function LeaderboardVanity({ defaultValue }: { defaultValue: string | nul
 			/>
 
 			{available ? (
-				<Check className="text-green" />
+				<Check className="text-success-soft-foreground" />
 			) : available === false ? (
-				<div className="text-red">
+				<div className="text-danger-soft-foreground">
 					<Close />
 					<p>This vanity URL is already taken.</p>
 				</div>

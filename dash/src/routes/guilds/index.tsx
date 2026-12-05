@@ -1,3 +1,4 @@
+import { typographyVariants } from "@heroui/styles";
 import { createFileRoute } from "@tanstack/react-router";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
@@ -37,7 +38,7 @@ function GuildList() {
 	}
 
 	return (
-		<div className="flex flex-col items-center gap-2 py-4">
+		<div className="flex flex-col items-center gap-2 py-4 text-foreground">
 			<header className="mt-3 flex gap-8 px-4 md:px-0">
 				<ImageWithFallback
 					alt="Your profile picture"
@@ -49,14 +50,14 @@ function GuildList() {
 				/>
 
 				<div>
-					<h1 className="mb-4 text-2xl font-semibold text-white">{greeting}</h1>
+					<h1 className={typographyVariants({ type: "h3" }).base({ className: "mb-4" })}>{greeting}</h1>
 
-					<p className="text-xl tracking-tight text-white/75">
+					<p className="text-base text-muted">
 						Which server would like to configure today? Below you can find a list of all of your servers you are able to
 						configure!
 					</p>
 
-					<p className="text-xl tracking-tight text-white/75">
+					<p className="text-base text-muted">
 						Either invite Lurkr to one of them, or select a server with Lurkr already in it!
 					</p>
 				</div>

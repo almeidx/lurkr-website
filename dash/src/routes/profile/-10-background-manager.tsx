@@ -1,8 +1,10 @@
 import { Button } from "@heroui/react";
-import { type ChangeEvent, type DragEvent, lazy, Suspense, useRef, useState } from "react";
+import { typographyVariants } from "@heroui/styles";
+import { type ChangeEvent, lazy, Suspense, useRef, useState } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import Picture from "~icons/gravity-ui/picture";
 import TrashBin from "~icons/gravity-ui/trash-bin";
+import { FileDropzone } from "@/components/FileDropzone.tsx";
 import { api } from "@/lib/api.ts";
 import { getUserBackground } from "./-get-user-background.ts";
 
@@ -21,8 +23,6 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 	const [error, setError] = useState<string | null>(null);
 	const [pendingFile, setPendingFile] = useState<File | null>(null);
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-	const isDragging = useRef(false);
-	const dropzoneRef = useRef<HTMLButtonElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	function validateAndOpenCrop(file: File) {
@@ -72,30 +72,8 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 		if (file) validateAndOpenCrop(file);
 	}
 
-	function setDragActive(active: boolean) {
-		isDragging.current = active;
-		if (!dropzoneRef.current) return;
-		dropzoneRef.current.classList.toggle("border-primary", active);
-		dropzoneRef.current.classList.toggle("bg-primary/10", active);
-		dropzoneRef.current.classList.toggle("border-white/15", !active);
-		dropzoneRef.current.classList.toggle("bg-white/3", !active);
-	}
-
-	function handleDrop(event: DragEvent) {
-		event.preventDefault();
-		setDragActive(false);
-		const file = event.dataTransfer.files[0];
+	function handleFileDrop(file: File | null) {
 		if (file) validateAndOpenCrop(file);
-	}
-
-	function handleDragOver(event: DragEvent) {
-		event.preventDefault();
-		if (!isDragging.current) setDragActive(true);
-	}
-
-	function handleDragLeave(event: DragEvent) {
-		event.preventDefault();
-		setDragActive(false);
 	}
 
 	return (
@@ -103,10 +81,10 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<div className="flex items-center gap-2">
-						<Picture className="size-5 text-white/60" />
-						<h3 className="text-xl font-semibold">Background Image</h3>
+						<Picture className="size-5 text-muted" />
+						<h3 className={typographyVariants({ type: "h5" }).base()}>Background Image</h3>
 					</div>
-					<p className="text-sm text-white/50">Used as the background of your rank card.</p>
+					<p className="text-sm text-muted">Used as the background of your rank card.</p>
 				</div>
 
 				{backgroundUrl && (
@@ -115,7 +93,13 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 							<ArrowUpFromLine className="size-4" />
 							Replace
 						</Button>
-						<Button onPress={() => setDeleteModalOpen(true)} size="sm" variant="danger">
+						<Button
+							aria-label="Delete background"
+							isIconOnly
+							onPress={() => setDeleteModalOpen(true)}
+							size="sm"
+							variant="danger"
+						>
 							<TrashBin className="size-4" />
 						</Button>
 					</div>
@@ -131,7 +115,7 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 			/>
 
 			{backgroundUrl ? (
-				<div className="overflow-hidden rounded-xl border border-white/10">
+				<div className="overflow-hidden rounded-2xl border border-border">
 					<img
 						alt="Your rank card background"
 						className="aspect-4/1 w-full object-cover"
@@ -141,24 +125,20 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 					/>
 				</div>
 			) : (
-				<button
-					className="flex aspect-4/2 w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-white/15 bg-white/3 transition-colors hover:border-white/30 hover:bg-white/5 sm:aspect-4/1"
-					onClick={() => fileInputRef.current?.click()}
-					onDragLeave={handleDragLeave}
-					onDragOver={handleDragOver}
-					onDrop={handleDrop}
-					ref={dropzoneRef}
-					type="button"
+				<FileDropzone
+					className="aspect-4/2 sm:aspect-4/1"
+					onFileDrop={handleFileDrop}
+					onPress={() => fileInputRef.current?.click()}
 				>
-					<div className="flex flex-col items-center gap-2 text-white/40">
+					<span className="flex flex-col items-center gap-2 text-muted">
 						<ArrowUpFromLine className="size-8" />
-						<p className="text-sm">Drag & drop or click to upload</p>
-						<p className="text-xs text-white/25">JPEG, PNG, or WebP. Max 5 MB.</p>
-					</div>
-				</button>
+						<span className="text-sm">Drag & drop or click to upload</span>
+						<span className="text-xs">JPEG, PNG, or WebP. Max 5 MB.</span>
+					</span>
+				</FileDropzone>
 			)}
 
-			{error && <p className="text-sm text-red">{error}</p>}
+			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
 
 			<Suspense>
 				{pendingFile && (

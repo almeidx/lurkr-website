@@ -1,16 +1,8 @@
-import {
-	ComboboxItem,
-	ComboboxPopover,
-	ComboboxSelect,
-	ComboboxSelectArrow,
-	ComboboxSelectLabel,
-	useComboboxStore,
-	useStoreState,
-} from "@ariakit/react";
+import { Button, Label as HeroLabel, ListBox, Select } from "@heroui/react";
 import { useState } from "react";
-import Delete from "~icons/material-symbols/delete";
-import PersonAdd from "~icons/material-symbols/person-add";
+import Plus from "~icons/gravity-ui/plus";
 import { Label } from "@/components/dashboard/Label.tsx";
+import { RemoveButton } from "@/components/dashboard/RemoveButton.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { MAX_AUTO_ROLE_FLAG_ROLES, MAX_AUTO_ROLE_FLAGS } from "@/lib/guild-config.ts";
@@ -33,8 +25,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 	);
 	const [newRoleIds, setNewRoleIds] = useState<Snowflake[]>([]);
 
-	const combobox = useComboboxStore({ defaultSelectedValue: UserFlags.ActiveDeveloper.toString() });
-	const flag = useStoreState(combobox, "selectedValue");
+	const [flag, setFlag] = useState(UserFlags.ActiveDeveloper.toString());
 
 	function handleCreate() {
 		const flagId = Number.parseInt(flag, 10);
@@ -54,7 +45,7 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 		);
 
 		setNewRoleIds([]);
-		combobox.setSelectedValue(UserFlags.ActiveDeveloper.toString());
+		setFlag(UserFlags.ActiveDeveloper.toString());
 	}
 
 	function handleDelete(id: string) {
@@ -67,67 +58,59 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 		);
 	}
 
-	const selectedBadgeInfo =
-		flag in BadgeInfo ? BadgeInfo[flag as unknown as keyof typeof BadgeInfo] : BadgeInfo[UserFlags.ActiveDeveloper];
-
 	return (
 		<>
 			<input name="autoRoleFlags" type="hidden" value={JSON.stringify(autoRoleFlags)} />
 
 			<div className="flex flex-wrap items-center gap-3">
-				<Text>Select your roles: </Text>
+				<Text htmlFor="role-selector">Select your roles: </Text>
 
 				<RoleSelector
 					defaultValues={[]}
+					aria-label="Roles of the new badge"
 					inputId="role-selector"
 					max={MAX_AUTO_ROLE_FLAG_ROLES}
 					onChange={(newRoles) => setNewRoleIds(newRoles.map(({ id }) => id))}
 					roles={roles}
 				/>
 
-				<ComboboxSelectLabel className="text-lg tracking-tight text-white/75 md:text-xl" store={combobox}>
-					and the badge it will be applied on:{" "}
-				</ComboboxSelectLabel>
-
-				<ComboboxSelect
-					className="flex h-10 w-64 items-center justify-between rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner"
-					store={combobox}
+				<Select
+					className="contents"
+					onChange={(key) => {
+						if (key) setFlag(key.toString());
+					}}
+					value={flag}
+					variant="secondary"
 				>
-					<div className="flex items-center gap-2 truncate">
-						<img alt={`${selectedBadgeInfo.name} badge`} height={22} src={selectedBadgeInfo.icon} width={22} />
-						{selectedBadgeInfo.name}
-					</div>
+					<HeroLabel>and the badge it will be applied on: </HeroLabel>
 
-					<ComboboxSelectArrow />
-				</ComboboxSelect>
+					<Select.Trigger className="w-72">
+						<Select.Value className="flex items-center gap-2 truncate" />
+						<Select.Indicator />
+					</Select.Trigger>
 
-				<ComboboxPopover
-					className="z-10000 flex w-80 flex-col gap-2 rounded-lg bg-light-gray px-3 py-2 shadow-dim-inner"
-					gutter={8}
-					sameWidth
-					store={combobox}
+					<Select.Popover className="w-(--trigger-width)">
+						<ListBox>
+							{Object.entries(BadgeInfo).map(([flag, { icon, name }]) => (
+								<ListBox.Item id={flag} key={`${flag}-badge-select`} textValue={name}>
+									<img alt={`${name} badge`} height={22} src={icon} width={22} />
+									{name}
+									<ListBox.ItemIndicator />
+								</ListBox.Item>
+							))}
+						</ListBox>
+					</Select.Popover>
+				</Select>
+
+				<Button
+					aria-label="Add badge roles"
+					isDisabled={autoRoleFlags.length >= MAX_AUTO_ROLE_FLAGS || !newRoleIds.length || !flag}
+					isIconOnly
+					onPress={handleCreate}
+					variant="primary"
 				>
-					{Object.entries(BadgeInfo).map(([flag, { icon, name }]) => (
-						<ComboboxItem
-							className="flex cursor-pointer items-center gap-2 text-lg tracking-tight text-white/75 hover:text-white md:text-xl"
-							key={`${flag}-badge-select`}
-							store={combobox}
-							value={flag}
-						>
-							<img alt={`${name} badge`} height={22} src={icon} width={22} />
-							{name}
-						</ComboboxItem>
-					))}
-				</ComboboxPopover>
-
-				<button
-					className="rounded-lg bg-green p-1 transition-colors not-disabled:hover:bg-green/75"
-					disabled={autoRoleFlags.length >= MAX_AUTO_ROLE_FLAGS || !newRoleIds.length || !flag}
-					onClick={handleCreate}
-					type="button"
-				>
-					<PersonAdd className="size-6 text-white" />
-				</button>
+					<Plus />
+				</Button>
 			</div>
 
 			{autoRoleFlags.length ? (
@@ -139,20 +122,13 @@ export function OnJoinRolesForBadges({ defaultValues, roles }: OnJoinRolesForBad
 
 						return (
 							<div className="flex items-center gap-4" key={id}>
-								<button
-									className="group relative flex size-10 items-center justify-center rounded-lg border border-white bg-darker text-lg text-[#fff] md:text-xl"
-									onClick={() => handleDelete(id)}
-									type="button"
-								>
-									<div className="absolute hidden size-10 items-center justify-center rounded-lg border border-white bg-darker group-hover:flex">
-										<Delete className="size-5 text-[#ed4245]" />
-									</div>
-
-									<img alt={`${badgeInfo.name} badge`} height={22} src={badgeInfo.icon} width={22} />
-								</button>
+								<RemoveButton aria-label={`Remove the ${badgeInfo.name} badge roles`} onPress={() => handleDelete(id)}>
+									<img alt="" height={22} src={badgeInfo.icon} width={22} />
+								</RemoveButton>
 
 								<RoleSelector
 									defaultValues={mapRoleIdsToRoles(roleIds, roles)}
+									aria-label={`Roles of the ${badgeInfo.name} badge`}
 									inputId={`on-join-roles-for-badges-${id}`}
 									max={MAX_AUTO_ROLE_FLAG_ROLES}
 									onChange={(newRoles) =>

@@ -1,3 +1,4 @@
+import { Button } from "@heroui/react";
 import { useState } from "react";
 import ChevronDown from "~icons/gravity-ui/chevron-down";
 import ChevronUp from "~icons/gravity-ui/chevron-up";
@@ -29,15 +30,15 @@ export function SortableSection<T>({
 
 	const sortButton =
 		data.length > 0 ? (
-			<button
+			<Button
 				aria-label={`Sort ${sortAscending ? "descending" : "ascending"}`}
-				className="flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-white"
-				onClick={toggleSort}
-				type="button"
+				onPress={toggleSort}
+				size="sm"
+				variant="ghost"
 			>
-				{sortAscending ? <ChevronUp aria-hidden className="size-4" /> : <ChevronDown aria-hidden className="size-4" />}
+				{sortAscending ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
 				{sortAscending ? "Asc" : "Desc"}
-			</button>
+			</Button>
 		) : null;
 
 	return (

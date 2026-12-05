@@ -1,3 +1,4 @@
+import { buttonVariants } from "@heroui/styles";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -65,14 +66,14 @@ function Homepage() {
 	const featured2 = featured.slice(half);
 
 	return (
-		<div className="mb-8 flex flex-col items-center gap-10 py-4">
+		<div className="mb-8 flex flex-col items-center gap-10 py-4 text-foreground">
 			<LoginFailureNotice />
 
 			{wrappedNoticeYear === null ? null : <WrappedNotice year={wrappedNoticeYear} />}
 
 			<div className="flex flex-col items-center gap-4 xl:gap-0">
 				<div className="flex flex-col items-center gap-4 xl:mr-20 xl:flex-row">
-					<p className="text-shadow-regular text-3xl font-bold xl:text-4xl xl:whitespace-nowrap">
+					<p className="text-3xl font-bold text-shadow-regular xl:text-4xl xl:whitespace-nowrap">
 						Level Up your Server.
 					</p>
 					<img
@@ -82,52 +83,56 @@ function Homepage() {
 						src={logoImg}
 						width={288}
 					/>
-					<p className="text-shadow-regular text-3xl font-bold xl:text-4xl xl:whitespace-nowrap">Finally, for Free.</p>
+					<p className="text-3xl font-bold text-shadow-regular xl:text-4xl xl:whitespace-nowrap">Finally, for Free.</p>
 				</div>
 
 				<div className="flex gap-5">
 					<StartLevelingButton />
 
 					<Link
-						className="hidden w-72 items-center justify-center gap-5 rounded-lg border border-white px-3 py-2 text-3xl font-bold transition-colors hover:bg-white hover:text-black xl:flex"
+						className={buttonVariants({
+							className: "hidden h-auto w-72 gap-5 border-border-tertiary px-3 py-2 text-3xl font-bold xl:flex",
+							variant: "outline",
+						})}
 						to="/guilds"
 					>
 						Dashboard
-						<Launch aria-hidden />
+						{/* HeroUI sizes and offsets the icons of a button for its own text size */}
+						<Launch aria-hidden className="m-0 size-[1em]" />
 					</Link>
 				</div>
 			</div>
 
-			<div className="flex w-full items-center justify-center border-t border-b border-white/50">
+			<div className="flex w-full items-center justify-center border-t border-b border-border-tertiary">
 				<div className="grid w-full max-w-xl grid-cols-4 place-items-center px-4 py-2 md:px-8 xl:max-w-7xl xl:py-6">
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
 							{formatNumber(guildCount, false)}
 						</span>
-						<p className="text-xs text-white/50 xl:place-self-end xl:text-base">servers</p>
+						<p className="text-xs text-muted xl:place-self-end xl:text-base">servers</p>
 					</div>
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
 							{formatNumber(memberCount, false)}
 						</span>
-						<p className="text-xs text-white/50 xl:place-self-end xl:text-base">members</p>
+						<p className="text-xs text-muted xl:place-self-end xl:text-base">members</p>
 					</div>
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">{formatNumber(uptime)}%</span>
-						<p className="text-xs text-white/50 xl:place-self-end xl:text-base">uptime</p>
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">{formatNumber(uptime)}%</span>
+						<p className="text-xs text-muted xl:place-self-end xl:text-base">uptime</p>
 					</div>
 					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-shadow-regular text-2xl font-extrabold xl:text-6xl">
+						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
 							{formatNumber(messageCount, false)}
 						</span>
-						<p className="text-xs text-white/50 xl:place-self-end xl:text-base">messages</p>
+						<p className="text-xs text-muted xl:place-self-end xl:text-base">messages</p>
 					</div>
 				</div>
 			</div>
 
 			{featured.length ? (
 				<>
-					<p className="text-shadow-regular mx-4 text-center text-3xl font-bold md:mx-0 xl:text-4xl xl:whitespace-nowrap">
+					<p className="mx-4 text-center text-3xl font-bold text-shadow-regular md:mx-0 xl:text-4xl xl:whitespace-nowrap">
 						Trusted by Discord Servers <span className="italic">you</span> know!
 					</p>
 
@@ -151,7 +156,7 @@ function Homepage() {
 					index={0}
 					title="Import & Never Lose Progress"
 				>
-					<CloudDownload className="size-9 text-[#60d1f6]" />
+					<CloudDownload className="size-9 text-showcase-sky" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -162,7 +167,7 @@ function Homepage() {
 					index={1}
 					title="Ultimate Leveling System"
 				>
-					<TrendingUp className="size-9 text-brand" />
+					<TrendingUp className="size-9 text-accent" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -173,7 +178,7 @@ function Homepage() {
 					index={2}
 					title="Customizable Rank Cards"
 				>
-					<Brush className="size-9 text-[#d2ffae]" />
+					<Brush className="size-9 text-showcase-lime" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -184,7 +189,7 @@ function Homepage() {
 					index={3}
 					title="Endless Role Rewards"
 				>
-					<MilitaryTech className="size-9 text-[#ffe87c]" />
+					<MilitaryTech className="size-9 text-showcase-yellow" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -195,7 +200,7 @@ function Homepage() {
 					index={4}
 					title="In-Depth Leveling Multipliers"
 				>
-					<Speed className="size-9 text-[#a475b5]" />
+					<Speed className="size-9 text-showcase-purple" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -206,7 +211,7 @@ function Homepage() {
 					index={5}
 					title="Fair Pricing for All"
 				>
-					<AttachMoney className="size-9 text-[#b6fe94]" />
+					<AttachMoney className="size-9 text-showcase-green" />
 				</Showcase>
 
 				<ShowcaseSeparator />
@@ -220,12 +225,12 @@ function Homepage() {
 function StartLevelingButton() {
 	return (
 		<ExternalLink
-			className="group relative flex w-72 items-center justify-center rounded-lg p-px text-3xl font-bold"
+			className={buttonVariants({ className: "group h-auto w-72 p-px text-3xl font-bold", variant: "primary" })}
 			href={BOT_INVITE}
 		>
-			<div className="absolute inset-0 rounded-lg bg-linear-(--lurkr-gradient) transition-all group-hover:bg-clip-padding group-hover:p-px" />
+			<div className="absolute inset-0 rounded-[inherit] bg-linear-(--lurkr-gradient) transition-all group-hover:bg-clip-padding group-hover:p-px" />
 
-			<div className="relative flex w-full justify-center rounded-lg px-4 py-2 transition-colors group-hover:bg-background">
+			<div className="relative flex w-full justify-center rounded-[inherit] px-4 py-2 transition-colors group-hover:bg-background">
 				<span className="text-background transition-colors group-hover:bg-linear-(--lurkr-gradient) group-hover:bg-clip-text group-hover:text-transparent">
 					Start Leveling
 				</span>
@@ -237,9 +242,9 @@ function StartLevelingButton() {
 function ShowcaseSeparator() {
 	return (
 		<div className="flex w-full items-center justify-center gap-3 py-8">
-			<div className="h-px w-16 bg-linear-to-r from-transparent to-white/20" />
+			<div className="h-px w-16 bg-linear-to-r from-transparent to-border-secondary" />
 			<div className="size-2 rounded-full bg-linear-(--lurkr-gradient)" />
-			<div className="h-px w-16 bg-linear-to-l from-transparent to-white/20" />
+			<div className="h-px w-16 bg-linear-to-l from-transparent to-border-secondary" />
 		</div>
 	);
 }

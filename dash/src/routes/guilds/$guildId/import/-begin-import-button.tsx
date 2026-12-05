@@ -1,16 +1,14 @@
-import { Tooltip, TooltipAnchor, TooltipProvider } from "@ariakit/react";
+import { Tooltip } from "@heroui/react";
+import { useState } from "react";
 import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import { Confirmation } from "@/components/Confirmation.tsx";
-
-export const IMPORT_BUTTON_CLASS_NAME =
-	"text-shadow-regular flex w-fit items-center justify-between gap-3 rounded-lg bg-green px-2 py-1 text-lg font-semibold transition-colors hover:bg-green/90 disabled:bg-green/50 md:text-xl";
 
 export function ImportConfirmationMessage() {
 	return (
 		<>
 			Are you sure you want to import leveling data into this server?
 			<br />
-			<span className="font-bold text-red">
+			<span className="font-bold text-danger-soft-foreground">
 				This is a destructive and irreversible operation which will overwrite any existing data.
 			</span>
 		</>
@@ -18,6 +16,8 @@ export function ImportConfirmationMessage() {
 }
 
 export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportButtonProps) {
+	const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+
 	const disabled = isRateLimited || importOngoing;
 
 	const btn = (
@@ -25,12 +25,12 @@ export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportB
 			buttonText={
 				<>
 					Import
-					<SystemUpdate className="size-5 drop-shadow-regular" />
+					<SystemUpdate />
 				</>
 			}
-			className={IMPORT_BUTTON_CLASS_NAME}
 			disabled={disabled}
 			useSubmitButton
+			variant="primary"
 		>
 			<ImportConfirmationMessage />
 		</Confirmation>
@@ -38,13 +38,19 @@ export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportB
 
 	if (disabled) {
 		return (
-			<TooltipProvider showTimeout={50}>
-				<TooltipAnchor className="w-fit">{btn}</TooltipAnchor>
+			<Tooltip delay={50} isOpen={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
+				<Tooltip.Trigger
+					className="w-fit rounded-3xl"
+					onBlur={() => setIsTooltipOpen(false)}
+					onFocus={() => setIsTooltipOpen(true)}
+				>
+					{btn}
+				</Tooltip.Trigger>
 
-				<Tooltip className="max-w-xs rounded-lg border bg-darker p-2 leading-relaxed tracking-tight md:max-w-prose">
+				<Tooltip.Content className="max-w-xs break-normal md:max-w-prose">
 					{importOngoing ? "An import is already in progress." : "Importing is rate limited to once per hour."}
-				</Tooltip>
-			</TooltipProvider>
+				</Tooltip.Content>
+			</Tooltip>
 		);
 	}
 

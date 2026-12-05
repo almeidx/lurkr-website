@@ -175,8 +175,7 @@ function Leveling() {
 					inputId="no-role-rewards-roles"
 					label={
 						<>
-							Add roles that will <span className="font-semibold tracking-tight text-white">prevent</span> users getting
-							any role rewards…
+							Add roles that will <span className="font-semibold">prevent</span> users getting any role rewards…
 						</>
 					}
 					limit="noRoleRewardRoles"
@@ -212,7 +211,7 @@ function Leveling() {
 
 			<Section name="Web Leaderboard">
 				<div className="mt-2 flex items-center">
-					<Label sub={`Between ${MIN_VANITY_LENGTH}-${MAX_VANITY_LENGTH} alphanumeric characters`}>
+					<Label htmlFor="vanity" sub={`Between ${MIN_VANITY_LENGTH}-${MAX_VANITY_LENGTH} alphanumeric characters`}>
 						Set a vanity for your server's leaderboard URL…
 					</Label>
 

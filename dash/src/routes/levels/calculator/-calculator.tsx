@@ -80,7 +80,7 @@ export function Calculator() {
 								value={currentLevel}
 							/>
 
-							<ArrowRight className="mt-6 hidden text-zinc-400 md:flex" />
+							<ArrowRight className="mt-6 hidden text-muted md:flex" />
 
 							<CalculatorInput
 								// oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional initial focus on the calculator primary input
@@ -151,20 +151,21 @@ export function Calculator() {
 				</div>
 
 				<div className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-8 lg:w-96">
-					<Surface className="rounded-3xl bg-linear-to-br from-primary/10 to-transparent p-8 backdrop-blur-md">
-						<div className="text-small mb-2 flex items-center gap-2 tracking-wider text-zinc-400 uppercase">
+					<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-8 backdrop-blur-md">
+						<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
 							Approximate Messages
 							<ResponsiveTooltip
+								aria-label="Approximate Messages help"
 								content={<div className="max-w-xs text-center">{APPROXIMATE_MESSAGES_TOOLTIP}</div>}
 								delay={100}
 							>
-								<div className="cursor-help transition-colors hover:text-white">
+								<div className="cursor-help transition-colors hover:text-foreground">
 									<CircleQuestionFill className="size-4 fill-current" />
 								</div>
 							</ResponsiveTooltip>
 						</div>
 						<div
-							className="bg-linear-to-br from-white to-white/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
+							className="bg-linear-to-br from-foreground to-foreground/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
 							title={approxMessages.toString()}
 						>
 							{formatNumber(approxMessages)}

@@ -1,3 +1,4 @@
+import { Typography } from "@heroui/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import ReportProblem from "~icons/material-symbols/warning";
@@ -32,13 +33,17 @@ function Status() {
 	const data = Route.useLoaderData();
 
 	return (
-		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12">
+		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-4 text-center">
-				<h1 className="bg-linear-to-br from-white to-white/50 bg-clip-text text-4xl font-bold text-transparent">
+				<Typography
+					align="center"
+					className="bg-linear-to-br from-foreground to-foreground/50 bg-clip-text text-transparent"
+					type="h1"
+				>
 					Bot Status
-				</h1>
+				</Typography>
 
-				<p className="max-w-lg text-center text-xl leading-relaxed tracking-tight text-white/80">
+				<p className="max-w-lg text-center text-xl leading-relaxed tracking-tight text-muted">
 					Check if the bot is online or having issues in your server!
 				</p>
 			</header>
@@ -48,7 +53,7 @@ function Status() {
 					<ShardsContainer shards={data.shards} totalShards={data.totalShards} />
 				) : (
 					<div className="flex flex-col items-center justify-center gap-4 text-center">
-						<ReportProblem className="size-16 animate-pulse text-warning" />
+						<ReportProblem className="size-16 animate-pulse text-warning-soft-foreground" />
 						<p className="text-2xl font-bold text-foreground">The bot is unreachable</p>
 						<p>We are having trouble connecting to the bot API.</p>
 					</div>
