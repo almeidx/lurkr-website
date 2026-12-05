@@ -1,4 +1,4 @@
-import { Separator, Tooltip } from "@heroui/react";
+import { Focusable, Separator, Tooltip } from "@heroui/react";
 import { buttonVariants, linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import GitHub from "~icons/fa-brands/github";
@@ -72,7 +72,7 @@ export function Footer() {
 
 					<div className="flex w-full items-center justify-start gap-3 md:w-auto">
 						<Tooltip>
-							<Tooltip.Trigger>
+							<Focusable>
 								<a
 									className={`${footerIconLinkClasses} hover:bg-blurple/20 hover:text-blurple`}
 									href={SUPPORT_SERVER_INVITE}
@@ -81,11 +81,11 @@ export function Footer() {
 								>
 									<Discord aria-label="Discord" className="size-5" />
 								</a>
-							</Tooltip.Trigger>
+							</Focusable>
 							<Tooltip.Content>Discord</Tooltip.Content>
 						</Tooltip>
 						<Tooltip>
-							<Tooltip.Trigger>
+							<Focusable>
 								<a
 									className={`${footerIconLinkClasses} hover:text-foreground`}
 									href={GITHUB_REPOSITORY_URL}
@@ -94,11 +94,11 @@ export function Footer() {
 								>
 									<GitHub aria-label="GitHub" className="size-5" />
 								</a>
-							</Tooltip.Trigger>
+							</Focusable>
 							<Tooltip.Content>GitHub</Tooltip.Content>
 						</Tooltip>
 						<Tooltip>
-							<Tooltip.Trigger>
+							<Focusable>
 								<a
 									className={`${footerIconLinkClasses} hover:bg-topgg/20 hover:text-topgg`}
 									href={`${TOPGG_URL}&utm_campaign=footer`}
@@ -107,11 +107,11 @@ export function Footer() {
 								>
 									<ThumbsUp aria-label="Vote on Top.gg" className="size-5" />
 								</a>
-							</Tooltip.Trigger>
+							</Focusable>
 							<Tooltip.Content>Vote on Top.gg</Tooltip.Content>
 						</Tooltip>
 						<Tooltip>
-							<Tooltip.Trigger>
+							<Focusable>
 								<a
 									className={`${footerIconLinkClasses} hover:text-foreground`}
 									href="https://forms.gle/CMBktm14LfnyekbQ9"
@@ -120,7 +120,7 @@ export function Footer() {
 								>
 									<Briefcase aria-label="Backend developer application" className="size-5" />
 								</a>
-							</Tooltip.Trigger>
+							</Focusable>
 							<Tooltip.Content>Backend developer application</Tooltip.Content>
 						</Tooltip>
 					</div>
