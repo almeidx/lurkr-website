@@ -1,6 +1,7 @@
 import { Label, ListBox, Select } from "@heroui/react";
 import { useState } from "react";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 const XP_GAIN_INTERVALS = [
 	{ label: "10 seconds", value: 10 * 1000 },
@@ -43,7 +44,7 @@ function XpGainIntervalSelect({ initialValue }: { readonly initialValue: string 
 			variant="secondary"
 		>
 			{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
-			<input name="xpGainInterval" type="hidden" value={value} />
+			<input name={"xpGainInterval" satisfies SettingField} type="hidden" value={value} />
 
 			<div className="flex items-center">
 				<Label>Choose how long users must wait between XP-earning messages…</Label>

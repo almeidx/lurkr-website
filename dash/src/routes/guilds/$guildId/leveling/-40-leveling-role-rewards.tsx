@@ -10,6 +10,7 @@ import { Text } from "@/components/dashboard/Text.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import { limitFor, limitLabel, MAX_XP_ROLE_REWARD_LEVEL, MIN_XP_ROLE_REWARD_LEVEL } from "@/lib/guild-config.ts";
 import type { Role, XpRoleReward } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { existingIds } from "@/utils/existing-ids.ts";
 import { mapRoleIdsToRoles } from "@/utils/map-role-ids-to-roles.ts";
 
@@ -74,7 +75,7 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 
 	return (
 		<>
-			<input name="xpRoleRewards" type="hidden" value={JSON.stringify(roleRewards)} />
+			<input name={"xpRoleRewards" satisfies SettingField} type="hidden" value={JSON.stringify(roleRewards)} />
 
 			<Label htmlFor="newXpRoleRewardLevel" sub={limitLabel("xpRoleRewardRoles", "roles per level")}>
 				Create your role rewards…

@@ -1,5 +1,6 @@
 import { Switch } from "@heroui/react";
 import { useEffect, useRef } from "react";
+import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
 
 export function Toggle(props: ToggleProps) {
 	const { "aria-label": ariaLabel, id } = props;
@@ -64,7 +65,7 @@ function Control() {
 interface BaseToggleProps {
 	readonly "aria-label"?: string;
 	/** Also the form field the toggle is submitted in: as `on` when it is on, and not at all when it is off. */
-	readonly id?: string;
+	readonly id?: EmbedBuilderField | SettingField;
 }
 
 interface ControlledToggleProps {
@@ -72,4 +73,9 @@ interface ControlledToggleProps {
 	onChange(checked: boolean): void;
 }
 
-type ToggleProps = BaseToggleProps & (ControlledToggleProps | { readonly initialValue: boolean });
+interface UncontrolledToggleProps extends BaseToggleProps {
+	readonly id?: SettingField;
+	readonly initialValue: boolean;
+}
+
+type ToggleProps = (BaseToggleProps & ControlledToggleProps) | UncontrolledToggleProps;

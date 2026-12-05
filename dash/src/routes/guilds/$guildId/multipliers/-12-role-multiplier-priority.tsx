@@ -1,4 +1,5 @@
 import { Radio, RadioGroup } from "@/components/dashboard/Radio.tsx";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 export function RoleMultiplierPriority({ defaultValue }: { readonly defaultValue: boolean }) {
 	return (
@@ -7,7 +8,7 @@ export function RoleMultiplierPriority({ defaultValue }: { readonly defaultValue
 			className="w-fit"
 			defaultValue={defaultValue.toString()}
 			key={defaultValue.toString()}
-			name="prioritiseMultiplierRoleHierarchy"
+			name={"prioritiseMultiplierRoleHierarchy" satisfies SettingField}
 			variant="secondary"
 		>
 			<Radio value="false">Highest multiplier value</Radio>

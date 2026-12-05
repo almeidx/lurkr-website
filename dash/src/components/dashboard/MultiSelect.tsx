@@ -12,6 +12,7 @@ import {
 	Virtualizer,
 } from "@heroui/react";
 import { type PropsWithChildren, type ReactNode, useState } from "react";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { reconcileSelection } from "@/utils/reconcile-selection.ts";
 
 /** A searchable list to pick up to `max` options from, which shows the picked ones as removable tags. */
@@ -204,5 +205,5 @@ export interface MultiSelectProps<Option extends BaseOption> extends PropsWithCh
 	/** The options, under the name of their group if they have one. */
 	readonly sections: readonly { readonly items: readonly Option[]; readonly name: string | null }[];
 	/** Form field to submit the selected ids in, comma-separated. Without it, they aren't submitted. */
-	readonly settingId?: string;
+	readonly settingId?: SettingField;
 }

@@ -4,6 +4,7 @@ import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
 import polarisIcon from "@/assets/bots/polaris.svg";
 import { LevelingImportBot } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 
 interface BotEntry {
@@ -31,7 +32,7 @@ export function BotSelector() {
 		<div className="flex flex-col gap-2">
 			<Select
 				isRequired
-				name="bot"
+				name={"bot" satisfies SettingField}
 				onChange={(key) => setSelectedBot(key as LevelingImportBot | null)}
 				placeholder="Select your current bot"
 				value={selectedBot}

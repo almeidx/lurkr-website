@@ -1,5 +1,6 @@
 import { Radio, RadioGroup } from "@/components/dashboard/Radio.tsx";
 import { XpChannelMode } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 export function LevelingChannelMode({ defaultValue }: { readonly defaultValue: XpChannelMode }) {
 	return (
@@ -9,7 +10,7 @@ export function LevelingChannelMode({ defaultValue }: { readonly defaultValue: X
 			className="w-fit"
 			defaultValue={defaultValue}
 			key={defaultValue}
-			name="xpChannelMode"
+			name={"xpChannelMode" satisfies SettingField}
 			variant="secondary"
 		>
 			<Radio value={XpChannelMode.Whitelist}>Allow leveling only in these channels…</Radio>

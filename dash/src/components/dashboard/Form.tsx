@@ -13,7 +13,8 @@ import { requestFormReset } from "react-dom";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { SaveButton } from "@/components/dashboard/SaveButton.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
-import type { GuildSettings, SaveResult } from "@/lib/guild.ts";
+import type { SaveResult } from "@/lib/guild.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { formValues } from "@/utils/form-values.ts";
 
 type SuccessfulSave = Extract<SaveResult, { ok: true }>;
@@ -83,6 +84,6 @@ type FormProps = PropsWithChildren<{
 	action(values: Record<string, string>): Promise<SaveResult>;
 	readonly defaultValue?: boolean;
 	readonly description?: string;
-	readonly settingId?: keyof GuildSettings;
+	readonly settingId?: SettingField;
 	readonly title: string;
 }>;
