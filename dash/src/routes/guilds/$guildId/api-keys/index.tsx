@@ -107,7 +107,8 @@ function ApiKeys() {
 					apiKey={revokingKey}
 					guildId={guildId}
 					onOpenChange={(open) => {
-						if (!open) setRevokingKey(null);
+						// A revoke that finishes after its dialog was cancelled must not close another key's dialog
+						if (!open) setRevokingKey((current) => (current === revokingKey ? null : current));
 					}}
 				/>
 			)}
