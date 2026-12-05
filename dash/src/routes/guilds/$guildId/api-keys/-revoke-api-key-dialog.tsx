@@ -34,7 +34,8 @@ export function RevokeApiKeyDialog({ apiKey, guildId, onOpenChange }: RevokeApiK
 						<Modal.Heading>Revoke API Key Access</Modal.Heading>
 						<p className="text-sm text-muted">
 							The API key <b>{apiKey.name}</b> will no longer be able to access this server. The key itself is not
-							deleted, and its owner can grant it access again.
+							deleted, and its owner can grant it access again as long as they own this server or have the Administrator
+							permission in it.
 						</p>
 					</Modal.Header>
 					<Modal.Footer>
