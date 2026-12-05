@@ -25,6 +25,7 @@ import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
 import { Route as GuildsGuildIdIndexRouteImport } from './routes/guilds/$guildId/index'
 import { Route as LevelsEntryIndexRouteImport } from './routes/levels/$entry/index'
 import { Route as LevelsCalculatorIndexRouteImport } from './routes/levels/calculator/index'
+import { Route as GuildsGuildIdApiKeysIndexRouteImport } from './routes/guilds/$guildId/api-keys/index'
 import { Route as GuildsGuildIdDangerIndexRouteImport } from './routes/guilds/$guildId/danger/index'
 import { Route as GuildsGuildIdEmojisIndexRouteImport } from './routes/guilds/$guildId/emojis/index'
 import { Route as GuildsGuildIdImportIndexRouteImport } from './routes/guilds/$guildId/import/index'
@@ -115,6 +116,12 @@ const LevelsCalculatorIndexRoute = LevelsCalculatorIndexRouteImport.update({
   path: '/levels/calculator/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuildsGuildIdApiKeysIndexRoute =
+  GuildsGuildIdApiKeysIndexRouteImport.update({
+    id: '/api-keys/',
+    path: '/api-keys/',
+    getParentRoute: () => GuildsGuildIdRouteRoute,
+  } as any)
 const GuildsGuildIdDangerIndexRoute =
   GuildsGuildIdDangerIndexRouteImport.update({
     id: '/danger/',
@@ -185,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/guilds/$guildId/': typeof GuildsGuildIdIndexRoute
   '/levels/$entry/': typeof LevelsEntryIndexRoute
   '/levels/calculator/': typeof LevelsCalculatorIndexRoute
+  '/guilds/$guildId/api-keys/': typeof GuildsGuildIdApiKeysIndexRoute
   '/guilds/$guildId/danger/': typeof GuildsGuildIdDangerIndexRoute
   '/guilds/$guildId/emojis/': typeof GuildsGuildIdEmojisIndexRoute
   '/guilds/$guildId/import/': typeof GuildsGuildIdImportIndexRoute
@@ -210,6 +218,7 @@ export interface FileRoutesByTo {
   '/guilds/$guildId': typeof GuildsGuildIdIndexRoute
   '/levels/$entry': typeof LevelsEntryIndexRoute
   '/levels/calculator': typeof LevelsCalculatorIndexRoute
+  '/guilds/$guildId/api-keys': typeof GuildsGuildIdApiKeysIndexRoute
   '/guilds/$guildId/danger': typeof GuildsGuildIdDangerIndexRoute
   '/guilds/$guildId/emojis': typeof GuildsGuildIdEmojisIndexRoute
   '/guilds/$guildId/import': typeof GuildsGuildIdImportIndexRoute
@@ -238,6 +247,7 @@ export interface FileRoutesById {
   '/guilds/$guildId/': typeof GuildsGuildIdIndexRoute
   '/levels/$entry/': typeof LevelsEntryIndexRoute
   '/levels/calculator/': typeof LevelsCalculatorIndexRoute
+  '/guilds/$guildId/api-keys/': typeof GuildsGuildIdApiKeysIndexRoute
   '/guilds/$guildId/danger/': typeof GuildsGuildIdDangerIndexRoute
   '/guilds/$guildId/emojis/': typeof GuildsGuildIdEmojisIndexRoute
   '/guilds/$guildId/import/': typeof GuildsGuildIdImportIndexRoute
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/guilds/$guildId/'
     | '/levels/$entry/'
     | '/levels/calculator/'
+    | '/guilds/$guildId/api-keys/'
     | '/guilds/$guildId/danger/'
     | '/guilds/$guildId/emojis/'
     | '/guilds/$guildId/import/'
@@ -292,6 +303,7 @@ export interface FileRouteTypes {
     | '/guilds/$guildId'
     | '/levels/$entry'
     | '/levels/calculator'
+    | '/guilds/$guildId/api-keys'
     | '/guilds/$guildId/danger'
     | '/guilds/$guildId/emojis'
     | '/guilds/$guildId/import'
@@ -319,6 +331,7 @@ export interface FileRouteTypes {
     | '/guilds/$guildId/'
     | '/levels/$entry/'
     | '/levels/calculator/'
+    | '/guilds/$guildId/api-keys/'
     | '/guilds/$guildId/danger/'
     | '/guilds/$guildId/emojis/'
     | '/guilds/$guildId/import/'
@@ -461,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LevelsCalculatorIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guilds/$guildId/api-keys/': {
+      id: '/guilds/$guildId/api-keys/'
+      path: '/api-keys'
+      fullPath: '/guilds/$guildId/api-keys/'
+      preLoaderRoute: typeof GuildsGuildIdApiKeysIndexRouteImport
+      parentRoute: typeof GuildsGuildIdRouteRoute
+    }
     '/guilds/$guildId/danger/': {
       id: '/guilds/$guildId/danger/'
       path: '/danger'
@@ -529,6 +549,7 @@ declare module '@tanstack/react-router' {
 
 interface GuildsGuildIdRouteRouteChildren {
   GuildsGuildIdIndexRoute: typeof GuildsGuildIdIndexRoute
+  GuildsGuildIdApiKeysIndexRoute: typeof GuildsGuildIdApiKeysIndexRoute
   GuildsGuildIdDangerIndexRoute: typeof GuildsGuildIdDangerIndexRoute
   GuildsGuildIdEmojisIndexRoute: typeof GuildsGuildIdEmojisIndexRoute
   GuildsGuildIdImportIndexRoute: typeof GuildsGuildIdImportIndexRoute
@@ -541,6 +562,7 @@ interface GuildsGuildIdRouteRouteChildren {
 
 const GuildsGuildIdRouteRouteChildren: GuildsGuildIdRouteRouteChildren = {
   GuildsGuildIdIndexRoute: GuildsGuildIdIndexRoute,
+  GuildsGuildIdApiKeysIndexRoute: GuildsGuildIdApiKeysIndexRoute,
   GuildsGuildIdDangerIndexRoute: GuildsGuildIdDangerIndexRoute,
   GuildsGuildIdEmojisIndexRoute: GuildsGuildIdEmojisIndexRoute,
   GuildsGuildIdImportIndexRoute: GuildsGuildIdImportIndexRoute,
