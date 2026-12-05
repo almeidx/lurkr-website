@@ -73,8 +73,8 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 										/>
 									</span>
 
-									{/* Nothing hovers on a touch screen to show the tooltip: the name is under the icon there instead */}
-									<span aria-hidden className="hidden text-center text-xs break-words pointer-coarse:line-clamp-2">
+									{/* Nothing hovers on a touch screen to show the tooltip: the full name is under the icon there instead */}
+									<span aria-hidden className="hidden text-center text-xs break-words any-pointer-coarse:block">
 										{guild.name}
 									</span>
 								</GuildAnchor>
