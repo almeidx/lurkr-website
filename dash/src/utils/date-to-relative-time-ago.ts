@@ -8,30 +8,31 @@ function getRtf(locale: string) {
 
 // Adapted from https://stackoverflow.com/a/62029040/11252146
 export function dateToRelativeTimeAgo(timestamp: Date, locale: string) {
-	const current = Date.now();
-	const elapsed = current - timestamp.getTime();
+	const offset = timestamp.getTime() - Date.now();
+	const distance = Math.abs(offset);
+	const sign = offset < 0 ? -1 : 1;
 
 	const rtf = getRtf(locale);
 
-	if (elapsed < Time.Minutes) {
-		return rtf.format(-Math.floor(elapsed / Time.Seconds), "seconds");
+	if (distance < Time.Minutes) {
+		return rtf.format(sign * Math.floor(distance / Time.Seconds), "seconds");
 	}
 
-	if (elapsed < Time.Hours) {
-		return rtf.format(-Math.floor(elapsed / Time.Minutes), "minutes");
+	if (distance < Time.Hours) {
+		return rtf.format(sign * Math.floor(distance / Time.Minutes), "minutes");
 	}
 
-	if (elapsed < Time.Days) {
-		return rtf.format(-Math.floor(elapsed / Time.Hours), "hours");
+	if (distance < Time.Days) {
+		return rtf.format(sign * Math.floor(distance / Time.Hours), "hours");
 	}
 
-	if (elapsed < Time.Months) {
-		return rtf.format(-Math.floor(elapsed / Time.Days), "days");
+	if (distance < Time.Months) {
+		return rtf.format(sign * Math.floor(distance / Time.Days), "days");
 	}
 
-	if (elapsed < Time.Years) {
-		return rtf.format(-Math.floor(elapsed / Time.Months), "months");
+	if (distance < Time.Years) {
+		return rtf.format(sign * Math.floor(distance / Time.Months), "months");
 	}
 
-	return rtf.format(-Math.floor(elapsed / Time.Years), "years");
+	return rtf.format(sign * Math.floor(distance / Time.Years), "years");
 }
