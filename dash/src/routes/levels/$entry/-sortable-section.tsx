@@ -1,5 +1,5 @@
 import { Button } from "@heroui/react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import ChevronDown from "~icons/gravity-ui/chevron-down";
 import ChevronUp from "~icons/gravity-ui/chevron-up";
 import { SidebarSection } from "@/components/leaderboard/SidebarSection.tsx";
@@ -32,6 +32,8 @@ export function SortableSection<T>({
 		data.length > 0 ? (
 			<Button
 				aria-label={`Sort ${sortAscending ? "descending" : "ascending"}`}
+				// A ghost button has no box at rest: pulled out by its padding, its label ends on the card's text line
+				className="-mr-3"
 				onPress={toggleSort}
 				size="sm"
 				variant="ghost"
@@ -43,10 +45,11 @@ export function SortableSection<T>({
 
 	return (
 		<SidebarSection title={title} titleAction={sortButton}>
-			<div className="flex flex-col gap-4">
+			{/* One grid for every row, so the values share a column and the chips after them start on one line */}
+			<div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
 				{headerContent}
 				{sortedData.map((item) => (
-					<div key={keyExtractor(item)}>{renderItem(item)}</div>
+					<Fragment key={keyExtractor(item)}>{renderItem(item)}</Fragment>
 				))}
 			</div>
 		</SidebarSection>

@@ -237,7 +237,7 @@ function Leaderboard() {
 	return (
 		<div className="container mx-auto flex flex-col py-4 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-6">
-				<div className="flex gap-4">
+				<div className="flex items-center gap-4">
 					<ImageWithFallback
 						alt={`${guild.name} guild icon`}
 						className="size-9 rounded-lg border"
@@ -250,7 +250,7 @@ function Leaderboard() {
 					<h1 className="text-2xl font-bold md:text-3xl">{guild.name}</h1>
 				</div>
 
-				<p className="px-8 md:px-0">
+				<p className="px-8 text-center md:px-0">
 					View the leveling leaderboard of {guild.name}, including rewards and multipliers!
 				</p>
 			</header>

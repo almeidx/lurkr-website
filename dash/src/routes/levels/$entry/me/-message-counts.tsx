@@ -10,8 +10,8 @@ import {
 } from "recharts";
 import { formatNumber } from "@/utils/format-number.ts";
 
-const verticalMargin = 30;
-const horizontalMargin = 50;
+// With the axes' own labels, these leave about 20px of card around the chart on every side
+const CHART_MARGIN = { bottom: 12, left: 8, right: 28, top: 30 };
 
 export function MessageCounts({ data }: BarsProps) {
 	const formattedData = data.map((item) => ({
@@ -22,10 +22,7 @@ export function MessageCounts({ data }: BarsProps) {
 
 	return (
 		<ResponsiveContainer className="max-h-96 w-full rounded-2xl bg-surface" height="100%" width="100%">
-			<BarChart
-				data={formattedData}
-				margin={{ bottom: verticalMargin, left: horizontalMargin, right: 20, top: verticalMargin }}
-			>
+			<BarChart data={formattedData} margin={CHART_MARGIN}>
 				<CartesianGrid stroke="var(--separator-tertiary)" strokeDasharray="3 3" vertical={false} />
 
 				<XAxis
@@ -41,6 +38,7 @@ export function MessageCounts({ data }: BarsProps) {
 					tick={{ fill: "var(--muted)", fontSize: 12 }}
 					tickFormatter={(value) => formatNumber(value)}
 					tickLine={{ stroke: "var(--border-tertiary)" }}
+					width={44}
 				/>
 				<Tooltip content={CustomTooltip} cursor={{ fill: "var(--default)" }} />
 				<Bar dataKey="updateCount" fill="var(--accent)" radius={[2, 2, 0, 0]} />

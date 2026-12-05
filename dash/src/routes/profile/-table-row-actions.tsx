@@ -13,10 +13,10 @@ export function TableRowActions({ openDeleteDialog, openGuildAccessDialog }: Tab
 
 	return (
 		<Dropdown>
-			<Button aria-label="Actions" className="size-8 min-w-0 p-0" variant="ghost">
+			<Button aria-label="Actions" className="-mr-2 size-8 min-w-0 p-0" variant="ghost">
 				<Ellipsis className="size-4" />
 			</Button>
-			<Dropdown.Popover>
+			<Dropdown.Popover placement="bottom end">
 				<Dropdown.Menu onAction={handleAction}>
 					<Dropdown.Item id="guild-access" textValue="Guild access">
 						<Label>Guild access</Label>

@@ -64,7 +64,8 @@ function Premium() {
 				</p>
 			</header>
 
-			<div className="grid w-full max-w-7xl grid-cols-1 items-end gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
+			{/* The plans stretch to one height: their borders are not equally thick, so their own heights differ by 2px */}
+			<div className="grid w-full max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
 				<PremiumPlan
 					buttonText="Stay Free"
 					funny="Buys you groceries…"

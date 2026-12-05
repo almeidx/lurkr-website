@@ -18,7 +18,8 @@ export function LevelUpMessageEmbed({ defaultValue, emojis, roles }: LevelUpMess
 			</Disclosure.Heading>
 
 			<Disclosure.Content>
-				<Disclosure.Body className="px-0 pb-0">
+				{/* The body is padded: pulled back out, the editor shares the edges of the button that opens it */}
+				<Disclosure.Body className="-mx-2">
 					<Surface className="rounded-2xl border border-border p-4" variant="transparent">
 						<Suspense>
 							<EmbedBuilder

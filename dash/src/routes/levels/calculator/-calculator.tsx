@@ -80,7 +80,7 @@ export function Calculator() {
 								value={currentLevel}
 							/>
 
-							<ArrowRight className="mt-6 hidden text-muted md:flex" />
+							<ArrowRight className="mb-2.5 hidden shrink-0 self-end text-muted md:flex" />
 
 							<CalculatorInput
 								// oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional initial focus on the calculator primary input
@@ -151,7 +151,7 @@ export function Calculator() {
 				</div>
 
 				<div className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-8 lg:w-96">
-					<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-8 backdrop-blur-md">
+					<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-6 backdrop-blur-md">
 						<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
 							Approximate Messages
 							<ResponsiveTooltip
