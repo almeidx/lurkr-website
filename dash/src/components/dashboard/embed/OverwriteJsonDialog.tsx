@@ -105,11 +105,6 @@ function parseEmbedFromJson(json: string): { embed: Embed; ok: true } | { error:
 		return { error: "Invalid JSON", ok: false };
 	}
 
-	// The schema's `object()` lets arrays through, as they have no unknown-key check to fail.
-	if (Array.isArray(parsed)) {
-		return { error: "Invalid embed: expected a JSON object", ok: false };
-	}
-
 	const result = safeParse(embedSchema, parsed);
 
 	if (result.success) {
