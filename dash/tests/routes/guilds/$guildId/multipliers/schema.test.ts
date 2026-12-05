@@ -51,9 +51,22 @@ describe("multipliers schema", () => {
 		expect(parse({ xpGlobalMultiplier: "5" }).success).toBe(true);
 	});
 
-	it.each(["0", "0.009", "5.01", "-1", ""])("rejects a global multiplier of %j", (xpGlobalMultiplier) => {
-		expect(parse({ xpGlobalMultiplier }).success).toBe(false);
+	it("accepts every value the global multiplier slider can submit", () => {
+		for (let step = 1; step <= 500; step++) {
+			const xpGlobalMultiplier = String(Number((step * 0.01).toFixed(2)));
+			expect(parse({ xpGlobalMultiplier }).output, xpGlobalMultiplier).toHaveProperty(
+				"xpGlobalMultiplier",
+				Number(xpGlobalMultiplier),
+			);
+		}
 	});
+
+	it.each(["0", "0.009", "5.01", "-1", "", "2x", "1.5abc", "Infinity", "1e400"])(
+		"rejects a global multiplier of %j",
+		(xpGlobalMultiplier) => {
+			expect(parse({ xpGlobalMultiplier }).success).toBe(false);
+		},
+	);
 
 	it.each([0, 0.009, 5.01])("rejects a target multiplier of %d", (multiplier) => {
 		expect(parse({ xpMultipliers: JSON.stringify([{ ...roleMultiplier, multiplier }]) }).success).toBe(false);

@@ -1,69 +1,48 @@
-import {
-	type Color,
-	ColorArea,
-	ColorField,
-	ColorSlider,
-	ColorSwatch,
-	ColorPicker as HeroColorPicker,
-	Label,
-	parseColor,
-} from "@heroui/react";
-import { useState } from "react";
+import { Label, Popover, Pressable } from "@heroui/react";
+import { colorPickerVariants, colorSwatchVariants } from "@heroui/styles";
+import { type CSSProperties, lazy, startTransition, useState } from "react";
+
+// HeroUI's colour components are only downloaded once a popover opens: they are left out of the trigger, which draws
+// what `ColorPicker.Trigger` and `ColorSwatch` would from the hex.
+const ColorPickerPopover = lazy(async () => import("./ColorPickerPopover.tsx"));
+
+const slots = colorPickerVariants();
 
 export function ColorPicker({ "aria-label": ariaLabel, id, name, onChange, value }: ColorPickerProps) {
-	// A hex has no hue for black or a grey: the picker keeps its own `Color`, replaced only when `value` stops matching it
-	const [color, setColor] = useState(() => parseColor(value));
-
-	if (color.toString("hex").toLowerCase() !== value.toLowerCase()) {
-		setColor(parseColor(value));
-	}
-
-	function handleChange(next: Color) {
-		// The hex field reads four digits as #rgba, and these colours have no alpha
-		const opaque = next.withChannelValue("alpha", 1);
-		setColor(opaque);
-		onChange(opaque.toString("hex").toLowerCase());
-	}
+	const [hasOpened, setHasOpened] = useState(false);
 
 	return (
 		<>
 			{name ? <input name={name} type="hidden" value={value} /> : null}
 
-			<HeroColorPicker onChange={handleChange} value={color}>
-				<HeroColorPicker.Trigger aria-label={`${ariaLabel}: ${value}`} id={id}>
-					<ColorSwatch shape="square" size="lg" />
-					<Label className="font-mono text-sm">{value}</Label>
-				</HeroColorPicker.Trigger>
+			<Popover
+				onOpenChange={(isOpen) => {
+					// In a transition, the popover shows once its code is there. A `Suspense` fallback would hold it back for
+					// React's 300ms minimum instead.
+					if (isOpen) startTransition(() => setHasOpened(true));
+				}}
+			>
+				<div className={slots.base()} data-slot="color-picker">
+					<Pressable>
+						<button
+							aria-label={`${ariaLabel}: ${value}`}
+							className={slots.trigger()}
+							data-slot="color-picker-trigger"
+							id={id}
+							type="button"
+						>
+							<span
+								className={colorSwatchVariants({ shape: "square", size: "lg" })}
+								data-slot="color-swatch"
+								style={{ "--color-swatch-current": value } as CSSProperties}
+							/>
+							<Label className="font-mono text-sm">{value}</Label>
+						</button>
+					</Pressable>
 
-				<HeroColorPicker.Popover className="gap-2">
-					<ColorArea
-						aria-label="Color area"
-						className="max-w-full"
-						colorSpace="hsb"
-						xChannel="saturation"
-						yChannel="brightness"
-					>
-						<ColorArea.Thumb />
-					</ColorArea>
-
-					<ColorSlider aria-label="Hue slider" channel="hue" className="gap-1 px-1" colorSpace="hsb">
-						<Label>Hue</Label>
-						<ColorSlider.Output className="text-muted" />
-						<ColorSlider.Track>
-							<ColorSlider.Thumb />
-						</ColorSlider.Track>
-					</ColorSlider>
-
-					<ColorField aria-label="Hex color">
-						<ColorField.Group variant="secondary">
-							<ColorField.Prefix>
-								<ColorSwatch size="xs" />
-							</ColorField.Prefix>
-							<ColorField.Input />
-						</ColorField.Group>
-					</ColorField>
-				</HeroColorPicker.Popover>
-			</HeroColorPicker>
+					{hasOpened ? <ColorPickerPopover onChange={onChange} value={value} /> : null}
+				</div>
+			</Popover>
 		</>
 	);
 }

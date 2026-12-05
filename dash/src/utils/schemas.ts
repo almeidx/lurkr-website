@@ -1,5 +1,6 @@
 import {
 	array,
+	finite,
 	literal,
 	maxLength,
 	maxValue,
@@ -40,10 +41,14 @@ export const coerceToInt = pipe(
 	transform(Number),
 	safeInteger(NOT_AN_INTEGER),
 );
+
+const NOT_A_NUMBER = "Expected a number";
+
 export const coerceToFloat = pipe(
-	union([number(), string()]),
-	transform((value) => (typeof value === "number" ? value : Number.parseFloat(value))),
-	number(),
+	// The decimal and exponent forms a `type="number"` input submits; `parseFloat` would stop at trailing junk
+	union([number(), pipe(string(), trim(), regex(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i, NOT_A_NUMBER))]),
+	transform(Number),
+	finite(NOT_A_NUMBER),
 );
 
 export const requiredSnowflake = pipe(string(), regex(SNOWFLAKE_REGEX));

@@ -315,6 +315,21 @@ describe("leveling schema", () => {
 		it("reports malformed embed JSON as a validation failure", () => {
 			expect(parse({ xpMessageEmbed: "{" }).success).toBe(false);
 		});
+
+		it.each(["{}", "{ }", "{\n\t}", " {} "])("saves the empty embed %j as no embed", (xpMessageEmbed) => {
+			expect(parse({ xpMessageEmbed }).output).toHaveProperty("xpMessageEmbed", null);
+		});
+
+		it.each(["[]", "[ ]", JSON.stringify([embed]), "null", '"text"', "5"])(
+			"rejects %j, which is not an embed object",
+			(xpMessageEmbed) => {
+				expect(parse({ xpMessageEmbed }).success).toBe(false);
+			},
+		);
+
+		it("drops keys an embed does not have", () => {
+			expect(parse({ xpMessageEmbed: '{"foo":1}' }).output).toHaveProperty("xpMessageEmbed", {});
+		});
 	});
 
 	describe("role rewards", () => {

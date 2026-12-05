@@ -24,6 +24,8 @@ function withExistingRoles(roleRewards: XpRoleReward[], roles: Role[]): XpRoleRe
 export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: LevelingRoleRewardsProps) {
 	const [roleRewards, setRoleRewards] = useState(() => withExistingRoles(defaultRoleRewards, roles));
 	const [newRoles, setNewRoles] = useState<readonly Role[]>([]);
+	// Changed by every added role reward, for the picker of the next one to start empty as `newRoles` does
+	const [newRolesKey, setNewRolesKey] = useState(0);
 	const [newLevel, setNewLevel] = useState("");
 
 	const maxRoleRewards = limitFor("xpRoleRewards", premium);
@@ -58,6 +60,7 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 		);
 
 		setNewRoles([]);
+		setNewRolesKey((key) => key + 1);
 		setNewLevel("");
 	}
 
@@ -84,6 +87,7 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 					defaultValues={[]}
 					aria-label="Roles of the new role reward"
 					inputId="role-rewards-sel"
+					key={newRolesKey}
 					max={maxRoleRewardRoles}
 					onChange={(newRoles) => setNewRoles(newRoles)}
 					roles={roles}

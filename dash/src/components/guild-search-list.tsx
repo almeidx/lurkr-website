@@ -60,19 +60,23 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 					{filteredGuilds.map((guild, idx) => (
 						<Tooltip closeDelay={0} delay={0} key={guild.id}>
 							<Focusable>
-								<GuildAnchor
-									className="flex size-20 items-center justify-center rounded-2xl border border-border bg-surface"
-									link={link(guild)}
-								>
-									<ImageWithFallback
-										alt={`${guild.name} server icon`}
-										className="size-19 rounded-full"
-										fallback={fallbackAvatarImg}
-										height={76}
-										loading={idx < 25 ? "eager" : "lazy"}
-										src={guildIcon(guild.id, guild.icon)}
-										width={76}
-									/>
+								<GuildAnchor className="flex w-20 flex-col items-center gap-2 rounded-2xl" link={link(guild)}>
+									<span className="flex size-20 items-center justify-center rounded-2xl border border-border bg-surface">
+										<ImageWithFallback
+											alt={`${guild.name} server icon`}
+											className="size-19 rounded-full"
+											fallback={fallbackAvatarImg}
+											height={76}
+											loading={idx < 25 ? "eager" : "lazy"}
+											src={guildIcon(guild.id, guild.icon)}
+											width={76}
+										/>
+									</span>
+
+									{/* Nothing hovers on a touch screen to show the tooltip: the full name is under the icon there instead */}
+									<span aria-hidden className="hidden text-center text-xs break-words any-pointer-coarse:block">
+										{guild.name}
+									</span>
 								</GuildAnchor>
 							</Focusable>
 

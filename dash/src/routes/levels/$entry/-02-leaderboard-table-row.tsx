@@ -1,5 +1,6 @@
 import { Disclosure, Surface, toast } from "@heroui/react";
 import { useRouter } from "@tanstack/react-router";
+import clsx from "clsx";
 import { type CSSProperties, lazy, Suspense } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
@@ -39,7 +40,10 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1 text-left transition-colors hover:bg-default">
 					<div className="flex justify-center">
 						<div
-							className="flex size-8 items-center justify-center rounded-full font-bold text-shadow-regular"
+							className={clsx(
+								"flex size-8 items-center justify-center rounded-full font-bold",
+								row.rank > 3 && "text-shadow-regular",
+							)}
 							style={getRankStyle(row.rank)}
 							title={row.rank.toString()}
 						>
@@ -108,9 +112,10 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 }
 
 function getRankStyle(rank: number): CSSProperties {
-	if (rank === 1) return { backgroundColor: "#faa61a" };
-	if (rank === 2) return { backgroundColor: "#cad5db" };
-	// Bronze is too dark for the label of the light theme, so it keeps a white one in both
+	// The medals keep their colours in both modes, so their labels do too: the page's text colour would be under 4.5:1
+	// on gold and silver in dark mode and on bronze in light mode
+	if (rank === 1) return { backgroundColor: "#faa61a", color: "var(--eclipse)" };
+	if (rank === 2) return { backgroundColor: "#cad5db", color: "var(--eclipse)" };
 	if (rank === 3) return { backgroundColor: "#a54e00", color: "var(--snow)" };
 	return { backgroundColor: "var(--background)" };
 }

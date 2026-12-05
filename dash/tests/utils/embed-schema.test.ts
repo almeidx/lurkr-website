@@ -80,4 +80,8 @@ describe("embedSchema", () => {
 	it("reports every part that breaks a limit", () => {
 		expect(issuePaths({ color: -1, title: "a".repeat(257) })).toEqual(["color", "title"]);
 	});
+
+	it.each([[[]], [[{ description: "{user} leveled up" }]]])("rejects the array %j", (value) => {
+		expect(safeParse(embedSchema, value).issues?.map((issue) => issue.message)).toEqual(["Expected a JSON object"]);
+	});
 });

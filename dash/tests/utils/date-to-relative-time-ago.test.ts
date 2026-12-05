@@ -37,6 +37,23 @@ describe("dateToRelativeTimeAgo", () => {
 		expect(dateToRelativeTimeAgo(ago(elapsed), "en")).toBe(expected);
 	});
 
+	it.each([
+		[Time.Seconds / 2, "now"],
+		[Time.Seconds, "in 1 second"],
+		[Time.Minutes - 1, "in 59 seconds"],
+		[Time.Minutes, "in 1 minute"],
+		[Time.Hours, "in 1 hour"],
+		[Time.Days - 1, "in 23 hours"],
+		[Time.Days, "tomorrow"],
+		[2 * Time.Days, "in 2 days"],
+		[Time.Months, "next month"],
+		[2 * Time.Months, "in 2 months"],
+		[Time.Years, "next year"],
+		[5 * Time.Years, "in 5 years"],
+	])("describes a date %i ms in the future as %j", (ahead, expected) => {
+		expect(dateToRelativeTimeAgo(ago(-ahead), "en")).toBe(expected);
+	});
+
 	it("writes the result in the requested locale", () => {
 		expect(dateToRelativeTimeAgo(ago(3 * Time.Days), "en")).toBe("3 days ago");
 		expect(dateToRelativeTimeAgo(ago(3 * Time.Days), "de")).toBe("vor 3 Tagen");

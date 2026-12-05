@@ -1,5 +1,5 @@
 import { Button, Drawer, Separator } from "@heroui/react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useMatch } from "@tanstack/react-router";
 import clsx from "clsx";
 import { type PropsWithChildren, useEffect, useState } from "react";
 import ArrowBackIos from "~icons/material-symbols/arrow-back-ios";
@@ -12,6 +12,7 @@ import TrendingUp from "~icons/material-symbols/trending-up";
 import WorkspacePremium from "~icons/material-symbols/workspace-premium";
 import logoSmallImg from "@/assets/logo-small.webp";
 import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.ts";
+import { GuildPicker } from "@/components/navigation/guild-picker.tsx";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
 const NAV_LINKS = [
@@ -24,7 +25,7 @@ const NAV_LINKS = [
 
 const DOCS_HREF = "/docs";
 
-const DESKTOP_LINK_CLASSES = "rounded-xl px-3 py-1.5 text-sm transition-colors";
+const DESKTOP_LINK_CLASSES = "rounded-xl px-2 py-1.5 text-sm transition-colors lg:px-3";
 const MOBILE_LINK_CLASSES = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors";
 const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
 const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
@@ -41,6 +42,7 @@ export function Navbar({ children }: PropsWithChildren) {
 
 	const guildId = /^\/guilds\/(\d+)/.exec(pathname)?.[1];
 	const showDashboardLinks = !!guildId;
+	const dashboard = useMatch({ from: "/guilds/$guildId", select: (match) => match.loaderData, shouldThrow: false });
 	const activeNavLink = getActiveNavLink(pathname);
 
 	/* oxlint-disable react/set-state-in-effect, react/exhaustive-effect-dependencies -- close the mobile menu on navigation; no event to hook into, re-run only when the route changes */
@@ -61,14 +63,15 @@ export function Navbar({ children }: PropsWithChildren) {
 	return (
 		<>
 			<header className="sticky top-0 z-50 border-b border-separator bg-background/80 backdrop-blur-lg">
-				<div className="container mx-auto flex items-center justify-between px-4 py-2.5 md:grid md:grid-cols-[1fr_auto_1fr]">
-					<Link className="flex w-fit items-center gap-2.5" to="/">
+				{/* The links are only centred once there is room for that and for the user's name on either side of them */}
+				<div className="container mx-auto flex items-center justify-between gap-3 px-4 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+					<Link className="flex w-fit shrink-0 items-center gap-2.5" to="/">
 						<img alt="Lurkr logo" className="size-9" height={36} src={logoSmallImg} width={36} />
 						<span className="text-lg font-semibold">Lurkr</span>
 					</Link>
 
-					<nav className="hidden md:block">
-						<ul className="flex items-center gap-1">
+					<nav className="hidden shrink-0 md:block">
+						<ul className="flex items-center gap-0.5 lg:gap-1">
 							{NAV_LINKS.map(({ label, to }) => (
 								<li key={to}>
 									<Link
@@ -90,8 +93,8 @@ export function Navbar({ children }: PropsWithChildren) {
 						</ul>
 					</nav>
 
-					<div className="flex items-center gap-3 md:justify-end">
-						<div className="hidden md:block">{children}</div>
+					<div className="flex min-w-0 items-center gap-3 md:justify-end">
+						<div className="hidden min-w-0 md:block">{children}</div>
 
 						<Button aria-label="Open menu" className="md:hidden" onPress={() => setMenuOpen(true)} variant="ghost">
 							<Menu aria-hidden className="size-5" />
@@ -111,6 +114,9 @@ export function Navbar({ children }: PropsWithChildren) {
 							{showDashboardLinks && guildId ? (
 								<>
 									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
+									{dashboard ? (
+										<GuildPicker className="mb-2" guild={dashboard.guild} guilds={dashboard.guilds} />
+									) : null}
 									<DashboardMobileLinks guildId={guildId} />
 									<Separator className="my-3" />
 									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>

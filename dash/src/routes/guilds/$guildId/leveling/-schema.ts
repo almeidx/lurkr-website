@@ -10,6 +10,7 @@ import {
 	maxValue,
 	minLength,
 	minValue,
+	nullable,
 	number,
 	object,
 	optional,
@@ -115,13 +116,19 @@ export function levelingSchema(premium: boolean) {
 				emptyStringToNull,
 				pipe(string(), minLength(MIN_XP_MESSAGE_LENGTH), maxLength(MAX_XP_MESSAGE_LENGTH)),
 			]),
-			xpMessageEmbed: union([
-				pipe(
-					literal("{}"),
-					transform(() => null),
+			xpMessageEmbed: pipe(
+				string(),
+				parseJson(),
+				// `nullable()` below is for the empty embed, not for a submitted `null`
+				check((value) => value !== null, "Expected a JSON object"),
+				// An empty embed in any whitespace means no embed; an empty array still fails as not an object
+				transform((value) =>
+					typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length === 0
+						? null
+						: value,
 				),
-				pipe(string(), parseJson(), embedSchema),
-			]),
+				nullable(embedSchema),
+			),
 			xpPerMessageMax: xpPerMessage,
 			xpPerMessageMin: xpPerMessage,
 			xpRoleRewards: pipe(

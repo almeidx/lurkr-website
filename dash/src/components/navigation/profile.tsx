@@ -34,13 +34,13 @@ export function ProfileButton({ avatar, globalName, id, username }: User) {
 
 	return (
 		<>
-			<div className="hidden md:block">
+			<div className="hidden min-w-0 md:block">
 				<RouterProvider navigate={(href) => void router.navigate({ href })}>
 					<Dropdown>
-						<Button variant="tertiary">
+						<Button className="max-w-full" variant="tertiary">
 							<ImageWithFallback
 								alt="Your profile picture"
-								className="aspect-square rounded-full"
+								className="aspect-square shrink-0 rounded-full"
 								fallback={fallbackAvatarImg}
 								height={24}
 								loading="eager"
@@ -48,7 +48,7 @@ export function ProfileButton({ avatar, globalName, id, username }: User) {
 								width={24}
 							/>
 
-							<span className="max-w-32 truncate text-sm xl:max-w-56">{globalName ?? username}</span>
+							<span className="max-w-56 truncate text-sm">{globalName ?? username}</span>
 						</Button>
 
 						<Dropdown.Popover className="min-w-48">
