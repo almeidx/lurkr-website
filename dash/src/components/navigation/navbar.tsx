@@ -1,34 +1,44 @@
-import { Button, Drawer, Separator } from "@heroui/react";
-import { Link, useLocation, useMatch } from "@tanstack/react-router";
+import { Button } from "@heroui/react";
+import { Link, useLocation } from "@tanstack/react-router";
 import clsx from "clsx";
-import { type PropsWithChildren, useEffect, useState } from "react";
-import ArrowBackIos from "~icons/material-symbols/arrow-back-ios";
-import AutoStories from "~icons/material-symbols/auto-stories";
-import Calculate from "~icons/material-symbols/calculate";
-import Dashboard from "~icons/material-symbols/dashboard";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Menu from "~icons/material-symbols/menu";
-import SignalCellular3Bar from "~icons/material-symbols/signal-cellular-3-bar";
-import TrendingUp from "~icons/material-symbols/trending-up";
-import WorkspacePremium from "~icons/material-symbols/workspace-premium";
 import logoSmallImg from "@/assets/logo-small.webp";
-import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.ts";
-import { GuildPicker } from "@/components/navigation/guild-picker.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type * as MobileMenuModule from "@/components/navigation/mobile-menu.tsx";
+import { NavbarUserButton } from "@/components/navigation/navbar-user-button.tsx";
+import type { User } from "@/lib/auth.ts";
 
-const NAV_LINKS = [
-	{ icon: Dashboard, label: "Dashboard", to: "/guilds" },
-	{ icon: TrendingUp, label: "Levels", to: "/levels" },
-	{ icon: Calculate, label: "Calculator", to: "/levels/calculator" },
-	{ icon: SignalCellular3Bar, label: "Status", to: "/status" },
-	{ icon: WorkspacePremium, label: "Premium", to: "/premium" },
+export const NAV_LINKS = [
+	{ label: "Dashboard", to: "/guilds" },
+	{ label: "Levels", to: "/levels" },
+	{ label: "Calculator", to: "/levels/calculator" },
+	{ label: "Status", to: "/status" },
+	{ label: "Premium", to: "/premium" },
 ] as const;
 
-const DOCS_HREF = "/docs";
+export type NavLinkTarget = (typeof NAV_LINKS)[number]["to"];
+
+export const DOCS_HREF = "/docs";
 
 const DESKTOP_LINK_CLASSES = "rounded-xl px-2 py-1.5 text-sm transition-colors lg:px-3";
-const MOBILE_LINK_CLASSES = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors";
-const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
-const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
+export const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
+export const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
+
+const importMobileMenu = async () => import("@/components/navigation/mobile-menu.tsx");
+
+// Signed-out visitors never download the profile menu. Server-rendered, it keeps its HTML until its code has loaded.
+const ProfileButton = lazy(async () => ({
+	default: (await import("@/components/navigation/profile.tsx")).ProfileButton,
+}));
+
+function LazyProfileButton(user: User) {
+	// Without a boundary of its own, the sign-in button would stand in for it while its code loads
+	return (
+		<Suspense>
+			<ProfileButton {...user} />
+		</Suspense>
+	);
+}
 
 function getActiveNavLink(pathname: string): string | undefined {
 	return NAV_LINKS.filter(({ to }) => pathname === to || pathname.startsWith(`${to}/`)).sort(
@@ -36,13 +46,14 @@ function getActiveNavLink(pathname: string): string | undefined {
 	)[0]?.to;
 }
 
-export function Navbar({ children }: PropsWithChildren) {
+export function Navbar({ user }: { readonly user: Promise<User | null> }) {
 	const [menuOpen, setMenuOpen] = useState(false);
+	// The closed drawer renders nothing, so its code is only loaded when it is first opened. It is rendered once loaded
+	// rather than suspending, which would hold back its reveal.
+	const [mobileMenu, setMobileMenu] = useState<typeof MobileMenuModule | null>(null);
 	const pathname = useLocation({ select: (location) => location.pathname });
 
 	const guildId = /^\/guilds\/(\d+)/.exec(pathname)?.[1];
-	const showDashboardLinks = !!guildId;
-	const dashboard = useMatch({ from: "/guilds/$guildId", select: (match) => match.loaderData, shouldThrow: false });
 	const activeNavLink = getActiveNavLink(pathname);
 
 	/* oxlint-disable react/set-state-in-effect, react/exhaustive-effect-dependencies -- close the mobile menu on navigation; no event to hook into, re-run only when the route changes */
@@ -59,6 +70,11 @@ export function Navbar({ children }: PropsWithChildren) {
 		mq.addEventListener("change", handler);
 		return () => mq.removeEventListener("change", handler);
 	}, []);
+
+	async function openMenu() {
+		setMobileMenu(await importMobileMenu());
+		setMenuOpen(true);
+	}
 
 	return (
 		<>
@@ -94,92 +110,34 @@ export function Navbar({ children }: PropsWithChildren) {
 					</nav>
 
 					<div className="flex min-w-0 items-center gap-3 md:justify-end">
-						<div className="hidden min-w-0 md:block">{children}</div>
+						<div className="hidden min-w-0 md:block">
+							<NavbarUserButton signedIn={LazyProfileButton} user={user} />
+						</div>
 
-						<Button aria-label="Open menu" className="md:hidden" onPress={() => setMenuOpen(true)} variant="ghost">
+						<Button
+							aria-label="Open menu"
+							className="md:hidden"
+							onFocus={() => void importMobileMenu()}
+							onHoverStart={() => void importMobileMenu()}
+							onPress={() => void openMenu()}
+							onPressStart={() => void importMobileMenu()}
+							variant="ghost"
+						>
 							<Menu aria-hidden className="size-5" />
 						</Button>
 					</div>
 				</div>
 			</header>
 
-			<Drawer.Backdrop isOpen={menuOpen} onOpenChange={setMenuOpen} variant="blur">
-				<Drawer.Content placement="right">
-					<Drawer.Dialog>
-						<Drawer.CloseTrigger />
-						<Drawer.Header>
-							<Drawer.Heading>Menu</Drawer.Heading>
-						</Drawer.Header>
-						<Drawer.Body className="py-4">
-							{showDashboardLinks && guildId ? (
-								<>
-									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
-									{dashboard ? (
-										<GuildPicker className="mb-2" guild={dashboard.guild} guilds={dashboard.guilds} />
-									) : null}
-									<DashboardMobileLinks guildId={guildId} />
-									<Separator className="my-3" />
-									<p className="mb-2 px-3 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>
-								</>
-							) : null}
-							<MobileNavLinks activeNavLink={activeNavLink} />
-						</Drawer.Body>
-						<Drawer.Footer className="block">{children}</Drawer.Footer>
-					</Drawer.Dialog>
-				</Drawer.Content>
-			</Drawer.Backdrop>
+			{mobileMenu ? (
+				<mobileMenu.MobileMenu
+					activeNavLink={activeNavLink}
+					guildId={guildId}
+					isOpen={menuOpen}
+					onOpenChange={setMenuOpen}
+					user={user}
+				/>
+			) : null}
 		</>
-	);
-}
-
-function MobileNavLinks({ activeNavLink }: { activeNavLink: string | undefined }) {
-	return (
-		<ul className="flex flex-col gap-0.5">
-			{NAV_LINKS.map(({ icon: Icon, label, to }) => (
-				<li key={to}>
-					<Link
-						className={clsx(MOBILE_LINK_CLASSES, activeNavLink === to ? LINK_ACTIVE_CLASSES : LINK_INACTIVE_CLASSES)}
-						to={to}
-					>
-						<Icon aria-hidden className="size-5 shrink-0" />
-						{label}
-					</Link>
-				</li>
-			))}
-			<li>
-				<a className={clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES)} href={DOCS_HREF}>
-					<AutoStories aria-hidden className="size-5 shrink-0" />
-					Docs
-				</a>
-			</li>
-		</ul>
-	);
-}
-
-function DashboardMobileLinks({ guildId }: { guildId: Snowflake }) {
-	return (
-		<ul className="flex flex-col gap-0.5">
-			<li>
-				<Link className={clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES)} to="/guilds">
-					<ArrowBackIos aria-hidden className="size-5 shrink-0" />
-					Back
-				</Link>
-			</li>
-			{DASHBOARD_SECTIONS.map(({ icon: Icon, label, to }) => (
-				<li key={to}>
-					<Link
-						activeOptions={{ exact: true }}
-						activeProps={{ className: LINK_ACTIVE_CLASSES }}
-						className={MOBILE_LINK_CLASSES}
-						inactiveProps={{ className: LINK_INACTIVE_CLASSES }}
-						params={{ guildId }}
-						to={to}
-					>
-						<Icon aria-hidden className="size-5 shrink-0" />
-						{label}
-					</Link>
-				</li>
-			))}
-		</ul>
 	);
 }

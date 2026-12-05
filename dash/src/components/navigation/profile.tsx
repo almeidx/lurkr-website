@@ -33,65 +33,61 @@ export function ProfileButton({ avatar, globalName, id, username }: User) {
 	}
 
 	return (
-		<>
-			<div className="hidden min-w-0 md:block">
-				<RouterProvider navigate={(href) => void router.navigate({ href })}>
-					<Dropdown>
-						<Button className="max-w-full" variant="tertiary">
-							<ImageWithFallback
-								alt="Your profile picture"
-								className="aspect-square shrink-0 rounded-full"
-								fallback={fallbackAvatarImg}
-								height={24}
-								loading="eager"
-								src={userAvatar(id, avatar, { size: 32 })}
-								width={24}
-							/>
+		<div className="min-w-0">
+			<RouterProvider navigate={(href) => void router.navigate({ href })}>
+				<Dropdown>
+					<Button className="max-w-full" variant="tertiary">
+						<ImageWithFallback
+							alt="Your profile picture"
+							className="aspect-square shrink-0 rounded-full"
+							fallback={fallbackAvatarImg}
+							height={24}
+							loading="eager"
+							src={userAvatar(id, avatar, { size: 32 })}
+							width={24}
+						/>
 
-							<span className="max-w-56 truncate text-sm">{globalName ?? username}</span>
-						</Button>
+						<span className="max-w-56 truncate text-sm">{globalName ?? username}</span>
+					</Button>
 
-						<Dropdown.Popover className="min-w-48">
-							<Dropdown.Menu>
-								<Dropdown.Item {...menuLink("/profile")} id="profile" textValue="Your profile">
-									<Person aria-hidden className={MENU_ICON_CLASSES} />
-									<Label>Your profile</Label>
-								</Dropdown.Item>
+					<Dropdown.Popover className="min-w-48">
+						<Dropdown.Menu>
+							<Dropdown.Item {...menuLink("/profile")} id="profile" textValue="Your profile">
+								<Person aria-hidden className={MENU_ICON_CLASSES} />
+								<Label>Your profile</Label>
+							</Dropdown.Item>
 
-								<Dropdown.Item {...menuLink("/guilds")} id="servers" textValue="Your servers">
-									<Server aria-hidden className={MENU_ICON_CLASSES} />
-									<Label>Your servers</Label>
-								</Dropdown.Item>
+							<Dropdown.Item {...menuLink("/guilds")} id="servers" textValue="Your servers">
+								<Server aria-hidden className={MENU_ICON_CLASSES} />
+								<Label>Your servers</Label>
+							</Dropdown.Item>
 
-								<Separator />
+							<Separator />
 
-								<Dropdown.Item
-									href={SUPPORT_SERVER_INVITE}
-									id="support"
-									rel="noopener noreferrer"
-									target="_blank"
-									textValue="Support server"
-								>
-									<ArrowUpRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
-									<Label>Support server</Label>
-								</Dropdown.Item>
+							<Dropdown.Item
+								href={SUPPORT_SERVER_INVITE}
+								id="support"
+								rel="noopener noreferrer"
+								target="_blank"
+								textValue="Support server"
+							>
+								<ArrowUpRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
+								<Label>Support server</Label>
+							</Dropdown.Item>
 
-								<Dropdown.Item id="logout" onAction={() => void signOut()} textValue="Logout">
-									<ArrowRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
-									<Label>Logout</Label>
-								</Dropdown.Item>
-							</Dropdown.Menu>
-						</Dropdown.Popover>
-					</Dropdown>
-				</RouterProvider>
-			</div>
-
-			<MobileProfileMenu avatar={avatar} globalName={globalName} id={id} username={username} />
-		</>
+							<Dropdown.Item id="logout" onAction={() => void signOut()} textValue="Logout">
+								<ArrowRightFromSquare aria-hidden className={MENU_ICON_CLASSES} />
+								<Label>Logout</Label>
+							</Dropdown.Item>
+						</Dropdown.Menu>
+					</Dropdown.Popover>
+				</Dropdown>
+			</RouterProvider>
+		</div>
 	);
 }
 
-function MobileProfileMenu({
+export function MobileProfileMenu({
 	avatar,
 	globalName,
 	id,

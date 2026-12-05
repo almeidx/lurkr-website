@@ -1,17 +1,17 @@
 import latinFontUrl from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
-import { Toast } from "@heroui/react";
+import { toastQueue } from "@heroui/react";
 import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
-import { type PropsWithChildren, useState } from "react";
+import { type PropsWithChildren, useEffect, useState } from "react";
 import { CookieNotice } from "@/components/cookie-notice.tsx";
 import { NavigationProgress } from "@/components/navigation-progress.tsx";
 import { Footer } from "@/components/navigation/footer.tsx";
-import { NavbarUserButton } from "@/components/navigation/navbar-user-button.tsx";
 import { Navbar } from "@/components/navigation/navbar.tsx";
 import { PreviewWarning } from "@/components/preview-warning.tsx";
 import { NotFound, RootError } from "@/components/route-errors.tsx";
 import { SvgGradients } from "@/components/svg-gradients.tsx";
+import type * as ToastRegionModule from "@/components/toast-region.tsx";
 import { VersionChecker } from "@/components/version-checker.tsx";
 import { getCurrentUser } from "@/lib/auth.ts";
 import {
@@ -114,8 +114,7 @@ function RootDocument({ children }: PropsWithChildren) {
 					{children}
 				</ColorSchemeContext>
 
-				{/* Above the cookie notice (z-100003), which is above modals */}
-				<Toast.Provider className="z-100004" placement="bottom end" />
+				<DeferredToastRegion />
 
 				<SvgGradients />
 				<Scripts />
@@ -131,9 +130,7 @@ function RootLayout() {
 		<>
 			{isPreview && <PreviewWarning />}
 			<div className="flex flex-1 flex-col">
-				<Navbar>
-					<NavbarUserButton user={user} />
-				</Navbar>
+				<Navbar user={user} />
 				<Outlet />
 			</div>
 
@@ -146,4 +143,40 @@ function RootLayout() {
 			<NavigationProgress />
 		</>
 	);
+}
+
+// React Compiler can't compile an `import()` inside a component
+const importToastRegion = async () => import("@/components/toast-region.tsx");
+
+// The region renders nothing until there is a toast, so its code is only loaded for the first one. That waits for the
+// page to be visible: the region pauses the toasts' timers while the page is hidden, but only from when it is mounted.
+// It is rendered once loaded rather than suspending, which would hold back its reveal.
+function DeferredToastRegion() {
+	const [toastRegion, setToastRegion] = useState<typeof ToastRegionModule | null>(null);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		let unsubscribe = () => {};
+
+		function loadOnFirstToast() {
+			if (document.hidden || toastQueue.visibleToasts.length === 0) {
+				return;
+			}
+
+			unsubscribe();
+			controller.abort();
+			void importToastRegion().then(setToastRegion);
+		}
+
+		unsubscribe = toastQueue.subscribe(loadOnFirstToast);
+		document.addEventListener("visibilitychange", loadOnFirstToast, { signal: controller.signal });
+		loadOnFirstToast();
+
+		return () => {
+			unsubscribe();
+			controller.abort();
+		};
+	}, []);
+
+	return toastRegion ? <toastRegion.ToastRegion /> : null;
 }
