@@ -227,6 +227,19 @@ describe("markdownRanges", () => {
 	});
 });
 
+describe("the sections of the bot's templates", () => {
+	it("styles what a section holds, and nothing of what opens and closes it", () => {
+		expect(styled("{#level.10}# ten **x**{/level.10}\n{^level.10}_y_{/level.10}{!a_b_c}")).toEqual([
+			"**:bold+marker",
+			"x:bold",
+			"**:bold+marker",
+			"_:italic+marker",
+			"y:italic",
+			"_:italic+marker",
+		]);
+	});
+});
+
 describe("messagePieces", () => {
 	const placeholders = new Set(["{user}", "{level}"]);
 	const pieces = (message: string, mode?: MarkdownMode) => messagePieces(parseMessage(message, placeholders), mode);

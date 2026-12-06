@@ -7,9 +7,11 @@ import type { AutocompleteTrigger, MessagePlaceholder, MessageToken } from "@/ut
 import { inSkinTone, SKIN_TONES, type SkinTone, type StandardEmoji, type TonedEmoji } from "./emoji-data.ts";
 import { EmojiImage, UnicodeEmoji } from "./EmojiImage.tsx";
 
-// A name is matched loosely, as a role's or an emoji's is: the sentences only by the words that are in them
+// A name is matched loosely, as a role's or an emoji's is, and without its braces, so that what was typed can be
+// what it starts with: `le` is then `{level}` before it is the `Level 1` of an example. The sentences are matched
+// only by the words that are in them.
 const PLACEHOLDER_KEYS: readonly KeyOption<MessagePlaceholder>[] = [
-	"name",
+	(placeholder) => placeholder.name.slice(1, -1),
 	{ key: "description", threshold: rankings.CONTAINS },
 	{ key: "example", threshold: rankings.CONTAINS },
 ];

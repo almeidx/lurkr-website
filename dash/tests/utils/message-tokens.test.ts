@@ -45,6 +45,16 @@ describe("parseMessage", () => {
 		expect(parse("{nope} {#level}yes{/level} {guild.name}")).toEqual([text("{nope} {#level}yes{/level} {guild.name}")]);
 	});
 
+	it("leaves what opens and closes a section of the bot's templates as text, around the placeholders inside it", () => {
+		expect(parse("{#level.10}Ten, {user}!{/level.10}{^level.10}Level {level}{/level.10}{!a note}")).toEqual([
+			text("{#level.10}Ten, "),
+			{ name: "{user}", type: "placeholder" },
+			text("!{/level.10}{^level.10}Level "),
+			{ name: "{level}", type: "placeholder" },
+			text("{/level.10}{!a note}"),
+		]);
+	});
+
 	it("takes a standard emoji whole, as one token, where emojis are drawn", () => {
 		const emoji = (text: string) => ({ text, type: "unicodeEmoji" });
 		const message = "a 👍🏽 👨\u200D👩\u200D👧\u200D👦🇵🇹 1\uFE0F\u20E3 © ©\uFE0F 1 {user}";
@@ -346,7 +356,10 @@ describe("findAutocompleteQuery", () => {
 		"me@example",
 		"@ mod",
 		"{user} ",
+		// What opens and closes a section, which is no placeholder
 		"{#level",
+		"{/level",
+		"{^level",
 	])("finds no query in %j", (textBeforeCaret) => {
 		expect(findAutocompleteQuery(textBeforeCaret)).toBeNull();
 	});
