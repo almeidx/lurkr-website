@@ -10,11 +10,8 @@ import { useHydrated } from "@tanstack/react-router";
 import clsx from "clsx";
 import {
 	$addUpdateTag,
-	$createLineBreakNode,
-	$createParagraphNode,
 	$createTextNode,
 	$getNearestNodeFromDOMNode,
-	$getRoot,
 	$getSelection,
 	$isRangeSelection,
 	$setSelection,
@@ -34,17 +31,17 @@ import {
 	LineBreakNode,
 	mergeRegister,
 	PASTE_COMMAND,
-	TextNode,
 } from "lexical";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
-import { type MessagePlaceholder, normalizeNewlines, parseMessage, tokenCode } from "@/utils/message-tokens.ts";
+import { type MessagePlaceholder, normalizeNewlines, parseMessage } from "@/utils/message-tokens.ts";
+import { markdownCss, styledPieces } from "./markdown-css.ts";
+import { registerMarkdownShortcuts } from "./markdown-shortcuts.ts";
 import { useMessageAutocomplete } from "./MessageAutocomplete.tsx";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
 import { MessageTokenContext, MessageTokenView } from "./MessageTokenView.tsx";
-
-const EXTERNAL_VALUE_TAG = "external-value";
+import { $setMessage, EXTERNAL_VALUE_TAG, type ProjectionOptions, registerProjection } from "./projection.ts";
 
 // How close to the limit the counter appears, as a share of the limit
 const COUNTER_THRESHOLD = 0.1;
@@ -55,6 +52,7 @@ export function MessageEditor({
 	emojis,
 	emulateInput = false,
 	id,
+	markdown = true,
 	max,
 	min,
 	placeholder,
@@ -72,7 +70,11 @@ export function MessageEditor({
 	const errorId = useId();
 	const counterId = useId();
 
-	const placeholderNames = useMemo(() => new Set(placeholders.map((placeholder) => placeholder.name)), [placeholders]);
+	const mode = markdown === "inline" ? "inline" : markdown ? "full" : "off";
+	const options = useMemo<ProjectionOptions>(
+		() => ({ mode, placeholderNames: new Set(placeholders.map((placeholder) => placeholder.name)) }),
+		[mode, placeholders],
+	);
 	const remaining = max - value.length;
 	const error =
 		required && value.length === 0
@@ -140,7 +142,7 @@ export function MessageEditor({
 					<LexicalComposer
 						initialConfig={{
 							editorState: () => {
-								$setMessage(value, placeholderNames);
+								$setMessage(value, options);
 							},
 							namespace: id,
 							nodes: [MessageTokenNode],
@@ -154,8 +156,8 @@ export function MessageEditor({
 							emojis={emojis}
 							field={field}
 							isSingleLine={emulateInput}
+							options={options}
 							placeholder={placeholder}
-							placeholderNames={placeholderNames}
 							placeholders={placeholders}
 							roles={roles}
 							setValue={setValue}
@@ -166,11 +168,7 @@ export function MessageEditor({
 					// The same box and tokens as the editor that replaces it once the page is interactive
 					// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<textarea>` cannot show the tokens
 					<div {...field} aria-readonly role="textbox">
-						<StaticMessage
-							message={normalizeNewlines(value)}
-							placeholder={placeholder}
-							placeholderNames={placeholderNames}
-						/>
+						<StaticMessage message={normalizeNewlines(value)} options={options} placeholder={placeholder} />
 					</div>
 				)}
 			</MessageTokenContext>
@@ -202,17 +200,23 @@ export function MessageEditor({
 	);
 }
 
-function StaticMessage({ message, placeholder, placeholderNames }: StaticMessageProps) {
+function StaticMessage({ message, options, placeholder }: StaticMessageProps) {
 	return (
 		<p dir="auto">
 			{message ? (
-				parseMessage(message, placeholderNames).map((segment, index) =>
-					segment.type === "text" ? (
-						segment.text
+				styledPieces(parseMessage(message, options.placeholderNames), options.mode).map((piece, index) =>
+					piece.type === "text" ? (
+						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+						<span key={index} style={markdownCss(piece.styles).style}>
+							{piece.text}
+						</span>
+					) : piece.type === "break" ? (
+						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+						<br key={index} />
 					) : (
-						// oxlint-disable-next-line react/no-array-index-key -- the segments are never reordered
+						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
 						<span key={index}>
-							<MessageTokenView token={segment} />
+							<MessageTokenView token={piece.token} />
 						</span>
 					),
 				)
@@ -229,8 +233,8 @@ function Editor({
 	emojis,
 	field,
 	isSingleLine,
+	options,
 	placeholder,
-	placeholderNames,
 	placeholders,
 	roles,
 	setValue,
@@ -247,7 +251,7 @@ function Editor({
 		held.current = value;
 		editor.update(() => {
 			$addUpdateTag(EXTERNAL_VALUE_TAG);
-			const paragraph = $setMessage(value, placeholderNames);
+			const paragraph = $setMessage(value, options);
 
 			// Selecting inside an editor that is not focused would move the focus into it
 			if (editor.getRootElement()?.contains(document.activeElement)) {
@@ -256,29 +260,18 @@ function Editor({
 				$setSelection(null);
 			}
 		});
-	}, [editor, value, placeholderNames]);
+	}, [editor, value, options]);
 
-	useEffect(
-		() =>
-			editor.registerUpdateListener(({ dirtyElements, dirtyLeaves, editorState, tags }) => {
-				if (tags.has(EXTERNAL_VALUE_TAG) || (dirtyElements.size === 0 && dirtyLeaves.size === 0)) return;
+	const onText = useEffectEvent((text: string) => {
+		if (text !== normalizeNewlines(held.current)) {
+			held.current = text;
+			setValue(text);
+		}
+	});
 
-				const next = editorState.read(() =>
-					$getRoot()
-						.getChildren()
-						.map((child) => child.getTextContent())
-						.join("\n"),
-				);
-
-				if (next !== normalizeNewlines(held.current)) {
-					held.current = next;
-					setValue(next);
-				}
-			}),
-		[editor, setValue],
-	);
-
-	useEffect(() => registerTokens(editor, placeholderNames), [editor, placeholderNames]);
+	useEffect(() => registerProjection(editor, options, onText), [editor, options]);
+	useEffect(() => (options.mode === "off" ? undefined : registerMarkdownShortcuts(editor)), [editor, options.mode]);
+	useEffect(() => registerTokenClicks(editor), [editor]);
 	useEffect(() => registerPlainTextClipboard(editor), [editor]);
 	useEffect(() => (isSingleLine ? registerSingleLine(editor) : undefined), [editor, isSingleLine]);
 
@@ -308,72 +301,27 @@ function Editor({
 	);
 }
 
-function $setMessage(message: string, placeholderNames: ReadonlySet<string>) {
-	const paragraph = $createParagraphNode();
+// A token is not editable, so the browser does not place the caret for a press on one
+function registerTokenClicks(editor: LexicalEditor) {
+	return editor.registerCommand(
+		CLICK_COMMAND,
+		(event) => {
+			const node = event.target instanceof Node ? $getNearestNodeFromDOMNode(event.target) : null;
+			const element = node instanceof MessageTokenNode ? editor.getElementByKey(node.getKey()) : null;
+			if (!node || !element) return false;
 
-	for (const segment of parseMessage(normalizeNewlines(message), placeholderNames)) {
-		if (segment.type !== "text") {
-			paragraph.append(new MessageTokenNode(segment));
-			continue;
-		}
+			const { left, width } = element.getBoundingClientRect();
 
-		for (const [index, line] of segment.text.split("\n").entries()) {
-			if (index > 0) paragraph.append($createLineBreakNode());
-			if (line) paragraph.append($createTextNode(line));
-		}
-	}
+			if (event.clientX < left + width / 2) {
+				node.selectPrevious();
+			} else {
+				node.selectNext(0, 0);
+			}
 
-	$getRoot().clear().append(paragraph);
-	return paragraph;
-}
-
-function registerTokens(editor: LexicalEditor, placeholderNames: ReadonlySet<string>) {
-	return mergeRegister(
-		// A complete code becomes its token as soon as the text has one, however it got there: typed, pasted or dropped
-		editor.registerNodeTransform(TextNode, (node) => $tokenize(node, placeholderNames)),
-		// A token is not editable, so the browser does not place the caret for a press on one
-		editor.registerCommand(
-			CLICK_COMMAND,
-			(event) => {
-				const node = event.target instanceof Node ? $getNearestNodeFromDOMNode(event.target) : null;
-				const element = node instanceof MessageTokenNode ? editor.getElementByKey(node.getKey()) : null;
-				if (!node || !element) return false;
-
-				const { left, width } = element.getBoundingClientRect();
-
-				if (event.clientX < left + width / 2) {
-					node.selectPrevious();
-				} else {
-					node.selectNext(0, 0);
-				}
-
-				return true;
-			},
-			COMMAND_PRIORITY_LOW,
-		),
+			return true;
+		},
+		COMMAND_PRIORITY_LOW,
 	);
-}
-
-function $tokenize(node: TextNode, placeholderNames: ReadonlySet<string>) {
-	// Replacing the text an input method is composing would end the composition
-	if (!node.isSimpleText() || node.isComposing()) return;
-
-	const segments = parseMessage(node.getTextContent(), placeholderNames);
-	if (segments.every((segment) => segment.type === "text")) return;
-
-	const offsets: number[] = [];
-	let offset = 0;
-
-	for (const segment of segments.slice(0, -1)) {
-		offset += segment.type === "text" ? segment.text.length : tokenCode(segment).length;
-		offsets.push(offset);
-	}
-
-	const parts = node.splitText(...offsets);
-
-	for (const [index, segment] of segments.entries()) {
-		if (segment.type !== "text") parts[index]?.replace(new MessageTokenNode(segment));
-	}
 }
 
 // Lexical also puts its own HTML on the clipboard, in which a token is an empty element, and a drag carries what the
@@ -462,6 +410,7 @@ interface MessageEditorProps {
 	readonly emojis: readonly Emoji[];
 	readonly emulateInput?: boolean;
 	readonly id: EmbedBuilderField | SettingField;
+	readonly markdown?: boolean | "inline";
 	readonly max: number;
 	readonly min: number;
 	readonly placeholder: string;
@@ -478,13 +427,13 @@ interface EditorProps extends Pick<
 > {
 	readonly field: FieldAttributes;
 	readonly isSingleLine: boolean;
-	readonly placeholderNames: ReadonlySet<string>;
+	readonly options: ProjectionOptions;
 }
 
 interface StaticMessageProps {
 	readonly message: string;
+	readonly options: ProjectionOptions;
 	readonly placeholder: string;
-	readonly placeholderNames: ReadonlySet<string>;
 }
 
 interface FieldAttributes {

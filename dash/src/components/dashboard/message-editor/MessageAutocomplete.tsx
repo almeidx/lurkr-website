@@ -2,8 +2,9 @@ import { listboxItemVariants, listboxVariants } from "@heroui/styles";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
 	$createTextNode,
-	$getNodeByKey,
+	$getRoot,
 	$getSelection,
+	$isElementNode,
 	$isRangeSelection,
 	$isTextNode,
 	BLUR_COMMAND,
@@ -15,7 +16,6 @@ import {
 	KEY_TAB_COMMAND,
 	type LexicalEditor,
 	mergeRegister,
-	type NodeKey,
 } from "lexical";
 import { type KeyOption, matchSorter, rankings } from "match-sorter";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -31,6 +31,7 @@ import {
 	type MessageToken,
 } from "@/utils/message-tokens.ts";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
+import { $locate, $offsetOf, $selectOffsets } from "./projection.ts";
 
 const MAX_SUGGESTIONS = 10;
 const VIEWPORT_MARGIN = 8;
@@ -69,10 +70,7 @@ export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageA
 					const next = editorState.read(() => $findQuery());
 
 					setActive((previous) =>
-						previous?.key === next?.key &&
-						previous?.start === next?.start &&
-						previous?.trigger === next?.trigger &&
-						previous?.query === next?.query
+						previous?.start === next?.start && previous?.trigger === next?.trigger && previous?.query === next?.query
 							? previous
 							: next,
 					);
@@ -213,15 +211,23 @@ function $findQuery(): ActiveQuery | null {
 	const node = selection.anchor.getNode();
 	if (!$isTextNode(node) || !node.isSimpleText()) return null;
 
-	const query = findAutocompleteQuery(node.getTextContent().slice(0, selection.anchor.offset));
-	return query && { ...query, index: 0, key: node.getKey() };
+	// The text before the caret can be in several nodes, one for each style
+	let before = node.getTextContent().slice(0, selection.anchor.offset);
+
+	for (
+		let previous = node.getPreviousSibling();
+		$isTextNode(previous) && previous.isSimpleText();
+		previous = previous.getPreviousSibling()
+	) {
+		before = previous.getTextContent() + before;
+	}
+
+	const query = findAutocompleteQuery(before);
+	return query && { ...query, index: 0, start: $offsetOf(selection.anchor) - before.length + query.start };
 }
 
-function $insertToken({ key, query, start }: ActiveQuery, token: MessageToken) {
-	const node = $getNodeByKey(key);
-	if (!$isTextNode(node)) return;
-
-	node.select(start, start + 1 + query.length).insertNodes([new MessageTokenNode(token), $createTextNode(" ")]);
+function $insertToken({ query, start }: ActiveQuery, token: MessageToken) {
+	$selectOffsets(start, start + 1 + query.length)?.insertNodes([new MessageTokenNode(token), $createTextNode(" ")]);
 }
 
 function suggest(
@@ -282,17 +288,22 @@ function rank<Item extends object>(items: readonly Item[], query: string, keys: 
 }
 
 // Below the line of the trigger character, or above it when that is where the room is, inside the visible viewport
-function placeMenu(menu: HTMLElement, editor: LexicalEditor, { key, start }: ActiveQuery) {
-	const element = editor.getElementByKey(key);
+function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: ActiveQuery) {
+	// Where the text is right after the trigger character, which is then the one before
+	const [key, offset] = editor.getEditorState().read(() => {
+		const paragraph = $getRoot().getFirstChild();
+		return $isElementNode(paragraph) ? $locate(paragraph, start + 1) : [];
+	});
+	const element = key === undefined ? null : editor.getElementByKey(key);
 	const text = element?.firstChild;
 	if (!element) return;
 
 	let anchor = element.getBoundingClientRect();
 
-	if (text instanceof Text && start < text.length) {
+	if (text instanceof Text && offset !== undefined && offset > 0 && offset <= text.length) {
 		const range = document.createRange();
-		range.setStart(text, start);
-		range.setEnd(text, start + 1);
+		range.setStart(text, offset - 1);
+		range.setEnd(text, offset);
 		anchor = range.getBoundingClientRect();
 	}
 
@@ -321,9 +332,10 @@ interface MessageAutocompleteOptions {
 	readonly roles: readonly Role[];
 }
 
+// `start` is the place of the trigger character in the whole text, not in the node it is in: a node is replaced
+// when its style changes
 interface ActiveQuery extends AutocompleteQuery {
 	readonly index: number;
-	readonly key: NodeKey;
 }
 
 interface Suggestion {

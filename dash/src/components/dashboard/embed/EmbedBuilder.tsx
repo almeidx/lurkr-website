@@ -162,6 +162,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 						emulateInput
 						id="embed-title"
 						key={revision}
+						markdown="inline"
 						max={EMBED_TITLE_MAX_LENGTH}
 						min={1}
 						placeholder="Enter title"
@@ -225,6 +226,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					emulateInput
 					id="embed-author-name"
 					key={revision}
+					markdown={false}
 					max={EMBED_AUTHOR_NAME_MAX_LENGTH}
 					min={1}
 					placeholder="Enter author name"
@@ -280,6 +282,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 						emulateInput
 						id="embed-footer-text"
 						key={revision}
+						markdown={false}
 						max={EMBED_FOOTER_TEXT_MAX_LENGTH}
 						min={1}
 						placeholder="Enter footer text"
