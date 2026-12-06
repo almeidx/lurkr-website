@@ -1,4 +1,4 @@
-import { Button } from "@heroui/react";
+import { Button, Description, Link } from "@heroui/react";
 import { useState } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
 import { Label } from "@/components/dashboard/Label.tsx";
@@ -42,6 +42,18 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 				setValue={setValue}
 				value={value}
 			/>
+
+			<Description>
+				Wrap text in <code>{"{#level.10}…{/level.10}"}</code> to show it only at level 10, here or in the embed.{" "}
+				<Link
+					className="text-xs underline"
+					href="/docs/guides/customize-level-up-messages#conditional-variables"
+					rel="noopener noreferrer"
+					target="_blank"
+				>
+					Learn more
+				</Link>
+			</Description>
 		</div>
 	);
 }

@@ -1,4 +1,4 @@
-import { Button } from "@heroui/react";
+import { Button, Description, Link } from "@heroui/react";
 import { useState } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
 import { Label } from "@/components/dashboard/Label.tsx";
@@ -65,6 +65,18 @@ export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessa
 				setValue={setValue}
 				value={value}
 			/>
+
+			<Description>
+				Wrap text in <code>{"{#milestone.1000}…{/milestone.1000}"}</code> to show it only at 1,000 members.{" "}
+				<Link
+					className="text-xs underline"
+					href="/docs/guides/automatically-controlled-member-milestones#conditional-variables"
+					rel="noopener noreferrer"
+					target="_blank"
+				>
+					Learn more
+				</Link>
+			</Description>
 		</div>
 	);
 }
