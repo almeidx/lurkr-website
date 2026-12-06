@@ -15,7 +15,6 @@ import {
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 import { ColorPicker } from "../ColorPicker.tsx";
-import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
 import { MessageEditor } from "../message-editor/MessageEditor.tsx";
 import { EmbedFieldsBuilder, type EmbedFieldState } from "./EmbedFieldsBuilder.tsx";
@@ -175,14 +174,22 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-url">URL</Label>
+					<Label htmlFor="embed-url" id="embed-url-label">
+						URL
+					</Label>
 
-					<Input
+					<MessageEditor
+						emojis={emojis}
+						emulateInput
+						format={MESSAGE_FORMATS.plain}
 						id="embed-url"
-						maxLength={EMBED_URL_MAX_LENGTH}
-						minLength={EMBED_URL_MIN_LENGTH}
-						onChange={(event) => handleChange("url", event.target.value)}
+						key={revision}
+						max={EMBED_URL_MAX_LENGTH}
+						min={EMBED_URL_MIN_LENGTH}
 						placeholder="Enter URL"
+						placeholders={placeholders}
+						roles={roles}
+						setValue={(value) => handleChange("url", value)}
 						value={embedState.url}
 					/>
 				</div>
@@ -240,27 +247,43 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-author-icon">Author Icon</Label>
+					<Label htmlFor="embed-author-icon" id="embed-author-icon-label">
+						Author Icon
+					</Label>
 
-					<Input
+					<MessageEditor
+						emojis={emojis}
+						emulateInput
+						format={MESSAGE_FORMATS.plain}
 						id="embed-author-icon"
-						maxLength={EMBED_URL_MAX_LENGTH}
-						minLength={EMBED_URL_MIN_LENGTH}
-						onChange={(event) => handleChange("author_icon_url", event.target.value)}
+						key={revision}
+						max={EMBED_URL_MAX_LENGTH}
+						min={EMBED_URL_MIN_LENGTH}
 						placeholder="Enter author icon URL"
+						placeholders={placeholders}
+						roles={roles}
+						setValue={(value) => handleChange("author_icon_url", value)}
 						value={embedState.author_icon_url}
 					/>
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-author-url">Author URL</Label>
+					<Label htmlFor="embed-author-url" id="embed-author-url-label">
+						Author URL
+					</Label>
 
-					<Input
+					<MessageEditor
+						emojis={emojis}
+						emulateInput
+						format={MESSAGE_FORMATS.plain}
 						id="embed-author-url"
-						maxLength={EMBED_URL_MAX_LENGTH}
-						minLength={EMBED_URL_MIN_LENGTH}
-						onChange={(event) => handleChange("author_url", event.target.value)}
+						key={revision}
+						max={EMBED_URL_MAX_LENGTH}
+						min={EMBED_URL_MIN_LENGTH}
 						placeholder="Enter author URL"
+						placeholders={placeholders}
+						roles={roles}
+						setValue={(value) => handleChange("author_url", value)}
 						value={embedState.author_url}
 					/>
 				</div>
@@ -295,14 +318,22 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-footer-icon">Footer Icon</Label>
+					<Label htmlFor="embed-footer-icon" id="embed-footer-icon-label">
+						Footer Icon
+					</Label>
 
-					<Input
+					<MessageEditor
+						emojis={emojis}
+						emulateInput
+						format={MESSAGE_FORMATS.plain}
 						id="embed-footer-icon"
-						maxLength={EMBED_URL_MAX_LENGTH}
-						minLength={EMBED_URL_MIN_LENGTH}
-						onChange={(event) => handleChange("footer_icon_url", event.target.value)}
+						key={revision}
+						max={EMBED_URL_MAX_LENGTH}
+						min={EMBED_URL_MIN_LENGTH}
 						placeholder="Footer icon URL"
+						placeholders={placeholders}
+						roles={roles}
+						setValue={(value) => handleChange("footer_icon_url", value)}
 						value={embedState.footer_icon_url}
 					/>
 				</div>
@@ -312,27 +343,43 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-image-url">Image URL</Label>
+					<Label htmlFor="embed-image-url" id="embed-image-url-label">
+						Image URL
+					</Label>
 
-					<Input
+					<MessageEditor
+						emojis={emojis}
+						emulateInput
+						format={MESSAGE_FORMATS.plain}
 						id="embed-image-url"
-						maxLength={EMBED_URL_MAX_LENGTH}
-						minLength={EMBED_URL_MIN_LENGTH}
-						onChange={(event) => handleChange("image_url", event.target.value)}
+						key={revision}
+						max={EMBED_URL_MAX_LENGTH}
+						min={EMBED_URL_MIN_LENGTH}
 						placeholder="Enter image URL"
+						placeholders={placeholders}
+						roles={roles}
+						setValue={(value) => handleChange("image_url", value)}
 						value={embedState.image_url}
 					/>
 				</div>
 
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-thumbnail-url">Thumbnail URL</Label>
+					<Label htmlFor="embed-thumbnail-url" id="embed-thumbnail-url-label">
+						Thumbnail URL
+					</Label>
 
-					<Input
+					<MessageEditor
+						emojis={emojis}
+						emulateInput
+						format={MESSAGE_FORMATS.plain}
 						id="embed-thumbnail-url"
-						maxLength={EMBED_URL_MAX_LENGTH}
-						minLength={EMBED_URL_MIN_LENGTH}
-						onChange={(event) => handleChange("thumbnail_url", event.target.value)}
+						key={revision}
+						max={EMBED_URL_MAX_LENGTH}
+						min={EMBED_URL_MIN_LENGTH}
 						placeholder="Enter thumbnail URL"
+						placeholders={placeholders}
+						roles={roles}
+						setValue={(value) => handleChange("thumbnail_url", value)}
 						value={embedState.thumbnail_url}
 					/>
 				</div>

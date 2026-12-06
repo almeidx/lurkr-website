@@ -8,7 +8,6 @@ import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { EMBED_FIELD_NAME_MAX_LENGTH, EMBED_FIELD_VALUE_MAX_LENGTH, MAX_EMBED_FIELDS } from "@/utils/embed-limits.ts";
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
-import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
 import { MessageEditor } from "../message-editor/MessageEditor.tsx";
 
@@ -47,18 +46,26 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 					<div className="flex flex-col gap-4">
 						<div className="flex items-end gap-4">
 							<div className="flex min-w-0 flex-1 flex-col gap-2">
-								<Label htmlFor={`embed-field-name-${index}`} sub={`Max. ${EMBED_FIELD_NAME_MAX_LENGTH} chars`}>
+								<Label
+									htmlFor={`embed-field-name-${index}`}
+									id={`embed-field-name-${index}-label`}
+									sub={`Max. ${EMBED_FIELD_NAME_MAX_LENGTH} chars`}
+								>
 									Field Name
 								</Label>
 
-								<Input
-									className="min-w-0!"
+								<MessageEditor
+									emojis={emojis}
+									emulateInput
+									format={MESSAGE_FORMATS.title}
 									id={`embed-field-name-${index}`}
-									maxLength={EMBED_FIELD_NAME_MAX_LENGTH}
+									max={EMBED_FIELD_NAME_MAX_LENGTH}
 									min={1}
-									onChange={(event) => handleFieldChange(index, (field) => ({ ...field, name: event.target.value }))}
 									placeholder="Enter field name"
+									placeholders={placeholders}
 									required
+									roles={roles}
+									setValue={(name) => handleFieldChange(index, (field) => ({ ...field, name }))}
 									value={field.name}
 								/>
 							</div>

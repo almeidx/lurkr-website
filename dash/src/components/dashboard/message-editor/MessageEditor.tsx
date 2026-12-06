@@ -139,7 +139,7 @@ export function MessageEditor({
 	}
 
 	return (
-		<div className="@container relative w-full max-w-3xl" ref={wrapperRef}>
+		<div className="relative w-full max-w-3xl" ref={wrapperRef}>
 			{/* What the form submits and validates, and what the label points to: a `<div>` can be none of those */}
 			<textarea
 				aria-hidden
@@ -166,8 +166,8 @@ export function MessageEditor({
 
 			<div
 				className={group.base({
-					// The toolbar is under the text, inside the box: except in a single line that is wide enough for both
-					className: clsx("flex-col items-stretch", emulateInput && "@xs:flex-row @xs:items-center"),
+					// The toolbar is under the text, inside the box: in a single line, only where there is no room beside it
+					className: emulateInput ? "flex-wrap" : "flex-col items-stretch",
 				})}
 				data-invalid={isInvalid || undefined}
 				// The box around the toolbar looks like part of the text field: a press there goes to the text
@@ -177,7 +177,7 @@ export function MessageEditor({
 				onFocus={format.emojis ? loadEmojiData : undefined}
 				role="presentation"
 			>
-				<div className="relative min-w-0 flex-1">
+				<div className={clsx("relative flex-1", emulateInput ? "min-w-[min(13rem,100%)]" : "min-w-0")}>
 					<MessageTokenContext value={{ placeholders, roles }}>
 						{hydrated ? (
 							<LexicalComposer
@@ -217,7 +217,7 @@ export function MessageEditor({
 				</div>
 
 				<MessageToolbar
-					className={clsx("m-1 self-end", emulateInput && "@xs:m-0 @xs:me-0.5 @xs:self-center")}
+					className={emulateInput ? "ms-auto me-0.5" : "m-1 self-end"}
 					emojis={emojis}
 					format={format}
 					labelId={`${id}-label`}
