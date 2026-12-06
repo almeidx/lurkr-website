@@ -1,6 +1,6 @@
 import { Switch } from "@heroui/react";
 import { useEffect, useRef } from "react";
-import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 export function Toggle(props: ToggleProps) {
 	const { "aria-label": ariaLabel, id } = props;
@@ -24,9 +24,10 @@ export function Toggle(props: ToggleProps) {
 }
 
 /**
- * The form reset that follows a save sets a switch back to its default, and its input back to its default checked
- * state. Both have to follow `checked`: the first is otherwise the value the switch was mounted with, which
- * `onChange` would be called with, and the second is one React doesn't set again until the next render.
+ * Not submitted: whoever holds `checked` submits it. The form reset that follows a save still sets a switch back to
+ * its default, and its input back to its default checked state. Both have to follow `checked`: the first is otherwise
+ * the value the switch was mounted with, which `onChange` would be called with, and the second is one React doesn't
+ * set again until the next render.
  */
 function ControlledToggle({ "aria-label": ariaLabel, checked, id, onChange }: BaseToggleProps & ControlledToggleProps) {
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -44,7 +45,6 @@ function ControlledToggle({ "aria-label": ariaLabel, checked, id, onChange }: Ba
 			id={id}
 			inputRef={inputRef}
 			isSelected={checked}
-			name={id}
 			onChange={onChange}
 		>
 			<Control />
@@ -64,8 +64,7 @@ function Control() {
 
 interface BaseToggleProps {
 	readonly "aria-label"?: string;
-	/** Also the form field the toggle is submitted in: as `on` when it is on, and not at all when it is off. */
-	readonly id?: EmbedBuilderField | SettingField;
+	readonly id?: string;
 }
 
 interface ControlledToggleProps {
@@ -74,6 +73,7 @@ interface ControlledToggleProps {
 }
 
 interface UncontrolledToggleProps extends BaseToggleProps {
+	/** Also the form field the toggle is submitted in: as `on` when it is on, and not at all when it is off. */
 	readonly id?: SettingField;
 	readonly initialValue: boolean;
 }

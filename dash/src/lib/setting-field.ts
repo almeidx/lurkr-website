@@ -19,6 +19,3 @@ export type SettingField =
 	| FieldsOf<typeof miscellaneousSchema>
 	| FieldsOf<typeof multipliersSchema>
 	| FieldsOf<typeof rolesSchema>;
-
-// The embed builder's own inputs are submitted too, beside `xpMessageEmbed`, under names no schema reads
-export type EmbedBuilderField = `embed-${string}`;
