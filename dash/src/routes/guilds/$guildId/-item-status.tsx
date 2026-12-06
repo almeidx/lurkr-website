@@ -7,7 +7,7 @@ import { ItemStatusPopover } from "./-item-status-popover.tsx";
 
 export function ItemStatus({ description, name, type }: ItemStatusProps) {
 	return (
-		<div className="flex min-w-80 items-center gap-4">
+		<div className="flex w-full items-center gap-4 sm:w-auto sm:min-w-80">
 			<div
 				className={clsx("relative size-9 rounded-xl", {
 					"before:absolute before:inset-2 before:rounded-xl before:blur-lg after:absolute after:inset-0 after:rounded-xl after:bg-default":
