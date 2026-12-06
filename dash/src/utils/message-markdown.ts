@@ -20,9 +20,10 @@ export const MarkdownStyle = {
 	underline: 4,
 } as const;
 
-// `full` is a message, an embed's description or a field's value. `inline` is an embed's title, where Discord leaves
-// out what starts a line (headings, subtext, quotes) and code blocks.
-export type MarkdownMode = "full" | "inline" | "off";
+// `full` is a message or an embed's description. `no-headings` is the value of an embed's field, where Discord shows
+// a `# ` as it is written. `inline` is an embed's title or the name of a field, where it also leaves out the rest of
+// what starts a line (subtext, quotes) and code blocks.
+export type MarkdownMode = "full" | "inline" | "no-headings" | "off";
 
 export interface MarkdownRange {
 	readonly end: number;
@@ -37,6 +38,7 @@ export type MessagePiece =
 
 interface ParseContext {
 	readonly blocks: boolean;
+	readonly headings: boolean;
 	readonly styles: Uint16Array;
 	readonly text: string;
 }
@@ -70,7 +72,7 @@ export function markdownRanges(text: string, mode: MarkdownMode = "full"): Markd
 	if (mode === "off" || !MAY_HAVE_MARKDOWN.test(text)) return [];
 
 	const styles = new Uint16Array(text.length);
-	parse(text, 0, false, { blocks: mode === "full", styles, text });
+	parse(text, 0, false, { blocks: mode !== "inline", headings: mode === "full", styles, text });
 
 	const ranges: MarkdownRange[] = [];
 	let start = 0;
@@ -181,7 +183,7 @@ function parse(source: string, base: number, inQuote: boolean, context: ParseCon
 				}
 			}
 
-			const heading = match(HEADING, source, position);
+			const heading = context.headings ? match(HEADING, source, position) : null;
 			const line = heading ?? match(SUBTEXT, source, position);
 
 			if (line) {

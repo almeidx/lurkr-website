@@ -18,6 +18,7 @@ import {
 import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Emoji, Role } from "@/lib/guild.ts";
+import type { MessageFormat } from "@/utils/message-format.ts";
 import {
 	type AutocompleteQuery,
 	findAutocompleteQuery,
@@ -29,12 +30,13 @@ import { $insertContent, $locate, $offsetOf, $selectOffsets } from "./projection
 import { suggest, SuggestionList } from "./suggestions.tsx";
 
 const MAX_SUGGESTIONS = 10;
+const NONE: readonly never[] = [];
 const VIEWPORT_MARGIN = 8;
 const CARET_GAP = 4;
 
 const LIST_LABELS = { ":": "Emojis", "@": "Roles", "{": "Placeholders" } as const;
 
-export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageAutocompleteOptions) {
+export function useMessageAutocomplete({ emojis, format, placeholders, roles }: MessageAutocompleteOptions) {
 	const [editor] = useLexicalComposerContext();
 	const [active, setActive] = useState<ActiveQuery | null>(null);
 	const menuRef = useRef<HTMLDivElement>(null);
@@ -47,8 +49,19 @@ export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageA
 		() =>
 			trigger === undefined || query === undefined
 				? []
-				: suggest(trigger, query, { emojis, placeholders, roles, standardEmojis }, MAX_SUGGESTIONS),
-		[trigger, query, emojis, placeholders, roles, standardEmojis],
+				: suggest(
+						trigger,
+						query,
+						// Only what Discord renders in this field: a trigger with nothing to offer opens no menu
+						{
+							emojis: format.emojis ? emojis : NONE,
+							placeholders,
+							roles: format.roles ? roles : NONE,
+							standardEmojis: format.emojis ? standardEmojis : NONE,
+						},
+						MAX_SUGGESTIONS,
+					),
+		[trigger, query, format, emojis, placeholders, roles, standardEmojis],
 	);
 	const isOpen = suggestions.length > 0;
 	const activeIndex = active ? Math.min(active.index, suggestions.length - 1) : 0;
@@ -78,8 +91,8 @@ export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageA
 	);
 
 	useEffect(() => {
-		if (trigger === ":") loadEmojiData();
-	}, [trigger]);
+		if (trigger === ":" && format.emojis) loadEmojiData();
+	}, [trigger, format.emojis]);
 
 	useEffect(() => {
 		if (!active || !isOpen) return;
@@ -246,6 +259,7 @@ function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: ActiveQu
 
 interface MessageAutocompleteOptions {
 	readonly emojis: readonly Emoji[];
+	readonly format: MessageFormat;
 	readonly placeholders: readonly MessagePlaceholder[];
 	readonly roles: readonly Role[];
 }

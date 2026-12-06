@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import { findAutocompleteQuery, normalizeNewlines, parseMessage, serializeMessage } from "@/utils/message-tokens.ts";
 
 const placeholders = new Set(["{user}", "{user.username}", "{level}"]);
@@ -71,6 +72,34 @@ describe("parseMessage", () => {
 	it("returns nothing for an empty message", () => {
 		expect(parse("")).toEqual([]);
 	});
+
+	it("leaves the codes Discord does not render in a field as the text it shows them as", () => {
+		const message = "<:up:123> {user} <@&456> <a:party:789>";
+
+		expect(parseMessage(message, placeholders, MESSAGE_FORMATS.title)).toEqual([
+			{ animated: false, id: "123", name: "up", type: "emoji" },
+			text(" "),
+			{ name: "{user}", type: "placeholder" },
+			text(" <@&456> "),
+			{ animated: true, id: "789", name: "party", type: "emoji" },
+		]);
+		expect(parseMessage(message, placeholders, MESSAGE_FORMATS.plain)).toEqual([
+			text("<:up:123> "),
+			{ name: "{user}", type: "placeholder" },
+			text(" <@&456> <a:party:789>"),
+		]);
+		expect(parseMessage(message, placeholders, MESSAGE_FORMATS.fieldValue)).toEqual(parse(message));
+	});
+
+	it("finds a placeholder inside a code that is text in the field", () => {
+		expect(parseMessage("<:{user}:1><@&{level}>", placeholders, MESSAGE_FORMATS.plain)).toEqual([
+			text("<:"),
+			{ name: "{user}", type: "placeholder" },
+			text(":1><@&"),
+			{ name: "{level}", type: "placeholder" },
+			text(">"),
+		]);
+	});
 });
 
 describe("serializeMessage", () => {
@@ -97,8 +126,10 @@ describe("serializeMessage", () => {
 		"\uD83C {user} \uDF89",
 		"https://example.com/{user}?a=<@&1>#:tada:",
 		"12:30 a@b.c { } <> <:> <@&> {}",
-	])("returns %j as it was parsed", (message) => {
-		expect(serializeMessage(parse(message))).toBe(message);
+	])("returns %j as it was parsed, whatever the field renders", (message) => {
+		for (const format of Object.values(MESSAGE_FORMATS)) {
+			expect(serializeMessage(parseMessage(message, placeholders, format))).toBe(message);
+		}
 	});
 
 	it("returns any mix of codes, partial codes and text as it was parsed", () => {
@@ -140,14 +171,18 @@ describe("serializeMessage", () => {
 				message += fragments[seed % fragments.length];
 			}
 
-			const segments = parse(message);
+			for (const format of Object.values(MESSAGE_FORMATS)) {
+				const segments = parseMessage(message, placeholders, format);
 
-			expect(serializeMessage(segments)).toBe(message);
-			// Text is never split in two, nor empty: what the editor shows is the same however the message was built
-			expect(segments.some((segment) => segment.type === "text" && segment.text === "")).toBe(false);
-			expect(segments.some((segment, index) => segment.type === "text" && segments[index + 1]?.type === "text")).toBe(
-				false,
-			);
+				expect(serializeMessage(segments)).toBe(message);
+				// Text is never split in two, nor empty: what the editor shows is the same however the message was built
+				expect(segments.some((segment) => segment.type === "text" && segment.text === "")).toBe(false);
+				expect(segments.some((segment, index) => segment.type === "text" && segments[index + 1]?.type === "text")).toBe(
+					false,
+				);
+				expect(segments.some((segment) => segment.type === "emoji" && !format.emojis)).toBe(false);
+				expect(segments.some((segment) => segment.type === "role" && !format.roles)).toBe(false);
+			}
 		}
 	});
 });

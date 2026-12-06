@@ -38,6 +38,7 @@ import {
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
+import { MESSAGE_FORMATS, type MessageFormat } from "@/utils/message-format.ts";
 import { type MessagePlaceholder, type MessageToken, normalizeNewlines, parseMessage } from "@/utils/message-tokens.ts";
 import { loadEmojiData } from "./emoji-data.ts";
 import { markdownCss, styledPieces } from "./markdown-css.ts";
@@ -63,7 +64,7 @@ export function MessageEditor({
 	emojis,
 	emulateInput = false,
 	id,
-	markdown = true,
+	format = MESSAGE_FORMATS.content,
 	max,
 	min,
 	placeholder,
@@ -81,10 +82,9 @@ export function MessageEditor({
 	const errorId = useId();
 	const counterId = useId();
 
-	const mode = markdown === "inline" ? "inline" : markdown ? "full" : "off";
 	const options = useMemo<ProjectionOptions>(
-		() => ({ mode, placeholderNames: new Set(placeholders.map((placeholder) => placeholder.name)) }),
-		[mode, placeholders],
+		() => ({ format, placeholderNames: new Set(placeholders.map((placeholder) => placeholder.name)) }),
+		[format, placeholders],
 	);
 	const remaining = max - value.length;
 	const error =
@@ -173,7 +173,7 @@ export function MessageEditor({
 				onClick={(event) => {
 					if (event.target === event.currentTarget) editorRef.current?.focus();
 				}}
-				onFocus={loadEmojiData}
+				onFocus={format.emojis ? loadEmojiData : undefined}
 				role="presentation"
 			>
 				<div className="relative min-w-0 flex-1">
@@ -195,6 +195,7 @@ export function MessageEditor({
 								<Editor
 									emojis={emojis}
 									field={field}
+									format={format}
 									isSingleLine={emulateInput}
 									options={options}
 									placeholder={placeholder}
@@ -217,6 +218,7 @@ export function MessageEditor({
 				<MessageToolbar
 					className={clsx("m-1 self-end", emulateInput && "@xs:m-0 @xs:me-0.5 @xs:self-center")}
 					emojis={emojis}
+					format={format}
 					labelId={`${id}-label`}
 					onInsert={insert}
 					placeholders={placeholders}
@@ -255,21 +257,22 @@ function StaticMessage({ message, options, placeholder }: StaticMessageProps) {
 	return (
 		<p dir="auto">
 			{message ? (
-				styledPieces(parseMessage(message, options.placeholderNames), options.mode).map((piece, index) =>
-					piece.type === "text" ? (
-						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
-						<span key={index} style={markdownCss(piece.styles).style}>
-							{piece.text}
-						</span>
-					) : piece.type === "break" ? (
-						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
-						<br key={index} />
-					) : (
-						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
-						<span key={index}>
-							<MessageTokenView token={piece.token} />
-						</span>
-					),
+				styledPieces(parseMessage(message, options.placeholderNames, options.format), options.format.markdown).map(
+					(piece, index) =>
+						piece.type === "text" ? (
+							// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+							<span key={index} style={markdownCss(piece.styles).style}>
+								{piece.text}
+							</span>
+						) : piece.type === "break" ? (
+							// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+							<br key={index} />
+						) : (
+							// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+							<span key={index}>
+								<MessageTokenView token={piece.token} />
+							</span>
+						),
 				)
 			) : (
 				<span className="text-field-placeholder">{placeholder}</span>
@@ -283,6 +286,7 @@ function StaticMessage({ message, options, placeholder }: StaticMessageProps) {
 function Editor({
 	emojis,
 	field,
+	format,
 	isSingleLine,
 	options,
 	placeholder,
@@ -292,7 +296,7 @@ function Editor({
 	value,
 }: EditorProps) {
 	const [editor] = useLexicalComposerContext();
-	const { activeId, listId, menu } = useMessageAutocomplete({ emojis, placeholders, roles });
+	const { activeId, listId, menu } = useMessageAutocomplete({ emojis, format, placeholders, roles });
 	// What the editor holds: the value it was last given, or the one it last reported
 	const held = useRef(value);
 
@@ -321,7 +325,10 @@ function Editor({
 	});
 
 	useEffect(() => registerProjection(editor, options, onText), [editor, options]);
-	useEffect(() => (options.mode === "off" ? undefined : registerMarkdownShortcuts(editor)), [editor, options.mode]);
+	useEffect(
+		() => (format.markdown === "off" ? undefined : registerMarkdownShortcuts(editor)),
+		[editor, format.markdown],
+	);
 	useEffect(() => registerTokenClicks(editor), [editor]);
 	useEffect(() => registerPlainTextClipboard(editor), [editor]);
 	useEffect(() => (isSingleLine ? registerSingleLine(editor) : undefined), [editor, isSingleLine]);
@@ -461,7 +468,8 @@ interface MessageEditorProps {
 	readonly emojis: readonly Emoji[];
 	readonly emulateInput?: boolean;
 	readonly id: EmbedBuilderField | SettingField;
-	readonly markdown?: boolean | "inline";
+	// What Discord renders in the field this is for: a message's content when not given
+	readonly format?: MessageFormat;
 	readonly max: number;
 	readonly min: number;
 	readonly placeholder: string;
@@ -477,6 +485,7 @@ interface EditorProps extends Pick<
 	"emojis" | "placeholder" | "placeholders" | "roles" | "setValue" | "value"
 > {
 	readonly field: FieldAttributes;
+	readonly format: MessageFormat;
 	readonly isSingleLine: boolean;
 	readonly options: ProjectionOptions;
 }

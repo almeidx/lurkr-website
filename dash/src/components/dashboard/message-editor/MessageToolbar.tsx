@@ -5,6 +5,7 @@ import At from "~icons/gravity-ui/at";
 import CurlyBrackets from "~icons/gravity-ui/curly-brackets";
 import FaceSmile from "~icons/gravity-ui/face-smile";
 import type { Emoji, Role } from "@/lib/guild.ts";
+import type { MessageFormat } from "@/utils/message-format.ts";
 import type { MessagePlaceholder, MessageToken } from "@/utils/message-tokens.ts";
 import { loadEmojiData } from "./emoji-data.ts";
 import { EmojiPicker } from "./EmojiPicker.tsx";
@@ -12,8 +13,20 @@ import { PickerSearch } from "./PickerSearch.tsx";
 import { suggest, SuggestionList, type SuggestionSources } from "./suggestions.tsx";
 
 // What the editor's autocomplete offers after `:`, `@` and `{`, for those who do not know to type them
-export function MessageToolbar({ className, emojis, labelId, onInsert, placeholders, roles }: MessageToolbarProps) {
+export function MessageToolbar({
+	className,
+	emojis,
+	format,
+	labelId,
+	onInsert,
+	placeholders,
+	roles,
+}: MessageToolbarProps) {
 	const id = useId();
+	const hasRoles = format.roles && roles.length > 0;
+
+	if (!format.emojis && !hasRoles && placeholders.length === 0) return null;
+
 	const sources: SuggestionSources = { emojis, placeholders, roles, standardEmojis: [] };
 
 	return (
@@ -23,11 +36,13 @@ export function MessageToolbar({ className, emojis, labelId, onInsert, placehold
 				Insert into
 			</span>
 
-			<ToolbarPicker icon={<FaceSmile />} label="Emojis" onInsert={onInsert} onIntent={loadEmojiData}>
-				{(pick, shouldFocus) => <EmojiPicker shouldFocus={shouldFocus} emojis={emojis} onPick={pick} />}
-			</ToolbarPicker>
+			{format.emojis ? (
+				<ToolbarPicker icon={<FaceSmile />} label="Emojis" onInsert={onInsert} onIntent={loadEmojiData}>
+					{(pick, shouldFocus) => <EmojiPicker shouldFocus={shouldFocus} emojis={emojis} onPick={pick} />}
+				</ToolbarPicker>
+			) : null}
 
-			{roles.length > 0 ? (
+			{hasRoles ? (
 				<ToolbarPicker icon={<At />} label="Roles" onInsert={onInsert}>
 					{(pick, shouldFocus) => (
 						<TokenPicker shouldFocus={shouldFocus} label="Roles" onPick={pick} sources={sources} trigger="@" />
@@ -144,6 +159,8 @@ type Pick = (content: MessageToken | string, withShift: boolean) => void;
 interface MessageToolbarProps {
 	readonly className?: string;
 	readonly emojis: readonly Emoji[];
+	// What Discord renders in the field: there is a button only for that
+	readonly format: MessageFormat;
 	// Of the label of the editor, which names the toolbar too
 	readonly labelId: string;
 	readonly onInsert: (content: MessageToken | string, andFocus: boolean) => void;

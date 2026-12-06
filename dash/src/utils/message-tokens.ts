@@ -1,4 +1,5 @@
 import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { MESSAGE_FORMATS, type MessageFormat } from "@/utils/message-format.ts";
 
 export interface MessagePlaceholder {
 	readonly description: string;
@@ -31,12 +32,17 @@ const QUERY_PATTERNS = {
 	"{": /^[\w.]*$/,
 } satisfies Record<AutocompleteTrigger, RegExp>;
 
-export function parseMessage(message: string, placeholders: ReadonlySet<string>): MessageSegment[] {
+// A code is a token only where Discord renders it as one: elsewhere it is the text Discord shows it as
+export function parseMessage(
+	message: string,
+	placeholders: ReadonlySet<string>,
+	format: MessageFormat = MESSAGE_FORMATS.content,
+): MessageSegment[] {
 	const segments: MessageSegment[] = [];
 	let textStart = 0;
 
 	for (const match of message.matchAll(TOKEN_PATTERN)) {
-		const token = matchToToken(match, placeholders);
+		const token = matchToToken(match, placeholders, format);
 		if (!token) continue;
 
 		if (match.index > textStart) {
@@ -102,15 +108,19 @@ export function findAutocompleteQuery(textBeforeCaret: string): AutocompleteQuer
 	return null;
 }
 
-function matchToToken(match: RegExpExecArray, placeholders: ReadonlySet<string>): MessageToken | null {
+function matchToToken(
+	match: RegExpExecArray,
+	placeholders: ReadonlySet<string>,
+	format: MessageFormat,
+): MessageToken | null {
 	const [code, animated, emojiName, emojiId, roleId] = match;
 
 	if (emojiName !== undefined && emojiId !== undefined) {
-		return { animated: animated === "a", id: emojiId, name: emojiName, type: "emoji" };
+		return format.emojis ? { animated: animated === "a", id: emojiId, name: emojiName, type: "emoji" } : null;
 	}
 
 	if (roleId !== undefined) {
-		return { id: roleId, type: "role" };
+		return format.roles ? { id: roleId, type: "role" } : null;
 	}
 
 	return placeholders.has(code) ? { name: code, type: "placeholder" } : null;

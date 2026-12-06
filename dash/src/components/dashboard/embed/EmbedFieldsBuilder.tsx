@@ -6,6 +6,7 @@ import { Separator } from "@/components/Separator.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { EMBED_FIELD_NAME_MAX_LENGTH, EMBED_FIELD_VALUE_MAX_LENGTH, MAX_EMBED_FIELDS } from "@/utils/embed-limits.ts";
+import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
@@ -95,6 +96,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 
 							<MessageEditor
 								emojis={emojis}
+								format={MESSAGE_FORMATS.fieldValue}
 								id={`embed-field-value-${index}`}
 								max={EMBED_FIELD_VALUE_MAX_LENGTH}
 								min={1}

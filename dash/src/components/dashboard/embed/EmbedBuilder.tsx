@@ -12,6 +12,7 @@ import {
 	EMBED_URL_MAX_LENGTH,
 	EMBED_URL_MIN_LENGTH,
 } from "@/utils/embed-limits.ts";
+import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 import { ColorPicker } from "../ColorPicker.tsx";
 import { Input } from "../Input.tsx";
@@ -160,9 +161,9 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
+						format={MESSAGE_FORMATS.title}
 						id="embed-title"
 						key={revision}
-						markdown="inline"
 						max={EMBED_TITLE_MAX_LENGTH}
 						min={1}
 						placeholder="Enter title"
@@ -224,9 +225,9 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				<MessageEditor
 					emojis={emojis}
 					emulateInput
+					format={MESSAGE_FORMATS.plain}
 					id="embed-author-name"
 					key={revision}
-					markdown={false}
 					max={EMBED_AUTHOR_NAME_MAX_LENGTH}
 					min={1}
 					placeholder="Enter author name"
@@ -280,9 +281,9 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
+						format={MESSAGE_FORMATS.plain}
 						id="embed-footer-text"
 						key={revision}
-						markdown={false}
 						max={EMBED_FOOTER_TEXT_MAX_LENGTH}
 						min={1}
 						placeholder="Enter footer text"

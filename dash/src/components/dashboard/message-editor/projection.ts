@@ -26,7 +26,8 @@ import {
 	type RangeSelection,
 	RootNode,
 } from "lexical";
-import type { MarkdownMode, MessagePiece } from "@/utils/message-markdown.ts";
+import type { MessageFormat } from "@/utils/message-format.ts";
+import type { MessagePiece } from "@/utils/message-markdown.ts";
 import { type MessageToken, normalizeNewlines, parseMessage, tokenCode } from "@/utils/message-tokens.ts";
 import { markdownCss, styledPieces } from "./markdown-css.ts";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
@@ -37,16 +38,20 @@ export const EXTERNAL_VALUE_TAG = "external-value";
 const MERGE_DELAY = 1000;
 
 export interface ProjectionOptions {
-	readonly mode: MarkdownMode;
+	readonly format: MessageFormat;
 	readonly placeholderNames: ReadonlySet<string>;
 }
 
 // What the editor holds is always what `styledPieces` makes of its text: a token for each code, a line break for
 // each `\n`, and a text node for each run of text in one style. A position in it is an offset in that text.
 
-export function $setMessage(message: string, { mode, placeholderNames }: ProjectionOptions) {
+export function $setMessage(message: string, { format, placeholderNames }: ProjectionOptions) {
 	const paragraph = $createParagraphNode();
-	paragraph.append(...styledPieces(parseMessage(normalizeNewlines(message), placeholderNames), mode).map($createPiece));
+	paragraph.append(
+		...styledPieces(parseMessage(normalizeNewlines(message), placeholderNames, format), format.markdown).map(
+			$createPiece,
+		),
+	);
 	$getRoot().clear().append(paragraph);
 	return paragraph;
 }
@@ -188,9 +193,9 @@ function changeKind(previous: string, previousCaret: number | null, next: string
 }
 
 // Replaces the nodes that are not what the text makes them, and says what kind of nodes those were
-function $project(paragraph: ElementNode, text: string, { mode, placeholderNames }: ProjectionOptions) {
+function $project(paragraph: ElementNode, text: string, { format, placeholderNames }: ProjectionOptions) {
 	const children = paragraph.getChildren();
-	const pieces = styledPieces(parseMessage(text, placeholderNames), mode);
+	const pieces = styledPieces(parseMessage(text, placeholderNames, format), format.markdown);
 	let start = 0;
 	let childrenEnd = children.length;
 	let piecesEnd = pieces.length;

@@ -180,6 +180,19 @@ describe("markdownRanges", () => {
 		expect(styled("```code```", "inline")).toEqual(["```:code+marker", "code:code", "```:code+marker"]);
 	});
 
+	it("shows a heading as it is written in the value of an embed's field, and styles the rest", () => {
+		expect(styled("# Title", "no-headings")).toEqual([]);
+		expect(styled("## **Title**", "no-headings")).toEqual(["**:bold+marker", "Title:bold", "**:bold+marker"]);
+		expect(styled("-# small", "no-headings")).toEqual(["-# :subtext+marker", "small:subtext"]);
+		expect(styled("> quote", "no-headings")).toEqual(["> :quote+marker+quotePrefix", "quote:quote"]);
+		expect(styled("> # Title", "no-headings")).toEqual(["> :quote+marker+quotePrefix", "# Title:quote"]);
+		expect(styled("```\ncode\n```", "no-headings")).toEqual([
+			"```:codeBlock+marker",
+			"\ncode\n:codeBlock",
+			"```:codeBlock+marker",
+		]);
+	});
+
 	it("styles nothing when it is off", () => {
 		expect(styled("**bold** `code`\n# Title", "off")).toEqual([]);
 	});
@@ -252,7 +265,7 @@ describe("messagePieces", () => {
 		"<:up:1> **{user}** <@&2>\n\n*{level}*",
 		"\r\n**a\r\nb**",
 	])("keeps the text of %j as it is, whatever the mode", (message) => {
-		for (const mode of ["full", "inline", "off"] as const) {
+		for (const mode of ["full", "no-headings", "inline", "off"] as const) {
 			const rebuilt = pieces(message, mode)
 				.map((piece) =>
 					piece.type === "text" ? piece.text : piece.type === "break" ? "\n" : serializeMessage([piece.token]),
