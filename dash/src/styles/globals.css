@@ -5,6 +5,7 @@
 @import "@fontsource-variable/open-sans";
 @import "./theme.css" layer(theme);
 @import "./scrollbar.css" layer(base);
+@import "./message-preview.css" layer(components);
 
 @plugin "@tailwindcss/typography";
 

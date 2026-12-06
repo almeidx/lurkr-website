@@ -2,6 +2,9 @@ export const DESCRIPTION =
 	"The ultimate no-paywall & featureful leveling bot. Transfer your MEE6/Amari/Polaris leaderboard to get started!";
 export const BRAND_COLOR = "#ff7077";
 
+// Where the content security policy loads images from, beside the site itself
+export const IMAGE_ORIGINS = ["https://cdn.discordapp.com", "https://cdn.jsdelivr.net"];
+
 export const MAX_WINDOW_TITLE_LENGTH = 60;
 
 export const PUBLIC_URL = new URL(import.meta.env.VITE_URL || "https://lurkr.gg");

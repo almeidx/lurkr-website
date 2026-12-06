@@ -20,7 +20,7 @@ export function ImageWithFallback({ alt, src, fallback = fallbackAvatarImg, ...p
 
 // An image the server rendered can fail before React is listening for its error event. Only called when the image
 // mounts, so the failure is always that of the `src` it was rendered with.
-function reportEarlierFailure(image: HTMLImageElement | null) {
+export function reportEarlierFailure(image: HTMLImageElement | null) {
 	if (image?.complete && image.naturalWidth === 0) {
 		image.dispatchEvent(new Event("error"));
 	}
