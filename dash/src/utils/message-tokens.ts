@@ -12,21 +12,18 @@ export type MessageToken =
 	| { readonly animated: boolean; readonly id: Snowflake; readonly name: string; readonly type: "emoji" }
 	| { readonly id: Snowflake; readonly type: "role" }
 	| { readonly name: string; readonly type: "placeholder" }
-	// A standard emoji: `text` is its characters, as they were written
 	| { readonly text: string; readonly type: "unicodeEmoji" };
 
 export type MessageSegment = MessageToken | { readonly text: string; readonly type: "text" };
 
-export type AutocompleteTrigger = ":" | "@" | "{";
+type AutocompleteTrigger = ":" | "@" | "{";
 
-export interface OffsetNode {
+interface OffsetNode {
 	readonly isText: boolean;
-	// How many characters of the text the node is
 	readonly size: number;
 }
 
-// In the text node at `index`, `offset` characters in: or before the node at `index`, after the last when there is none
-export type OffsetLocation =
+type OffsetLocation =
 	| { readonly index: number; readonly offset: number; readonly type: "text" }
 	| { readonly index: number; readonly type: "between" };
 
@@ -37,7 +34,6 @@ export interface AutocompleteQuery {
 }
 
 const CODE_PATTERN = /<(a?):(\w+):(\d+)>|<@&(\d+)>|\{[^\s{}]+\}/g;
-// Where custom emojis are drawn, the standard ones are drawn as images too, as Discord draws them
 const CODE_OR_EMOJI_PATTERN = new RegExp(`${CODE_PATTERN.source}|(${EMOJI_PATTERN})`, "gu");
 
 const WORD_CHARACTER = /\w/;
@@ -84,16 +80,6 @@ export function parseMessage(
 	return segments;
 }
 
-export function serializeMessage(segments: readonly MessageSegment[]): string {
-	let message = "";
-
-	for (const segment of segments) {
-		message += segment.type === "text" ? segment.text : tokenCode(segment);
-	}
-
-	return message;
-}
-
 export function tokenCode(token: MessageToken): string {
 	switch (token.type) {
 		case "emoji":
@@ -135,8 +121,7 @@ export function findAutocompleteQuery(textBeforeCaret: string): AutocompleteQuer
 	return null;
 }
 
-// Where an offset in the text of a line of nodes is: in a text node, or between two nodes. There is no place inside
-// a node that is not text, a token or a line break: an offset in one is the place before it.
+// There is no place inside a token or a line break: an offset in one is the place before it
 export function locateOffset(nodes: readonly OffsetNode[], offset: number): OffsetLocation {
 	const target = Math.max(offset, 0);
 	let start = 0;

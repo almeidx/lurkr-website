@@ -1,14 +1,13 @@
 import type { CSSProperties } from "react";
-import { type MarkdownMode, MarkdownStyle, type MessagePiece, messagePieces } from "@/utils/message-markdown.ts";
-import type { MessageSegment } from "@/utils/message-tokens.ts";
+import type { MessageFormat } from "@/utils/message-format.ts";
+import { CODE, MarkdownStyle, type MessagePiece, messagePieces } from "@/utils/message-markdown.ts";
+import { parseMessage } from "@/utils/message-tokens.ts";
 
 const HEADING = MarkdownStyle.heading1 | MarkdownStyle.heading2 | MarkdownStyle.heading3;
-const CODE = MarkdownStyle.code | MarkdownStyle.codeBlock;
 
 const cache = new Map<number, MarkdownCss>();
 
-// The same declarations twice: as the text Lexical sets on the element of a text node, and as the object React
-// takes for the same text in the server's HTML
+// `text` is what Lexical sets on a text node, `style` the same declarations for React in the server's HTML
 export function markdownCss(styles: number): MarkdownCss {
 	let css = cache.get(styles);
 
@@ -30,12 +29,11 @@ export function markdownCss(styles: number): MarkdownCss {
 	return css;
 }
 
-// The pieces of a message as the editor shows them: text that looks the same is one piece, whatever its styles are
-// called. Lexical joins text nodes that have the same style, so two pieces for them would not last.
-export function styledPieces(segments: readonly MessageSegment[], mode: MarkdownMode): MessagePiece[] {
+// Text that looks the same is one piece: Lexical joins text nodes that have the same style
+export function styledPieces(text: string, { format, placeholderNames }: ProjectionOptions): MessagePiece[] {
 	const pieces: MessagePiece[] = [];
 
-	for (const piece of messagePieces(segments, mode)) {
+	for (const piece of messagePieces(parseMessage(text, placeholderNames, format), format.markdown)) {
 		const previous = pieces.at(-1);
 
 		if (
@@ -75,15 +73,14 @@ function declare(styles: number): [property: string, value: string][] {
 		);
 	}
 
-	// Readable while it is edited: Discord only hides a spoiler once the message is sent
 	if (styles & MarkdownStyle.spoiler) {
 		declarations.push(["background-color", "color-mix(in oklab, var(--foreground) 22%, transparent)"]);
 	}
 
 	if (styles & MarkdownStyle.marker) declarations.push(["color", "var(--muted)"]);
 
-	// The bar of a quote, drawn by the `> ` that starts its line. A box as tall as the line, so that the bars of
-	// consecutive lines join, and `pre` so that the space after `>` is not dropped as the last one of a line.
+	// The bar of a quote is the border of its `> `: a box as tall as the line, so that the bars of consecutive lines
+	// join, and `pre` so that the space after `>` is not dropped as the last one of a line
 	if (styles & MarkdownStyle.quotePrefix) {
 		declarations.push(
 			["display", "inline-block"],
@@ -94,6 +91,11 @@ function declare(styles: number): [property: string, value: string][] {
 	}
 
 	return declarations;
+}
+
+export interface ProjectionOptions {
+	readonly format: MessageFormat;
+	readonly placeholderNames: ReadonlySet<string>;
 }
 
 interface MarkdownCss {

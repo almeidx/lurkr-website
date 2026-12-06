@@ -36,34 +36,36 @@ import {
 	PASTE_COMMAND,
 	SKIP_DOM_SELECTION_TAG,
 } from "lexical";
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+	type ComponentProps,
+	useEffect,
+	useEffectEvent,
+	useId,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
 import { MESSAGE_FORMATS, type MessageFormat } from "@/utils/message-format.ts";
-import { type MessagePlaceholder, type MessageToken, normalizeNewlines, parseMessage } from "@/utils/message-tokens.ts";
+import { type MessagePlaceholder, type MessageToken, normalizeNewlines } from "@/utils/message-tokens.ts";
 import { loadEmojiData } from "./emoji-data.ts";
-import { markdownCss, styledPieces } from "./markdown-css.ts";
+import { markdownCss, type ProjectionOptions, styledPieces } from "./markdown-css.ts";
 import { registerMarkdownShortcuts } from "./markdown-shortcuts.ts";
 import { useMessageAutocomplete } from "./MessageAutocomplete.tsx";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
 import { MessageTokenContext, MessageTokenView } from "./MessageTokenView.tsx";
 import { MessageToolbar } from "./MessageToolbar.tsx";
-import {
-	$insertContent,
-	$setMessage,
-	EXTERNAL_VALUE_TAG,
-	type ProjectionOptions,
-	registerProjection,
-} from "./projection.ts";
+import { $insertContent, $setMessage, MERGE_DELAY, registerProjection } from "./projection.ts";
 
-// How close to the limit the counter appears, as a share of the limit
 const COUNTER_THRESHOLD = 0.1;
+const NONE: readonly never[] = [];
 
 const numberFormat = new Intl.NumberFormat("en");
 
 export function MessageEditor({
-	emojis,
-	emulateInput = false,
+	emojis = NONE,
 	id,
 	format = MESSAGE_FORMATS.content,
 	max,
@@ -71,7 +73,7 @@ export function MessageEditor({
 	placeholder,
 	placeholders,
 	required = false,
-	roles,
+	roles = NONE,
 	setValue,
 	value,
 }: MessageEditorProps) {
@@ -104,23 +106,21 @@ export function MessageEditor({
 		proxyRef.current?.setCustomValidity(error ?? "");
 	}, [error]);
 
-	// The box is the group, as it is for an input with a button in it: the text in it has no border of its own
 	const group = inputGroupVariants({ fullWidth: true, variant: "secondary" });
 	const field = {
 		"aria-describedby": clsx(showError && errorId, showCounter && counterId) || undefined,
 		"aria-invalid": isInvalid || undefined,
 		"aria-labelledby": `${id}-label`,
-		"aria-multiline": !emulateInput,
+		"aria-multiline": format.multiline,
 		"aria-required": required || undefined,
 		className: group.input({
-			className: emulateInput
-				? "block h-[calc(1lh+1rem)] w-0 min-w-full overflow-hidden whitespace-pre!"
-				: "block max-h-256 min-h-[calc(2lh+1rem)] w-0 min-w-full overflow-y-auto wrap-anywhere whitespace-pre-wrap",
+			className: format.multiline
+				? "block max-h-256 min-h-[calc(2lh+1rem)] w-0 min-w-full overflow-y-auto wrap-anywhere whitespace-pre-wrap"
+				: "block h-[calc(1lh+1rem)] w-0 min-w-full overflow-hidden whitespace-pre!",
 		}),
 		"data-slot": "input-group-input",
 	};
 
-	// Where the caret last was, or at the end of a message it was never in
 	function insert(content: MessageToken | string, andFocus: boolean) {
 		const editor = editorRef.current;
 		if (!editor) return;
@@ -130,8 +130,7 @@ export function MessageEditor({
 				const selection = $getSelection() ?? $getRoot().selectEnd();
 				if ($isRangeSelection(selection)) $insertContent(selection, content, format.spaced);
 			},
-			// An undo step of its own, whatever was typed right before. The focus is in the picker: the selection of the
-			// page stays there too, until the editor takes the focus back.
+			// The focus is in the picker: the selection of the page stays there until the editor takes the focus back
 			{ discrete: true, tag: [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG] },
 		);
 
@@ -140,7 +139,7 @@ export function MessageEditor({
 
 	return (
 		<div className="relative w-full max-w-3xl" ref={wrapperRef}>
-			{/* What the form submits and validates, and what the label points to: a `<div>` can be none of those */}
+			{/* What the form submits and validates, and what the label points to */}
 			<textarea
 				aria-hidden
 				autoComplete="off"
@@ -150,7 +149,7 @@ export function MessageEditor({
 				onChange={() => {}}
 				onFocus={() => editorRef.current?.focus()}
 				onInvalid={(event) => {
-					// Shown below the editor instead of in the browser's bubble, which would point at this hidden element
+					// The browser's bubble would point at this hidden element
 					event.preventDefault();
 					setWasReported(true);
 
@@ -165,19 +164,15 @@ export function MessageEditor({
 			/>
 
 			<div
-				className={group.base({
-					// The toolbar is under the text, inside the box: in a single line, only where there is no room beside it
-					className: emulateInput ? "flex-wrap" : "flex-col items-stretch",
-				})}
+				className={group.base({ className: format.multiline ? "flex-col items-stretch" : "flex-wrap" })}
 				data-invalid={isInvalid || undefined}
-				// The box around the toolbar looks like part of the text field: a press there goes to the text
 				onClick={(event) => {
 					if (event.target === event.currentTarget) editorRef.current?.focus();
 				}}
 				onFocus={format.emojis ? loadEmojiData : undefined}
 				role="presentation"
 			>
-				<div className={clsx("relative flex-1", emulateInput ? "min-w-[min(11rem,100%)]" : "min-w-0")}>
+				<div className={clsx("relative flex-1", format.multiline ? "min-w-0" : "min-w-[min(11rem,100%)]")}>
 					<MessageTokenContext value={{ placeholders, roles }}>
 						{hydrated ? (
 							<LexicalComposer
@@ -187,17 +182,15 @@ export function MessageEditor({
 									},
 									namespace: id,
 									nodes: [MessageTokenNode],
-									// Lexical drops the update that failed and keeps what was typed, where a thrown error would not
+									// Lexical drops the update that failed and keeps the text, where a thrown error would not
 									onError: (error) => console.error(error),
 								}}
 							>
 								<EditorRefPlugin editorRef={editorRef} />
-								<HistoryPlugin />
+								<HistoryPlugin delay={MERGE_DELAY} />
 								<Editor
 									emojis={emojis}
 									field={field}
-									format={format}
-									isSingleLine={emulateInput}
 									options={options}
 									placeholder={placeholder}
 									placeholders={placeholders}
@@ -207,7 +200,6 @@ export function MessageEditor({
 								/>
 							</LexicalComposer>
 						) : (
-							// The same box and tokens as the editor that replaces it once the page is interactive
 							// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<textarea>` cannot show the tokens
 							<div {...field} aria-readonly role="textbox">
 								<StaticMessage message={normalizeNewlines(value)} options={options} placeholder={placeholder} />
@@ -217,7 +209,7 @@ export function MessageEditor({
 				</div>
 
 				<MessageToolbar
-					className={emulateInput ? "ms-auto me-0.5" : "m-1 self-end"}
+					className={format.multiline ? "m-1 self-end" : "ms-auto me-0.5"}
 					emojis={emojis}
 					format={format}
 					labelId={`${id}-label`}
@@ -258,47 +250,36 @@ function StaticMessage({ message, options, placeholder }: StaticMessageProps) {
 	return (
 		<p dir="auto">
 			{message ? (
-				styledPieces(parseMessage(message, options.placeholderNames, options.format), options.format.markdown).map(
-					(piece, index) =>
-						piece.type === "text" ? (
-							// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
-							<span key={index} style={markdownCss(piece.styles).style}>
-								{piece.text}
-							</span>
-						) : piece.type === "break" ? (
-							// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
-							<br key={index} />
-						) : (
-							// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
-							<span key={index}>
-								<MessageTokenView token={piece.token} />
-							</span>
-						),
+				styledPieces(message, options).map((piece, index) =>
+					piece.type === "text" ? (
+						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+						<span key={index} style={markdownCss(piece.styles).style}>
+							{piece.text}
+						</span>
+					) : piece.type === "break" ? (
+						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+						<br key={index} />
+					) : (
+						// oxlint-disable-next-line react/no-array-index-key -- the pieces are never reordered
+						<span key={index}>
+							<MessageTokenView token={piece.token} />
+						</span>
+					),
 				)
 			) : (
 				<span className="text-field-placeholder">{placeholder}</span>
 			)}
-			{/* A line break that ends a block is not a line: Lexical adds one for it too */}
+			{/* A line break that ends a block makes no line: Lexical adds one for it too */}
 			{message.endsWith("\n") ? <br /> : null}
 		</p>
 	);
 }
 
-function Editor({
-	emojis,
-	field,
-	format,
-	isSingleLine,
-	options,
-	placeholder,
-	placeholders,
-	roles,
-	setValue,
-	value,
-}: EditorProps) {
+function Editor({ emojis, field, options, placeholder, placeholders, roles, setValue, value }: EditorProps) {
 	const [editor] = useLexicalComposerContext();
+	const { format } = options;
 	const { activeId, listId, menu } = useMessageAutocomplete({ emojis, format, placeholders, roles });
-	// What the editor holds: the value it was last given, or the one it last reported
+	// The value the editor was last given, or the one it last reported
 	const held = useRef(value);
 
 	useLayoutEffect(() => {
@@ -306,7 +287,6 @@ function Editor({
 
 		held.current = value;
 		editor.update(() => {
-			$addUpdateTag(EXTERNAL_VALUE_TAG);
 			const paragraph = $setMessage(value, options);
 
 			// Selecting inside an editor that is not focused would move the focus into it
@@ -333,8 +313,8 @@ function Editor({
 	useEffect(() => registerTokenClicks(editor), [editor]);
 	useEffect(() => registerPlainTextClipboard(editor), [editor]);
 	useEffect(
-		() => (isSingleLine ? registerSingleLine(editor, format.spaced) : undefined),
-		[editor, isSingleLine, format.spaced],
+		() => (format.multiline ? undefined : registerSingleLine(editor, format.spaced)),
+		[editor, format.multiline, format.spaced],
 	);
 
 	return (
@@ -386,8 +366,8 @@ function registerTokenClicks(editor: LexicalEditor) {
 	);
 }
 
-// Lexical also puts its own HTML on the clipboard, in which a token is an empty element, and a drag carries what the
-// browser reads from the page, in which a token is its label: both carry the codes instead
+// A token is an empty element in the HTML Lexical copies, and its label in what the browser drags: both carry the
+// codes instead
 function registerPlainTextClipboard(editor: LexicalEditor) {
 	const $copy = (event: ClipboardEvent | KeyboardEvent | null) => {
 		const selection = $getSelection();
@@ -432,10 +412,8 @@ function registerPlainTextClipboard(editor: LexicalEditor) {
 }
 
 function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
-	// A line break that was already in the value stays. One that is pasted or dropped is one that an update made by
-	// the commands that insert text from outside adds: such an update also runs the transform on the line breaks
-	// next to what it changes. It becomes a space, or nothing where the field takes none, as in an `<input>` of
-	// text and in one of a URL.
+	// A line break that was already in the value stays: the transform also runs on those next to what a paste or a
+	// drop changes
 	let isInserting = false;
 
 	const markInsertion = () => {
@@ -462,8 +440,7 @@ function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
 			COMMAND_PRIORITY_CRITICAL,
 		),
 		editor.registerNodeTransform(LineBreakNode, (node) => {
-			const isNew = editor.getEditorState().read(() => $getNodeByKey(node.getKey())) === null;
-			if (!isInserting || !isNew) return;
+			if (!isInserting || editor.getEditorState().read(() => $getNodeByKey(node.getKey()))) return;
 
 			if (spaced) node.replace($createTextNode(" "));
 			else node.remove();
@@ -475,43 +452,28 @@ function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
 }
 
 interface MessageEditorProps {
-	readonly emojis: readonly Emoji[];
-	readonly emulateInput?: boolean;
+	readonly emojis?: readonly Emoji[];
 	readonly id: EmbedBuilderField | SettingField;
-	// What Discord renders in the field this is for: a message's content when not given
 	readonly format?: MessageFormat;
 	readonly max: number;
 	readonly min: number;
 	readonly placeholder: string;
 	readonly placeholders: readonly MessagePlaceholder[];
 	readonly required?: boolean;
-	readonly roles: readonly Role[];
+	readonly roles?: readonly Role[];
 	setValue(value: string): void;
 	readonly value: string;
 }
 
-interface EditorProps extends Pick<
-	MessageEditorProps,
-	"emojis" | "placeholder" | "placeholders" | "roles" | "setValue" | "value"
-> {
-	readonly field: FieldAttributes;
-	readonly format: MessageFormat;
-	readonly isSingleLine: boolean;
+interface EditorProps extends Pick<MessageEditorProps, "placeholder" | "placeholders" | "setValue" | "value"> {
+	readonly emojis: readonly Emoji[];
+	readonly field: ComponentProps<"div">;
 	readonly options: ProjectionOptions;
+	readonly roles: readonly Role[];
 }
 
 interface StaticMessageProps {
 	readonly message: string;
 	readonly options: ProjectionOptions;
 	readonly placeholder: string;
-}
-
-interface FieldAttributes {
-	readonly "aria-describedby": string | undefined;
-	readonly "aria-invalid": true | undefined;
-	readonly "aria-labelledby": string;
-	readonly "aria-multiline": boolean;
-	readonly "aria-required": true | undefined;
-	readonly className: string;
-	readonly "data-slot": string;
 }

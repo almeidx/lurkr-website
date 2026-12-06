@@ -26,37 +26,23 @@ import {
 	type RangeSelection,
 	RootNode,
 } from "lexical";
-import type { MessageFormat } from "@/utils/message-format.ts";
 import type { MessagePiece } from "@/utils/message-markdown.ts";
-import { locateOffset, type MessageToken, normalizeNewlines, parseMessage, tokenCode } from "@/utils/message-tokens.ts";
-import { markdownCss, styledPieces } from "./markdown-css.ts";
+import { locateOffset, type MessageToken, normalizeNewlines, tokenCode } from "@/utils/message-tokens.ts";
+import { markdownCss, type ProjectionOptions, styledPieces } from "./markdown-css.ts";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
 
-export const EXTERNAL_VALUE_TAG = "external-value";
+export const MERGE_DELAY = 1000;
 
-// The delay of Lexical's history: characters typed within it are one undo step
-const MERGE_DELAY = 1000;
+// The one paragraph of the editor always holds what `styledPieces` makes of its text, and a position in it is an
+// offset in that text
 
-export interface ProjectionOptions {
-	readonly format: MessageFormat;
-	readonly placeholderNames: ReadonlySet<string>;
-}
-
-// What the editor holds is always what `styledPieces` makes of its text: a token for each code, a line break for
-// each `\n`, and a text node for each run of text in one style. A position in it is an offset in that text.
-
-export function $setMessage(message: string, { format, placeholderNames }: ProjectionOptions) {
+export function $setMessage(message: string, options: ProjectionOptions) {
 	const paragraph = $createParagraphNode();
-	paragraph.append(
-		...styledPieces(parseMessage(normalizeNewlines(message), placeholderNames, format), format.markdown).map(
-			$createPiece,
-		),
-	);
+	paragraph.append(...styledPieces(normalizeNewlines(message), options).map($createPiece));
 	$getRoot().clear().append(paragraph);
 	return paragraph;
 }
 
-// A token or a standard emoji, and the space that follows either when Discord inserts it
 export function $insertContent(selection: RangeSelection, content: MessageToken | string, spaced: boolean) {
 	if (typeof content === "string") {
 		selection.insertText(spaced ? `${content} ` : content);
@@ -67,10 +53,7 @@ export function $insertContent(selection: RangeSelection, content: MessageToken 
 }
 
 export function $messageText() {
-	return $getRoot()
-		.getChildren()
-		.map((child) => child.getTextContent())
-		.join("\n");
+	return $getRoot().getTextContent();
 }
 
 export function $offsetOf(point: PointType): number {
@@ -101,15 +84,11 @@ export function $selectOffsets(anchor: number, focus = anchor): RangeSelection |
 	return selection;
 }
 
-// Keeps the editor as described above after each change, calls `onText` with its text when that changed, and keeps the
-// undo steps what they were before the text had styles
 export function registerProjection(editor: LexicalEditor, options: ProjectionOptions, onText: (text: string) => void) {
 	let committed = editor.getEditorState().read(() => ({ caret: $caret(), text: $messageText() }));
-	// Of the last update, as Lexical's history has them: it merges an update into the undo step before it when both
-	// insert, or both delete, one character, within the delay
 	let last = { kind: "other" as ChangeKind, restyled: false, time: 0 };
 	let pending: { kind: ChangeKind; restyled: boolean } | null = null;
-	// Of the text they were last made of: the transform runs again on what it changed, which is the same text
+	// The transform runs again on what it changed, which is the same text
 	let projected: { pieces: MessagePiece[]; text: string } | null = null;
 
 	return mergeRegister(
@@ -121,10 +100,7 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 			const text = $messageText();
 
 			if (projected?.text !== text) {
-				projected = {
-					pieces: styledPieces(parseMessage(text, options.placeholderNames, options.format), options.format.markdown),
-					text,
-				};
+				projected = { pieces: styledPieces(text, options), text };
 			}
 
 			const changed = $project(paragraph, projected.pieces);
@@ -135,8 +111,7 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 				return;
 			}
 
-			// The transform runs again on what it changed, in the same update: by then the tokens are in place, and what
-			// was a token completing looks like one character typed
+			// When the transform runs again the tokens are in place, and a code completing looks like one character typed
 			const kind =
 				pending?.kind === "other" ||
 				changed === "tokens" ||
@@ -148,8 +123,8 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 			const restyled = changed === "styles" || (pending?.restyled ?? false);
 			pending = { kind, restyled };
 
-			// Lexical tells what an update did from the nodes it changed. One that also restyled changed several, which
-			// reads as something else than typing, and so does the update after it: both would start an undo step.
+			// Lexical's history merges two updates that each insert, or each delete, one character: it tells by the nodes
+			// they changed, so one that also restyled, and the one after it, would each start an undo step
 			if (
 				(restyled || last.restyled) &&
 				kind !== "other" &&
@@ -159,7 +134,7 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 				$addUpdateTag(HISTORY_MERGE_TAG);
 			}
 		}),
-		editor.registerUpdateListener(({ dirtyElements, dirtyLeaves, editorState, tags }) => {
+		editor.registerUpdateListener(({ dirtyElements, dirtyLeaves, editorState }) => {
 			const isDirty = dirtyElements.size > 0 || dirtyLeaves.size > 0;
 			const caret = editorState.read($caret);
 			const text = isDirty ? editorState.read($messageText) : committed.text;
@@ -172,7 +147,7 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 			pending = null;
 			committed = { caret, text };
 
-			if (isDirty && !tags.has(EXTERNAL_VALUE_TAG)) onText(text);
+			if (isDirty) onText(text);
 		}),
 	);
 }
@@ -209,9 +184,7 @@ function changeKind(previous: string, previousCaret: number | null, next: string
 		: "other";
 }
 
-// Replaces the nodes that are not the pieces the text makes, and says what kind of nodes those were. The text has a
-// line break for each node that is one, so the lines are compared one with one: a line break is never replaced by
-// another, which to a single-line editor would be one that was just pasted.
+// Line by line, so that a line break is never replaced by another: to a single-line editor that is a pasted one
 function $project(paragraph: ElementNode, pieces: readonly MessagePiece[]) {
 	const children = paragraph.getChildren();
 	const nodeBreaks = children.flatMap((child, index) => ($isLineBreakNode(child) ? [index] : []));
@@ -222,7 +195,7 @@ function $project(paragraph: ElementNode, pieces: readonly MessagePiece[]) {
 	let offsets: [anchor: number, focus: number] | null = null;
 	let changed: "styles" | "tokens" | null = null;
 
-	// From the last line, so that what is before a line stays where it is counted
+	// From the last line, so that the indexes of the lines before it stay right
 	for (let line = lines; line >= 0; line--) {
 		let start = line > 0 ? (nodeBreaks[line - 1] ?? 0) + 1 : 0;
 		let pieceStart = line > 0 ? (pieceBreaks[line - 1] ?? 0) + 1 : 0;
@@ -257,7 +230,6 @@ function $project(paragraph: ElementNode, pieces: readonly MessagePiece[]) {
 		}
 	}
 
-	// The caret stays where it was in the text, whichever node that is in now
 	if ($isRangeSelection(selection) && offsets) {
 		$setPoint(selection.anchor, paragraph, offsets[0]);
 		$setPoint(selection.focus, paragraph, offsets[1]);
@@ -310,7 +282,6 @@ function $setPoint(point: PointType, paragraph: ElementNode, offset: number) {
 	point.set(...$locate(paragraph, offset));
 }
 
-// The node an offset in the text is in, and where in it
 export function $locate(
 	paragraph: ElementNode,
 	offset: number,

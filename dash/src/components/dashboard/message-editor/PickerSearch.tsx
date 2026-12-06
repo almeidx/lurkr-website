@@ -3,7 +3,6 @@ import type { KeyboardEvent } from "react";
 
 const IME_KEY_CODE = 229;
 
-// The search field of a picker. It keeps the focus while the arrow keys move through the list it filters.
 export function PickerSearch({
 	activeId,
 	label,
@@ -32,8 +31,8 @@ export function PickerSearch({
 					aria-expanded={listId !== undefined}
 					autoComplete="off"
 					onKeyDown={(event) => {
-						// The Enter that confirms what an input method composed is not for the list. Some browsers mark
-						// that key as composing: Safari, which has ended the composition by then, only by this code.
+						// The Enter that confirms an input method's composition is not for the list: Safari, which has
+						// ended the composition by then, marks it only with this code
 						if (!event.nativeEvent.isComposing && event.keyCode !== IME_KEY_CODE) onKeyDown(event);
 					}}
 					placeholder={label}
@@ -49,11 +48,10 @@ export function PickerSearch({
 interface PickerSearchProps {
 	readonly activeId: string | undefined;
 	readonly label: string;
-	// Of the list that is searched, when there is one: none when nothing matches
 	readonly listId: string | undefined;
 	readonly onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
 	readonly onQueryChange: (query: string) => void;
 	readonly query: string;
-	// Not after a touch, where the focus brings up the on-screen keyboard, over the picker a finger just opened
+	// Not after a touch, where the focus brings up the on-screen keyboard over the picker
 	readonly shouldFocus: boolean;
 }

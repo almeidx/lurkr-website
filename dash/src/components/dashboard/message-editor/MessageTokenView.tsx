@@ -23,7 +23,6 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 						animated={token.animated}
 						className="inline-block size-[1.375em] object-contain align-text-bottom select-auto"
 						draggable={false}
-						// What Discord shows for an emoji it cannot find
 						fallback={`:${token.name}:`}
 						id={token.id}
 					/>
@@ -84,8 +83,6 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 	}
 }
 
-// The name Discord knows a standard emoji by, which is in the data the emoji picker loads: until that is there, and
-// for an emoji it has no name for, the emoji itself
 function UnicodeEmojiName({ emoji }: { readonly emoji: string }) {
 	const name = useEmojiData().names.get(emoji);
 
@@ -114,11 +111,11 @@ function TokenTooltip({ children, content, description }: TokenTooltipProps) {
 	return (
 		<Tooltip isOpen={isOpen} onOpenChange={setIsOpen}>
 			<Tooltip.Trigger<"span">
-				// The tooltip needs a pointer: the caret does not open it, so a screen reader gets the explanation here
+				// The caret does not open the tooltip: a screen reader gets the explanation here
 				aria-description={description}
 				className="inline"
 				onClick={() => setIsOpen(true)}
-				// Not the default button: a token is read as the text it stands for, and is not a tab stop
+				// Not the default button: a token is read as text, and is not a tab stop
 				render={({ role: _role, tabIndex: _tabIndex, ...props }) => <span {...props} />}
 			>
 				{children}

@@ -27,10 +27,10 @@ import {
 } from "@/utils/message-tokens.ts";
 import { loadEmojiData, useEmojiData, useSkinTone } from "./emoji-data.ts";
 import { $insertContent, $locate, $offsetOf, $selectOffsets } from "./projection.ts";
-import { suggest, SuggestionList } from "./suggestions.tsx";
+import { suggestEmojis, type Suggestion, SuggestionList, suggestPlaceholders, suggestRoles } from "./suggestions.tsx";
 
 const MAX_SUGGESTIONS = 10;
-const NONE: readonly never[] = [];
+const NONE: readonly Suggestion[] = [];
 const VIEWPORT_MARGIN = 8;
 const CARET_GAP = 4;
 
@@ -46,25 +46,12 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 	const skinTone = useSkinTone();
 	const trigger = active?.trigger;
 	const query = active?.query;
-	const suggestions = useMemo(
-		() =>
-			trigger === undefined || query === undefined
-				? []
-				: suggest(
-						trigger,
-						query,
-						// Only what Discord renders in this field: a trigger with nothing to offer opens no menu
-						{
-							emojis: format.emojis ? emojis : NONE,
-							placeholders,
-							roles: format.roles ? roles : NONE,
-							skinTone,
-							standardEmojis: format.emojis ? standardEmojis : NONE,
-						},
-						MAX_SUGGESTIONS,
-					),
-		[trigger, query, format, emojis, placeholders, roles, skinTone, standardEmojis],
-	);
+	const suggestions = useMemo(() => {
+		if (query === undefined) return NONE;
+		if (trigger === "{") return suggestPlaceholders(placeholders, query, MAX_SUGGESTIONS);
+		if (trigger === "@") return format.roles ? suggestRoles(roles, query, MAX_SUGGESTIONS) : NONE;
+		return format.emojis ? suggestEmojis(emojis, standardEmojis, query, skinTone, MAX_SUGGESTIONS) : NONE;
+	}, [trigger, query, format, emojis, placeholders, roles, skinTone, standardEmojis]);
 	const isOpen = suggestions.length > 0;
 	const activeIndex = active ? Math.min(active.index, suggestions.length - 1) : 0;
 
@@ -132,13 +119,12 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 		);
 	}, [editor, active, activeIndex, isOpen, suggestions, format.spaced]);
 
-	// After every render: the menu is as tall as its suggestions, which change without the query changing place
+	// After every render: the suggestions, and with them the height of the menu, change without the query moving
 	useLayoutEffect(() => {
 		const menu = menuRef.current;
 		if (!menu || !active) return;
 
 		placeMenu(menu, editor, active);
-		// After it is placed, which is what gives it the height it scrolls in
 		menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
 	});
 
@@ -147,11 +133,10 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 
 		const place = (event: Event) => {
 			const menu = menuRef.current;
-			// Its own scrolling moves nothing it is placed by, and placing it again would scroll it back to the top
+			// Placing the menu again for its own scrolling would scroll it back to the top
 			if (menu && !(event.target instanceof Node && menu.contains(event.target))) placeMenu(menu, editor, active);
 		};
 
-		// The page, the editor and, with an on-screen keyboard, the visual viewport can all move the caret
 		window.addEventListener("scroll", place, true);
 		window.addEventListener("resize", place);
 		window.visualViewport?.addEventListener("resize", place);
@@ -168,7 +153,6 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 	const menu: ReactNode =
 		active && isOpen
 			? createPortal(
-					// Focus stays in the editor, which is what the keys act on: a press on the menu must not take it
 					<div
 						className="fixed top-0 left-0 z-10000 w-max max-w-[calc(100vw-1rem)] overflow-y-auto rounded-2xl bg-overlay text-sm text-overlay-foreground shadow-overlay"
 						onMouseDown={(event) => event.preventDefault()}
@@ -202,7 +186,6 @@ function $findQuery(): ActiveQuery | null {
 	const node = selection.anchor.getNode();
 	if (!$isTextNode(node) || !node.isSimpleText()) return null;
 
-	// The text before the caret can be in several nodes, one for each style
 	let before = node.getTextContent().slice(0, selection.anchor.offset);
 
 	for (
@@ -222,9 +205,7 @@ function $insertSuggestion({ query, start }: ActiveQuery, content: MessageToken 
 	if (typed) $insertContent(typed, content, spaced);
 }
 
-// Below the line of the trigger character, or above it when that is where the room is, inside the visible viewport
 function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: ActiveQuery) {
-	// Where the text is right after the trigger character, which is then the one before
 	const [key, offset] = editor.getEditorState().read(() => {
 		const paragraph = $getRoot().getFirstChild();
 		return $isElementNode(paragraph) ? $locate(paragraph, start + 1) : [];
@@ -251,7 +232,7 @@ function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: ActiveQu
 	const above = anchor.top - top - CARET_GAP - VIEWPORT_MARGIN;
 	const below = top + height - anchor.bottom - CARET_GAP - VIEWPORT_MARGIN;
 
-	// Measured without its limit, which scrolls it back to the top
+	// Measuring it without its limit scrolls it back to the top
 	const { scrollTop } = menu;
 	menu.style.maxHeight = "";
 	const isAbove = menu.offsetHeight > below && above > below;
@@ -271,8 +252,7 @@ interface MessageAutocompleteOptions {
 	readonly roles: readonly Role[];
 }
 
-// `start` is the place of the trigger character in the whole text, not in the node it is in: a node is replaced
-// when its style changes
+// `start` is an offset in the whole text: the node the trigger character is in is replaced when its style changes
 interface ActiveQuery extends AutocompleteQuery {
 	readonly index: number;
 }

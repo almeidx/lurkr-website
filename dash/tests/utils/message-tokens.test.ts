@@ -3,14 +3,17 @@ import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import {
 	findAutocompleteQuery,
 	locateOffset,
+	type MessageSegment,
 	normalizeNewlines,
 	parseMessage,
-	serializeMessage,
+	tokenCode,
 } from "@/utils/message-tokens.ts";
 
 const placeholders = new Set(["{user}", "{user.username}", "{level}"]);
 const parse = (message: string) => parseMessage(message, placeholders);
 const text = (text: string) => ({ text, type: "text" });
+const serialize = (segments: readonly MessageSegment[]) =>
+	segments.map((segment) => (segment.type === "text" ? segment.text : tokenCode(segment))).join("");
 
 describe("parseMessage", () => {
 	it("splits a message into its text and its codes", () => {
@@ -156,7 +159,7 @@ describe("parseMessage", () => {
 	});
 });
 
-describe("serializeMessage", () => {
+describe("tokenCode", () => {
 	it.each([
 		"",
 		" ",
@@ -182,7 +185,7 @@ describe("serializeMessage", () => {
 		"12:30 a@b.c { } <> <:> <@&> {}",
 	])("returns %j as it was parsed, whatever the field renders", (message) => {
 		for (const format of Object.values(MESSAGE_FORMATS)) {
-			expect(serializeMessage(parseMessage(message, placeholders, format))).toBe(message);
+			expect(serialize(parseMessage(message, placeholders, format))).toBe(message);
 		}
 	});
 
@@ -242,7 +245,7 @@ describe("serializeMessage", () => {
 			for (const format of Object.values(MESSAGE_FORMATS)) {
 				const segments = parseMessage(message, placeholders, format);
 
-				expect(serializeMessage(segments)).toBe(message);
+				expect(serialize(segments)).toBe(message);
 				// Text is never split in two, nor empty: what the editor shows is the same however the message was built
 				expect(segments.some((segment) => segment.type === "text" && segment.text === "")).toBe(false);
 				expect(segments.some((segment, index) => segment.type === "text" && segments[index + 1]?.type === "text")).toBe(

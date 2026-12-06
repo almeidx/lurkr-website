@@ -1,17 +1,9 @@
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { findEmojis, twemojiUrl } from "@/utils/emoji-sequences.ts";
+import { EMOJI_PATTERN, twemojiUrl } from "@/utils/emoji-sequences.ts";
 import { twemojiFileName } from "@/utils/twemoji-file-name.ts";
+import { drawnEmojis } from "../../vite/emoji.ts";
 
-const dataset = (
-	JSON.parse(
-		readFileSync(createRequire(import.meta.url).resolve("emojibase-data/en/data.json"), "utf8"),
-	) as DatasetEmoji[]
-).flatMap((emoji) => [emoji, ...(emoji.skins ?? [])]);
-
-// The newest version of Emoji that Twemoji has the images of
-const NEWEST_DRAWN_VERSION = 17;
+const findEmojis = (text: string) => text.match(new RegExp(EMOJI_PATTERN, "gu")) ?? [];
 
 describe("twemojiFileName", () => {
 	it.each([
@@ -46,10 +38,9 @@ describe("twemojiFileName", () => {
 	});
 });
 
-describe("findEmojis", () => {
+describe("EMOJI_PATTERN", () => {
 	it("finds every emoji up to the newest version Twemoji draws as one emoji", () => {
-		const split = dataset
-			.filter((emoji) => emoji.version <= NEWEST_DRAWN_VERSION)
+		const split = drawnEmojis()
 			.filter((emoji) => findEmojis(emoji.emoji).join("|") !== emoji.emoji)
 			.map((emoji) => `${emoji.emoji} -> ${findEmojis(emoji.emoji).join("|")}`);
 
@@ -110,8 +101,7 @@ describe("findEmojis", () => {
 		["👁\uFE0F\u200D🗨\uFE0F", ["👁\uFE0F\u200D🗨\uFE0F"]],
 		["👁\u200D🗨", ["👁\u200D🗨"]],
 		["👁\u200D🗨\uFE0F", ["👁\u200D🗨\uFE0F"]],
-		// Two people in two skin tones are one emoji: with a skin tone for one of them alone, they are no emoji and
-		// have no image
+		// Two people in two skin tones are one emoji: with a skin tone for one of them alone, they have no image
 		["🧑🏻\u200D🤝\u200D🧑🏿", ["🧑🏻\u200D🤝\u200D🧑🏿"]],
 		["🧑🏻\u200D🤝\u200D🧑", ["🧑🏻", "🤝", "🧑"]],
 		["🧑\u200D🤝\u200D🧑🏿", ["🧑\u200D🤝\u200D🧑", "🏿"]],
@@ -126,9 +116,3 @@ describe("findEmojis", () => {
 		expect(findEmojis(text)).toEqual(emojis);
 	});
 });
-
-interface DatasetEmoji {
-	readonly emoji: string;
-	readonly skins?: readonly DatasetEmoji[];
-	readonly version: number;
-}

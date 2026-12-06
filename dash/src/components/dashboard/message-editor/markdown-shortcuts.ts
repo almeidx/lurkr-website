@@ -7,8 +7,7 @@ import {
 } from "lexical";
 import { $messageText, $offsetOf, $selectOffsets } from "./projection.ts";
 
-// Ctrl/Cmd+B, I and U, which Lexical reads as this command: as in Discord, they put the markers around the selection,
-// or take them away when they are there
+// Lexical reads Ctrl/Cmd+B, I and U as this command
 export function registerMarkdownShortcuts(editor: LexicalEditor) {
 	return editor.registerCommand(
 		FORMAT_TEXT_COMMAND,
@@ -53,7 +52,6 @@ export function registerMarkdownShortcuts(editor: LexicalEditor) {
 	);
 }
 
-// How many times `character` repeats from `index` on, in the direction of `step`
 function run(text: string, index: number, step: number, character: string) {
 	let count = 0;
 	while (text[index + count * step] === character) count++;

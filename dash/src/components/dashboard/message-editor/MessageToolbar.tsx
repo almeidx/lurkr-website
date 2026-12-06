@@ -10,9 +10,8 @@ import type { MessagePlaceholder, MessageToken } from "@/utils/message-tokens.ts
 import { loadEmojiData } from "./emoji-data.ts";
 import { EmojiPicker } from "./EmojiPicker.tsx";
 import { PickerSearch } from "./PickerSearch.tsx";
-import { suggest, SuggestionList, type SuggestionSources } from "./suggestions.tsx";
+import { type Suggestion, SuggestionList, suggestPlaceholders, suggestRoles } from "./suggestions.tsx";
 
-// What the editor's autocomplete offers after `:`, `@` and `{`, for those who do not know to type them
 export function MessageToolbar({
 	className,
 	emojis,
@@ -27,11 +26,8 @@ export function MessageToolbar({
 
 	if (!format.emojis && !hasRoles && placeholders.length === 0) return null;
 
-	const sources: SuggestionSources = { emojis, placeholders, roles, skinTone: 0, standardEmojis: [] };
-
 	return (
 		<Toolbar aria-labelledby={`${id} ${labelId}`} className={clsx("shrink-0 gap-0.5", className)}>
-			{/* Named after the editor it inserts into: there is one toolbar for each on the page */}
 			<span hidden id={id}>
 				Insert into
 			</span>
@@ -45,7 +41,12 @@ export function MessageToolbar({
 			{hasRoles ? (
 				<ToolbarPicker icon={<At />} label="Roles" onInsert={onInsert}>
 					{(pick, shouldFocus) => (
-						<TokenPicker shouldFocus={shouldFocus} label="Roles" onPick={pick} sources={sources} trigger="@" />
+						<TokenPicker
+							label="Roles"
+							onPick={pick}
+							shouldFocus={shouldFocus}
+							suggest={(query) => suggestRoles(roles, query)}
+						/>
 					)}
 				</ToolbarPicker>
 			) : null}
@@ -53,7 +54,12 @@ export function MessageToolbar({
 			{placeholders.length > 0 ? (
 				<ToolbarPicker icon={<CurlyBrackets />} label="Placeholders" onInsert={onInsert}>
 					{(pick, shouldFocus) => (
-						<TokenPicker shouldFocus={shouldFocus} label="Placeholders" onPick={pick} sources={sources} trigger="{" />
+						<TokenPicker
+							label="Placeholders"
+							onPick={pick}
+							shouldFocus={shouldFocus}
+							suggest={(query) => suggestPlaceholders(placeholders, query)}
+						/>
 					)}
 				</ToolbarPicker>
 			) : null}
@@ -96,12 +102,12 @@ function ToolbarPicker({ children, icon, label, onInsert, onIntent }: ToolbarPic
 	);
 }
 
-function TokenPicker({ label, onPick, shouldFocus, sources, trigger }: TokenPickerProps) {
+function TokenPicker({ label, onPick, shouldFocus, suggest }: TokenPickerProps) {
 	const [query, setQuery] = useState("");
 	const [index, setIndex] = useState(0);
 	const listId = useId();
 
-	const suggestions = suggest(trigger, query, sources);
+	const suggestions = suggest(query);
 	const activeIndex = Math.min(index, suggestions.length - 1);
 	const active = suggestions[activeIndex];
 
@@ -132,7 +138,6 @@ function TokenPicker({ label, onPick, shouldFocus, sources, trigger }: TokenPick
 			/>
 
 			{suggestions.length > 0 ? (
-				// A press keeps the focus in the search field, which is where the keys are
 				<div
 					className="overflow-y-auto overscroll-contain"
 					onMouseDown={(event) => event.preventDefault()}
@@ -159,9 +164,7 @@ type Pick = (content: MessageToken | string, withShift: boolean) => void;
 interface MessageToolbarProps {
 	readonly className?: string;
 	readonly emojis: readonly Emoji[];
-	// What Discord renders in the field: there is a button only for that
 	readonly format: MessageFormat;
-	// Of the label of the editor, which names the toolbar too
 	readonly labelId: string;
 	readonly onInsert: (content: MessageToken | string, andFocus: boolean) => void;
 	readonly placeholders: readonly MessagePlaceholder[];
@@ -173,7 +176,6 @@ interface ToolbarPickerProps {
 	readonly icon: ReactNode;
 	readonly label: string;
 	readonly onInsert: MessageToolbarProps["onInsert"];
-	// The pointer is on the button, or pressing it: what its picker needs can be fetched
 	readonly onIntent?: () => void;
 }
 
@@ -181,6 +183,5 @@ interface TokenPickerProps {
 	readonly label: string;
 	readonly onPick: Pick;
 	readonly shouldFocus: boolean;
-	readonly sources: SuggestionSources;
-	readonly trigger: "@" | "{";
+	readonly suggest: (query: string) => Suggestion[];
 }

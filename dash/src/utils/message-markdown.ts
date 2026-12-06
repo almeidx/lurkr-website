@@ -1,6 +1,5 @@
 import { type MessageSegment, type MessageToken, tokenCode } from "@/utils/message-tokens.ts";
 
-// Bit flags, so that a range can carry every style that covers it
 export const MarkdownStyle = {
 	bold: 1,
 	code: 16,
@@ -9,10 +8,7 @@ export const MarkdownStyle = {
 	heading2: 256,
 	heading3: 512,
 	italic: 2,
-	// The syntax itself, as opposed to the text it styles
 	marker: 4096,
-	quote: 2048,
-	// The `> ` or `>>> ` of a quote, which draws its bar
 	quotePrefix: 8192,
 	spoiler: 64,
 	strikethrough: 8,
@@ -20,16 +16,9 @@ export const MarkdownStyle = {
 	underline: 4,
 } as const;
 
-// `full` is a message or an embed's description. `no-headings` is the value of an embed's field, where Discord shows
-// a `# ` as it is written. `inline` is an embed's title or the name of a field, where it also leaves out the rest of
-// what starts a line (subtext, quotes) and code blocks.
-export type MarkdownMode = "full" | "inline" | "no-headings" | "off";
+export const CODE = MarkdownStyle.code | MarkdownStyle.codeBlock;
 
-export interface MarkdownRange {
-	readonly end: number;
-	readonly start: number;
-	readonly styles: number;
-}
+export type MarkdownMode = "full" | "inline" | "no-headings" | "off";
 
 export type MessagePiece =
 	| { readonly styles: number; readonly text: string; readonly type: "text" }
@@ -39,47 +28,37 @@ export type MessagePiece =
 interface ParseContext {
 	readonly blocks: boolean;
 	readonly headings: boolean;
-	// What the rules found so far hold, which is still to parse
 	readonly nested: NestedText[];
 	readonly styles: Uint16Array;
 	readonly text: string;
 }
 
 interface NestedText {
-	// Where the text starts in the whole one
 	readonly base: number;
 	readonly inQuote: boolean;
 	readonly source: string;
 	readonly startsLine?: boolean;
 }
 
-// The rules of Discord's parser, a fork of simple-markdown, as sticky patterns. A rule is tried where its first
-// character is, on the text it is nested in: what closes an outer rule is not there to look ahead at. A pattern
-// that would look again at what it already looked at, for each place it tries, is not written as Discord has it:
-// a message is parsed at each key, and may be thousands of the same character.
+// Discord's rules (a fork of simple-markdown) as sticky patterns, each tried on the text it is nested in. The ones
+// that backtrack over a long run of one character are not patterns here: see `matchLine` and `matchInlineCode`.
 const QUOTE = /( *>>> )[\s\S]*| *> [^\n]*(?:\n *> [^\n]*)*\n?/y;
 const QUOTE_PREFIX = / *> /y;
-// `( *(#{1,3})[\t ]+)(?!#)[^\n]+?(#*[\t ]*)(?=\n|$)` and `( *-#[\t ]+)(?!-#)[^\n]+?([\t ]*)(?=\n|$)`: what opens the line
-// is matched here, and the rest of them in `matchLine`
 const HEADING_OPENING = / *(#{1,3})[\t ]+/y;
 const SUBTEXT_OPENING = / *-#[\t ]+/y;
-// `(```(?:[\w#+.-]+?\n)?)\n*[^\n][\s\S]*?\n*```` ends at the same fence without the line breaks before it
+// Discord's has `\n*` before the closing fence, which matches the same and backtracks
 const CODE_BLOCK = /(```(?:[\w#+.-]+?\n)?)\n*[^\n][\s\S]*?```/y;
 const ESCAPABLE = /[^\dA-Za-z\s]/;
 const BOLD = /\*\*(?:\\[\s\S]|[^\\])+?\*\*(?!\*)/y;
 const UNDERLINE = /__(?:\\[\s\S]|[^\\])+?__(?!_)/y;
 const ITALIC_STAR = /\*(?=\S)(?:\*\*|\\[\s\S]|\s+(?:\\[\s\S]|[^\s*\\]|\*\*)|[^\s*\\])+?\*(?!\*)/y;
-// Discord's pattern has a word boundary on both sides: an underscore inside a word, or at the end of one, opens
-// nothing, and one that a word follows closes nothing. The one before is checked where the rule is tried, as the
-// pattern cannot look behind the text a rule is nested in.
+// Discord's also has `\b` before it, which is checked where the rule is tried: a pattern cannot look behind its text
 const ITALIC_UNDERSCORE = /_(?:__|\\[\s\S]|[^\\_])+?_\b/y;
 const WORD_CHARACTER = /\w/;
 const WHITE_SPACE = /[\t ]/;
 const ONLY_MARKERS = /^(?:\*+|_+)$/;
 const STRIKETHROUGH = /~~[\s\S]+?~~(?!_)/y;
 const SPOILER = /\|\|[\s\S]+?\|\|/y;
-
-const CODE = MarkdownStyle.code | MarkdownStyle.codeBlock;
 
 const MAY_HAVE_MARKDOWN = /[*_`|~]|^ *(?:#{1,3}[\t ]|-#[\t ]|>)/m;
 
@@ -88,10 +67,10 @@ const TOKEN_FILLER = "\uFFFC";
 
 const HEADINGS = [MarkdownStyle.heading1, MarkdownStyle.heading2, MarkdownStyle.heading3];
 
-export function markdownRanges(text: string, mode: MarkdownMode = "full"): MarkdownRange[] {
-	if (mode === "off" || !MAY_HAVE_MARKDOWN.test(text)) return [];
-
+export function markdownStyles(text: string, mode: MarkdownMode = "full"): Uint16Array {
 	const styles = new Uint16Array(text.length);
+	if (mode === "off" || !MAY_HAVE_MARKDOWN.test(text)) return styles;
+
 	const context: ParseContext = {
 		blocks: mode !== "inline",
 		headings: mode === "full",
@@ -100,105 +79,61 @@ export function markdownRanges(text: string, mode: MarkdownMode = "full"): Markd
 		text,
 	};
 
-	// What a rule holds is parsed after it and not inside it: text can be nested deeper than calls can be
+	// A list and not recursion: text can be nested deeper than calls can be
 	for (let nested = context.nested.pop(); nested; nested = context.nested.pop()) parse(nested, context);
 
-	const ranges: MarkdownRange[] = [];
-	let start = 0;
-
-	for (let index = 1; index <= text.length; index++) {
-		if (index === text.length || styles[index] !== styles[start]) {
-			const style = styles[start];
-			if (style) ranges.push({ end: index, start, styles: style });
-			start = index;
-		}
-	}
-
-	return ranges;
+	return styles;
 }
 
-// What the editor shows, in order: the tokens, the line breaks and the text between them, cut where its style changes
 export function messagePieces(segments: readonly MessageSegment[], mode: MarkdownMode = "full"): MessagePiece[] {
 	let masked = "";
 
 	for (const segment of segments) {
-		masked += segment.type === "text" ? segment.text : TOKEN_FILLER.repeat(tokenLength(segment));
+		masked += segment.type === "text" ? segment.text : TOKEN_FILLER.repeat(tokenCode(segment).length);
 	}
 
-	const ranges = markdownRanges(masked, mode);
+	const styles = markdownStyles(masked, mode);
 	const pieces: MessagePiece[] = [];
-	let rangeIndex = 0;
 	let offset = 0;
 
 	for (const segment of segments) {
 		if (segment.type !== "text") {
-			while ((ranges[rangeIndex]?.end ?? Infinity) <= offset) rangeIndex++;
+			const code = tokenCode(segment);
+			const style = styles[offset] ?? 0;
 
-			const range = ranges[rangeIndex];
-			// Discord shows what is in code as it is written: a mention or an emoji there is its code. The bot replaces
-			// a placeholder wherever it is.
-			const isLiteral =
-				segment.type !== "placeholder" && range !== undefined && range.start <= offset && (range.styles & CODE) > 0;
-
+			// Discord shows a mention or an emoji inside code as it is written: the bot replaces a placeholder anywhere
 			pieces.push(
-				isLiteral
-					? { styles: range.styles, text: tokenCode(segment), type: "text" }
+				segment.type !== "placeholder" && style & CODE
+					? { styles: style, text: code, type: "text" }
 					: { token: segment, type: "token" },
 			);
-			offset += tokenLength(segment);
+			offset += code.length;
 			continue;
 		}
 
 		const { text } = segment;
-		const segmentStart = offset;
-		let position = 0;
+		let start = 0;
 
-		while (position < text.length) {
-			if (text[position] === "\n") {
-				pieces.push({ type: "break" });
-				position++;
-				continue;
+		for (let index = 0; index <= text.length; index++) {
+			const isBreak = text[index] === "\n";
+			if (index < text.length && !isBreak && styles[offset + index] === styles[offset + start]) continue;
+
+			if (index > start) {
+				pieces.push({ styles: styles[offset + start] ?? 0, text: text.slice(start, index), type: "text" });
 			}
 
-			offset = segmentStart + position;
-			while ((ranges[rangeIndex]?.end ?? Infinity) <= offset) rangeIndex++;
-
-			const range = ranges[rangeIndex];
-			const isStyled = range !== undefined && range.start <= offset;
-			const lineEnd = text.indexOf("\n", position);
-			const end = Math.min(
-				lineEnd === -1 ? text.length : lineEnd,
-				(isStyled ? range.end : (range?.start ?? Infinity)) - segmentStart,
-			);
-
-			pieces.push({ styles: isStyled ? range.styles : 0, text: text.slice(position, end), type: "text" });
-			position = end;
+			if (isBreak) pieces.push({ type: "break" });
+			start = isBreak ? index + 1 : index;
 		}
 
-		offset = segmentStart + text.length;
+		offset += text.length;
 	}
 
 	return pieces;
 }
 
-function tokenLength(token: MessageToken): number {
-	switch (token.type) {
-		case "emoji":
-			// `<:name:id>`, with an `a` before the first colon when animated
-			return token.name.length + token.id.length + (token.animated ? 5 : 4);
-
-		case "role":
-			return token.id.length + 4;
-
-		case "placeholder":
-			return token.name.length;
-
-		case "unicodeEmoji":
-			return token.text.length;
-	}
-}
-
-function parse({ base, inQuote, source, startsLine = false }: NestedText, context: ParseContext) {
+function parse(nested: NestedText, context: ParseContext) {
+	const { base, inQuote, source, startsLine = false } = nested;
 	let position = 0;
 
 	while (position < source.length) {
@@ -217,9 +152,7 @@ function parse({ base, inQuote, source, startsLine = false }: NestedText, contex
 				const quote = match(QUOTE, source, position);
 
 				if (quote) {
-					// `>>> ` quotes the rest of the message: `> ` its line, and each one below that starts with it
 					const prefixLength = quote[1]?.length ?? 0;
-					fill(context, base + position, quote[0].length, MarkdownStyle.quote);
 					fill(context, base + position, prefixLength, MarkdownStyle.marker | MarkdownStyle.quotePrefix);
 					context.nested.push({
 						base: base + position + prefixLength,
@@ -236,10 +169,14 @@ function parse({ base, inQuote, source, startsLine = false }: NestedText, contex
 			const line = heading ?? matchLine(SUBTEXT_OPENING, source, position, "-#");
 
 			if (line) {
-				const style = heading ? (HEADINGS[line.level - 1] ?? 0) : MarkdownStyle.subtext;
-				fill(context, base + position, line.length, style);
-				fill(context, base + position, line.prefixLength, MarkdownStyle.marker);
-				fill(context, base + position + line.length - line.trailingLength, line.trailingLength, MarkdownStyle.marker);
+				fillSpan(
+					context,
+					base + position,
+					line.length,
+					line.prefixLength,
+					line.trailingLength,
+					heading ? (HEADINGS[line.level - 1] ?? 0) : MarkdownStyle.subtext,
+				);
 				context.nested.push({
 					base: base + position + line.prefixLength,
 					inQuote,
@@ -250,12 +187,13 @@ function parse({ base, inQuote, source, startsLine = false }: NestedText, contex
 			}
 		}
 
-		position += parseInline(source, position, base, inQuote, context);
+		position += parseInline(nested, position, context);
 	}
 }
 
-// How many characters the rule that starts here takes: one when none does
-function parseInline(source: string, position: number, base: number, inQuote: boolean, context: ParseContext) {
+function parseInline(nested: NestedText, position: number, context: ParseContext) {
+	const { base, source } = nested;
+
 	switch (source[position]) {
 		case "\\":
 			return ESCAPABLE.test(source[position + 1] ?? "") ? 2 : 1;
@@ -264,50 +202,44 @@ function parseInline(source: string, position: number, base: number, inQuote: bo
 			const block = context.blocks ? match(CODE_BLOCK, source, position) : null;
 
 			if (block) {
-				fill(context, base + position, block[0].length, MarkdownStyle.codeBlock);
-				// The fence, and the language after it
-				fill(context, base + position, block[1]?.length ?? 3, MarkdownStyle.marker);
-				fill(context, base + position + block[0].length - 3, 3, MarkdownStyle.marker);
+				fillSpan(context, base + position, block[0].length, block[1]?.length ?? 3, 3, MarkdownStyle.codeBlock);
 				return block[0].length;
 			}
 
 			const code = matchInlineCode(source, position);
-			// Backticks that nothing closes: none of them opens anything, the code block above included
+			// Backticks that nothing closes: none of them can open a code block either
 			if (code.ticks === 0) return code.length;
 
-			fill(context, base + position, code.length, MarkdownStyle.code);
-			fill(context, base + position, code.ticks, MarkdownStyle.marker);
-			fill(context, base + position + code.length - code.ticks, code.ticks, MarkdownStyle.marker);
+			fillSpan(context, base + position, code.length, code.ticks, code.ticks, MarkdownStyle.code);
 			return code.length;
 		}
 
-		case "*": {
-			const bold = match(BOLD, source, position);
-			const stars = match(ITALIC_STAR, source, position);
-			// Only asterisks, as in the empty pair a shortcut inserts, style nothing
-			const italic = stars && ONLY_MARKERS.test(stars[0]) ? null : stars;
-			// The longer one wins, and italic when they are as long: `***both***` is italic around bold
-			return italic && italic[0].length >= (bold?.[0].length ?? 0)
-				? wrap(source, position, base, inQuote, context, italic[0], 1, MarkdownStyle.italic)
-				: wrap(source, position, base, inQuote, context, bold?.[0], 2, MarkdownStyle.bold);
-		}
+		case "*":
+			return emphasis(
+				nested,
+				position,
+				context,
+				match(ITALIC_STAR, source, position)?.[0],
+				match(BOLD, source, position)?.[0],
+				MarkdownStyle.bold,
+			);
 
-		case "_": {
-			const underline = match(UNDERLINE, source, position);
-			const opens = !WORD_CHARACTER.test(context.text[base + position - 1] ?? "");
-			const underscores = opens ? match(ITALIC_UNDERSCORE, source, position) : null;
-			const italic = underscores && ONLY_MARKERS.test(underscores[0]) ? null : underscores;
-			return italic && italic[0].length >= (underline?.[0].length ?? 0)
-				? wrap(source, position, base, inQuote, context, italic[0], 1, MarkdownStyle.italic)
-				: wrap(source, position, base, inQuote, context, underline?.[0], 2, MarkdownStyle.underline);
-		}
+		case "_":
+			return emphasis(
+				nested,
+				position,
+				context,
+				WORD_CHARACTER.test(context.text[base + position - 1] ?? "")
+					? undefined
+					: match(ITALIC_UNDERSCORE, source, position)?.[0],
+				match(UNDERLINE, source, position)?.[0],
+				MarkdownStyle.underline,
+			);
 
 		case "~":
 			return wrap(
-				source,
+				nested,
 				position,
-				base,
-				inQuote,
 				context,
 				match(STRIKETHROUGH, source, position)?.[0],
 				2,
@@ -315,27 +247,31 @@ function parseInline(source: string, position: number, base: number, inQuote: bo
 			);
 
 		case "|":
-			return wrap(
-				source,
-				position,
-				base,
-				inQuote,
-				context,
-				match(SPOILER, source, position)?.[0],
-				2,
-				MarkdownStyle.spoiler,
-			);
+			return wrap(nested, position, context, match(SPOILER, source, position)?.[0], 2, MarkdownStyle.spoiler);
 
 		default:
 			return 1;
 	}
 }
 
-function wrap(
-	source: string,
+// The longer one wins, and italic when they are as long: `***both***` is italic around bold. Only markers, as in the
+// empty pair a shortcut inserts, are no italic.
+function emphasis(
+	nested: NestedText,
 	position: number,
-	base: number,
-	inQuote: boolean,
+	context: ParseContext,
+	italic: string | undefined,
+	double: string | undefined,
+	doubleStyle: number,
+) {
+	return italic && !ONLY_MARKERS.test(italic) && italic.length >= (double?.length ?? 0)
+		? wrap(nested, position, context, italic, 1, MarkdownStyle.italic)
+		: wrap(nested, position, context, double, 2, doubleStyle);
+}
+
+function wrap(
+	{ base, inQuote }: NestedText,
+	position: number,
 	context: ParseContext,
 	whole: string | undefined,
 	markerLength: number,
@@ -343,9 +279,7 @@ function wrap(
 ) {
 	if (whole === undefined) return 1;
 
-	fill(context, base + position, whole.length, style);
-	fill(context, base + position, markerLength, MarkdownStyle.marker);
-	fill(context, base + position + whole.length - markerLength, markerLength, MarkdownStyle.marker);
+	fillSpan(context, base + position, whole.length, markerLength, markerLength, style);
 	context.nested.push({
 		base: base + position + markerLength,
 		inQuote,
@@ -354,9 +288,8 @@ function wrap(
 	return whole.length;
 }
 
-// A heading or a line of subtext, as the two patterns above match them: what opens it, then text that does not
-// start with `mark`, up to what is left of the line once the hashes of a heading and the white space at its end are
-// taken off. When the text would be empty or start with `mark`, the last white space of what opens it is its start.
+// `( *(#{1,3})[\t ]+)(?!#)[^\n]+?(#*[\t ]*)(?=\n|$)` and `( *-#[\t ]+)(?!-#)[^\n]+?([\t ]*)(?=\n|$)`, without the
+// backtracking: text that would be empty or start with `mark` starts at the last white space before it instead
 function matchLine(opening: RegExp, source: string, position: number, mark: string) {
 	const opened = match(opening, source, position);
 	if (!opened) return null;
@@ -382,9 +315,8 @@ function matchLine(opening: RegExp, source: string, position: number, mark: stri
 	};
 }
 
-// Inline code, as `(`+)[\s\S]*?[^`]\1(?!`)` matches it: backticks, and the first run of as many that follows them,
-// with something between the two. When no run is as long, fewer of the backticks open it and the others are in it:
-// as many as the longest run that is shorter. When none is, it is the backticks themselves, with no ticks.
+// `(`+)[\s\S]*?[^`]\1(?!`)`, without the backtracking: the longest later run of backticks that is not longer than
+// these closes the code, and the first of those. With no ticks, nothing does, and the length is that of the run.
 function matchInlineCode(source: string, position: number) {
 	let opening = position;
 	while (source[opening] === "`") opening++;
@@ -409,6 +341,12 @@ function matchInlineCode(source: string, position: number) {
 function match(pattern: RegExp, source: string, position: number) {
 	pattern.lastIndex = position;
 	return pattern.exec(source);
+}
+
+function fillSpan(context: ParseContext, start: number, length: number, open: number, close: number, style: number) {
+	fill(context, start, length, style);
+	fill(context, start, open, MarkdownStyle.marker);
+	fill(context, start + length - close, close, MarkdownStyle.marker);
 }
 
 function fill(context: ParseContext, start: number, length: number, style: number) {

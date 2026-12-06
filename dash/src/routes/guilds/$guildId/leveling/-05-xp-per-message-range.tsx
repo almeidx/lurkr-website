@@ -17,7 +17,6 @@ export function XpPerMessageRange({ defaultMin, defaultMax }: XpPerMessageRangeP
 			</div>
 
 			<div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
-				{/* Beside each other on a screen too narrow for two inputs, they shrink: an input that fills its column can */}
 				<div className="flex min-w-0 flex-col gap-2">
 					<Label htmlFor="xpPerMessageMin" sub={`Between ${MIN_XP_PER_MESSAGE}-${MAX_XP_PER_MESSAGE}`}>
 						Minimum XP

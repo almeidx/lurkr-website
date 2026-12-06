@@ -1,21 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { type MarkdownMode, markdownRanges, MarkdownStyle, messagePieces } from "@/utils/message-markdown.ts";
-import { parseMessage, serializeMessage } from "@/utils/message-tokens.ts";
+import { type MarkdownMode, MarkdownStyle, markdownStyles, messagePieces } from "@/utils/message-markdown.ts";
+import { parseMessage, tokenCode } from "@/utils/message-tokens.ts";
 
 const names = Object.entries(MarkdownStyle).toSorted(([, a], [, b]) => a - b);
 
 // Each styled run as `text:style+style`, in order: unstyled text is left out
 function styled(text: string, mode?: MarkdownMode) {
-	return markdownRanges(text, mode).map(
-		({ end, start, styles }) =>
-			`${text.slice(start, end)}:${names
-				.filter(([, flag]) => styles & flag)
-				.map(([name]) => name)
-				.join("+")}`,
-	);
+	const styles = markdownStyles(text, mode);
+	const runs: string[] = [];
+	let start = 0;
+
+	for (let index = 1; index <= text.length; index++) {
+		if (index < text.length && styles[index] === styles[start]) continue;
+
+		const style = styles[start] ?? 0;
+
+		if (style) {
+			runs.push(
+				`${text.slice(start, index)}:${names
+					.filter(([, flag]) => style & flag)
+					.map(([name]) => name)
+					.join("+")}`,
+			);
+		}
+
+		start = index;
+	}
+
+	return runs;
 }
 
-describe("markdownRanges", () => {
+describe("markdownStyles", () => {
 	it.each([
 		["**bold**", ["**:bold+marker", "bold:bold", "**:bold+marker"]],
 		["*italic*", ["*:italic+marker", "italic:italic", "*:italic+marker"]],
@@ -31,11 +46,12 @@ describe("markdownRanges", () => {
 
 	it("leaves the text around a styled span alone", () => {
 		expect(styled("say **hi** now")).toEqual(["**:bold+marker", "hi:bold", "**:bold+marker"]);
-		expect(markdownRanges("say **hi** now")[0]).toEqual({
-			end: 6,
-			start: 4,
-			styles: MarkdownStyle.bold | MarkdownStyle.marker,
-		});
+		expect([...markdownStyles("say **hi** now")].slice(3, 7)).toEqual([
+			0,
+			MarkdownStyle.bold | MarkdownStyle.marker,
+			MarkdownStyle.bold | MarkdownStyle.marker,
+			MarkdownStyle.bold,
+		]);
 	});
 
 	it("combines the styles that are nested", () => {
@@ -156,25 +172,14 @@ describe("markdownRanges", () => {
 
 	it("quotes a line, or the rest of the message", () => {
 		expect(styled("> quoted **b**\nnot quoted")).toEqual([
-			"> :quote+marker+quotePrefix",
-			"quoted :quote",
-			"**:bold+quote+marker",
-			"b:bold+quote",
-			"**:bold+quote+marker",
-			"\n:quote",
+			"> :marker+quotePrefix",
+			"**:bold+marker",
+			"b:bold",
+			"**:bold+marker",
 		]);
-		expect(styled("> a\n> b\nc")).toEqual([
-			"> :quote+marker+quotePrefix",
-			"a\n:quote",
-			"> :quote+marker+quotePrefix",
-			"b\n:quote",
-		]);
-		expect(styled("a\n>>> b\nc")).toEqual([">>> :quote+marker+quotePrefix", "b\nc:quote"]);
-		expect(styled("> # Title")).toEqual([
-			"> :quote+marker+quotePrefix",
-			"# :heading1+quote+marker",
-			"Title:heading1+quote",
-		]);
+		expect(styled("> a\n> b\nc")).toEqual(["> :marker+quotePrefix", "> :marker+quotePrefix"]);
+		expect(styled("a\n>>> b\n> c")).toEqual([">>> :marker+quotePrefix", "> :marker+quotePrefix"]);
+		expect(styled("> # Title")).toEqual(["> :marker+quotePrefix", "# :heading1+marker", "Title:heading1"]);
 	});
 
 	it("styles nothing inside code", () => {
@@ -203,8 +208,8 @@ describe("markdownRanges", () => {
 		expect(styled("# Title", "no-headings")).toEqual([]);
 		expect(styled("## **Title**", "no-headings")).toEqual(["**:bold+marker", "Title:bold", "**:bold+marker"]);
 		expect(styled("-# small", "no-headings")).toEqual(["-# :subtext+marker", "small:subtext"]);
-		expect(styled("> quote", "no-headings")).toEqual(["> :quote+marker+quotePrefix", "quote:quote"]);
-		expect(styled("> # Title", "no-headings")).toEqual(["> :quote+marker+quotePrefix", "# Title:quote"]);
+		expect(styled("> quote", "no-headings")).toEqual(["> :marker+quotePrefix"]);
+		expect(styled("> # Title", "no-headings")).toEqual(["> :marker+quotePrefix"]);
 		expect(styled("```\ncode\n```", "no-headings")).toEqual([
 			"```:codeBlock+marker",
 			"\ncode\n:codeBlock",
@@ -255,9 +260,7 @@ describe("markdownRanges", () => {
 		]);
 	});
 
-	// A message is parsed at each key: text that is thousands of the same character, or of markers that close
-	// nothing, is parsed as any other, and none of these takes the time it would take to look at it again from each
-	// of its characters
+	// A message is parsed at each key: none of these may take the time of looking at it again from each character
 	it.each([
 		["inline", "`".repeat(4096), 0],
 		["inline", `${"`".repeat(2095)}a${"`".repeat(2000)}`, 3],
@@ -272,7 +275,7 @@ describe("markdownRanges", () => {
 		["full", "*_~|`# > ".repeat(456).slice(0, 4096), 909],
 	] as const)("parses, as %s, text that is long and all markers", (mode, text, ranges) => {
 		expect(text).toHaveLength(4096);
-		expect(markdownRanges(text, mode)).toHaveLength(ranges);
+		expect(mode === "full" ? styled(text) : styled(text, mode)).toHaveLength(ranges);
 	});
 
 	it("parses text that is nested deeper than calls can be", () => {
@@ -386,9 +389,7 @@ describe("messagePieces", () => {
 	])("keeps the text of %j as it is, whatever the mode", (message) => {
 		for (const mode of ["full", "no-headings", "inline", "off"] as const) {
 			const rebuilt = pieces(message, mode)
-				.map((piece) =>
-					piece.type === "text" ? piece.text : piece.type === "break" ? "\n" : serializeMessage([piece.token]),
-				)
+				.map((piece) => (piece.type === "text" ? piece.text : piece.type === "break" ? "\n" : tokenCode(piece.token)))
 				.join("");
 
 			expect(rebuilt).toBe(message);

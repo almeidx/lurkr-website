@@ -14,18 +14,16 @@ interface ImportMeta {
 }
 
 declare module "virtual:emoji-data" {
-	// The character, its names with a space between them, and the character with the lightest skin tone if it has
-	// skin tones
-	export type DatasetEmoji = readonly [emoji: string, names: string, toned?: string];
-
-	const categories: readonly (readonly [name: string, emojis: readonly DatasetEmoji[]])[];
+	// `names` are separated by spaces; `toned` is the emoji with the lightest skin tone, when it has skin tones
+	const categories: readonly (readonly [
+		name: string,
+		emojis: readonly (readonly [emoji: string, names: string, toned?: string])[],
+	])[];
 	export default categories;
 }
 
 declare module "virtual:twemoji" {
-	// The address the images are under, with a slash at its end
 	export const base: string;
-	// Each the source of what goes inside a character class, or of an alternation for the flags
 	export const emojiPresentation: string;
 	export const flags: string;
 	export const joinedSequences: string;

@@ -1,27 +1,19 @@
 import type { MarkdownMode } from "@/utils/message-markdown.ts";
 
-// What Discord renders in one of the places a message has text, which is all that its editor offers there. The bot
-// replaces the placeholders in every one of them.
+// What Discord renders in a field: custom emojis and role mentions are plain text where it does not
 export interface MessageFormat {
-	// Custom emojis, as images: where they are not, a standard emoji is still a character like any other
 	readonly emojis: boolean;
 	readonly markdown: MarkdownMode;
+	readonly multiline: boolean;
 	readonly roles: boolean;
-	// Whether a space follows what a picker inserts, as in Discord, and stands for a line break pasted where there is
-	// one line: a URL has no room for one
+	// Whether a space follows what a picker inserts, and replaces a line break pasted into a single line
 	readonly spaced: boolean;
 }
 
-// As seen in Discord, for a message sent with every syntax in every place
 export const MESSAGE_FORMATS = {
-	// The content of a message, and the description of an embed
-	content: { emojis: true, markdown: "full", roles: true, spaced: true },
-	// The value of an embed's field, where `# ` starts no heading
-	fieldValue: { emojis: true, markdown: "no-headings", roles: true, spaced: true },
-	// The name of an embed's author and the text of its footer: shown as they are written
-	plain: { emojis: false, markdown: "off", roles: false, spaced: true },
-	// The title of an embed and the name of a field: what is styled inside a line, and no mention
-	title: { emojis: true, markdown: "inline", roles: false, spaced: true },
-	// The URLs of an embed
-	url: { emojis: false, markdown: "off", roles: false, spaced: false },
+	content: { emojis: true, markdown: "full", multiline: true, roles: true, spaced: true },
+	fieldValue: { emojis: true, markdown: "no-headings", multiline: true, roles: true, spaced: true },
+	plain: { emojis: false, markdown: "off", multiline: false, roles: false, spaced: true },
+	title: { emojis: true, markdown: "inline", multiline: false, roles: false, spaced: true },
+	url: { emojis: false, markdown: "off", multiline: false, roles: false, spaced: false },
 } as const satisfies Record<string, MessageFormat>;

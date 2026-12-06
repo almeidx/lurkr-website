@@ -1,9 +1,8 @@
 import { defineConfig } from "vitest/config";
-import { twemoji } from "./vite/twemoji.ts";
+import { emoji } from "./vite/emoji.ts";
 
 export default defineConfig({
-	// For what finds the emojis in a text, which is built from the dataset of emojis
-	plugins: [twemoji()],
+	plugins: [emoji()],
 	resolve: {
 		tsconfigPaths: true,
 	},
