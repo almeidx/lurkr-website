@@ -1,0 +1,314 @@
+import { describe, expect, it } from "vitest";
+import { type MarkdownMode, markdownRanges, MarkdownStyle, messagePieces } from "@/utils/message-markdown.ts";
+import { parseMessage, serializeMessage } from "@/utils/message-tokens.ts";
+
+const names = Object.entries(MarkdownStyle).toSorted(([, a], [, b]) => a - b);
+
+// Each styled run as `text:style+style`, in order: unstyled text is left out
+function styled(text: string, mode?: MarkdownMode) {
+	return markdownRanges(text, mode).map(
+		({ end, start, styles }) =>
+			`${text.slice(start, end)}:${names
+				.filter(([, flag]) => styles & flag)
+				.map(([name]) => name)
+				.join("+")}`,
+	);
+}
+
+describe("markdownRanges", () => {
+	it.each([
+		["**bold**", ["**:bold+marker", "bold:bold", "**:bold+marker"]],
+		["*italic*", ["*:italic+marker", "italic:italic", "*:italic+marker"]],
+		["_italic_", ["_:italic+marker", "italic:italic", "_:italic+marker"]],
+		["__under__", ["__:underline+marker", "under:underline", "__:underline+marker"]],
+		["~~gone~~", ["~~:strikethrough+marker", "gone:strikethrough", "~~:strikethrough+marker"]],
+		["`code`", ["`:code+marker", "code:code", "`:code+marker"]],
+		["``a ` b``", ["``:code+marker", "a ` b:code", "``:code+marker"]],
+		["||secret||", ["||:spoiler+marker", "secret:spoiler", "||:spoiler+marker"]],
+	])("styles %j and keeps its markers", (text, ranges) => {
+		expect(styled(text)).toEqual(ranges);
+	});
+
+	it("leaves the text around a styled span alone", () => {
+		expect(styled("say **hi** now")).toEqual(["**:bold+marker", "hi:bold", "**:bold+marker"]);
+		expect(markdownRanges("say **hi** now")[0]).toEqual({
+			end: 6,
+			start: 4,
+			styles: MarkdownStyle.bold | MarkdownStyle.marker,
+		});
+	});
+
+	it("combines the styles that are nested", () => {
+		expect(styled("***both***")).toEqual([
+			"*:italic+marker",
+			"**:bold+italic+marker",
+			"both:bold+italic",
+			"**:bold+italic+marker",
+			"*:italic+marker",
+		]);
+		expect(styled("__**x**__")).toEqual([
+			"__:underline+marker",
+			"**:bold+underline+marker",
+			"x:bold+underline",
+			"**:bold+underline+marker",
+			"__:underline+marker",
+		]);
+		expect(styled("**a _b_ ~~c~~**")).toEqual([
+			"**:bold+marker",
+			"a :bold",
+			"_:bold+italic+marker",
+			"b:bold+italic",
+			"_:bold+italic+marker",
+			" :bold",
+			"~~:bold+strikethrough+marker",
+			"c:bold+strikethrough",
+			"~~:bold+strikethrough+marker",
+			"**:bold+marker",
+		]);
+	});
+
+	it("lets a style run over line breaks", () => {
+		expect(styled("**a\nb**")).toEqual(["**:bold+marker", "a\nb:bold", "**:bold+marker"]);
+		expect(styled("||a\n\nb||")).toEqual(["||:spoiler+marker", "a\n\nb:spoiler", "||:spoiler+marker"]);
+	});
+
+	it.each([
+		// Not closed
+		"**bold",
+		"bold**",
+		"*italic",
+		"__under",
+		"~~gone",
+		"`code",
+		"||secret",
+		// The empty pairs the shortcuts insert
+		"****",
+		"**",
+		"____",
+		// Escaped
+		String.raw`\*not italic\*`,
+		String.raw`\*\*not bold\*\*`,
+		String.raw`\_not italic\_`,
+		String.raw`\`not code\``,
+		String.raw`\|\|not a spoiler\|\|`,
+		String.raw`\# not a heading`,
+		// An underscore inside a word, and an asterisk before a space
+		"snake_case_name",
+		"a_b_c and file_name_v2",
+		// One that ends a word opens nothing either, whatever follows the one after it
+		"foo_bar_ baz",
+		"foo_bar_",
+		"a1_b_ c_d_",
+		"2 * 3 * 4",
+		"* not italic*",
+		// Not at the start of a line, or without the space
+		"a # not a heading",
+		"#not a heading",
+		"#### not a heading",
+		"a -# not subtext",
+		"-#not subtext",
+		"a > not a quote",
+		">not a quote",
+		// Left plain on purpose
+		"- a list item",
+		"1. a list item",
+		"[a link](https://example.com)",
+		"<t:1700000000:R>",
+		"https://example.com/a_b_c",
+		"plain text",
+		"",
+	])("leaves %j unstyled", (text) => {
+		expect(styled(text)).toEqual([]);
+	});
+
+	it.each([
+		["_bar_ baz", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		["foo _bar_ baz", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		["(_bar_)", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		["foo\n_bar_", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		[
+			"**_bar_**",
+			["**:bold+marker", "_:bold+italic+marker", "bar:bold+italic", "_:bold+italic+marker", "**:bold+marker"],
+		],
+		// Underline has no such rule
+		["foo__bar__", ["__:underline+marker", "bar:underline", "__:underline+marker"]],
+	])("opens an italic with an underscore that no word runs into, as in %j", (text, ranges) => {
+		expect(styled(text)).toEqual(ranges);
+	});
+
+	it("styles the three headings and subtext, with the space they need", () => {
+		expect(styled("# One")).toEqual(["# :heading1+marker", "One:heading1"]);
+		expect(styled("## Two")).toEqual(["## :heading2+marker", "Two:heading2"]);
+		expect(styled("### Three")).toEqual(["### :heading3+marker", "Three:heading3"]);
+		expect(styled("-# small")).toEqual(["-# :subtext+marker", "small:subtext"]);
+		expect(styled("# Closed ##")).toEqual(["# :heading1+marker", "Closed :heading1", "##:heading1+marker"]);
+	});
+
+	it("styles a heading on any line, and what is inside it", () => {
+		expect(styled("intro\n## A *b*\noutro")).toEqual([
+			"## :heading2+marker",
+			"A :heading2",
+			"*:italic+heading2+marker",
+			"b:italic+heading2",
+			"*:italic+heading2+marker",
+		]);
+	});
+
+	it("quotes a line, or the rest of the message", () => {
+		expect(styled("> quoted **b**\nnot quoted")).toEqual([
+			"> :quote+marker+quotePrefix",
+			"quoted :quote",
+			"**:bold+quote+marker",
+			"b:bold+quote",
+			"**:bold+quote+marker",
+			"\n:quote",
+		]);
+		expect(styled("> a\n> b\nc")).toEqual([
+			"> :quote+marker+quotePrefix",
+			"a\n:quote",
+			"> :quote+marker+quotePrefix",
+			"b\n:quote",
+		]);
+		expect(styled("a\n>>> b\nc")).toEqual([">>> :quote+marker+quotePrefix", "b\nc:quote"]);
+		expect(styled("> # Title")).toEqual([
+			"> :quote+marker+quotePrefix",
+			"# :heading1+quote+marker",
+			"Title:heading1+quote",
+		]);
+	});
+
+	it("styles nothing inside code", () => {
+		expect(styled("`**a** _b_`")).toEqual(["`:code+marker", "**a** _b_:code", "`:code+marker"]);
+		expect(styled("```js\nconst a = **b**;\n# c\n```")).toEqual([
+			"```js\n:codeBlock+marker",
+			"const a = **b**;\n# c\n:codeBlock",
+			"```:codeBlock+marker",
+		]);
+		expect(styled("before ```one line``` after")).toEqual([
+			"```:codeBlock+marker",
+			"one line:codeBlock",
+			"```:codeBlock+marker",
+		]);
+		expect(styled("```\nnot closed **b**")).toEqual(["**:bold+marker", "b:bold", "**:bold+marker"]);
+	});
+
+	it("leaves out what starts a line, and code blocks, in an embed's title", () => {
+		expect(styled("# **Title**", "inline")).toEqual(["**:bold+marker", "Title:bold", "**:bold+marker"]);
+		expect(styled("> quote", "inline")).toEqual([]);
+		expect(styled("-# small", "inline")).toEqual([]);
+		expect(styled("```code```", "inline")).toEqual(["```:code+marker", "code:code", "```:code+marker"]);
+	});
+
+	it("shows a heading as it is written in the value of an embed's field, and styles the rest", () => {
+		expect(styled("# Title", "no-headings")).toEqual([]);
+		expect(styled("## **Title**", "no-headings")).toEqual(["**:bold+marker", "Title:bold", "**:bold+marker"]);
+		expect(styled("-# small", "no-headings")).toEqual(["-# :subtext+marker", "small:subtext"]);
+		expect(styled("> quote", "no-headings")).toEqual(["> :quote+marker+quotePrefix", "quote:quote"]);
+		expect(styled("> # Title", "no-headings")).toEqual(["> :quote+marker+quotePrefix", "# Title:quote"]);
+		expect(styled("```\ncode\n```", "no-headings")).toEqual([
+			"```:codeBlock+marker",
+			"\ncode\n:codeBlock",
+			"```:codeBlock+marker",
+		]);
+	});
+
+	it("styles nothing when it is off", () => {
+		expect(styled("**bold** `code`\n# Title", "off")).toEqual([]);
+	});
+
+	it("stays fast on text full of markers that close nothing", () => {
+		const text = "*_~|`# > ".repeat(455);
+		const start = performance.now();
+
+		markdownRanges(text);
+
+		expect(text.length).toBeGreaterThan(4000);
+		expect(performance.now() - start).toBeLessThan(250);
+	});
+});
+
+describe("the sections of the bot's templates", () => {
+	it("styles what a section holds, and nothing of what opens and closes it", () => {
+		expect(styled("{#level.10}# ten **x**{/level.10}\n{^level.10}_y_{/level.10}{!a_b_c}")).toEqual([
+			"**:bold+marker",
+			"x:bold",
+			"**:bold+marker",
+			"_:italic+marker",
+			"y:italic",
+			"_:italic+marker",
+		]);
+	});
+});
+
+describe("messagePieces", () => {
+	const placeholders = new Set(["{user}", "{level}"]);
+	const pieces = (message: string, mode?: MarkdownMode) => messagePieces(parseMessage(message, placeholders), mode);
+	const text = (text: string, styles = 0) => ({ styles, text, type: "text" });
+	const bold = MarkdownStyle.bold;
+	const marker = MarkdownStyle.marker;
+
+	it("cuts the text where its style changes, at line breaks and at tokens", () => {
+		expect(pieces("a **b**\n{user} c")).toEqual([
+			text("a "),
+			text("**", bold | marker),
+			text("b", bold),
+			text("**", bold | marker),
+			{ type: "break" },
+			{ token: { name: "{user}", type: "placeholder" }, type: "token" },
+			text(" c"),
+		]);
+	});
+
+	it("carries a style over the tokens inside it", () => {
+		expect(pieces("**a {user}<@&1> b**")).toEqual([
+			text("**", bold | marker),
+			text("a ", bold),
+			{ token: { name: "{user}", type: "placeholder" }, type: "token" },
+			{ token: { id: "1", type: "role" }, type: "token" },
+			text(" b", bold),
+			text("**", bold | marker),
+		]);
+	});
+
+	it("does not read the inside of a token as markdown", () => {
+		expect(pieces("_a <:_b_:1> c")).toEqual([
+			text("_a "),
+			{ token: { animated: false, id: "1", name: "_b_", type: "emoji" }, type: "token" },
+			text(" c"),
+		]);
+	});
+
+	it("puts every line break in a piece of its own", () => {
+		expect(pieces("\n\na\n")).toEqual([{ type: "break" }, { type: "break" }, text("a"), { type: "break" }]);
+		expect(pieces("**a\nb**")).toEqual([
+			text("**", bold | marker),
+			text("a", bold),
+			{ type: "break" },
+			text("b", bold),
+			text("**", bold | marker),
+		]);
+	});
+
+	it.each([
+		"",
+		"plain",
+		"**a** *b* __c__ ~~d~~ `e` ||f||",
+		"# T\n-# s\n> q\n```js\nx\n```\n",
+		"<:up:1> **{user}** <@&2>\n\n*{level}*",
+		"\r\n**a\r\nb**",
+	])("keeps the text of %j as it is, whatever the mode", (message) => {
+		for (const mode of ["full", "no-headings", "inline", "off"] as const) {
+			const rebuilt = pieces(message, mode)
+				.map((piece) =>
+					piece.type === "text" ? piece.text : piece.type === "break" ? "\n" : serializeMessage([piece.token]),
+				)
+				.join("");
+
+			expect(rebuilt).toBe(message);
+		}
+	});
+
+	it("styles nothing when it is off", () => {
+		expect(pieces("**a**", "off")).toEqual([text("**a**")]);
+	});
+});

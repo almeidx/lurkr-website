@@ -6,7 +6,9 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import icons from "unplugin-icons/vite";
 import { defineConfig } from "vite";
+import { emojiData } from "./vite/emoji-data.ts";
 import { staticFiles } from "./vite/static-files.ts";
+import { twemoji } from "./vite/twemoji.ts";
 
 // 1Password uses a named pipe for the `.env file that makes vite crash.
 const envIsPipe = statSync(new URL(".env", import.meta.url), { throwIfNoEntry: false })?.isFIFO() ?? false;
@@ -34,6 +36,8 @@ export default defineConfig(({ command }) => ({
 				command === "build" ? process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) || Date.now().toString(36) : undefined,
 		}),
 		staticFiles(),
+		emojiData(),
+		twemoji(),
 		icons({
 			compiler: "jsx",
 			// Gravity UI icons are drawn for 16px and were always rendered at that size; the rest follow the font size.
