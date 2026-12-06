@@ -12,3 +12,11 @@ interface ImportMetaEnv {
 interface ImportMeta {
 	readonly env: ImportMetaEnv;
 }
+
+declare module "virtual:emoji-data" {
+	const categories: readonly (readonly [
+		name: string,
+		emojis: readonly (readonly [emoji: string, ...names: string[]])[],
+	])[];
+	export default categories;
+}

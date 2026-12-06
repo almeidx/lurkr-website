@@ -16,6 +16,7 @@ import {
 	CUT_TAG,
 	type ElementNode,
 	HISTORY_MERGE_TAG,
+	HISTORY_PUSH_TAG,
 	type LexicalEditor,
 	type LexicalNode,
 	mergeRegister,
@@ -26,7 +27,7 @@ import {
 	RootNode,
 } from "lexical";
 import type { MarkdownMode, MessagePiece } from "@/utils/message-markdown.ts";
-import { normalizeNewlines, parseMessage, tokenCode } from "@/utils/message-tokens.ts";
+import { type MessageToken, normalizeNewlines, parseMessage, tokenCode } from "@/utils/message-tokens.ts";
 import { markdownCss, styledPieces } from "./markdown-css.ts";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
 
@@ -48,6 +49,15 @@ export function $setMessage(message: string, { mode, placeholderNames }: Project
 	paragraph.append(...styledPieces(parseMessage(normalizeNewlines(message), placeholderNames), mode).map($createPiece));
 	$getRoot().clear().append(paragraph);
 	return paragraph;
+}
+
+// A token or a standard emoji, and the space that follows either when Discord inserts it
+export function $insertContent(selection: RangeSelection, content: MessageToken | string) {
+	if (typeof content === "string") {
+		selection.insertText(`${content} `);
+	} else {
+		selection.insertNodes([new MessageTokenNode(content), $createTextNode(" ")]);
+	}
 }
 
 export function $messageText() {
@@ -110,7 +120,7 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 			}
 
 			const kind =
-				changed === "tokens" || $hasUpdateTag(PASTE_TAG) || $hasUpdateTag(CUT_TAG)
+				changed === "tokens" || $hasUpdateTag(PASTE_TAG) || $hasUpdateTag(CUT_TAG) || $hasUpdateTag(HISTORY_PUSH_TAG)
 					? "other"
 					: changeKind(committed.text, committed.caret, text, $caret());
 			const restyled = changed === "styles" || (pending?.restyled ?? false);

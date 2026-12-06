@@ -1,4 +1,4 @@
-import { inputVariants, textAreaVariants } from "@heroui/styles";
+import { inputGroupVariants } from "@heroui/styles";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
@@ -12,6 +12,7 @@ import {
 	$addUpdateTag,
 	$createTextNode,
 	$getNearestNodeFromDOMNode,
+	$getRoot,
 	$getSelection,
 	$isRangeSelection,
 	$setSelection,
@@ -24,6 +25,7 @@ import {
 	CUT_TAG,
 	DRAGSTART_COMMAND,
 	DROP_COMMAND,
+	HISTORY_PUSH_TAG,
 	INSERT_LINE_BREAK_COMMAND,
 	INSERT_PARAGRAPH_COMMAND,
 	KEY_ENTER_COMMAND,
@@ -31,17 +33,26 @@ import {
 	LineBreakNode,
 	mergeRegister,
 	PASTE_COMMAND,
+	SKIP_DOM_SELECTION_TAG,
 } from "lexical";
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
-import { type MessagePlaceholder, normalizeNewlines, parseMessage } from "@/utils/message-tokens.ts";
+import { type MessagePlaceholder, type MessageToken, normalizeNewlines, parseMessage } from "@/utils/message-tokens.ts";
+import { loadEmojiData } from "./emoji-data.ts";
 import { markdownCss, styledPieces } from "./markdown-css.ts";
 import { registerMarkdownShortcuts } from "./markdown-shortcuts.ts";
 import { useMessageAutocomplete } from "./MessageAutocomplete.tsx";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
 import { MessageTokenContext, MessageTokenView } from "./MessageTokenView.tsx";
-import { $setMessage, EXTERNAL_VALUE_TAG, type ProjectionOptions, registerProjection } from "./projection.ts";
+import { MessageToolbar } from "./MessageToolbar.tsx";
+import {
+	$insertContent,
+	$setMessage,
+	EXTERNAL_VALUE_TAG,
+	type ProjectionOptions,
+	registerProjection,
+} from "./projection.ts";
 
 // How close to the limit the counter appears, as a share of the limit
 const COUNTER_THRESHOLD = 0.1;
@@ -92,27 +103,42 @@ export function MessageEditor({
 		proxyRef.current?.setCustomValidity(error ?? "");
 	}, [error]);
 
+	// The box is the group, as it is for an input with a button in it: the text in it has no border of its own
+	const group = inputGroupVariants({ fullWidth: true, variant: "secondary" });
 	const field = {
 		"aria-describedby": clsx(showError && errorId, showCounter && counterId) || undefined,
 		"aria-invalid": isInvalid || undefined,
 		"aria-labelledby": `${id}-label`,
 		"aria-multiline": !emulateInput,
 		"aria-required": required || undefined,
-		className: emulateInput
-			? inputVariants({
-					className: "block h-[calc(1lh+1rem+2px)] w-0 min-w-full overflow-hidden whitespace-pre!",
-					variant: "secondary",
-				})
-			: textAreaVariants({
-					className:
-						"block max-h-256 min-h-[calc(4lh+1rem+2px)] w-0 min-w-full overflow-y-auto wrap-anywhere whitespace-pre-wrap",
-					variant: "secondary",
-				}),
-		"data-invalid": isInvalid || undefined,
+		className: group.input({
+			className: emulateInput
+				? "block h-[calc(1lh+1rem)] w-0 min-w-full overflow-hidden whitespace-pre!"
+				: "block max-h-256 min-h-[calc(2lh+1rem)] w-0 min-w-full overflow-y-auto wrap-anywhere whitespace-pre-wrap",
+		}),
+		"data-slot": "input-group-input",
 	};
 
+	// Where the caret last was, or at the end of a message it was never in
+	function insert(content: MessageToken | string, andFocus: boolean) {
+		const editor = editorRef.current;
+		if (!editor) return;
+
+		editor.update(
+			() => {
+				const selection = $getSelection() ?? $getRoot().selectEnd();
+				if ($isRangeSelection(selection)) $insertContent(selection, content);
+			},
+			// An undo step of its own, whatever was typed right before. The focus is in the picker: the selection of the
+			// page stays there too, until the editor takes the focus back.
+			{ discrete: true, tag: [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG] },
+		);
+
+		if (andFocus) editor.focus();
+	}
+
 	return (
-		<div className="relative w-full max-w-3xl" ref={wrapperRef}>
+		<div className="@container relative w-full max-w-3xl" ref={wrapperRef}>
 			{/* What the form submits and validates, and what the label points to: a `<div>` can be none of those */}
 			<textarea
 				aria-hidden
@@ -137,41 +163,66 @@ export function MessageEditor({
 				value={value}
 			/>
 
-			<MessageTokenContext value={{ placeholders, roles }}>
-				{hydrated ? (
-					<LexicalComposer
-						initialConfig={{
-							editorState: () => {
-								$setMessage(value, options);
-							},
-							namespace: id,
-							nodes: [MessageTokenNode],
-							// Lexical drops the update that failed and keeps what was typed, where a thrown error would not
-							onError: (error) => console.error(error),
-						}}
-					>
-						<EditorRefPlugin editorRef={editorRef} />
-						<HistoryPlugin />
-						<Editor
-							emojis={emojis}
-							field={field}
-							isSingleLine={emulateInput}
-							options={options}
-							placeholder={placeholder}
-							placeholders={placeholders}
-							roles={roles}
-							setValue={setValue}
-							value={value}
-						/>
-					</LexicalComposer>
-				) : (
-					// The same box and tokens as the editor that replaces it once the page is interactive
-					// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<textarea>` cannot show the tokens
-					<div {...field} aria-readonly role="textbox">
-						<StaticMessage message={normalizeNewlines(value)} options={options} placeholder={placeholder} />
-					</div>
-				)}
-			</MessageTokenContext>
+			<div
+				className={group.base({
+					// The toolbar is under the text, inside the box: except in a single line that is wide enough for both
+					className: clsx("flex-col items-stretch", emulateInput && "@xs:flex-row @xs:items-center"),
+				})}
+				data-invalid={isInvalid || undefined}
+				// The box around the toolbar looks like part of the text field: a press there goes to the text
+				onClick={(event) => {
+					if (event.target === event.currentTarget) editorRef.current?.focus();
+				}}
+				onFocus={loadEmojiData}
+				role="presentation"
+			>
+				<div className="relative min-w-0 flex-1">
+					<MessageTokenContext value={{ placeholders, roles }}>
+						{hydrated ? (
+							<LexicalComposer
+								initialConfig={{
+									editorState: () => {
+										$setMessage(value, options);
+									},
+									namespace: id,
+									nodes: [MessageTokenNode],
+									// Lexical drops the update that failed and keeps what was typed, where a thrown error would not
+									onError: (error) => console.error(error),
+								}}
+							>
+								<EditorRefPlugin editorRef={editorRef} />
+								<HistoryPlugin />
+								<Editor
+									emojis={emojis}
+									field={field}
+									isSingleLine={emulateInput}
+									options={options}
+									placeholder={placeholder}
+									placeholders={placeholders}
+									roles={roles}
+									setValue={setValue}
+									value={value}
+								/>
+							</LexicalComposer>
+						) : (
+							// The same box and tokens as the editor that replaces it once the page is interactive
+							// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<textarea>` cannot show the tokens
+							<div {...field} aria-readonly role="textbox">
+								<StaticMessage message={normalizeNewlines(value)} options={options} placeholder={placeholder} />
+							</div>
+						)}
+					</MessageTokenContext>
+				</div>
+
+				<MessageToolbar
+					className={clsx("m-1 self-end", emulateInput && "@xs:m-0 @xs:me-0.5 @xs:self-center")}
+					emojis={emojis}
+					labelId={`${id}-label`}
+					onInsert={insert}
+					placeholders={placeholders}
+					roles={roles}
+				/>
+			</div>
 
 			{showError || showCounter ? (
 				<div className="mt-1 flex gap-2 px-1 text-xs">
@@ -287,7 +338,7 @@ function Editor({
 						ariaAutoComplete="list"
 						ariaControls={listId}
 						placeholder={
-							<div className="pointer-events-none absolute inset-x-0 top-0 truncate border border-transparent px-3 py-2 text-base text-field-placeholder select-none sm:text-sm">
+							<div className="pointer-events-none absolute inset-x-0 top-0 truncate px-3 py-2 text-base text-field-placeholder select-none sm:text-sm">
 								{placeholder}
 							</div>
 						}
@@ -443,5 +494,5 @@ interface FieldAttributes {
 	readonly "aria-multiline": boolean;
 	readonly "aria-required": true | undefined;
 	readonly className: string;
-	readonly "data-invalid": true | undefined;
+	readonly "data-slot": string;
 }

@@ -1,7 +1,5 @@
-import { listboxItemVariants, listboxVariants } from "@heroui/styles";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
-	$createTextNode,
 	$getRoot,
 	$getSelection,
 	$isElementNode,
@@ -17,21 +15,18 @@ import {
 	type LexicalEditor,
 	mergeRegister,
 } from "lexical";
-import { type KeyOption, matchSorter, rankings } from "match-sorter";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Emoji, Role } from "@/lib/guild.ts";
-import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
-import { emojiImage } from "@/utils/discord-cdn.ts";
 import {
 	type AutocompleteQuery,
-	type AutocompleteTrigger,
 	findAutocompleteQuery,
 	type MessagePlaceholder,
 	type MessageToken,
 } from "@/utils/message-tokens.ts";
-import { MessageTokenNode } from "./MessageTokenNode.tsx";
-import { $locate, $offsetOf, $selectOffsets } from "./projection.ts";
+import { loadEmojiData, useEmojiData } from "./emoji-data.ts";
+import { $insertContent, $locate, $offsetOf, $selectOffsets } from "./projection.ts";
+import { suggest, SuggestionList } from "./suggestions.tsx";
 
 const MAX_SUGGESTIONS = 10;
 const VIEWPORT_MARGIN = 8;
@@ -39,26 +34,21 @@ const CARET_GAP = 4;
 
 const LIST_LABELS = { ":": "Emojis", "@": "Roles", "{": "Placeholders" } as const;
 
-// A name is matched loosely, as a role's or an emoji's is: the sentences only by the words that are in them
-const PLACEHOLDER_KEYS: readonly KeyOption<MessagePlaceholder>[] = [
-	"name",
-	{ key: "description", threshold: rankings.CONTAINS },
-	{ key: "example", threshold: rankings.CONTAINS },
-];
-
-const itemClassName = listboxItemVariants().item({ className: "data-[active=true]:bg-default" });
-
 export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageAutocompleteOptions) {
 	const [editor] = useLexicalComposerContext();
 	const [active, setActive] = useState<ActiveQuery | null>(null);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const listId = useId();
 
+	const { emojis: standardEmojis } = useEmojiData();
 	const trigger = active?.trigger;
 	const query = active?.query;
 	const suggestions = useMemo(
-		() => (trigger === undefined || query === undefined ? [] : suggest(trigger, query, emojis, roles, placeholders)),
-		[trigger, query, emojis, roles, placeholders],
+		() =>
+			trigger === undefined || query === undefined
+				? []
+				: suggest(trigger, query, { emojis, placeholders, roles, standardEmojis }, MAX_SUGGESTIONS),
+		[trigger, query, emojis, placeholders, roles, standardEmojis],
 	);
 	const isOpen = suggestions.length > 0;
 	const activeIndex = active ? Math.min(active.index, suggestions.length - 1) : 0;
@@ -88,6 +78,10 @@ export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageA
 	);
 
 	useEffect(() => {
+		if (trigger === ":") loadEmojiData();
+	}, [trigger]);
+
+	useEffect(() => {
 		if (!active || !isOpen) return;
 
 		const move = (step: number) => (event: KeyboardEvent) => {
@@ -102,7 +96,7 @@ export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageA
 			if (!suggestion || (event?.key === "Tab" && event.shiftKey)) return false;
 
 			event?.preventDefault();
-			$insertToken(active, suggestion.token);
+			$insertSuggestion(active, suggestion.insert);
 			return true;
 		};
 
@@ -129,14 +123,15 @@ export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageA
 		if (!menu || !active) return;
 
 		placeMenu(menu, editor, active);
-		menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
 	});
 
 	useEffect(() => {
 		if (!active || !isOpen) return;
 
-		const place = () => {
-			if (menuRef.current) placeMenu(menuRef.current, editor, active);
+		const place = (event: Event) => {
+			const menu = menuRef.current;
+			// Its own scrolling moves nothing it is placed by, and placing it again would scroll it back to the top
+			if (menu && !(event.target instanceof Node && menu.contains(event.target))) placeMenu(menu, editor, active);
 		};
 
 		// The page, the editor and, with an on-screen keyboard, the visual viewport can all move the caret
@@ -163,35 +158,14 @@ export function useMessageAutocomplete({ emojis, placeholders, roles }: MessageA
 						ref={menuRef}
 						role="presentation"
 					>
-						{/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<select>` cannot be the popup of a text editor */}
-						<div aria-label={LIST_LABELS[active.trigger]} className={listboxVariants()} id={listId} role="listbox">
-							{suggestions.map((suggestion, index) => (
-								// oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the keys are the editor's, which keeps the focus and points here with `aria-activedescendant`
-								<div
-									aria-selected={index === activeIndex}
-									className={itemClassName}
-									data-active={index === activeIndex}
-									id={`${listId}-${index}`}
-									key={suggestion.key}
-									onClick={() => editor.update(() => $insertToken(active, suggestion.token))}
-									onPointerMove={() => {
-										if (index !== activeIndex) setActive({ ...active, index });
-									}}
-									// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an `<option>` cannot hold an icon and a description
-									role="option"
-									tabIndex={-1}
-								>
-									{suggestion.icon}
-
-									<span className="flex min-w-0 flex-col">
-										<span className="wrap-break-word">{suggestion.label}</span>
-										{suggestion.description ? (
-											<span className="text-xs wrap-break-word text-muted">{suggestion.description}</span>
-										) : null}
-									</span>
-								</div>
-							))}
-						</div>
+						<SuggestionList
+							activeIndex={activeIndex}
+							id={listId}
+							label={LIST_LABELS[active.trigger]}
+							onActiveChange={(index) => setActive({ ...active, index })}
+							onPick={(suggestion) => editor.update(() => $insertSuggestion(active, suggestion.insert))}
+							suggestions={suggestions}
+						/>
 					</div>,
 					document.body,
 				)
@@ -226,65 +200,9 @@ function $findQuery(): ActiveQuery | null {
 	return query && { ...query, index: 0, start: $offsetOf(selection.anchor) - before.length + query.start };
 }
 
-function $insertToken({ query, start }: ActiveQuery, token: MessageToken) {
-	$selectOffsets(start, start + 1 + query.length)?.insertNodes([new MessageTokenNode(token), $createTextNode(" ")]);
-}
-
-function suggest(
-	trigger: AutocompleteTrigger,
-	query: string,
-	emojis: readonly Emoji[],
-	roles: readonly Role[],
-	placeholders: readonly MessagePlaceholder[],
-): Suggestion[] {
-	switch (trigger) {
-		case ":":
-			return rank(emojis, query, ["name"]).map((emoji) => ({
-				icon: (
-					<img
-						alt=""
-						className="size-4 shrink-0"
-						decoding="async"
-						height={16}
-						loading="lazy"
-						src={emojiImage(emoji.id, emoji.animated)}
-						width={16}
-					/>
-				),
-				key: emoji.id,
-				label: emoji.name,
-				token: { animated: emoji.animated, id: emoji.id, name: emoji.name, type: "emoji" },
-			}));
-
-		case "@":
-			return rank(roles, query, ["name"]).map((role) => ({
-				icon: (
-					<span
-						aria-hidden
-						className="size-4 shrink-0 rounded-full"
-						style={{ backgroundColor: decimalRoleColorToHex(role.color) }}
-					/>
-				),
-				key: role.id,
-				label: role.name,
-				token: { id: role.id, type: "role" },
-			}));
-
-		case "{":
-			return rank(placeholders, query, PLACEHOLDER_KEYS).map((placeholder) => ({
-				description: `${placeholder.description} · ${placeholder.example}`,
-				key: placeholder.name,
-				label: placeholder.name,
-				token: { name: placeholder.name, type: "placeholder" },
-			}));
-	}
-}
-
-function rank<Item extends object>(items: readonly Item[], query: string, keys: readonly KeyOption<Item>[]): Item[] {
-	return matchSorter(items, query, { baseSort: (a, b) => (a.index < b.index ? -1 : 1), keys }).slice(
-		0,
-		MAX_SUGGESTIONS,
-	);
+function $insertSuggestion({ query, start }: ActiveQuery, content: MessageToken | string) {
+	const typed = $selectOffsets(start, start + 1 + query.length);
+	if (typed) $insertContent(typed, content);
 }
 
 // Below the line of the trigger character, or above it when that is where the room is, inside the visible viewport
@@ -336,12 +254,4 @@ interface MessageAutocompleteOptions {
 // when its style changes
 interface ActiveQuery extends AutocompleteQuery {
 	readonly index: number;
-}
-
-interface Suggestion {
-	readonly description?: string;
-	readonly icon?: ReactNode;
-	readonly key: string;
-	readonly label: string;
-	readonly token: MessageToken;
 }
