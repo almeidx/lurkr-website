@@ -122,7 +122,7 @@ function TokenPicker({ label, onPick, shouldFocus, sources, trigger }: TokenPick
 				activeId={active ? `${listId}-${activeIndex}` : undefined}
 				shouldFocus={shouldFocus}
 				label={`Search ${label.toLowerCase()}`}
-				listId={listId}
+				listId={suggestions.length > 0 ? listId : undefined}
 				onKeyDown={handleKeyDown}
 				onQueryChange={(next) => {
 					setQuery(next);

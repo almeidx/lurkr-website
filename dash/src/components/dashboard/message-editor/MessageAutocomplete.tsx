@@ -138,6 +138,8 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 		if (!menu || !active) return;
 
 		placeMenu(menu, editor, active);
+		// After it is placed, which is what gives it the height it scrolls in
+		menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
 	});
 
 	useEffect(() => {
@@ -249,6 +251,8 @@ function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: ActiveQu
 	const above = anchor.top - top - CARET_GAP - VIEWPORT_MARGIN;
 	const below = top + height - anchor.bottom - CARET_GAP - VIEWPORT_MARGIN;
 
+	// Measured without its limit, which scrolls it back to the top
+	const { scrollTop } = menu;
 	menu.style.maxHeight = "";
 	const isAbove = menu.offsetHeight > below && above > below;
 	const maxHeight = Math.max(isAbove ? above : below, 0);
@@ -256,6 +260,7 @@ function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: ActiveQu
 	const y = isAbove ? anchor.top - CARET_GAP - Math.min(menu.offsetHeight, maxHeight) : anchor.bottom + CARET_GAP;
 
 	menu.style.maxHeight = `${maxHeight}px`;
+	menu.scrollTop = scrollTop;
 	menu.style.translate = `${x}px ${y}px`;
 }
 

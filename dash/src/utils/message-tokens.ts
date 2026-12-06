@@ -16,6 +16,17 @@ export type MessageSegment = MessageToken | { readonly text: string; readonly ty
 
 export type AutocompleteTrigger = ":" | "@" | "{";
 
+export interface OffsetNode {
+	readonly isText: boolean;
+	// How many characters of the text the node is
+	readonly size: number;
+}
+
+// In the text node at `index`, `offset` characters in: or before the node at `index`, after the last when there is none
+export type OffsetLocation =
+	| { readonly index: number; readonly offset: number; readonly type: "text" }
+	| { readonly index: number; readonly type: "between" };
+
 export interface AutocompleteQuery {
 	readonly query: string;
 	readonly start: number;
@@ -106,6 +117,23 @@ export function findAutocompleteQuery(textBeforeCaret: string): AutocompleteQuer
 	}
 
 	return null;
+}
+
+// Where an offset in the text of a line of nodes is: in a text node, or between two nodes. There is no place inside
+// a node that is not text, a token or a line break: an offset in one is the place before it.
+export function locateOffset(nodes: readonly OffsetNode[], offset: number): OffsetLocation {
+	const target = Math.max(offset, 0);
+	let start = 0;
+
+	for (const [index, node] of nodes.entries()) {
+		// The end of a text node rather than the start of the next: what is typed there continues it
+		if (node.isText && target <= start + node.size) return { index, offset: target - start, type: "text" };
+		if (target < start + node.size) return { index, type: "between" };
+
+		start += node.size;
+	}
+
+	return { index: nodes.length, type: "between" };
 }
 
 function matchToToken(

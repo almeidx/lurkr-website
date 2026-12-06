@@ -12,6 +12,7 @@ import {
 	$addUpdateTag,
 	$createTextNode,
 	$getNearestNodeFromDOMNode,
+	$getNodeByKey,
 	$getRoot,
 	$getSelection,
 	$isRangeSelection,
@@ -428,8 +429,9 @@ function registerPlainTextClipboard(editor: LexicalEditor) {
 }
 
 function registerSingleLine(editor: LexicalEditor) {
-	// A transform cannot tell a line break that was pasted or dropped from one that was already in the value, which
-	// stays: only the commands that insert text from outside set this
+	// A line break that was already in the value stays. One that is pasted or dropped is one that an update made by
+	// the commands that insert text from outside adds: such an update also runs the transform on the line breaks
+	// next to what it changes.
 	let isInserting = false;
 
 	const markInsertion = () => {
@@ -456,7 +458,8 @@ function registerSingleLine(editor: LexicalEditor) {
 			COMMAND_PRIORITY_CRITICAL,
 		),
 		editor.registerNodeTransform(LineBreakNode, (node) => {
-			if (isInserting) node.replace($createTextNode(" "));
+			const isNew = editor.getEditorState().read(() => $getNodeByKey(node.getKey())) === null;
+			if (isInserting && isNew) node.replace($createTextNode(" "));
 		}),
 		editor.registerUpdateListener(() => {
 			isInserting = false;

@@ -95,6 +95,10 @@ describe("markdownRanges", () => {
 		// An underscore inside a word, and an asterisk before a space
 		"snake_case_name",
 		"a_b_c and file_name_v2",
+		// One that ends a word opens nothing either, whatever follows the one after it
+		"foo_bar_ baz",
+		"foo_bar_",
+		"a1_b_ c_d_",
 		"2 * 3 * 4",
 		"* not italic*",
 		// Not at the start of a line, or without the space
@@ -115,6 +119,21 @@ describe("markdownRanges", () => {
 		"",
 	])("leaves %j unstyled", (text) => {
 		expect(styled(text)).toEqual([]);
+	});
+
+	it.each([
+		["_bar_ baz", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		["foo _bar_ baz", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		["(_bar_)", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		["foo\n_bar_", ["_:italic+marker", "bar:italic", "_:italic+marker"]],
+		[
+			"**_bar_**",
+			["**:bold+marker", "_:bold+italic+marker", "bar:bold+italic", "_:bold+italic+marker", "**:bold+marker"],
+		],
+		// Underline has no such rule
+		["foo__bar__", ["__:underline+marker", "bar:underline", "__:underline+marker"]],
+	])("opens an italic with an underscore that no word runs into, as in %j", (text, ranges) => {
+		expect(styled(text)).toEqual(ranges);
 	});
 
 	it("styles the three headings and subtext, with the space they need", () => {

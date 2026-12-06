@@ -55,8 +55,11 @@ const ESCAPABLE = /[^\dA-Za-z\s]/;
 const BOLD = /\*\*(?:\\[\s\S]|[^\\])+?\*\*(?!\*)/y;
 const UNDERLINE = /__(?:\\[\s\S]|[^\\])+?__(?!_)/y;
 const ITALIC_STAR = /\*(?=\S)(?:\*\*|\\[\s\S]|\s+(?:\\[\s\S]|[^\s*\\]|\*\*)|[^\s*\\])+?\*(?!\*)/y;
-// Discord's pattern starts with a word boundary, which the start of the text a rule is tried on always is
+// Discord's pattern has a word boundary on both sides: an underscore inside a word, or at the end of one, opens
+// nothing, and one that a word follows closes nothing. The one before is checked where the rule is tried, as the
+// pattern cannot look behind the text a rule is nested in.
 const ITALIC_UNDERSCORE = /_(?:__|\\[\s\S]|[^\\_])+?_\b/y;
+const WORD_CHARACTER = /\w/;
 const ONLY_MARKERS = /^(?:\*+|_+)$/;
 const STRIKETHROUGH = /~~[\s\S]+?~~(?!_)/y;
 const SPOILER = /\|\|[\s\S]+?\|\|/y;
@@ -248,7 +251,8 @@ function parseInline(source: string, position: number, base: number, inQuote: bo
 
 		case "_": {
 			const underline = match(UNDERLINE, source, position);
-			const underscores = match(ITALIC_UNDERSCORE, source, position);
+			const opens = !WORD_CHARACTER.test(context.text[base + position - 1] ?? "");
+			const underscores = opens ? match(ITALIC_UNDERSCORE, source, position) : null;
 			const italic = underscores && ONLY_MARKERS.test(underscores[0]) ? null : underscores;
 			return italic && italic[0].length >= (underline?.[0].length ?? 0)
 				? wrap(source, position, base, inQuote, context, italic[0], 1, MarkdownStyle.italic)

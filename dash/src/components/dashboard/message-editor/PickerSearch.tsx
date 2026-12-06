@@ -1,6 +1,8 @@
 import { SearchField } from "@heroui/react";
 import type { KeyboardEvent } from "react";
 
+const IME_KEY_CODE = 229;
+
 // The search field of a picker. It keeps the focus while the arrow keys move through the list it filters.
 export function PickerSearch({
 	activeId,
@@ -27,9 +29,13 @@ export function PickerSearch({
 					aria-activedescendant={activeId}
 					aria-autocomplete="list"
 					aria-controls={listId}
-					aria-expanded
+					aria-expanded={listId !== undefined}
 					autoComplete="off"
-					onKeyDown={onKeyDown}
+					onKeyDown={(event) => {
+						// The Enter that confirms what an input method composed is not for the list. Some browsers mark
+						// that key as composing: Safari, which has ended the composition by then, only by this code.
+						if (!event.nativeEvent.isComposing && event.keyCode !== IME_KEY_CODE) onKeyDown(event);
+					}}
 					placeholder={label}
 					// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- it is an `<input>`: the role adds that it has a list
 					role="combobox"
@@ -43,7 +49,8 @@ export function PickerSearch({
 interface PickerSearchProps {
 	readonly activeId: string | undefined;
 	readonly label: string;
-	readonly listId: string;
+	// Of the list that is searched, when there is one: none when nothing matches
+	readonly listId: string | undefined;
 	readonly onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
 	readonly onQueryChange: (query: string) => void;
 	readonly query: string;

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
-import { findAutocompleteQuery, normalizeNewlines, parseMessage, serializeMessage } from "@/utils/message-tokens.ts";
+import {
+	findAutocompleteQuery,
+	locateOffset,
+	normalizeNewlines,
+	parseMessage,
+	serializeMessage,
+} from "@/utils/message-tokens.ts";
 
 const placeholders = new Set(["{user}", "{user.username}", "{level}"]);
 const parse = (message: string) => parseMessage(message, placeholders);
@@ -182,6 +188,62 @@ describe("serializeMessage", () => {
 				);
 				expect(segments.some((segment) => segment.type === "emoji" && !format.emojis)).toBe(false);
 				expect(segments.some((segment) => segment.type === "role" && !format.roles)).toBe(false);
+			}
+		}
+	});
+});
+
+describe("locateOffset", () => {
+	const textNode = (size: number) => ({ isText: true, size });
+	const token = (size: number) => ({ isText: false, size });
+	// `{user} tail`, then a line break and `<@&1>`
+	const nodes = [token(6), textNode(5), token(1), token(5)];
+
+	it("finds the text node an offset is in, and how far in", () => {
+		expect(locateOffset([textNode(3), token(6), textNode(4)], 2)).toEqual({ index: 0, offset: 2, type: "text" });
+		expect(locateOffset(nodes, 8)).toEqual({ index: 1, offset: 2, type: "text" });
+		expect(locateOffset([textNode(3), token(6), textNode(4)], 11)).toEqual({ index: 2, offset: 2, type: "text" });
+	});
+
+	it("takes the end of a text node over the start of what follows it", () => {
+		expect(locateOffset([textNode(3), textNode(4)], 3)).toEqual({ index: 0, offset: 3, type: "text" });
+		expect(locateOffset(nodes, 11)).toEqual({ index: 1, offset: 5, type: "text" });
+	});
+
+	it("takes the start of a text node that follows a token", () => {
+		expect(locateOffset(nodes, 6)).toEqual({ index: 1, offset: 0, type: "text" });
+	});
+
+	it("puts an offset before a token, or between two, between the nodes", () => {
+		expect(locateOffset(nodes, 0)).toEqual({ index: 0, type: "between" });
+		expect(locateOffset(nodes, 12)).toEqual({ index: 3, type: "between" });
+		expect(locateOffset([token(6), token(6)], 6)).toEqual({ index: 1, type: "between" });
+	});
+
+	it("puts an offset inside a token before it, never at a negative place in the text after it", () => {
+		expect(locateOffset(nodes, 3)).toEqual({ index: 0, type: "between" });
+		expect(locateOffset(nodes, 14)).toEqual({ index: 3, type: "between" });
+		expect(locateOffset([textNode(2), token(6), textNode(4)], 5)).toEqual({ index: 1, type: "between" });
+	});
+
+	it("keeps an offset that is out of the text at one of its ends", () => {
+		expect(locateOffset(nodes, 99)).toEqual({ index: 4, type: "between" });
+		expect(locateOffset(nodes, -4)).toEqual({ index: 0, type: "between" });
+		expect(locateOffset([textNode(3)], -1)).toEqual({ index: 0, offset: 0, type: "text" });
+		expect(locateOffset([], 0)).toEqual({ index: 0, type: "between" });
+	});
+
+	it("never returns a place outside a text node, for any offset", () => {
+		const line = [textNode(2), token(6), textNode(0), token(1), textNode(4), token(21)];
+
+		for (let offset = -2; offset < 40; offset++) {
+			const location = locateOffset(line, offset);
+
+			if (location.type === "text") {
+				expect(location.offset).toBeGreaterThanOrEqual(0);
+				expect(location.offset).toBeLessThanOrEqual(line[location.index]?.size ?? -1);
+			} else {
+				expect(location.index).toBeLessThanOrEqual(line.length);
 			}
 		}
 	});

@@ -28,7 +28,7 @@ import {
 } from "lexical";
 import type { MessageFormat } from "@/utils/message-format.ts";
 import type { MessagePiece } from "@/utils/message-markdown.ts";
-import { type MessageToken, normalizeNewlines, parseMessage, tokenCode } from "@/utils/message-tokens.ts";
+import { locateOffset, type MessageToken, normalizeNewlines, parseMessage, tokenCode } from "@/utils/message-tokens.ts";
 import { markdownCss, styledPieces } from "./markdown-css.ts";
 import { MessageTokenNode } from "./MessageTokenNode.tsx";
 
@@ -192,41 +192,63 @@ function changeKind(previous: string, previousCaret: number | null, next: string
 		: "other";
 }
 
-// Replaces the nodes that are not what the text makes them, and says what kind of nodes those were
+// Replaces the nodes that are not what the text makes them, and says what kind of nodes those were. The text has a
+// line break for each node that is one, so the lines are compared one with one: a line break is never replaced by
+// another, which to a single-line editor would be one that was just pasted.
 function $project(paragraph: ElementNode, text: string, { format, placeholderNames }: ProjectionOptions) {
 	const children = paragraph.getChildren();
 	const pieces = styledPieces(parseMessage(text, placeholderNames, format), format.markdown);
-	let start = 0;
-	let childrenEnd = children.length;
-	let piecesEnd = pieces.length;
-
-	while (start < childrenEnd && start < piecesEnd && $isPiece(children[start], pieces[start])) start++;
-
-	while (childrenEnd > start && piecesEnd > start && $isPiece(children[childrenEnd - 1], pieces[piecesEnd - 1])) {
-		childrenEnd--;
-		piecesEnd--;
-	}
-
-	if (start === childrenEnd && start === piecesEnd) return null;
-
+	const nodeBreaks = children.flatMap((child, index) => ($isLineBreakNode(child) ? [index] : []));
+	const pieceBreaks = pieces.flatMap((piece, index) => (piece.type === "break" ? [index] : []));
+	// A line break typed inside a text node is in the text and not among the nodes: all is one line then
+	const lines = nodeBreaks.length === pieceBreaks.length ? nodeBreaks.length : 0;
 	const selection = $getSelection();
-	const offsets = $isRangeSelection(selection) ? [$offsetOf(selection.anchor), $offsetOf(selection.focus)] : null;
-	const replaced = children.slice(start, childrenEnd);
-	const replacements = pieces.slice(start, piecesEnd);
+	let offsets: [anchor: number, focus: number] | null = null;
+	let changed: "styles" | "tokens" | null = null;
 
-	paragraph.splice(start, replaced.length, replacements.map($createPiece));
+	// From the last line, so that what is before a line stays where it is counted
+	for (let line = lines; line >= 0; line--) {
+		let start = line > 0 ? (nodeBreaks[line - 1] ?? 0) + 1 : 0;
+		let pieceStart = line > 0 ? (pieceBreaks[line - 1] ?? 0) + 1 : 0;
+		let end = line < lines ? (nodeBreaks[line] ?? 0) : children.length;
+		let pieceEnd = line < lines ? (pieceBreaks[line] ?? 0) : pieces.length;
+
+		while (start < end && pieceStart < pieceEnd && $isPiece(children[start], pieces[pieceStart])) {
+			start++;
+			pieceStart++;
+		}
+
+		while (end > start && pieceEnd > pieceStart && $isPiece(children[end - 1], pieces[pieceEnd - 1])) {
+			end--;
+			pieceEnd--;
+		}
+
+		if (start === end && pieceStart === pieceEnd) continue;
+
+		if ($isRangeSelection(selection)) offsets ??= [$offsetOf(selection.anchor), $offsetOf(selection.focus)];
+
+		const replaced = children.slice(start, end);
+		const replacements = pieces.slice(pieceStart, pieceEnd);
+		paragraph.splice(start, replaced.length, replacements.map($createPiece));
+
+		if (
+			replaced.some((node) => node instanceof MessageTokenNode) ||
+			replacements.some((piece) => piece.type === "token")
+		) {
+			changed = "tokens";
+		} else {
+			changed ??= "styles";
+		}
+	}
 
 	// The caret stays where it was in the text, whichever node that is in now
 	if ($isRangeSelection(selection) && offsets) {
-		$setPoint(selection.anchor, paragraph, offsets[0] ?? 0);
-		$setPoint(selection.focus, paragraph, offsets[1] ?? 0);
+		$setPoint(selection.anchor, paragraph, offsets[0]);
+		$setPoint(selection.focus, paragraph, offsets[1]);
 		$syncStyle(selection);
 	}
 
-	return replaced.some((node) => node instanceof MessageTokenNode) ||
-		replacements.some((piece) => piece.type === "token")
-		? "tokens"
-		: "styles";
+	return changed;
 }
 
 function $isPiece(node: LexicalNode | undefined, piece: MessagePiece | undefined): boolean {
@@ -277,21 +299,16 @@ export function $locate(
 	paragraph: ElementNode,
 	offset: number,
 ): [key: NodeKey, offset: number, type: "element" | "text"] {
-	let start = 0;
-	let index = 0;
+	const children = paragraph.getChildren();
+	const location = locateOffset(
+		children.map((child) => ({ isText: $isTextNode(child), size: child.getTextContentSize() })),
+		offset,
+	);
+	const node = children[location.index];
 
-	for (const child of paragraph.getChildren()) {
-		const size = child.getTextContentSize();
-
-		// The end of a text node rather than the start of the next: what is typed there continues it
-		if ($isTextNode(child) && offset <= start + size) return [child.getKey(), offset - start, "text"];
-		if (offset === start) break;
-
-		start += size;
-		index++;
-	}
-
-	return [paragraph.getKey(), index, "element"];
+	return location.type === "text" && node
+		? [node.getKey(), location.offset, "text"]
+		: [paragraph.getKey(), location.index, "element"];
 }
 
 // Lexical gives what is typed the style of the selection, not of the node the caret is in
