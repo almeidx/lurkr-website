@@ -63,7 +63,7 @@ The emoji graphics of the dashboard are [Twemoji], © Twitter, Inc and other con
 [cloudflare workers]: https://www.cloudflare.com/products/workers/
 [pnpm]: https://pnpm.io
 [gnu agplv3]: https://github.com/almeidx/lurkr-website/blob/main/LICENSE
-[twemoji]: https://github.com/discord/twemoji
+[twemoji]: https://github.com/jdecked/twemoji
 [cc-by 4.0]: https://creativecommons.org/licenses/by/4.0/
 [almeidx]: https://almeidx.dev
 [@almeidx]: https://github.com/almeidx

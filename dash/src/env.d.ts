@@ -23,7 +23,7 @@ declare module "virtual:emoji-data" {
 }
 
 declare module "virtual:twemoji" {
-	// The path the images are under, with a slash at its end
+	// The address the images are under, with a slash at its end
 	export const base: string;
 	// Each the source of what goes inside a character class, or of an alternation for the flags
 	export const emojiPresentation: string;

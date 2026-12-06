@@ -54,7 +54,9 @@ describe("twemojiFileName", () => {
 	});
 
 	it("puts the name in the address of the image", () => {
-		expect(twemojiUrl("👍🏽")).toMatch(/^\/assets\/twemoji-\d+\.\d+\.\d+\/1f44d-1f3fd\.svg$/);
+		expect(twemojiUrl("👍🏽")).toMatch(
+			/^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/twemoji\/\d+\.\d+\.\d+\/svg\/1f44d-1f3fd\.svg$/,
+		);
 	});
 });
 

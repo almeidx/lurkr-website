@@ -10,14 +10,22 @@ export function EmojiImage({ alt, animated, fallback, id, ...props }: EmojiImage
 	return failed === src ? fallback : <img {...props} alt={alt} onError={() => setFailed(src)} src={src} />;
 }
 
-// A standard emoji as Discord draws it, with Twemoji: or as the device draws it, when Twemoji has no image of it
+// A standard emoji as Discord draws it, with Twemoji: or as the device draws it, when the image does not load. The
+// images are another site's, which is not told the page that asks for one.
 export function UnicodeEmoji({ emoji, ...props }: UnicodeEmojiProps) {
 	const [failed, setFailed] = useState<string>();
 
 	return failed === emoji ? (
 		emoji
 	) : (
-		<img {...props} alt={emoji} draggable={false} onError={() => setFailed(emoji)} src={twemojiUrl(emoji)} />
+		<img
+			{...props}
+			alt={emoji}
+			draggable={false}
+			onError={() => setFailed(emoji)}
+			referrerPolicy="no-referrer"
+			src={twemojiUrl(emoji)}
+		/>
 	);
 }
 

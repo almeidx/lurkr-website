@@ -1,4 +1,4 @@
-import { cpSync, createReadStream, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
@@ -16,41 +16,22 @@ const packageFile = require.resolve("@discordapp/twemoji/package.json");
 const svgDirectory = join(dirname(packageFile), "dist/svg");
 const { version } = JSON.parse(readFileSync(packageFile, "utf8")) as { version: string };
 
-// Under `/assets`, which is cached for good: the version in the path is what makes another version another file
-const directory = `assets/twemoji-${version}`;
+// Where cdnjs has the images of this version: the same files, under the same names, as the package has
+const base = `https://cdnjs.cloudflare.com/ajax/libs/twemoji/${version}/svg/`;
 
 // The names of the images, without `.svg`: the code points of an emoji, as `twemojiFileName` gives them
 export function twemojiFiles(): Set<string> {
 	return new Set(readdirSync(svgDirectory).map((file) => file.slice(0, -".svg".length)));
 }
 
-// The emojis are drawn with Twemoji, the images Discord draws them with: its own build of it, whose files are the
-// ones its client has. They are files of the site, not of its scripts: copied as they are, and served from the
-// package while developing. This module is where they are, and what it takes to find an emoji in a text.
+// The emojis are drawn with Twemoji, the images Discord draws them with. The site does not have them: a browser gets
+// them from cdnjs, and the package, which is Discord's build of it and has the files its client has, is here for
+// the names of those files alone. This module is where the images are, and what it takes to find an emoji in a text.
 export function twemoji(): Plugin {
 	return {
-		configureServer(server) {
-			server.middlewares.use(`/${directory}`, (request, response, next) => {
-				const name = request.url?.split("?")[0]?.slice(1) ?? "";
-
-				if (!/^[\da-f-]+\.svg$/.test(name)) {
-					next();
-					return;
-				}
-
-				response.setHeader("Content-Type", "image/svg+xml");
-				response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-				createReadStream(join(svgDirectory, name))
-					.on("error", () => {
-						response.statusCode = 404;
-						response.end();
-					})
-					.pipe(response);
-			});
-		},
 		load(id) {
 			return id === RESOLVED_ID
-				? Object.entries({ base: `/${directory}/`, ...emojiPatterns() })
+				? Object.entries({ base, ...emojiPatterns() })
 						.map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`)
 						.join("\n")
 				: undefined;
@@ -58,11 +39,6 @@ export function twemoji(): Plugin {
 		name: "twemoji",
 		resolveId(id) {
 			return id === MODULE_ID ? RESOLVED_ID : undefined;
-		},
-		writeBundle(options) {
-			if (this.environment.name === "client" && options.dir) {
-				cpSync(svgDirectory, join(options.dir, directory), { recursive: true });
-			}
 		},
 	};
 }

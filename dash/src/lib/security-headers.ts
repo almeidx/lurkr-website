@@ -25,7 +25,7 @@ export function contentSecurityPolicy(nonce: string) {
 		"default-src 'self'",
 		`script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com`,
 		"style-src 'self' 'unsafe-inline'",
-		`img-src 'self' https://cdn.discordapp.com ${bucketDomain ? `https://${bucketDomain} ` : ""}blob: data:`,
+		`img-src 'self' https://cdn.discordapp.com https://cdnjs.cloudflare.com ${bucketDomain ? `https://${bucketDomain} ` : ""}blob: data:`,
 		"font-src 'self'",
 		"object-src 'none'",
 		"base-uri 'self'",
