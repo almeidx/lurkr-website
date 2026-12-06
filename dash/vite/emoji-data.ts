@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { Plugin } from "vite";
-import { twemojiFileName } from "../src/utils/twemoji-file-name.ts";
-import { twemojiFiles } from "./twemoji.ts";
+import { NEWEST_EMOJI_VERSION } from "./twemoji.ts";
 
 const MODULE_ID = "virtual:emoji-data";
 const RESOLVED_ID = `\0${MODULE_ID}`;
@@ -23,7 +22,7 @@ const LIGHTEST_SKIN_TONE = "\u{1F3FB}";
 const SKIN_TONES = [LIGHTEST_SKIN_TONE, "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"];
 
 // The dataset is 160 kB compressed, most of it what the emoji picker has no use for. This module is, for each emoji
-// that Twemoji has an image of: the character, its names, and the character with the lightest skin tone when it has
+// of a version that Twemoji draws: the character, its names, and the character with the lightest skin tone when it has
 // skin tones. It is an eighth of that.
 export function emojiData(): Plugin {
 	return {
@@ -36,7 +35,6 @@ export function emojiData(): Plugin {
 				read<Shortcodes>("emojibase-data/en/shortcodes/joypixels.json"),
 				read<Shortcodes>("emojibase-data/en/shortcodes/emojibase.json"),
 			];
-			const images = twemojiFiles();
 
 			const categories = CATEGORIES.map(({ groups, name }) => [
 				name,
@@ -47,12 +45,12 @@ export function emojiData(): Plugin {
 						emoji.group === undefined ||
 						!groups.includes(emoji.group) ||
 						names === undefined ||
-						!images.has(twemojiFileName(emoji.emoji))
+						emoji.version > NEWEST_EMOJI_VERSION
 					) {
 						return [];
 					}
 
-					const toned = tonedTemplate(emoji, images);
+					const toned = tonedTemplate(emoji);
 					return [[emoji.emoji, [names].flat().join(" "), ...(toned ? [toned] : [])]];
 				}),
 			]);
@@ -68,7 +66,7 @@ export function emojiData(): Plugin {
 
 // The emoji with the lightest skin tone, when the other four are that one with its modifiers replaced: Discord has
 // one tone for an emoji, also when it shows several people
-function tonedTemplate(emoji: DatasetEmoji, images: ReadonlySet<string>) {
+function tonedTemplate(emoji: DatasetEmoji) {
 	const skins = emoji.skins?.filter((skin) => typeof skin.tone === "number") ?? [];
 	const lightest = skins.find((skin) => skin.tone === 1)?.emoji;
 
@@ -78,7 +76,7 @@ function tonedTemplate(emoji: DatasetEmoji, images: ReadonlySet<string>) {
 			(skin) =>
 				typeof skin.tone === "number" &&
 				skin.emoji === lightest.replaceAll(LIGHTEST_SKIN_TONE, SKIN_TONES[skin.tone - 1] ?? "") &&
-				images.has(twemojiFileName(skin.emoji)),
+				skin.version <= NEWEST_EMOJI_VERSION,
 		)
 		? lightest
 		: null;
@@ -94,5 +92,11 @@ interface DatasetEmoji {
 	readonly emoji: string;
 	readonly group?: number;
 	readonly hexcode: string;
-	readonly skins?: readonly { readonly emoji: string; readonly tone: number | readonly number[] }[];
+	readonly skins?: readonly {
+		readonly emoji: string;
+		readonly tone: number | readonly number[];
+		readonly version: number;
+	}[];
+	// The version of Emoji it came with
+	readonly version: number;
 }

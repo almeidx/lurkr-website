@@ -1,32 +1,24 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
+import { EYE_IN_SPEECH_BUBBLE } from "../src/utils/twemoji-file-name.ts";
 
 const MODULE_ID = "virtual:twemoji";
-
-// As they are in the name of an image
-const JOINER = "200d";
-const SELECTOR = "fe0f";
-const SKIN_TONES = String.raw`\u{1f3fb}-\u{1f3ff}`;
 const RESOLVED_ID = `\0${MODULE_ID}`;
 
-const require = createRequire(import.meta.url);
-const packageFile = require.resolve("@discordapp/twemoji/package.json");
-const svgDirectory = join(dirname(packageFile), "dist/svg");
-const { version } = JSON.parse(readFileSync(packageFile, "utf8")) as { version: string };
+// Discord's own build of Twemoji, whose images are the ones its client draws: jsDelivr has them as npm does
+const VERSION = "17.0.3";
+const base = `https://cdn.jsdelivr.net/npm/@discordapp/twemoji@${VERSION}/dist/svg/`;
 
-// Where cdnjs has the images of this version: the same files, under the same names, as the package has
-const base = `https://cdnjs.cloudflare.com/ajax/libs/twemoji/${version}/svg/`;
+// The newest version of Emoji that build draws: it has an image for every emoji of the dataset up to it
+export const NEWEST_EMOJI_VERSION = 17;
 
-// The names of the images, without `.svg`: the code points of an emoji, as `twemojiFileName` gives them
-export function twemojiFiles(): Set<string> {
-	return new Set(readdirSync(svgDirectory).map((file) => file.slice(0, -".svg".length)));
-}
+const JOINER = "\u200D";
+const SELECTOR = "\uFE0F";
+const SELECTOR_PATTERN = String.raw`\uFE0F`;
 
-// The emojis are drawn with Twemoji, the images Discord draws them with. The site does not have them: a browser gets
-// them from cdnjs, and the package, which is Discord's build of it and has the files its client has, is here for
-// the names of those files alone. This module is where the images are, and what it takes to find an emoji in a text.
+// The emojis are drawn with Twemoji, the images Discord draws them with, which a browser gets from jsDelivr. This
+// module is where they are, and what it takes to find an emoji in a text.
 export function twemoji(): Plugin {
 	return {
 		load(id) {
@@ -45,88 +37,106 @@ export function twemoji(): Plugin {
 
 // The parts of the pattern that finds an emoji, as the source of character classes and alternations: which
 // characters are drawn as an emoji by themselves, which only before a variation selector, which take a skin tone,
-// which pairs of regional indicators are a flag, and which emojis a zero-width joiner makes one of. Only what Twemoji
-// has an image for is in them.
+// which pairs of regional indicators are a flag, and which emojis a zero-width joiner makes one of. They come from
+// the dataset the emoji picker is made of, up to the version that has images.
 function emojiPatterns() {
-	const files = twemojiFiles();
 	const emojiPresentation: number[] = [];
 	const textPresentation: number[] = [];
-	const joined = new Map<string, { readonly parts: string[]; readonly toned: Set<number> }>();
-	const modifierBases: number[] = [];
+	const modifierBases = new Set<number>();
 	const flags = new Map<number, number[]>();
+	const joined = new Map<string, JoinedSequence>();
 
-	for (const emoji of JSON.parse(
-		readFileSync(require.resolve("emojibase-data/en/data.json"), "utf8"),
-	) as DatasetEmoji[]) {
-		const [codePoint, ...rest] = Array.from(emoji.emoji.replaceAll("\uFE0F", ""), (character) =>
-			character.codePointAt(0),
-		);
-		if (codePoint === undefined || rest.length > 0 || !files.has(codePoint.toString(16))) continue;
+	for (const { emoji, type } of drawnEmojis()) {
+		if (emoji.includes(JOINER)) {
+			// The same emojis joined, in each skin tone and with or without their selectors, are one entry
+			const elements = emoji.split(JOINER);
+			const characters = elements.map((element) => String.fromCodePoint(element.codePointAt(0) ?? 0));
+			const sequence = joined.get(characters.join(JOINER)) ?? { characters, variants: [] };
 
-		(emoji.type === 1 ? emojiPresentation : textPresentation).push(codePoint);
-		if (files.has(`${codePoint.toString(16)}-1f3fb`)) modifierBases.push(codePoint);
-	}
-
-	for (const file of files) {
-		const parts = file.split("-");
-
-		if (parts.includes(JOINER)) {
-			// The same sequence in every skin tone is one entry, which says where a skin tone can be
-			const untoned = parts.filter((part) => !isSkinTone(part));
-			const sequence = joined.get(untoned.join("-")) ?? { parts: untoned, toned: new Set() };
-			let index = -1;
-
-			for (const part of parts) {
-				if (isSkinTone(part)) {
-					sequence.toned.add(index);
-				} else {
-					index++;
-				}
-			}
-
-			joined.set(untoned.join("-"), sequence);
+			sequence.variants.push(elements.map((element, index) => element.slice(characters[index]?.length)));
+			joined.set(characters.join(JOINER), sequence);
 			continue;
 		}
 
-		const [first, second, ...rest] = parts.map((codePoint) => Number.parseInt(codePoint, 16));
+		const [first, second, ...rest] = Array.from(emoji.replaceAll(SELECTOR, ""), (character) =>
+			character.codePointAt(0),
+		);
+		if (first === undefined || rest.length > 0) continue;
 
-		if (first !== undefined && second !== undefined && rest.length === 0 && isRegional(first) && isRegional(second)) {
+		if (second === undefined) {
+			(type === 1 ? emojiPresentation : textPresentation).push(first);
+		} else if (isSkinTone(second)) {
+			modifierBases.add(first);
+		} else if (isRegional(first) && isRegional(second)) {
 			flags.set(first, [...(flags.get(first) ?? []), second]);
 		}
 	}
 
-	const textPresented = new Set(textPresentation.map((codePoint) => codePoint.toString(16)));
-	const joinedSequences = [...joined]
-		// The longest first: a family of three is the start of a family of four
-		.toSorted(([, a], [, b]) => b.parts.length - a.parts.length)
-		.map(([name, { parts, toned }]) =>
-			parts
-				.map((part, index) => {
-					if (part === JOINER) return String.raw`\u200D`;
-					if (part === SELECTOR) return String.raw`\uFE0F`;
-
-					// A skin tone is asked for where the sequence only has an image with one
-					const tone = toned.has(index) ? `[${SKIN_TONES}]${files.has(name) ? "?" : ""}` : "";
-					// Twemoji names the eye in a speech bubble without the selectors its characters are written with
-					const selector = !tone && textPresented.has(part) && parts[index + 1] !== SELECTOR ? String.raw`\uFE0F?` : "";
-
-					return `${escape(Number.parseInt(part, 16))}${tone}${selector}`;
-				})
-				.join(""),
-		)
-		.join("|");
+	// Twemoji names the eye in a speech bubble without its selectors: written with any of them, it is that image
+	joined.get(EYE_IN_SPEECH_BUBBLE)?.variants.push(["", ""], [SELECTOR, ""], ["", SELECTOR]);
 
 	return {
 		emojiPresentation: characterClass(emojiPresentation),
 		flags: [...flags].map(([first, seconds]) => `${escape(first)}[${characterClass(seconds)}]`).join("|"),
-		joinedSequences,
-		modifierBases: characterClass(modifierBases),
+		joinedSequences: [...joined.values()]
+			// The longest first: a family of three is the start of a family of four
+			.toSorted((a, b) => b.characters.length - a.characters.length)
+			.map(({ characters, variants }) => joinedPattern(characters, variants, 0))
+			.join("|"),
+		modifierBases: characterClass([...modifierBases]),
 		textPresentation: characterClass(textPresentation),
 	};
 }
 
-function isSkinTone(part: string) {
-	return /^1f3f[b-f]$/.test(part);
+// The emojis that have an image, each with the ones it is in a skin tone
+function drawnEmojis() {
+	const emojis = JSON.parse(
+		readFileSync(createRequire(import.meta.url).resolve("emojibase-data/en/data.json"), "utf8"),
+	) as DatasetEmoji[];
+
+	return emojis
+		.flatMap((emoji) => [emoji, ...(emoji.skins ?? [])])
+		.filter((emoji) => emoji.version <= NEWEST_EMOJI_VERSION);
+}
+
+// What matches a joined sequence from one of its emojis on, in the variants there are of it and no other: a skin
+// tone on one person of two and not on the other is no emoji, and has no image
+function joinedPattern(characters: readonly string[], variants: readonly (readonly string[])[], index: number): string {
+	const character = characters[index];
+	if (character === undefined) return "";
+
+	// What can follow the emoji, by what the rest of the sequence then is
+	const suffixes = new Map<string, string[]>();
+
+	for (const suffix of new Set(variants.map((variant) => variant[index] ?? ""))) {
+		const rest = joinedPattern(
+			characters,
+			variants.filter((variant) => (variant[index] ?? "") === suffix),
+			index + 1,
+		);
+		suffixes.set(rest, [...(suffixes.get(rest) ?? []), suffix]);
+	}
+
+	const alternatives = [...suffixes].map(([rest, suffixes]) => `${suffixPattern(suffixes)}${rest}`);
+	const [alternative = ""] = alternatives;
+
+	return `${index > 0 ? String.raw`\u200D` : ""}${escape(character.codePointAt(0) ?? 0)}${alternatives.length > 1 ? `(?:${alternatives.join("|")})` : alternative}`;
+}
+
+// What follows an emoji of a joined sequence: a skin tone, the selector, or nothing
+function suffixPattern(suffixes: readonly string[]) {
+	const tones = suffixes.filter((suffix) => suffix !== "" && suffix !== SELECTOR);
+	const choices = [
+		...(tones.length > 0 ? [`[${characterClass(tones.map((tone) => tone.codePointAt(0) ?? 0))}]`] : []),
+		...(suffixes.includes(SELECTOR) ? [SELECTOR_PATTERN] : []),
+	];
+	const [choice = ""] = choices;
+
+	return `${choices.length > 1 ? `(?:${choices.join("|")})` : choice}${choices.length > 0 && suffixes.includes("") ? "?" : ""}`;
+}
+
+function isSkinTone(codePoint: number) {
+	return codePoint >= 0x1_f3_fb && codePoint <= 0x1_f3_ff;
 }
 
 function isRegional(codePoint: number) {
@@ -155,6 +165,16 @@ function escape(codePoint: number) {
 
 interface DatasetEmoji {
 	readonly emoji: string;
+	readonly skins?: readonly DatasetEmoji[];
 	// 0 when it is drawn as text unless a variation selector follows it, 1 when it is drawn as an emoji
 	readonly type: number;
+	// The version of Emoji it came with
+	readonly version: number;
+}
+
+interface JoinedSequence {
+	// The emojis that are joined, without what follows each
+	readonly characters: readonly string[];
+	// For each way the sequence is written, what follows each of its emojis: a skin tone, the selector, or nothing
+	readonly variants: string[][];
 }

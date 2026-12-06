@@ -1,6 +1,7 @@
 const ZERO_WIDTH_JOINER = "\u200D";
 const EMOJI_VARIATION_SELECTOR = "\uFE0F";
-const EYE_IN_SPEECH_BUBBLE = "\u{1F441}\u200D\u{1F5E8}";
+// Without its selectors
+export const EYE_IN_SPEECH_BUBBLE = "\u{1F441}\u200D\u{1F5E8}";
 
 // What Twemoji calls the image of an emoji: its code points, without the selectors that only ask for an emoji to be
 // drawn as one. A sequence joined by zero-width joiners keeps its selectors, all but the eye in a speech bubble.

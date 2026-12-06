@@ -40,7 +40,6 @@
 	"devDependencies": {
 		"@almeidx/version-check-vite": "catalog:",
 		"@cloudflare/vite-plugin": "catalog:",
-		"@discordapp/twemoji": "catalog:",
 		"@iconify-json/fa-brands": "catalog:",
 		"@iconify-json/gravity-ui": "catalog:",
 		"@iconify-json/material-symbols": "catalog:",

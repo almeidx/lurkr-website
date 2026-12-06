@@ -1,18 +1,13 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findEmojis, twemojiUrl } from "@/utils/emoji-sequences.ts";
 import { twemojiFileName } from "@/utils/twemoji-file-name.ts";
 
-const require = createRequire(import.meta.url);
-const images = new Set(
-	readdirSync(join(dirname(require.resolve("@discordapp/twemoji/package.json")), "dist/svg")).map((file) =>
-		file.slice(0, -4),
-	),
-);
 const dataset = (
-	JSON.parse(readFileSync(require.resolve("emojibase-data/en/data.json"), "utf8")) as DatasetEmoji[]
+	JSON.parse(
+		readFileSync(createRequire(import.meta.url).resolve("emojibase-data/en/data.json"), "utf8"),
+	) as DatasetEmoji[]
 ).flatMap((emoji) => [emoji, ...(emoji.skins ?? [])]);
 
 // The newest version of Emoji that Twemoji has the images of
@@ -42,20 +37,11 @@ describe("twemojiFileName", () => {
 		["👁\u200D🗨", "1f441-200d-1f5e8"],
 	])("names the image of %s %s", (emoji, name) => {
 		expect(twemojiFileName(emoji)).toBe(name);
-		expect(images.has(name)).toBe(true);
-	});
-
-	it("names an image there is for every emoji up to the newest version Twemoji draws", () => {
-		const missing = dataset
-			.filter((emoji) => emoji.version <= NEWEST_DRAWN_VERSION && !images.has(twemojiFileName(emoji.emoji)))
-			.map((emoji) => emoji.emoji);
-
-		expect(missing).toEqual([]);
 	});
 
 	it("puts the name in the address of the image", () => {
 		expect(twemojiUrl("👍🏽")).toMatch(
-			/^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/twemoji\/\d+\.\d+\.\d+\/svg\/1f44d-1f3fd\.svg$/,
+			/^https:\/\/cdn\.jsdelivr\.net\/npm\/@discordapp\/twemoji@\d+\.\d+\.\d+\/dist\/svg\/1f44d-1f3fd\.svg$/,
 		);
 	});
 });
@@ -124,6 +110,15 @@ describe("findEmojis", () => {
 		["👁\uFE0F\u200D🗨\uFE0F", ["👁\uFE0F\u200D🗨\uFE0F"]],
 		["👁\u200D🗨", ["👁\u200D🗨"]],
 		["👁\u200D🗨\uFE0F", ["👁\u200D🗨\uFE0F"]],
+		// Two people in two skin tones are one emoji: with a skin tone for one of them alone, they are no emoji and
+		// have no image
+		["🧑🏻\u200D🤝\u200D🧑🏿", ["🧑🏻\u200D🤝\u200D🧑🏿"]],
+		["🧑🏻\u200D🤝\u200D🧑", ["🧑🏻", "🤝", "🧑"]],
+		["🧑\u200D🤝\u200D🧑🏿", ["🧑\u200D🤝\u200D🧑", "🏿"]],
+		// The two hands of a handshake are joined in two skin tones: in one, the handshake is a character of its own
+		["🫱🏻\u200D🫲🏿", ["🫱🏻\u200D🫲🏿"]],
+		["🫱🏻\u200D🫲🏻", ["🫱🏻", "🫲🏻"]],
+		["🤝🏻", ["🤝🏻"]],
 		// A person bouncing a ball, who is drawn with a skin tone or with the selector, takes one of the two
 		["⛹🏽\u200D♀\uFE0F", ["⛹🏽\u200D♀\uFE0F"]],
 		["⛹\uFE0F\u200D♀\uFE0F", ["⛹\uFE0F\u200D♀\uFE0F"]],
