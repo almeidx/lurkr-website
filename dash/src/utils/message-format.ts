@@ -7,7 +7,8 @@ export interface MessageFormat {
 	readonly emojis: boolean;
 	readonly markdown: MarkdownMode;
 	readonly roles: boolean;
-	// Whether a space follows what a picker inserts, as in Discord: a URL has no room for one
+	// Whether a space follows what a picker inserts, as in Discord, and stands for a line break pasted where there is
+	// one line: a URL has no room for one
 	readonly spaced: boolean;
 }
 

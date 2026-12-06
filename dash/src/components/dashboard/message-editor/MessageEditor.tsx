@@ -332,7 +332,10 @@ function Editor({
 	);
 	useEffect(() => registerTokenClicks(editor), [editor]);
 	useEffect(() => registerPlainTextClipboard(editor), [editor]);
-	useEffect(() => (isSingleLine ? registerSingleLine(editor) : undefined), [editor, isSingleLine]);
+	useEffect(
+		() => (isSingleLine ? registerSingleLine(editor, format.spaced) : undefined),
+		[editor, isSingleLine, format.spaced],
+	);
 
 	return (
 		<>
@@ -428,10 +431,11 @@ function registerPlainTextClipboard(editor: LexicalEditor) {
 	);
 }
 
-function registerSingleLine(editor: LexicalEditor) {
+function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
 	// A line break that was already in the value stays. One that is pasted or dropped is one that an update made by
 	// the commands that insert text from outside adds: such an update also runs the transform on the line breaks
-	// next to what it changes.
+	// next to what it changes. It becomes a space, or nothing where the field takes none, as in an `<input>` of
+	// text and in one of a URL.
 	let isInserting = false;
 
 	const markInsertion = () => {
@@ -459,7 +463,10 @@ function registerSingleLine(editor: LexicalEditor) {
 		),
 		editor.registerNodeTransform(LineBreakNode, (node) => {
 			const isNew = editor.getEditorState().read(() => $getNodeByKey(node.getKey())) === null;
-			if (isInserting && isNew) node.replace($createTextNode(" "));
+			if (!isInserting || !isNew) return;
+
+			if (spaced) node.replace($createTextNode(" "));
+			else node.remove();
 		}),
 		editor.registerUpdateListener(() => {
 			isInserting = false;

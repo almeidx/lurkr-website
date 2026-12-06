@@ -109,6 +109,8 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 	// insert, or both delete, one character, within the delay
 	let last = { kind: "other" as ChangeKind, restyled: false, time: 0 };
 	let pending: { kind: ChangeKind; restyled: boolean } | null = null;
+	// Of the text they were last made of: the transform runs again on what it changed, which is the same text
+	let projected: { pieces: MessagePiece[]; text: string } | null = null;
 
 	return mergeRegister(
 		editor.registerNodeTransform(RootNode, (root) => {
@@ -117,7 +119,15 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 			if (!$isElementNode(paragraph) || editor.isComposing()) return;
 
 			const text = $messageText();
-			const changed = $project(paragraph, text, options);
+
+			if (projected?.text !== text) {
+				projected = {
+					pieces: styledPieces(parseMessage(text, options.placeholderNames, options.format), options.format.markdown),
+					text,
+				};
+			}
+
+			const changed = $project(paragraph, projected.pieces);
 			if ($hasUpdateTag(COMPOSITION_END_TAG)) return;
 
 			if (text === committed.text) {
@@ -125,8 +135,14 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 				return;
 			}
 
+			// The transform runs again on what it changed, in the same update: by then the tokens are in place, and what
+			// was a token completing looks like one character typed
 			const kind =
-				changed === "tokens" || $hasUpdateTag(PASTE_TAG) || $hasUpdateTag(CUT_TAG) || $hasUpdateTag(HISTORY_PUSH_TAG)
+				pending?.kind === "other" ||
+				changed === "tokens" ||
+				$hasUpdateTag(PASTE_TAG) ||
+				$hasUpdateTag(CUT_TAG) ||
+				$hasUpdateTag(HISTORY_PUSH_TAG)
 					? "other"
 					: changeKind(committed.text, committed.caret, text, $caret());
 			const restyled = changed === "styles" || (pending?.restyled ?? false);
@@ -193,12 +209,11 @@ function changeKind(previous: string, previousCaret: number | null, next: string
 		: "other";
 }
 
-// Replaces the nodes that are not what the text makes them, and says what kind of nodes those were. The text has a
+// Replaces the nodes that are not the pieces the text makes, and says what kind of nodes those were. The text has a
 // line break for each node that is one, so the lines are compared one with one: a line break is never replaced by
 // another, which to a single-line editor would be one that was just pasted.
-function $project(paragraph: ElementNode, text: string, { format, placeholderNames }: ProjectionOptions) {
+function $project(paragraph: ElementNode, pieces: readonly MessagePiece[]) {
 	const children = paragraph.getChildren();
-	const pieces = styledPieces(parseMessage(text, placeholderNames, format), format.markdown);
 	const nodeBreaks = children.flatMap((child, index) => ($isLineBreakNode(child) ? [index] : []));
 	const pieceBreaks = pieces.flatMap((piece, index) => (piece.type === "break" ? [index] : []));
 	// A line break typed inside a text node is in the text and not among the nodes: all is one line then

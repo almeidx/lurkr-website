@@ -122,6 +122,7 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 	const lastScroll = useRef({ rows: 0, timer: 0 });
 	const movedByKey = useRef(false);
 	const listRef = useRef<HTMLDivElement>(null);
+	const scrollerRef = useRef<HTMLDivElement>(null);
 	const listId = useId();
 
 	useEffect(loadEmojiData, []);
@@ -211,6 +212,13 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 					setQuery(next);
 					setActive(FIRST);
 					setIsInGrid(false);
+
+					// The first result is the one Enter picks: it is in view, wherever the results before it were
+					// scrolled to, and nothing still to come from that scroll draws the rows it was at
+					clearTimeout(lastScroll.current.timer);
+					lastScroll.current.rows = 0;
+					setScrolledRows(0);
+					if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
 				}}
 				query={query}
 				shouldFocus={shouldFocus}
@@ -221,6 +229,7 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 				className="h-72 overflow-y-auto overscroll-contain"
 				onMouseDown={(event) => event.preventDefault()}
 				onScroll={(event) => handleScroll(event.currentTarget.scrollTop)}
+				ref={scrollerRef}
 				role="presentation"
 			>
 				{/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<select>` cannot be a grid of images */}

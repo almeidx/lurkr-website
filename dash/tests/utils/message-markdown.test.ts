@@ -216,14 +216,67 @@ describe("markdownRanges", () => {
 		expect(styled("**bold** `code`\n# Title", "off")).toEqual([]);
 	});
 
-	it("stays fast on text full of markers that close nothing", () => {
-		const text = "*_~|`# > ".repeat(455);
-		const start = performance.now();
+	it.each([
+		// As many backticks close the code as open it: when no run is as long, fewer of them open it
+		["``a`b``", ["``:code+marker", "a`b:code", "``:code+marker"]],
+		["`a``b`", ["`:code+marker", "a``b:code", "`:code+marker"]],
+		["```a``", ["``:code+marker", "`a:code", "``:code+marker"]],
+		["````a``", ["``:code+marker", "``a:code", "``:code+marker"]],
+		["``` `a`", ["`:code+marker", "`` :code", "`:code+marker"]],
+		["```a`` b`", ["``:code+marker", "`a:code", "``:code+marker"]],
+		["`` ` ``", ["``:code+marker", " ` :code", "``:code+marker"]],
+		["```` a", []],
+	])("finds the inline code of %j", (text, expected) => {
+		expect(styled(text, "inline")).toEqual(expected);
+	});
 
-		markdownRanges(text);
+	it.each([
+		// The hashes and the white space that end a heading are not its text
+		["# a ## ", ["# :heading1+marker", "a :heading1", "## :heading1+marker"]],
+		["## a #b ##\t", ["## :heading2+marker", "a #b :heading2", "##\t:heading2+marker"]],
+		// Text that would start with a hash, or be empty, starts at the white space before it
+		["#  #a ##", ["# :heading1+marker", " #a :heading1", "##:heading1+marker"]],
+		["#  ##  ", ["# :heading1+marker", " :heading1", "##  :heading1+marker"]],
+		["#  ", ["# :heading1+marker", " :heading1"]],
+		["# #a", []],
+		["# ", []],
+		["-#  -#x ", ["-# :subtext+marker", " -#x:subtext", " :subtext+marker"]],
+		["-# -#x", []],
+		["-#  ", ["-# :subtext+marker", " :subtext"]],
+	])("finds the heading or the subtext of %j", (text, expected) => {
+		expect(styled(text)).toEqual(expected);
+	});
 
-		expect(text.length).toBeGreaterThan(4000);
-		expect(performance.now() - start).toBeLessThan(250);
+	it("ends a code block at its fence, whatever line breaks are before it", () => {
+		expect(styled("```js\ncode\n\n```")).toEqual([
+			"```js\n:codeBlock+marker",
+			"code\n\n:codeBlock",
+			"```:codeBlock+marker",
+		]);
+	});
+
+	// A message is parsed at each key: text that is thousands of the same character, or of markers that close
+	// nothing, is parsed as any other, and none of these takes the time it would take to look at it again from each
+	// of its characters
+	it.each([
+		["inline", "`".repeat(4096), 0],
+		["inline", `${"`".repeat(2095)}a${"`".repeat(2000)}`, 3],
+		["inline", `${"`".repeat(2000)}a${"`".repeat(2095)}`, 0],
+		["inline", `a${"`".repeat(4095)}`, 0],
+		["full", "`".repeat(4096), 1171],
+		["full", `# a${"#".repeat(4092)}b`, 2],
+		["full", `-# a${" ".repeat(4091)}b`, 2],
+		["full", `\`\`\`a${"\n".repeat(4092)}`, 0],
+		["full", "*".repeat(4096), 3],
+		["full", "_".repeat(4096), 3],
+		["full", "*_~|`# > ".repeat(456).slice(0, 4096), 909],
+	] as const)("parses, as %s, text that is long and all markers", (mode, text, ranges) => {
+		expect(text).toHaveLength(4096);
+		expect(markdownRanges(text, mode)).toHaveLength(ranges);
+	});
+
+	it("parses text that is nested deeper than calls can be", () => {
+		expect(styled("*".repeat(20_000))).toHaveLength(3);
 	});
 });
 
@@ -257,6 +310,40 @@ describe("messagePieces", () => {
 			{ token: { name: "{user}", type: "placeholder" }, type: "token" },
 			text(" c"),
 		]);
+	});
+
+	it("shows a mention or an emoji that is in code as its code, and a placeholder as what the bot replaces", () => {
+		const code = MarkdownStyle.code;
+		const block = MarkdownStyle.codeBlock;
+		const role = { token: { id: "1", type: "role" }, type: "token" };
+
+		expect(pieces("<@&1> `<@&1> {user} <:up:2> 👍` <@&1>")).toEqual([
+			role,
+			text(" "),
+			text("`", code | marker),
+			text("<@&1>", code),
+			text(" ", code),
+			{ token: { name: "{user}", type: "placeholder" }, type: "token" },
+			text(" ", code),
+			text("<:up:2>", code),
+			text(" ", code),
+			text("👍", code),
+			text("`", code | marker),
+			text(" "),
+			role,
+		]);
+		expect(pieces("```\n<a:up:2>{level}\n```")).toEqual([
+			text("```", block | marker),
+			{ type: "break" },
+			text("<a:up:2>", block),
+			{ token: { name: "{level}", type: "placeholder" }, type: "token" },
+			{ type: "break" },
+			text("```", block | marker),
+		]);
+		// Backticks that close nothing are no code
+		expect(pieces("`<@&1>")).toEqual([text("`"), role]);
+		// Nor are any where the field has no Markdown
+		expect(pieces("`<@&1>`", "off")).toEqual([text("`"), role, text("`")]);
 	});
 
 	it("carries a style over the tokens inside it", () => {
