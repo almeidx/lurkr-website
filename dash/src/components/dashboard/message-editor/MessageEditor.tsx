@@ -177,7 +177,7 @@ export function MessageEditor({
 				onFocus={format.emojis ? loadEmojiData : undefined}
 				role="presentation"
 			>
-				<div className={clsx("relative flex-1", emulateInput ? "min-w-[min(13rem,100%)]" : "min-w-0")}>
+				<div className={clsx("relative flex-1", emulateInput ? "min-w-[min(11rem,100%)]" : "min-w-0")}>
 					<MessageTokenContext value={{ placeholders, roles }}>
 						{hydrated ? (
 							<LexicalComposer

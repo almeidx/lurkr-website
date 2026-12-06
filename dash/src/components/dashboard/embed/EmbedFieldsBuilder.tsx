@@ -44,8 +44,9 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 					{index === 0 ? null : <Separator />}
 
 					<div className="flex flex-col gap-4">
-						<div className="flex items-end gap-4">
-							<div className="flex min-w-0 flex-1 flex-col gap-2">
+						{/* On a phone the name has the row to itself, and what follows it the one below */}
+						<div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+							<div className="flex min-w-0 basis-full flex-col gap-2 sm:flex-1 sm:basis-0">
 								<Label
 									htmlFor={`embed-field-name-${index}`}
 									id={`embed-field-name-${index}-label`}
@@ -70,7 +71,8 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 								/>
 							</div>
 
-							<div className="flex flex-col gap-2">
+							{/* Beside each other, the label and the switch are as tall as the row: a finger needs that much */}
+							<div className="flex items-center gap-3 sm:flex-col sm:items-stretch sm:gap-2 max-sm:[&_label]:flex max-sm:[&_label]:h-10 max-sm:[&_label]:items-center">
 								<Label htmlFor={`embed-field-inline-${index}`}>Inline</Label>
 
 								<div className="flex h-10 items-center md:h-9">
@@ -84,6 +86,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 
 							<Button
 								aria-label={`Remove field ${index + 1}`}
+								className="ms-auto sm:ms-0"
 								isIconOnly
 								onPress={() => handleDeleteField(index)}
 								variant="danger-soft"
