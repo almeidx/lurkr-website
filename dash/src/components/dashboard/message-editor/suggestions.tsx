@@ -128,10 +128,12 @@ function rank<Item extends object>(
 // The focus stays in the editor or the search field, which points here with `aria-activedescendant`
 export function SuggestionList({ activeIndex, id, label, onActiveChange, onPick, suggestions }: SuggestionListProps) {
 	const listRef = useRef<HTMLDivElement>(null);
+	const keys = suggestions.map((suggestion) => suggestion.key).join("\n");
 
 	useLayoutEffect(() => {
 		listRef.current?.children[activeIndex]?.scrollIntoView({ block: "nearest" });
-	}, [activeIndex]);
+		// oxlint-disable-next-line react/exhaustive-effect-dependencies -- other results under the same index scroll too
+	}, [activeIndex, keys]);
 
 	return (
 		// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<select>` cannot be the popup of a text field
