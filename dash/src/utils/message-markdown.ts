@@ -1,3 +1,4 @@
+import { isHttpUrl } from "@/utils/is-http-url.ts";
 import { type MessageSegment, type MessageToken, tokenCode } from "@/utils/message-tokens.ts";
 
 export const MarkdownStyle = {
@@ -8,7 +9,9 @@ export const MarkdownStyle = {
 	heading2: 256,
 	heading3: 512,
 	italic: 2,
+	link: 2048,
 	marker: 4096,
+	quote: 16_384,
 	quotePrefix: 8192,
 	spoiler: 64,
 	strikethrough: 8,
@@ -25,11 +28,23 @@ export type MessagePiece =
 	| { readonly token: MessageToken; readonly type: "token" }
 	| { readonly type: "break" };
 
+// A stretch of the text and the markers at its ends, which Discord does not show. Without a style it is all marker.
+export interface MarkdownSpan {
+	readonly close: number;
+	readonly end: number;
+	readonly href?: string;
+	readonly open: number;
+	readonly start: number;
+	readonly style: number;
+}
+
 interface ParseContext {
 	readonly blocks: boolean;
 	readonly headings: boolean;
 	readonly nested: NestedText[];
-	readonly styles: Uint16Array;
+	// Links and escapes are found for the spans alone: the editor shows both as they are written
+	readonly spans?: MarkdownSpan[];
+	readonly styles?: Uint16Array;
 	readonly text: string;
 }
 
@@ -59,6 +74,15 @@ const WHITE_SPACE = /[\t ]/;
 const ONLY_MARKERS = /^(?:\*+|_+)$/;
 const STRIKETHROUGH = /~~[\s\S]+?~~(?!_)/y;
 const SPOILER = /\|\|[\s\S]+?\|\|/y;
+const LINK_TARGET_OPENING = /\s*<?/y;
+const LINK_TARGET_CLOSING = />?(?:\s+['"][\s\S]*?['"])?\s*\)/y;
+const ANY_WHITE_SPACE = /\s/;
+const NOT_LINE_BREAK = /./;
+// A token ends these two: Discord would take a standard emoji as part of the link
+const AUTOLINK = /<([^ :>\uFFFC]+:\/[^ >\uFFFC]+)>/y;
+const BARE_URL = /https?:\/\/[^\s<\uFFFC]+[^\s"',.:;<\]\uFFFC]/y;
+const URL_START = /https?:\/\//;
+const ESCAPE = /\\([^\dA-Za-z\s])/g;
 
 const MAY_HAVE_MARKDOWN = /[*_`|~]|^ *(?:#{1,3}[\t ]|-#[\t ]|>)/m;
 
@@ -69,30 +93,31 @@ const HEADINGS = [MarkdownStyle.heading1, MarkdownStyle.heading2, MarkdownStyle.
 
 export function markdownStyles(text: string, mode: MarkdownMode = "full"): Uint16Array {
 	const styles = new Uint16Array(text.length);
-	if (mode === "off" || !MAY_HAVE_MARKDOWN.test(text)) return styles;
-
-	const context: ParseContext = {
-		blocks: mode !== "inline",
-		headings: mode === "full",
-		nested: [{ base: 0, inQuote: false, source: text }],
-		styles,
-		text,
-	};
-
-	// A list and not recursion: text can be nested deeper than calls can be
-	for (let nested = context.nested.pop(); nested; nested = context.nested.pop()) parse(nested, context);
+	if (mode !== "off" && MAY_HAVE_MARKDOWN.test(text)) parseAll(text, mode, { styles });
 
 	return styles;
 }
 
-export function messagePieces(segments: readonly MessageSegment[], mode: MarkdownMode = "full"): MessagePiece[] {
+// The spans of the text, each before the ones inside it
+export function markdownSpans(text: string, mode: MarkdownMode = "full"): MarkdownSpan[] {
+	const spans: MarkdownSpan[] = [];
+	if (mode !== "off") parseAll(text, mode, { spans });
+
+	return spans.sort((a, b) => a.start - b.start || b.end - a.end);
+}
+
+export function maskTokens(segments: readonly MessageSegment[]): string {
 	let masked = "";
 
 	for (const segment of segments) {
 		masked += segment.type === "text" ? segment.text : TOKEN_FILLER.repeat(tokenCode(segment).length);
 	}
 
-	const styles = markdownStyles(masked, mode);
+	return masked;
+}
+
+export function messagePieces(segments: readonly MessageSegment[], mode: MarkdownMode = "full"): MessagePiece[] {
+	const styles = markdownStyles(maskTokens(segments), mode);
 	const pieces: MessagePiece[] = [];
 	let offset = 0;
 
@@ -132,6 +157,19 @@ export function messagePieces(segments: readonly MessageSegment[], mode: Markdow
 	return pieces;
 }
 
+function parseAll(text: string, mode: MarkdownMode, output: Pick<ParseContext, "spans" | "styles">) {
+	const context: ParseContext = {
+		...output,
+		blocks: mode !== "inline",
+		headings: mode === "full",
+		nested: [{ base: 0, inQuote: false, source: text }],
+		text,
+	};
+
+	// A list and not recursion: text can be nested deeper than calls can be
+	for (let nested = context.nested.pop(); nested; nested = context.nested.pop()) parse(nested, context);
+}
+
 function parse(nested: NestedText, context: ParseContext) {
 	const { base, inQuote, source, startsLine = false } = nested;
 	let position = 0;
@@ -145,8 +183,16 @@ function parse(nested: NestedText, context: ParseContext) {
 				const prefix = match(QUOTE_PREFIX, source, position);
 
 				if (prefix) {
-					fill(context, base + position, prefix[0].length, MarkdownStyle.marker | MarkdownStyle.quotePrefix);
-					position += prefix[0].length;
+					const { length } = prefix[0];
+					fill(context, base + position, length, MarkdownStyle.marker | MarkdownStyle.quotePrefix);
+					context.spans?.push({
+						close: 0,
+						end: base + position + length,
+						open: length,
+						start: base + position,
+						style: 0,
+					});
+					position += length;
 				}
 			} else {
 				const quote = match(QUOTE, source, position);
@@ -154,6 +200,13 @@ function parse(nested: NestedText, context: ParseContext) {
 				if (quote) {
 					const prefixLength = quote[1]?.length ?? 0;
 					fill(context, base + position, prefixLength, MarkdownStyle.marker | MarkdownStyle.quotePrefix);
+					context.spans?.push({
+						close: 0,
+						end: base + position + quote[0].length,
+						open: prefixLength,
+						start: base + position,
+						style: MarkdownStyle.quote,
+					});
 					context.nested.push({
 						base: base + position + prefixLength,
 						inQuote: true,
@@ -196,7 +249,15 @@ function parseInline(nested: NestedText, position: number, context: ParseContext
 
 	switch (source[position]) {
 		case "\\":
-			return ESCAPABLE.test(source[position + 1] ?? "") ? 2 : 1;
+			if (!ESCAPABLE.test(source[position + 1] ?? "")) return 1;
+
+			context.spans?.push({ close: 0, end: base + position + 1, open: 1, start: base + position, style: 0 });
+			return 2;
+
+		case "[":
+		case "<":
+		case "h":
+			return context.spans && context.blocks ? link(nested, position, context.spans, context.nested) : 1;
 
 		case "`": {
 			const block = context.blocks ? match(CODE_BLOCK, source, position) : null;
@@ -288,6 +349,115 @@ function wrap(
 	return whole.length;
 }
 
+// Discord shows a masked link only to a web address, and only with a text that is not an address itself
+function link({ base, inQuote, source }: NestedText, position: number, spans: MarkdownSpan[], nested: NestedText[]) {
+	const start = base + position;
+
+	if (source[position] === "[") {
+		const masked = matchMaskedLink(source, position);
+		if (!masked) return 1;
+
+		const text = source.slice(position + 1, masked.textEnd);
+		const href = masked.target.replaceAll(ESCAPE, "$1");
+
+		// What looks like a masked link and is none is text as a whole, markdown inside it included
+		if (text.trim() && !URL_START.test(text) && !href.includes(TOKEN_FILLER) && isHttpUrl(href)) {
+			spans.push({
+				close: masked.length - text.length - 1,
+				end: start + masked.length,
+				href,
+				open: 1,
+				start,
+				style: MarkdownStyle.link,
+			});
+			nested.push({ base: start + 1, inQuote, source: text });
+		}
+
+		return masked.length;
+	}
+
+	if (source[position] === "<") {
+		const href = match(AUTOLINK, source, position)?.[1];
+		if (!href || !isHttpUrl(href)) return 1;
+
+		spans.push({ close: 1, end: start + href.length + 2, href, open: 1, start, style: MarkdownStyle.link });
+		return href.length + 2;
+	}
+
+	const url = match(BARE_URL, source, position)?.[0];
+	if (!url) return 1;
+
+	// A closing bracket at the end belongs to the link only when the link has the bracket that opens it
+	const unopened = (/\)*$/.exec(url)?.[0].length ?? 0) - (url.split("(").length - 1);
+	const href = unopened > 0 ? url.slice(0, -unopened) : url;
+
+	spans.push({ close: 0, end: start + href.length, href, open: 0, start, style: MarkdownStyle.link });
+	return href.length;
+}
+
+// `\[((?:\[[^\]]*\]|[^[\]]|\](?=[^[]*\]))*)\]\(\s*<?((?:\([^)]*\)|[^\s\\]|\\.)*?)>?(?:\s+['"][\s\S]*?['"])?\s*\)`, without the
+// backtracking: the text ends at the last `](` that an address follows
+function matchMaskedLink(source: string, position: number) {
+	const lastClosing = source.lastIndexOf(")");
+	const textEnds: number[] = [];
+	let opening = source.indexOf("[", position + 1);
+
+	for (let index = position + 1; index < source.length; index++) {
+		if (index === opening) {
+			index = source.indexOf("]", index);
+			if (index === -1) break;
+
+			opening = source.indexOf("[", index + 1);
+		} else if (source[index] === "]") {
+			if (source[index + 1] === "(" && index < lastClosing) textEnds.push(index);
+
+			// A `]` is part of the text only when another follows it before the next `[`
+			const closing = source.indexOf("]", index + 1);
+			if (closing === -1 || (opening !== -1 && opening < closing)) break;
+		}
+	}
+
+	for (let textEnd = textEnds.pop(); textEnd !== undefined; textEnd = textEnds.pop()) {
+		const start = textEnd + 2 + (match(LINK_TARGET_OPENING, source, textEnd + 2)?.[0].length ?? 0);
+		// Where pairs of brackets in the address open: when it fails, the last is a character instead, up to its pair's end
+		const pairs: number[] = [];
+		let limit = source.length;
+
+		for (let end = start; ;) {
+			while (end < limit) {
+				const closing = match(LINK_TARGET_CLOSING, source, end);
+				if (closing) return { length: end + closing[0].length - position, target: source.slice(start, end), textEnd };
+
+				const pairEnd = source[end] === "(" ? source.indexOf(")", end) : -1;
+
+				if (pairEnd !== -1) {
+					pairs.push(end);
+					end = pairEnd + 1;
+				} else if (source[end] !== "\\") {
+					if (ANY_WHITE_SPACE.test(source[end] ?? "")) break;
+					end++;
+				} else if (NOT_LINE_BREAK.test(source[end + 1] ?? "")) {
+					end += 2;
+				} else {
+					break;
+				}
+			}
+
+			const pair = pairs.pop();
+			if (pair === undefined) break;
+
+			limit = source.indexOf(")", pair) + 1;
+			end = pair + 1;
+		}
+
+		// No address: the white space after the bracket is that before a title
+		const titled = match(LINK_TARGET_CLOSING, source, textEnd + 2);
+		if (titled) return { length: textEnd + 2 + titled[0].length - position, target: "", textEnd };
+	}
+
+	return null;
+}
+
 // `( *(#{1,3})[\t ]+)(?!#)[^\n]+?(#*[\t ]*)(?=\n|$)` and `( *-#[\t ]+)(?!-#)[^\n]+?([\t ]*)(?=\n|$)`, without the
 // backtracking: text that would be empty or start with `mark` starts at the last white space before it instead
 function matchLine(opening: RegExp, source: string, position: number, mark: string) {
@@ -344,13 +514,16 @@ function match(pattern: RegExp, source: string, position: number) {
 }
 
 function fillSpan(context: ParseContext, start: number, length: number, open: number, close: number, style: number) {
+	context.spans?.push({ close, end: start + length, open, start, style });
 	fill(context, start, length, style);
 	fill(context, start, open, MarkdownStyle.marker);
 	fill(context, start + length - close, close, MarkdownStyle.marker);
 }
 
-function fill(context: ParseContext, start: number, length: number, style: number) {
+function fill({ styles }: ParseContext, start: number, length: number, style: number) {
+	if (!styles) return;
+
 	for (let index = start; index < start + length; index++) {
-		context.styles[index] = (context.styles[index] ?? 0) | style;
+		styles[index] = (styles[index] ?? 0) | style;
 	}
 }
