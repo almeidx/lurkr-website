@@ -5,7 +5,7 @@ import type { Emoji, Role } from "@/lib/guild.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
 import type { AutocompleteTrigger, MessagePlaceholder, MessageToken } from "@/utils/message-tokens.ts";
 import { inSkinTone, SKIN_TONES, type SkinTone, type StandardEmoji, type TonedEmoji } from "./emoji-data.ts";
-import { EmojiImage } from "./EmojiImage.tsx";
+import { EmojiImage, UnicodeEmoji } from "./EmojiImage.tsx";
 
 // A name is matched loosely, as a role's or an emoji's is: the sentences only by the words that are in them
 const PLACEHOLDER_KEYS: readonly KeyOption<MessagePlaceholder>[] = [
@@ -56,9 +56,14 @@ export function suggest(
 				// After the server's own, as in Discord
 				...findStandardEmojis(standardEmojis, query, skinTone, limit).map(({ character, name }): Suggestion => ({
 					icon: (
-						<span aria-hidden className="w-4 shrink-0 text-center leading-4">
-							{character}
-						</span>
+						<UnicodeEmoji
+							aria-hidden
+							className="size-4 shrink-0"
+							decoding="async"
+							emoji={character}
+							height={16}
+							width={16}
+						/>
 					),
 					insert: character,
 					key: character,

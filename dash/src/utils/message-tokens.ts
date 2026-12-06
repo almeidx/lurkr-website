@@ -1,4 +1,5 @@
 import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { EMOJI_PATTERN } from "@/utils/emoji-sequences.ts";
 import { MESSAGE_FORMATS, type MessageFormat } from "@/utils/message-format.ts";
 
 export interface MessagePlaceholder {
@@ -10,7 +11,9 @@ export interface MessagePlaceholder {
 export type MessageToken =
 	| { readonly animated: boolean; readonly id: Snowflake; readonly name: string; readonly type: "emoji" }
 	| { readonly id: Snowflake; readonly type: "role" }
-	| { readonly name: string; readonly type: "placeholder" };
+	| { readonly name: string; readonly type: "placeholder" }
+	// A standard emoji: `text` is its characters, as they were written
+	| { readonly text: string; readonly type: "unicodeEmoji" };
 
 export type MessageSegment = MessageToken | { readonly text: string; readonly type: "text" };
 
@@ -33,7 +36,9 @@ export interface AutocompleteQuery {
 	readonly trigger: AutocompleteTrigger;
 }
 
-const TOKEN_PATTERN = /<(a?):(\w+):(\d+)>|<@&(\d+)>|\{[^\s{}]+\}/g;
+const CODE_PATTERN = /<(a?):(\w+):(\d+)>|<@&(\d+)>|\{[^\s{}]+\}/g;
+// Where custom emojis are drawn, the standard ones are drawn as images too, as Discord draws them
+const CODE_OR_EMOJI_PATTERN = new RegExp(`${CODE_PATTERN.source}|(${EMOJI_PATTERN})`, "gu");
 
 const WORD_CHARACTER = /\w/;
 
@@ -52,9 +57,17 @@ export function parseMessage(
 	const segments: MessageSegment[] = [];
 	let textStart = 0;
 
-	for (const match of message.matchAll(TOKEN_PATTERN)) {
+	const pattern = format.emojis ? CODE_OR_EMOJI_PATTERN : CODE_PATTERN;
+	pattern.lastIndex = 0;
+
+	for (let match = pattern.exec(message); match; match = pattern.exec(message)) {
 		const token = matchToToken(match, placeholders, format);
-		if (!token) continue;
+
+		if (!token) {
+			// Braces around what is no placeholder can still hold a code or an emoji
+			pattern.lastIndex = match.index + 1;
+			continue;
+		}
 
 		if (match.index > textStart) {
 			segments.push({ text: message.slice(textStart, match.index), type: "text" });
@@ -91,6 +104,9 @@ export function tokenCode(token: MessageToken): string {
 
 		case "placeholder":
 			return token.name;
+
+		case "unicodeEmoji":
+			return token.text;
 	}
 }
 
@@ -141,7 +157,7 @@ function matchToToken(
 	placeholders: ReadonlySet<string>,
 	format: MessageFormat,
 ): MessageToken | null {
-	const [code, animated, emojiName, emojiId, roleId] = match;
+	const [code, animated, emojiName, emojiId, roleId, unicodeEmoji] = match;
 
 	if (emojiName !== undefined && emojiId !== undefined) {
 		return format.emojis ? { animated: animated === "a", id: emojiId, name: emojiName, type: "emoji" } : null;
@@ -149,6 +165,10 @@ function matchToToken(
 
 	if (roleId !== undefined) {
 		return format.roles ? { id: roleId, type: "role" } : null;
+	}
+
+	if (unicodeEmoji !== undefined) {
+		return { text: unicodeEmoji, type: "unicodeEmoji" };
 	}
 
 	return placeholders.has(code) ? { name: code, type: "placeholder" } : null;

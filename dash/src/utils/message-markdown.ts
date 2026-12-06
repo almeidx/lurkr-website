@@ -154,6 +154,9 @@ function tokenLength(token: MessageToken): number {
 
 		case "placeholder":
 			return token.name.length;
+
+		case "unicodeEmoji":
+			return token.text.length;
 	}
 }
 

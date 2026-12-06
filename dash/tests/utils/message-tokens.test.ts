@@ -45,6 +45,44 @@ describe("parseMessage", () => {
 		expect(parse("{nope} {#level}yes{/level} {guild.name}")).toEqual([text("{nope} {#level}yes{/level} {guild.name}")]);
 	});
 
+	it("takes a standard emoji whole, as one token, where emojis are drawn", () => {
+		const emoji = (text: string) => ({ text, type: "unicodeEmoji" });
+		const message = "a 👍🏽 👨\u200D👩\u200D👧\u200D👦🇵🇹 1\uFE0F\u20E3 © ©\uFE0F 1 {user}";
+		const segments = [
+			text("a "),
+			emoji("👍🏽"),
+			text(" "),
+			emoji("👨\u200D👩\u200D👧\u200D👦"),
+			emoji("🇵🇹"),
+			text(" "),
+			emoji("1\uFE0F\u20E3"),
+			text(" © "),
+			emoji("©\uFE0F"),
+			text(" 1 "),
+			{ name: "{user}", type: "placeholder" },
+		];
+
+		expect(parse(message)).toEqual(segments);
+		expect(parseMessage(message, placeholders, MESSAGE_FORMATS.fieldValue)).toEqual(segments);
+		expect(parseMessage(message, placeholders, MESSAGE_FORMATS.title)).toEqual(segments);
+		expect(parseMessage(message, placeholders, MESSAGE_FORMATS.plain)).toEqual([
+			text(message.slice(0, -"{user}".length)),
+			{ name: "{user}", type: "placeholder" },
+		]);
+	});
+
+	it("finds a code or an emoji inside braces that are no placeholder", () => {
+		expect(parse("{👍}{<@&1>}{a<:up:2>}")).toEqual([
+			text("{"),
+			{ text: "👍", type: "unicodeEmoji" },
+			text("}{"),
+			{ id: "1", type: "role" },
+			text("}{a"),
+			{ animated: false, id: "2", name: "up", type: "emoji" },
+			text("}"),
+		]);
+	});
+
 	it("finds a placeholder inside other braces", () => {
 		expect(parse("{{user}} {x{level}")).toEqual([
 			text("{"),
@@ -166,6 +204,20 @@ describe("serializeMessage", () => {
 			"<@&",
 			"{user",
 			"🎉",
+			"👍",
+			"🏽",
+			"👨",
+			"👧",
+			"\u200D",
+			"\uFE0F",
+			"\uFE0E",
+			"\u20E3",
+			"🇵",
+			"🇹",
+			"❤",
+			"🔥",
+			"©",
+			"#",
 		];
 		let seed = 19;
 
@@ -187,6 +239,7 @@ describe("serializeMessage", () => {
 					false,
 				);
 				expect(segments.some((segment) => segment.type === "emoji" && !format.emojis)).toBe(false);
+				expect(segments.some((segment) => segment.type === "unicodeEmoji" && !format.emojis)).toBe(false);
 				expect(segments.some((segment) => segment.type === "role" && !format.roles)).toBe(false);
 			}
 		}

@@ -12,7 +12,7 @@ import {
 	useEmojiData,
 	useSkinTone,
 } from "./emoji-data.ts";
-import { EmojiImage } from "./EmojiImage.tsx";
+import { EmojiImage, UnicodeEmoji } from "./EmojiImage.tsx";
 import { PickerSearch } from "./PickerSearch.tsx";
 import { findStandardEmojis, rank } from "./suggestions.tsx";
 
@@ -20,6 +20,12 @@ const COLUMNS = 8;
 // In pixels. A cell is as tall as a touch target, and as wide where the scrollbar takes no room.
 const CELL_HEIGHT = 40;
 const HEADING_HEIGHT = 28;
+const LIST_HEIGHT = 288;
+// How many rows above and below the visible ones have their images too
+const DRAWN_ROWS_AROUND = 4;
+// A scroll of this many rows or more between two frames is one that is passing by: what it passes is not drawn
+const PASSING_ROWS = 3;
+const SETTLE_DELAY = 120;
 
 const FIRST: Position = { index: 0, section: 0 };
 
@@ -28,9 +34,28 @@ const SKIN_TONE_SAMPLE: StandardEmoji = { emoji: "👏", names: [], toned: "👏
 const SKIN_TONE_LABELS = ["No", "Light", "Medium-light", "Medium", "Medium-dark", "Dark"];
 
 // Only the sections near the visible ones are laid out and painted, and only the one the active emoji is in, or was
-// in, is rendered again when that changes
-function EmojiSection({ activeIndex, id, onActiveChange, onPick, section, sectionIndex }: EmojiSectionProps) {
+// in, is rendered again when that changes. An image is a file to fetch and a document to read, each one: a row has
+// its images once it is in view, or about to be, and keeps them.
+function EmojiSection({
+	activeIndex,
+	drawnFrom,
+	drawnTo,
+	id,
+	onActiveChange,
+	onPick,
+	section,
+	sectionIndex,
+}: EmojiSectionProps) {
 	const rows = Math.ceil(section.cells.length / COLUMNS);
+	const [drawn, setDrawn] = useState<DrawnRows>({ rows: new Set(), section });
+	const drawnRows = drawn.section === section ? drawn.rows : new Set<number>();
+
+	// Derived while rendering, as the rows in view are: an effect would draw them a frame late
+	if (drawn.section !== section || !isDrawn(drawnRows, drawnFrom, drawnTo)) {
+		const next = new Set(drawnRows);
+		for (let row = drawnFrom; row < drawnTo; row++) next.add(row);
+		setDrawn({ rows: next, section });
+	}
 
 	return (
 		<div
@@ -65,7 +90,7 @@ function EmojiSection({ activeIndex, id, onActiveChange, onPick, section, sectio
 						role="option"
 						tabIndex={-1}
 					>
-						<EmojiGlyph cell={cell} />
+						{drawnRows.has(Math.floor(index / COLUMNS)) ? <EmojiGlyph cell={cell} /> : null}
 					</div>
 				))}
 			</div>
@@ -74,6 +99,14 @@ function EmojiSection({ activeIndex, id, onActiveChange, onPick, section, sectio
 }
 
 const MemoizedEmojiSection = memo(EmojiSection);
+
+function isDrawn(rows: ReadonlySet<number>, from: number, to: number) {
+	for (let row = from; row < to; row++) {
+		if (!rows.has(row)) return false;
+	}
+
+	return true;
+}
 
 // The emojis of the server, then the standard ones by category, as in Discord's picker: or, while searching, the ones
 // of both whose name matches, the closest first
@@ -84,11 +117,26 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 	const [active, setActive] = useState(FIRST);
 	// Left and right move the caret in what was typed in the search field, until up or down has gone into the grid
 	const [isInGrid, setIsInGrid] = useState(false);
+	// How far the list is scrolled, in whole rows: what is drawn changes with those
+	const [scrolledRows, setScrolledRows] = useState(0);
+	const lastScroll = useRef({ rows: 0, timer: 0 });
 	const movedByKey = useRef(false);
 	const listRef = useRef<HTMLDivElement>(null);
 	const listId = useId();
 
 	useEffect(loadEmojiData, []);
+	useEffect(() => () => clearTimeout(lastScroll.current.timer), []);
+
+	function handleScroll(scrollTop: number) {
+		const rows = Math.floor(scrollTop / CELL_HEIGHT);
+		const isPassing = Math.abs(rows - lastScroll.current.rows) >= PASSING_ROWS;
+
+		clearTimeout(lastScroll.current.timer);
+		lastScroll.current.rows = rows;
+
+		if (isPassing) lastScroll.current.timer = window.setTimeout(() => setScrolledRows(rows), SETTLE_DELAY);
+		else setScrolledRows(rows);
+	}
 
 	// As a name is written in a message: `:thumbs up:` finds `thumbs_up`
 	const search = query.trim().toLowerCase().replaceAll(":", "").replaceAll(/\s+/g, "_");
@@ -111,6 +159,17 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 			})),
 		].filter((section) => section.cells.length > 0);
 	}, [search, emojis, data, skinTone]);
+
+	// Where the rows of each section start, in pixels from the top of the list
+	const sectionTops = useMemo(() => {
+		let top = 0;
+
+		return sections.map((section) => {
+			const rowsTop = top + HEADING_HEIGHT;
+			top = rowsTop + Math.ceil(section.cells.length / COLUMNS) * CELL_HEIGHT;
+			return rowsTop;
+		});
+	}, [sections]);
 
 	const position = sections[active.section]?.cells[active.index] ? active : FIRST;
 	const cell = sections[position.section]?.cells[position.index];
@@ -161,21 +220,33 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 			<div
 				className="h-72 overflow-y-auto overscroll-contain"
 				onMouseDown={(event) => event.preventDefault()}
+				onScroll={(event) => handleScroll(event.currentTarget.scrollTop)}
 				role="presentation"
 			>
 				{/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<select>` cannot be a grid of images */}
 				<div aria-label="Emojis" id={listId} ref={listRef} role="listbox">
-					{sections.map((section, index) => (
-						<MemoizedEmojiSection
-							activeIndex={index === position.section ? position.index : -1}
-							id={`${listId}-${index}`}
-							key={section.name}
-							onActiveChange={setActive}
-							onPick={onPick}
-							section={section}
-							sectionIndex={index}
-						/>
-					))}
+					{sections.map((section, index) => {
+						const rows = Math.ceil(section.cells.length / COLUMNS);
+						// The rows of the section that are in view: the same two numbers for every section that is not
+						const first =
+							Math.floor((scrolledRows * CELL_HEIGHT - (sectionTops[index] ?? 0)) / CELL_HEIGHT) - DRAWN_ROWS_AROUND;
+						const last = first + Math.ceil(LIST_HEIGHT / CELL_HEIGHT) + 1 + 2 * DRAWN_ROWS_AROUND;
+						const isInView = last > 0 && first < rows;
+
+						return (
+							<MemoizedEmojiSection
+								activeIndex={index === position.section ? position.index : -1}
+								drawnFrom={isInView ? Math.max(first, 0) : 0}
+								drawnTo={isInView ? Math.min(last, rows) : 0}
+								id={`${listId}-${index}`}
+								key={section.name}
+								onActiveChange={setActive}
+								onPick={onPick}
+								section={section}
+								sectionIndex={index}
+							/>
+						);
+					})}
 				</div>
 
 				{data.status === "loading" ? (
@@ -235,7 +306,7 @@ function PickerFooter({ cell, skinTone }: PickerFooterProps) {
 							preventFocusOnPress
 							variant="ghost"
 						>
-							{inSkinTone(SKIN_TONE_SAMPLE, tone).character}
+							<UnicodeEmoji className="size-[1.2em]" emoji={inSkinTone(SKIN_TONE_SAMPLE, tone).character} />
 						</ToggleButton>
 					))}
 				</ToggleButtonGroup>
@@ -264,7 +335,7 @@ function PickerFooter({ cell, skinTone }: PickerFooterProps) {
 				size="sm"
 				variant="ghost"
 			>
-				{inSkinTone(SKIN_TONE_SAMPLE, skinTone).character}
+				<UnicodeEmoji className="size-[1.2em]" emoji={inSkinTone(SKIN_TONE_SAMPLE, skinTone).character} />
 			</Button>
 		</div>
 	);
@@ -272,7 +343,7 @@ function PickerFooter({ cell, skinTone }: PickerFooterProps) {
 
 function EmojiGlyph({ cell }: { readonly cell: Cell }) {
 	return typeof cell.insert === "string" ? (
-		cell.insert
+		<UnicodeEmoji className="size-[1.2em]" decoding="async" emoji={cell.insert} />
 	) : (
 		<EmojiImage
 			alt=""
@@ -282,7 +353,6 @@ function EmojiGlyph({ cell }: { readonly cell: Cell }) {
 			// As much of the name as there is room for
 			fallback={<span className="max-w-full truncate px-0.5 text-[0.625rem] leading-none">{cell.name}</span>}
 			id={cell.key}
-			loading="lazy"
 		/>
 	);
 }
@@ -358,8 +428,17 @@ interface PickerFooterProps {
 	readonly skinTone: (typeof SKIN_TONES)[number];
 }
 
+interface DrawnRows {
+	readonly rows: ReadonlySet<number>;
+	// The one the rows are of: another one, as each search makes, starts with none
+	readonly section: Section;
+}
+
 interface EmojiSectionProps {
 	readonly activeIndex: number;
+	// The rows in view, whose emojis are drawn: from the first, up to and not including the second
+	readonly drawnFrom: number;
+	readonly drawnTo: number;
 	readonly id: string;
 	readonly onActiveChange: (position: Position) => void;
 	readonly onPick: (content: MessageToken | string, withShift: boolean) => void;

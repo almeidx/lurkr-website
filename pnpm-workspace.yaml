@@ -9,6 +9,7 @@ catalog:
   "@almeidx/version-check-vite": ^1.1.0
   "@base-ui/react": ^1.9.0
   "@cloudflare/vite-plugin": ^1.70.2
+  "@discordapp/twemoji": 17.0.3
   "@fontsource-variable/open-sans": ^5.3.0
   "@heroui/react": 3.2.8
   "@heroui/styles": 3.2.8

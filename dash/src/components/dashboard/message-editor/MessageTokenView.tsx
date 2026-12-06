@@ -4,7 +4,8 @@ import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, 
 import type { Role } from "@/lib/guild.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
 import type { MessagePlaceholder, MessageToken } from "@/utils/message-tokens.ts";
-import { EmojiImage } from "./EmojiImage.tsx";
+import { loadEmojiData, useEmojiData } from "./emoji-data.ts";
+import { EmojiImage, UnicodeEmoji } from "./EmojiImage.tsx";
 
 export const MessageTokenContext = createContext<MessageTokenData>({ placeholders: [], roles: [] });
 
@@ -25,6 +26,16 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 						// What Discord shows for an emoji it cannot find
 						fallback={`:${token.name}:`}
 						id={token.id}
+					/>
+				</TokenTooltip>
+			);
+
+		case "unicodeEmoji":
+			return (
+				<TokenTooltip content={<UnicodeEmojiName emoji={token.text} />}>
+					<UnicodeEmoji
+						className="inline-block size-[1.375em] object-contain align-text-bottom select-auto"
+						emoji={token.text}
 					/>
 				</TokenTooltip>
 			);
@@ -71,6 +82,16 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 			);
 		}
 	}
+}
+
+// The name Discord knows a standard emoji by, which is in the data the emoji picker loads: until that is there, and
+// for an emoji it has no name for, the emoji itself
+function UnicodeEmojiName({ emoji }: { readonly emoji: string }) {
+	const name = useEmojiData().names.get(emoji);
+
+	useEffect(loadEmojiData, []);
+
+	return name ? `:${name}:` : emoji;
 }
 
 function TokenTooltip({ children, content, description }: TokenTooltipProps) {

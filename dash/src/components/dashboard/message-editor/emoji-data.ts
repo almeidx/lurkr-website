@@ -1,17 +1,13 @@
 import Cookies from "js-cookie";
 import { useSyncExternalStore } from "react";
-import type { DatasetEmoji } from "virtual:emoji-data";
 import { EMOJI_SKIN_TONE_COOKIE } from "@/utils/constants.ts";
 
-const NONE: EmojiData = { categories: [], emojis: [], status: "idle" };
+const NONE: EmojiData = { categories: [], emojis: [], names: new Map(), status: "idle" };
 
 // The first is the one the data has: an emoji in another tone is the same characters with that one replaced
 const SKIN_TONE_MODIFIERS = ["\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"] as const;
 
 export const SKIN_TONES = [0, 1, 2, 3, 4, 5] as const;
-
-// In pixels, of the emoji drawn to see whether the device has it
-const PROBE_SIZE = 16;
 
 let data = NONE;
 const listeners = new Set<() => void>();
@@ -25,17 +21,21 @@ export function loadEmojiData() {
 
 	import("virtual:emoji-data").then(
 		(module) => {
-			const missing = findMissingVersions(module.default.flatMap(([, emojis]) => emojis));
 			const categories = module.default.map(([name, emojis]) => ({
-				emojis: emojis.flatMap(([emoji, names, toned, version]) =>
-					version !== undefined && missing.has(version)
-						? []
-						: [{ emoji, names: names.split(" "), toned: toned || undefined }],
-				),
+				emojis: emojis.map(([emoji, names, toned]): StandardEmoji => ({ emoji, names: names.split(" "), toned })),
 				name,
 			}));
+			const emojis = categories.flatMap((category) => category.emojis);
+			const names = new Map<string, string>();
 
-			set({ categories, emojis: categories.flatMap((category) => category.emojis), status: "ready" });
+			for (const emoji of emojis) {
+				for (const tone of emoji.toned ? SKIN_TONES : [0 as const]) {
+					const { character, name } = inSkinTone(emoji, tone);
+					names.set(character, name);
+				}
+			}
+
+			set({ categories, emojis, names, status: "ready" });
 		},
 		() => set({ ...NONE, status: "failed" }),
 	);
@@ -68,53 +68,6 @@ export function inSkinTone(emoji: StandardEmoji, tone: SkinTone): TonedEmoji {
 	return modifier && emoji.toned
 		? { character: emoji.toned.replaceAll(SKIN_TONE_MODIFIERS[0], modifier), name: `${name}_tone${tone}` }
 		: { character: emoji.emoji, name };
-}
-
-// The versions of Emoji, among the recent ones the data marks, that the fonts of this device do not have. One emoji
-// of each is drawn: a font draws an emoji in its own colours and a missing one, as a box, in the colour asked for,
-// and it draws a sequence it does not have as the emojis it is made of, side by side.
-function findMissingVersions(emojis: readonly DatasetEmoji[]): Set<number> {
-	const missing = new Set<number>();
-	const canvas = document.createElement("canvas");
-	canvas.width = PROBE_SIZE * 4;
-	canvas.height = PROBE_SIZE * 2;
-
-	const context = canvas.getContext("2d", { willReadFrequently: true });
-	if (!context) return missing;
-
-	context.font = `${PROBE_SIZE}px ${getComputedStyle(document.body).fontFamily}`;
-	context.textBaseline = "top";
-	context.fillStyle = "#f00";
-
-	const isDrawn = (emoji: string) => {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		context.fillText(emoji, 0, 0);
-
-		const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-
-		for (let index = 0; index < pixels.length; index += 4) {
-			if (pixels[index + 3] && (pixels[index + 1] || pixels[index + 2])) {
-				return context.measureText(emoji).width < PROBE_SIZE * 1.5;
-			}
-		}
-
-		return false;
-	};
-
-	// A browser that does not let a page read what it drew, against fingerprinting, tells nothing: every emoji stays
-	if (!isDrawn("😀")) return missing;
-
-	const probed = new Set<number>();
-
-	for (const emoji of emojis) {
-		const version = emoji[3];
-		if (version === undefined || probed.has(version)) continue;
-
-		probed.add(version);
-		if (!isDrawn(emoji[0])) missing.add(version);
-	}
-
-	return missing;
 }
 
 function readSkinTone(): SkinTone {
@@ -162,5 +115,7 @@ export interface TonedEmoji {
 export interface EmojiData {
 	readonly categories: readonly { readonly emojis: readonly StandardEmoji[]; readonly name: string }[];
 	readonly emojis: readonly StandardEmoji[];
+	// The name of each, by its characters, in every skin tone it has
+	readonly names: ReadonlyMap<string, string>;
 	readonly status: "failed" | "idle" | "loading" | "ready";
 }
