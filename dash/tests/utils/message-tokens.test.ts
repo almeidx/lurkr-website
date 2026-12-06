@@ -1,0 +1,203 @@
+import { describe, expect, it } from "vitest";
+import { findAutocompleteQuery, normalizeNewlines, parseMessage, serializeMessage } from "@/utils/message-tokens.ts";
+
+const placeholders = new Set(["{user}", "{user.username}", "{level}"]);
+const parse = (message: string) => parseMessage(message, placeholders);
+const text = (text: string) => ({ text, type: "text" });
+
+describe("parseMessage", () => {
+	it("splits a message into its text and its codes", () => {
+		expect(parse("<:up:123> {user} reached **{level}**, <@&456>!\n<a:party:789>")).toEqual([
+			{ animated: false, id: "123", name: "up", type: "emoji" },
+			text(" "),
+			{ name: "{user}", type: "placeholder" },
+			text(" reached **"),
+			{ name: "{level}", type: "placeholder" },
+			text("**, "),
+			{ id: "456", type: "role" },
+			text("!\n"),
+			{ animated: true, id: "789", name: "party", type: "emoji" },
+		]);
+	});
+
+	it("keeps consecutive codes apart, with no text between them", () => {
+		expect(parse("{user}{level}<@&1><:a:2>")).toEqual([
+			{ name: "{user}", type: "placeholder" },
+			{ name: "{level}", type: "placeholder" },
+			{ id: "1", type: "role" },
+			{ animated: false, id: "2", name: "a", type: "emoji" },
+		]);
+	});
+
+	it("takes an emoji or a role with any id, known to the server or not", () => {
+		expect(parse("<:from_elsewhere:1>")).toEqual([{ animated: false, id: "1", name: "from_elsewhere", type: "emoji" }]);
+		expect(parse("<@&99999999999999999999>")).toEqual([{ id: "99999999999999999999", type: "role" }]);
+	});
+
+	it("leaves a placeholder the message does not have as text", () => {
+		expect(parse("{nope} {#level}yes{/level} {guild.name}")).toEqual([text("{nope} {#level}yes{/level} {guild.name}")]);
+	});
+
+	it("finds a placeholder inside other braces", () => {
+		expect(parse("{{user}} {x{level}")).toEqual([
+			text("{"),
+			{ name: "{user}", type: "placeholder" },
+			text("} {x"),
+			{ name: "{level}", type: "placeholder" },
+		]);
+	});
+
+	it.each([
+		"<:name:>",
+		"<:name:12",
+		"<::12>",
+		"<b:name:12>",
+		"<:na me:12>",
+		"<:name:1a>",
+		"<@&>",
+		"<@&12",
+		"<@12>",
+		"<@!12>",
+		"<#12>",
+		"{user",
+		"user}",
+		"{ user }",
+		"{User}",
+		"{}",
+	])("leaves the incomplete or unknown code %j as text", (code) => {
+		expect(parse(code)).toEqual([text(code)]);
+	});
+
+	it("returns nothing for an empty message", () => {
+		expect(parse("")).toEqual([]);
+	});
+});
+
+describe("serializeMessage", () => {
+	it.each([
+		"",
+		" ",
+		"\n",
+		"\n\n\n",
+		"  leading and trailing  ",
+		"\n\nblank lines around\n\n",
+		"windows\r\nline\rbreaks",
+		"tab\tseparated",
+		"{user}",
+		"{user}{user}{level}",
+		"<:a:1><:a:1><a:b:2><@&3><@&3>",
+		"<:up:123> {user} reached **{level}**, <@&456>!\n<a:party:789>",
+		"{user.username} {user.name} {user.} {.user}",
+		"{{user}} {{{level}}} {user}} {{user}",
+		"<<:a:1>> <:a:1 <:a:<:b:2>:3> <@&<@&4>>",
+		"<a:a:1> <a::1> <aa:b:1> <:a:01> <@&007>",
+		"{#roleRewardNames}You gained {roleRewardNames}!{/roleRewardNames}",
+		"emoji 🎉 and flags 🇵🇹 and a family 👨‍👩‍👧‍👦 next to {user}🎉<:a:1>",
+		"\u0000\u200B\uFEFF {user}\u2028{level}",
+		"\uD83C {user} \uDF89",
+		"https://example.com/{user}?a=<@&1>#:tada:",
+		"12:30 a@b.c { } <> <:> <@&> {}",
+	])("returns %j as it was parsed", (message) => {
+		expect(serializeMessage(parse(message))).toBe(message);
+	});
+
+	it("returns any mix of codes, partial codes and text as it was parsed", () => {
+		const fragments = [
+			"<",
+			">",
+			":",
+			"@",
+			"&",
+			"{",
+			"}",
+			"a",
+			"1",
+			"_",
+			".",
+			" ",
+			"\n",
+			"\r",
+			"\t",
+			"<:a:1>",
+			"<a:b:2>",
+			"<@&3>",
+			"{user}",
+			"{level}",
+			"{user.username}",
+			"{nope}",
+			"<:a:",
+			"<@&",
+			"{user",
+			"🎉",
+		];
+		let seed = 19;
+
+		for (let run = 0; run < 2000; run++) {
+			let message = "";
+
+			for (let length = 0; length < 12; length++) {
+				seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+				message += fragments[seed % fragments.length];
+			}
+
+			const segments = parse(message);
+
+			expect(serializeMessage(segments)).toBe(message);
+			// Text is never split in two, nor empty: what the editor shows is the same however the message was built
+			expect(segments.some((segment) => segment.type === "text" && segment.text === "")).toBe(false);
+			expect(segments.some((segment, index) => segment.type === "text" && segments[index + 1]?.type === "text")).toBe(
+				false,
+			);
+		}
+	});
+});
+
+describe("normalizeNewlines", () => {
+	it("turns every kind of line break into a line feed, as a textarea does", () => {
+		expect(normalizeNewlines("a\r\nb\rc\nd\r\n\r\ne\r")).toBe("a\nb\nc\nd\n\ne\n");
+	});
+
+	it("leaves the other white space alone", () => {
+		expect(normalizeNewlines(" a\t\n\n b ")).toBe(" a\t\n\n b ");
+	});
+});
+
+describe("findAutocompleteQuery", () => {
+	it.each([
+		["@", { query: "", start: 0, trigger: "@" }],
+		["hi @mod", { query: "mod", start: 3, trigger: "@" }],
+		["hi @Level 5", { query: "Level 5", start: 3, trigger: "@" }],
+		["(@a", { query: "a", start: 1, trigger: "@" }],
+		["{", { query: "", start: 0, trigger: "{" }],
+		["level{user.na", { query: "user.na", start: 5, trigger: "{" }],
+		["**{le", { query: "le", start: 2, trigger: "{" }],
+		[":pa", { query: "pa", start: 0, trigger: ":" }],
+		["yay :icon_le", { query: "icon_le", start: 4, trigger: ":" }],
+		["@mod :pa", { query: "pa", start: 5, trigger: ":" }],
+		["{user @mo", { query: "mo", start: 6, trigger: "@" }],
+	] as const)("finds the query in %j", (textBeforeCaret, query) => {
+		expect(findAutocompleteQuery(textBeforeCaret)).toEqual(query);
+	});
+
+	it.each([
+		"",
+		"plain text",
+		// One colon, or one character after it, is not an emoji yet
+		":",
+		":p",
+		"at 12:30",
+		"https://example.com",
+		"see: more",
+		// A code typed by hand
+		"<:pa",
+		"<a:pa",
+		"<:party:",
+		// An email address, a mention after a space, a closed placeholder
+		"me@example",
+		"@ mod",
+		"{user} ",
+		"{#level",
+	])("finds no query in %j", (textBeforeCaret) => {
+		expect(findAutocompleteQuery(textBeforeCaret)).toBeNull();
+	});
+});

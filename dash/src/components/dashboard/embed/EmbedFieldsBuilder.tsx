@@ -6,9 +6,10 @@ import { Separator } from "@/components/Separator.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import { EMBED_FIELD_NAME_MAX_LENGTH, EMBED_FIELD_VALUE_MAX_LENGTH, MAX_EMBED_FIELDS } from "@/utils/embed-limits.ts";
+import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
-import { type PlaceholderValue, Textarea } from "../Textarea.tsx";
+import { MessageEditor } from "../message-editor/MessageEditor.tsx";
 
 export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placeholders }: EmbedFieldsBuilderProps) {
 	function handleAddNewField() {
@@ -87,11 +88,15 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 						</div>
 
 						<div className="flex flex-col gap-2">
-							<Label htmlFor={`embed-field-value-${index}`} sub={`Max. ${EMBED_FIELD_VALUE_MAX_LENGTH} chars`}>
+							<Label
+								htmlFor={`embed-field-value-${index}`}
+								id={`embed-field-value-${index}-label`}
+								sub={`Max. ${EMBED_FIELD_VALUE_MAX_LENGTH} chars`}
+							>
 								Field Value
 							</Label>
 
-							<Textarea
+							<MessageEditor
 								emojis={emojis}
 								id={`embed-field-value-${index}`}
 								max={EMBED_FIELD_VALUE_MAX_LENGTH}
@@ -100,12 +105,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 								placeholders={placeholders}
 								required
 								roles={roles}
-								setValue={(value) =>
-									handleFieldChange(index, (field) => ({
-										...field,
-										value: typeof value === "function" ? value(field.value) : value,
-									}))
-								}
+								setValue={(value) => handleFieldChange(index, (field) => ({ ...field, value }))}
 								value={field.value}
 							/>
 						</div>
@@ -121,7 +121,7 @@ interface EmbedFieldsBuilderProps {
 	readonly setFields: Dispatch<SetStateAction<NonNullableFields>>;
 	readonly emojis: Emoji[];
 	readonly roles: Role[];
-	readonly placeholders: PlaceholderValue[];
+	readonly placeholders: MessagePlaceholder[];
 }
 
 type NonNullableFields = Required<NonNullable<Embed["fields"]>[number]>[];

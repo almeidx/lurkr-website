@@ -2,24 +2,25 @@ import { Button } from "@heroui/react";
 import { useState } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
 import { Label } from "@/components/dashboard/Label.tsx";
-import { type PlaceholderValue, Textarea } from "@/components/dashboard/Textarea.tsx";
+import { MessageEditor } from "@/components/dashboard/message-editor/MessageEditor.tsx";
 import {
 	DEFAULT_MILESTONES_MESSAGE,
 	MAX_MILESTONES_MESSAGE_LENGTH,
 	MIN_MILESTONES_MESSAGE_LENGTH,
 } from "@/lib/guild-config.ts";
 import type { Emoji, Role } from "@/lib/guild.ts";
+import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 
 const placeholders = [
-	{ id: "{user}", name: "{user} • @user" },
-	{ id: "{user.tag}", name: "{user.tag} • user#0000" },
-	{ id: "{user.username}", name: "{user.name} • user" },
-	{ id: "{user.discriminator}", name: "{user.discriminator} • 0000" },
-	{ id: "{user.id}", name: "{user.id} • 1234567890123456789" },
-	{ id: "{guild.name}", name: "{guild.name} • Server name" },
-	{ id: "{guild.id}", name: "{guild.id} • 1234567890123456789" },
-	{ id: "{milestone}", name: "{milestone} • 10000" },
-] satisfies PlaceholderValue[];
+	{ description: "A mention of the user", example: "@user", name: "{user}" },
+	{ description: "The user's tag", example: "user#0000", name: "{user.tag}" },
+	{ description: "The user's username", example: "user", name: "{user.username}" },
+	{ description: "The user's discriminator", example: "0000", name: "{user.discriminator}" },
+	{ description: "The user's ID", example: "1234567890123456789", name: "{user.id}" },
+	{ description: "The server's name", example: "Server name", name: "{guild.name}" },
+	{ description: "The server's ID", example: "1234567890123456789", name: "{guild.id}" },
+	{ description: "The milestone reached", example: "10,000", name: "{milestone}" },
+] satisfies MessagePlaceholder[];
 
 export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessageProps) {
 	const [value, setValue] = useState(defaultValue ?? "");
@@ -31,7 +32,11 @@ export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessa
 	return (
 		<div className="flex max-w-3xl flex-col gap-2">
 			<div className="flex items-center justify-between gap-2">
-				<Label htmlFor="milestonesMessage" sub={`Max. ${MAX_MILESTONES_MESSAGE_LENGTH} chars`}>
+				<Label
+					htmlFor="milestonesMessage"
+					id="milestonesMessage-label"
+					sub={`Max. ${MAX_MILESTONES_MESSAGE_LENGTH} chars`}
+				>
 					Set the milestone message to say something custom…
 				</Label>
 
@@ -41,7 +46,7 @@ export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessa
 				</Button>
 			</div>
 
-			<Textarea
+			<MessageEditor
 				emojis={emojis}
 				id="milestonesMessage"
 				max={MAX_MILESTONES_MESSAGE_LENGTH}

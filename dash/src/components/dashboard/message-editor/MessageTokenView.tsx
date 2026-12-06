@@ -1,0 +1,107 @@
+import { Tooltip } from "@heroui/react";
+import { chipVariants } from "@heroui/styles";
+import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, useState } from "react";
+import type { Role } from "@/lib/guild.ts";
+import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
+import { emojiImage } from "@/utils/discord-cdn.ts";
+import type { MessagePlaceholder, MessageToken } from "@/utils/message-tokens.ts";
+
+export const MessageTokenContext = createContext<MessageTokenData>({ placeholders: [], roles: [] });
+
+const placeholderChip = chipVariants({ color: "accent", size: "sm", variant: "soft" });
+
+export function MessageTokenView({ token }: { readonly token: MessageToken }) {
+	const { placeholders, roles } = use(MessageTokenContext);
+
+	switch (token.type) {
+		case "emoji":
+			return (
+				<TokenTooltip content={`:${token.name}:`}>
+					<img
+						alt={`:${token.name}:`}
+						className="inline-block size-[1.375em] object-contain align-text-bottom select-auto"
+						draggable={false}
+						src={emojiImage(token.id, token.animated)}
+					/>
+				</TokenTooltip>
+			);
+
+		case "role": {
+			const role = roles.find((role) => role.id === token.id);
+			const color = decimalRoleColorToHex(role?.color ?? 0);
+
+			return (
+				<TokenTooltip content={role ? `Mentions the role ${role.name}` : "Mentions a role that is not in this server"}>
+					<span
+						className="rounded-sm px-0.5 font-medium"
+						style={{
+							backgroundColor: `color-mix(in oklab, ${color} 20%, transparent)`,
+							color: `color-mix(in oklab, ${color} 60%, var(--foreground))`,
+						}}
+					>
+						@{role?.name ?? "unknown-role"}
+					</span>
+				</TokenTooltip>
+			);
+		}
+
+		case "placeholder": {
+			const placeholder = placeholders.find((placeholder) => placeholder.name === token.name);
+
+			return (
+				<TokenTooltip
+					content={
+						placeholder ? (
+							<>
+								<p>Replaced with: {placeholder.description}</p>
+								<p className="text-muted">Example: {placeholder.example}</p>
+							</>
+						) : null
+					}
+				>
+					<span className={placeholderChip.base({ className: "align-baseline font-mono text-[0.875em]" })}>
+						{token.name}
+					</span>
+				</TokenTooltip>
+			);
+		}
+	}
+}
+
+function TokenTooltip({ children, content }: PropsWithChildren<{ readonly content: ReactNode }>) {
+	const [isOpen, setIsOpen] = useState(false);
+
+	useEffect(() => {
+		if (!isOpen) return;
+
+		// The token cannot take focus, which is what closes a tooltip opened by a tap
+		const close = () => setIsOpen(false);
+		document.addEventListener("keydown", close, true);
+		document.addEventListener("pointerdown", close, true);
+
+		return () => {
+			document.removeEventListener("keydown", close, true);
+			document.removeEventListener("pointerdown", close, true);
+		};
+	}, [isOpen]);
+
+	return (
+		<Tooltip isOpen={isOpen} onOpenChange={setIsOpen}>
+			<Tooltip.Trigger<"span">
+				className="inline"
+				onClick={() => setIsOpen(true)}
+				// Not the default button: a token is read as the text it stands for, and is not a tab stop
+				render={({ role: _role, tabIndex: _tabIndex, ...props }) => <span {...props} />}
+			>
+				{children}
+			</Tooltip.Trigger>
+
+			<Tooltip.Content className="max-w-prose break-normal">{content}</Tooltip.Content>
+		</Tooltip>
+	);
+}
+
+interface MessageTokenData {
+	readonly placeholders: readonly MessagePlaceholder[];
+	readonly roles: readonly Role[];
+}

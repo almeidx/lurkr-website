@@ -1,5 +1,5 @@
 import { Button, toast } from "@heroui/react";
-import { type SetStateAction, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Separator } from "@/components/Separator.tsx";
 import type { Embed, Emoji, Role } from "@/lib/guild.ts";
 import type { SettingField } from "@/lib/setting-field.ts";
@@ -12,10 +12,11 @@ import {
 	EMBED_URL_MAX_LENGTH,
 	EMBED_URL_MIN_LENGTH,
 } from "@/utils/embed-limits.ts";
+import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 import { ColorPicker } from "../ColorPicker.tsx";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
-import { type PlaceholderValue, Textarea } from "../Textarea.tsx";
+import { MessageEditor } from "../message-editor/MessageEditor.tsx";
 import { EmbedFieldsBuilder } from "./EmbedFieldsBuilder.tsx";
 import { OverwriteJsonDialog } from "./OverwriteJsonDialog.tsx";
 
@@ -109,11 +110,8 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 		return JSON.stringify(embed);
 	}, [embedState, fields]);
 
-	function handleChange(key: keyof typeof embedState, value: SetStateAction<string>) {
-		setEmbedState((prevState) => ({
-			...prevState,
-			[key]: typeof value === "function" ? value(prevState[key]) : value,
-		}));
+	function handleChange(key: keyof typeof embedState, value: string) {
+		setEmbedState((prevState) => ({ ...prevState, [key]: value }));
 	}
 
 	function handleCopyEmbed() {
@@ -154,11 +152,11 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-title" sub={`Max. ${EMBED_TITLE_MAX_LENGTH} chars`}>
+					<Label htmlFor="embed-title" id="embed-title-label" sub={`Max. ${EMBED_TITLE_MAX_LENGTH} chars`}>
 						Title
 					</Label>
 
-					<Textarea
+					<MessageEditor
 						emojis={emojis}
 						emulateInput
 						id="embed-title"
@@ -187,11 +185,15 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor="embed-description" sub={`Max. ${EMBED_DESCRIPTION_MAX_LENGTH} chars`}>
+				<Label
+					htmlFor="embed-description"
+					id="embed-description-label"
+					sub={`Max. ${EMBED_DESCRIPTION_MAX_LENGTH} chars`}
+				>
 					Description
 				</Label>
 
-				<Textarea
+				<MessageEditor
 					emojis={emojis}
 					id="embed-description"
 					max={EMBED_DESCRIPTION_MAX_LENGTH}
@@ -207,11 +209,15 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			<Separator />
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor="embed-author-name" sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}>
+				<Label
+					htmlFor="embed-author-name"
+					id="embed-author-name-label"
+					sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}
+				>
 					Author Name
 				</Label>
 
-				<Textarea
+				<MessageEditor
 					emojis={emojis}
 					emulateInput
 					id="embed-author-name"
@@ -257,11 +263,15 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 			<div className="flex flex-col gap-4 md:flex-row">
 				<div className="flex flex-col gap-2 md:basis-1/2">
-					<Label htmlFor="embed-footer-text" sub={`Max. ${EMBED_FOOTER_TEXT_MAX_LENGTH} chars`}>
+					<Label
+						htmlFor="embed-footer-text"
+						id="embed-footer-text-label"
+						sub={`Max. ${EMBED_FOOTER_TEXT_MAX_LENGTH} chars`}
+					>
 						Footer Text
 					</Label>
 
-					<Textarea
+					<MessageEditor
 						emojis={emojis}
 						emulateInput
 						id="embed-footer-text"
@@ -336,5 +346,5 @@ interface EmbedBuilderProps {
 	readonly defaultValue: Embed | null;
 	readonly emojis: Emoji[];
 	readonly roles: Role[];
-	readonly placeholders: PlaceholderValue[];
+	readonly placeholders: MessagePlaceholder[];
 }

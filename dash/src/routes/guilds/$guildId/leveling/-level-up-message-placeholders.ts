@@ -1,17 +1,17 @@
-import type { PlaceholderValue } from "@/components/dashboard/Textarea.tsx";
+import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 
 export const levelUpMessagePlaceholders = [
-	{ id: "{user}", name: "{user} • @user" },
-	{ id: "{user.avatar}", name: "{user.avatar} • image url" },
-	{ id: "{user.discriminator}", name: "{user.discriminator} • 0001" },
-	{ id: "{user.id}", name: "{user.id} • 1234567890123456789" },
-	{ id: "{user.tag}", name: "{user.tag} • user#0001 or user" },
-	{ id: "{user.username}", name: "{user.username} • user" },
-	{ id: "{level}", name: "{level} • The new level" },
-	{ id: "{xp}", name: "{xp} • The user's xp" },
-	{ id: "{roleRewardNames}", name: "{roleRewardNames} • Level 1, Level 2" },
-	{ id: "{roleRewardMentions}", name: "{roleRewardMentions} • @Level 1, @Level 2" },
-	{ id: "{guild.icon}", name: "{guild.icon} • image url" },
-	{ id: "{guild.id}", name: "{guild.id} • 1234567890123456789" },
-	{ id: "{guild.name}", name: "{guild.name} • Server name" },
-] satisfies PlaceholderValue[];
+	{ description: "A mention of the user", example: "@user", name: "{user}" },
+	{ description: "The link to the user's profile picture", example: "image url", name: "{user.avatar}" },
+	{ description: "The user's discriminator", example: "0001", name: "{user.discriminator}" },
+	{ description: "The user's ID", example: "1234567890123456789", name: "{user.id}" },
+	{ description: "The user's tag", example: "user#0001 or user", name: "{user.tag}" },
+	{ description: "The user's username", example: "user", name: "{user.username}" },
+	{ description: "The new level", example: "5", name: "{level}" },
+	{ description: "The user's total XP", example: "30,183", name: "{xp}" },
+	{ description: "The names of the role rewards gained", example: "Level 1, Level 2", name: "{roleRewardNames}" },
+	{ description: "Mentions of the role rewards gained", example: "@Level 1, @Level 2", name: "{roleRewardMentions}" },
+	{ description: "The link to the server's icon", example: "image url", name: "{guild.icon}" },
+	{ description: "The server's ID", example: "1234567890123456789", name: "{guild.id}" },
+	{ description: "The server's name", example: "Server name", name: "{guild.name}" },
+] satisfies MessagePlaceholder[];
