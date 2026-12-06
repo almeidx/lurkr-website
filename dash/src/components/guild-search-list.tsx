@@ -2,7 +2,7 @@ import { Focusable, Tooltip } from "@heroui/react";
 import { buttonVariants, inputVariants } from "@heroui/styles";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { matchSorter } from "match-sorter";
-import { type ChangeEvent, type ComponentProps, useState } from "react";
+import { type ChangeEvent, type ComponentProps, type SubmitEvent, useRef, useState } from "react";
 import Send from "~icons/material-symbols/send";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
@@ -11,12 +11,9 @@ import { isSnowflake } from "@/utils/is-snowflake.ts";
 
 const CURRENT_PAGE = { invite: false, to: { to: "." } } as const satisfies GuildLink;
 
-export function GuildSearchList<Guild extends SearchableGuild>({
-	guilds,
-	link,
-	linkById,
-}: GuildSearchListProps<Guild>) {
+export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds, link }: GuildSearchListProps<Guild>) {
 	const [term, setTerm] = useState("");
+	const targetRef = useRef<HTMLAnchorElement>(null);
 
 	const filteredGuilds = matchSorter(guilds, term, { keys: ["name", "id"] });
 	const targetGuild =
@@ -25,20 +22,34 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 			: isSnowflake(term)
 				? filteredGuilds.find((guild) => guild.id === term)
 				: undefined;
-	const target = targetGuild ? link(targetGuild) : isSnowflake(term) ? linkById?.(term) : undefined;
+	const target = targetGuild ? link(targetGuild) : direct?.link(term);
 
 	function handleTermChange(event: ChangeEvent<HTMLInputElement>) {
 		setTerm(event.target.value);
 	}
 
+	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+		event.preventDefault();
+
+		if (target) {
+			targetRef.current?.click();
+		}
+	}
+
 	return (
 		<>
-			<div className="mt-12 flex items-center gap-4">
+			<form className="mt-12 flex items-center gap-4" onSubmit={handleSubmit}>
 				<input
 					aria-label="Search servers"
 					className={inputVariants({ className: "w-72 md:w-96" })}
 					onChange={handleTermChange}
-					placeholder={guilds.length || !linkById ? "Enter a server name or id…" : "Enter a server id…"}
+					placeholder={
+						direct
+							? guilds.length
+								? `Enter a server name, ${direct.label}…`
+								: `Enter a server ${direct.label}…`
+							: "Enter a server name or id…"
+					}
 					type="text"
 					value={term}
 				/>
@@ -47,13 +58,14 @@ export function GuildSearchList<Guild extends SearchableGuild>({
 					className={buttonVariants({ isIconOnly: true, variant: "primary" })}
 					disabled={!target}
 					link={target ?? CURRENT_PAGE}
+					ref={targetRef}
 				>
 					<span className="sr-only">
 						{target?.invite ? "Add Lurkr to the searched server" : "Go to the searched server"}
 					</span>
 					<Send />
 				</GuildAnchor>
-			</div>
+			</form>
 
 			{guilds.length ? (
 				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
@@ -123,6 +135,11 @@ interface SearchableGuild {
 interface GuildSearchListProps<Guild extends SearchableGuild> {
 	readonly guilds: Guild[];
 	readonly link: (guild: Guild) => GuildLink;
-	/** Where a server id that matches none of `guilds` leads. Without it, such ids lead nowhere. */
-	readonly linkById?: (id: Snowflake) => GuildLink;
+	/** Lets a typed term that matches none of `guilds` lead somewhere. Without it, such terms lead nowhere. */
+	readonly direct?: {
+		/** What can be typed, completing "Enter a server …". */
+		readonly label: string;
+		/** Where the term leads, if it is valid. */
+		readonly link: (term: string) => GuildLink | undefined;
+	};
 }

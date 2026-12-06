@@ -29,7 +29,9 @@ const redirectSignedOut = createServerFn()
 			});
 		}
 
-		throw redirect({ href: SIGN_IN_URL });
+		// The sign-in URL is a server-only route: without `reloadDocument` the browser's router navigates to it
+		// client-side, finds nothing to render and shows the 404 page.
+		throw redirect({ href: SIGN_IN_URL, reloadDocument: true });
 	});
 
 /**
