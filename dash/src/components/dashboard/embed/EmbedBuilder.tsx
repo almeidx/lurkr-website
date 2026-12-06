@@ -1,9 +1,8 @@
 import { Button, toast } from "@heroui/react";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, use } from "react";
 import { Separator } from "@/components/Separator.tsx";
-import type { Embed, Emoji, Role } from "@/lib/guild.ts";
+import type { Emoji, Role } from "@/lib/guild.ts";
 import type { SettingField } from "@/lib/setting-field.ts";
-import { BRAND_COLOR } from "@/utils/constants.ts";
 import {
 	EMBED_AUTHOR_NAME_MAX_LENGTH,
 	EMBED_DESCRIPTION_MAX_LENGTH,
@@ -17,97 +16,13 @@ import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 import { ColorPicker } from "../ColorPicker.tsx";
 import { Label } from "../Label.tsx";
 import { MessageEditor } from "../message-editor/MessageEditor.tsx";
-import { EmbedFieldsBuilder, type EmbedFieldState } from "./EmbedFieldsBuilder.tsx";
+import { EmbedStateContext } from "./embed-state.ts";
+import { EmbedFieldsBuilder } from "./EmbedFieldsBuilder.tsx";
 import { OverwriteJsonDialog } from "./OverwriteJsonDialog.tsx";
 
-export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: EmbedBuilderProps) {
-	function generateDefaultEmbedState(val: Embed) {
-		return {
-			author_icon_url: val.author?.icon_url ?? "",
-			author_name: val.author?.name ?? "",
-			author_url: val.author?.url ?? "",
-			color: val.color ? `#${val.color.toString(16).padStart(6, "0")}` : BRAND_COLOR,
-			description: val.description ?? "",
-			footer_icon_url: val.footer?.icon_url ?? "",
-			footer_text: val.footer?.text ?? "",
-			image_url: val.image?.url ?? "",
-			thumbnail_url: val.thumbnail?.url ?? "",
-			title: val.title ?? "",
-			url: val.url ?? "",
-		};
-	}
-
-	const [embedState, setEmbedState] = useState(() => generateDefaultEmbedState(defaultValue ?? {}));
-	const [fields, setFields] = useState(() => toFieldStates(defaultValue?.fields));
-	const [revision, setRevision] = useState(0);
-
-	const embed = useMemo(() => {
-		const embed: Embed = {};
-
-		if (embedState.title) {
-			embed.title = embedState.title;
-		}
-
-		if (embedState.description) {
-			embed.description = embedState.description;
-		}
-
-		if (embedState.url) {
-			embed.url = embedState.url;
-		}
-
-		if (embedState.author_name) {
-			embed.author = {
-				name: embedState.author_name,
-			};
-
-			if (embedState.author_icon_url) {
-				embed.author.icon_url = embedState.author_icon_url;
-			}
-
-			if (embedState.author_url) {
-				embed.author.url = embedState.author_url;
-			}
-		}
-
-		if (embedState.footer_text) {
-			embed.footer = {
-				text: embedState.footer_text,
-			};
-
-			if (embedState.footer_icon_url) {
-				embed.footer.icon_url = embedState.footer_icon_url;
-			}
-		}
-
-		if (embedState.image_url) {
-			embed.image = {
-				url: embedState.image_url,
-			};
-		}
-
-		if (embedState.thumbnail_url) {
-			embed.thumbnail = {
-				url: embedState.thumbnail_url,
-			};
-		}
-
-		embed.color = Number.parseInt(embedState.color.replace("#", ""), 16);
-
-		if (fields.length) {
-			embed.fields = fields.map((field) => ({
-				inline: field.inline,
-				name: field.name,
-				value: field.value,
-			}));
-		}
-
-		if (Object.keys(embed).length === 1 && embed.color) {
-			return "{}";
-		}
-
-		return JSON.stringify(embed);
-	}, [embedState, fields]);
+export function EmbedBuilder({ emojis, roles, placeholders }: EmbedBuilderProps) {
+	const state = use(EmbedStateContext)!;
+	const { embedState, fields, json: embed, revision, setEmbedState, setFields } = state;
 
 	function handleChange(key: keyof typeof embedState, value: string) {
 		setEmbedState((prevState) => ({ ...prevState, [key]: value }));
@@ -116,12 +31,6 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 	function handleCopyEmbed() {
 		void navigator.clipboard.writeText(embed);
 		toast.success("Copied to clipboard");
-	}
-
-	function handleOverwriteJson(embed: Embed) {
-		setEmbedState(generateDefaultEmbedState(embed));
-		setFields(toFieldStates(embed.fields));
-		setRevision((revision) => revision + 1);
 	}
 
 	return (
@@ -146,7 +55,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 						Copy Embed
 					</Button>
 
-					<OverwriteJsonDialog currentJson={embed} onApply={handleOverwriteJson} />
+					<OverwriteJsonDialog currentJson={embed} onApply={state.overwrite} />
 				</div>
 			</div>
 
@@ -364,12 +273,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 	);
 }
 
-function toFieldStates(fields: Embed["fields"]): EmbedFieldState[] {
-	return fields?.map((field) => ({ ...field, inline: field.inline ?? false, key: crypto.randomUUID() })) ?? [];
-}
-
 interface EmbedBuilderProps {
-	readonly defaultValue: Embed | null;
 	readonly emojis: Emoji[];
 	readonly roles: Role[];
 	readonly placeholders: MessagePlaceholder[];

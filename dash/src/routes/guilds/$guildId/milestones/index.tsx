@@ -60,7 +60,11 @@ function Milestones() {
 
 				<Separator />
 
-				<MilestoneMessage defaultValue={settings.milestonesMessage} emojis={guild.emojis} roles={guild.roles} />
+				<MilestoneMessage
+					defaultValue={settings.milestonesMessage}
+					guild={guild}
+					interval={settings.milestonesInterval}
+				/>
 
 				<Separator />
 

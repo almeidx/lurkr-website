@@ -21,7 +21,6 @@ import { DisallowedLevelingPrefixes } from "./-11-disallowed-leveling-prefixes.t
 import { TopLevelingRole } from "./-20-top-leveling-role.tsx";
 import { LevelUpMessageChannel } from "./-30-level-up-message-channel.tsx";
 import { LevelUpMessage } from "./-31-level-up-message.tsx";
-import { LevelUpMessageEmbed } from "./-32-level-up-message-embed.tsx";
 import { LevelUpMessageConditions } from "./-33-level-up-message-conditions.tsx";
 import { LevelingRoleRewards } from "./-40-leveling-role-rewards.tsx";
 import { SyncRoleRewardsOnJoin } from "./-42-sync-role-rewards-on-join.tsx";
@@ -152,9 +151,12 @@ function Leveling() {
 					defaultValue={settings.xpAnnounceChannelType}
 				/>
 
-				<LevelUpMessage defaultValue={settings.xpMessage} emojis={guild.emojis} roles={guild.roles} />
-
-				<LevelUpMessageEmbed defaultValue={settings.xpMessageEmbed} emojis={guild.emojis} roles={guild.roles} />
+				<LevelUpMessage
+					defaultEmbed={settings.xpMessageEmbed}
+					defaultValue={settings.xpMessage}
+					guild={guild}
+					roleRewards={settings.xpRoleRewards}
+				/>
 
 				<LevelUpMessageConditions settings={settings} />
 			</Section>
