@@ -3,8 +3,8 @@ import { chipVariants } from "@heroui/styles";
 import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, useState } from "react";
 import type { Role } from "@/lib/guild.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
-import { emojiImage } from "@/utils/discord-cdn.ts";
 import type { MessagePlaceholder, MessageToken } from "@/utils/message-tokens.ts";
+import { EmojiImage } from "./EmojiImage.tsx";
 
 export const MessageTokenContext = createContext<MessageTokenData>({ placeholders: [], roles: [] });
 
@@ -17,11 +17,14 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 		case "emoji":
 			return (
 				<TokenTooltip content={`:${token.name}:`}>
-					<img
+					<EmojiImage
 						alt={`:${token.name}:`}
+						animated={token.animated}
 						className="inline-block size-[1.375em] object-contain align-text-bottom select-auto"
 						draggable={false}
-						src={emojiImage(token.id, token.animated)}
+						// What Discord shows for an emoji it cannot find
+						fallback={`:${token.name}:`}
+						id={token.id}
 					/>
 				</TokenTooltip>
 			);

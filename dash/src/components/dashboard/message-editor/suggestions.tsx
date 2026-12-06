@@ -3,9 +3,9 @@ import { type KeyOption, matchSorter, rankings } from "match-sorter";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
-import { emojiImage } from "@/utils/discord-cdn.ts";
 import type { AutocompleteTrigger, MessagePlaceholder, MessageToken } from "@/utils/message-tokens.ts";
-import type { StandardEmoji } from "./emoji-data.ts";
+import { inSkinTone, SKIN_TONES, type SkinTone, type StandardEmoji, type TonedEmoji } from "./emoji-data.ts";
+import { EmojiImage } from "./EmojiImage.tsx";
 
 // A name is matched loosely, as a role's or an emoji's is: the sentences only by the words that are in them
 const PLACEHOLDER_KEYS: readonly KeyOption<MessagePlaceholder>[] = [
@@ -15,9 +15,10 @@ const PLACEHOLDER_KEYS: readonly KeyOption<MessagePlaceholder>[] = [
 ];
 
 // There are too many of them for a loose match, in which `lemon` is also the letters of `small_blue_diamond`
-export const STANDARD_EMOJI_KEYS: readonly KeyOption<StandardEmoji>[] = [
-	{ key: "names", threshold: rankings.CONTAINS },
-];
+const STANDARD_EMOJI_KEYS: readonly KeyOption<StandardEmoji>[] = [{ key: "names", threshold: rankings.CONTAINS }];
+
+// As Discord names an emoji in a skin tone: `wave_tone3`
+const TONED_QUERY = /^(.+)_tone([1-5])$/;
 
 const itemClassName = listboxItemVariants().item({
 	className: "data-[active=true]:bg-default pointer-coarse:min-h-10",
@@ -27,7 +28,7 @@ const itemClassName = listboxItemVariants().item({
 export function suggest(
 	trigger: AutocompleteTrigger,
 	query: string,
-	{ emojis, placeholders, roles, standardEmojis }: SuggestionSources,
+	{ emojis, placeholders, roles, skinTone, standardEmojis }: SuggestionSources,
 	limit = Number.POSITIVE_INFINITY,
 ): Suggestion[] {
 	switch (trigger) {
@@ -35,13 +36,16 @@ export function suggest(
 			return [
 				...rank(emojis, query, ["name"], limit).map((emoji): Suggestion => ({
 					icon: (
-						<img
+						<EmojiImage
 							alt=""
+							animated={emoji.animated}
 							className="size-4 shrink-0"
 							decoding="async"
+							// The name is beside it
+							fallback={<span className="size-4 shrink-0" />}
 							height={16}
+							id={emoji.id}
 							loading="lazy"
-							src={emojiImage(emoji.id, emoji.animated)}
 							width={16}
 						/>
 					),
@@ -50,15 +54,15 @@ export function suggest(
 					label: emoji.name,
 				})),
 				// After the server's own, as in Discord
-				...rank(standardEmojis, query, STANDARD_EMOJI_KEYS, limit).map((emoji): Suggestion => ({
+				...findStandardEmojis(standardEmojis, query, skinTone, limit).map(({ character, name }): Suggestion => ({
 					icon: (
 						<span aria-hidden className="w-4 shrink-0 text-center leading-4">
-							{emoji.emoji}
+							{character}
 						</span>
 					),
-					insert: emoji.emoji,
-					key: emoji.emoji,
-					label: emoji.names[0] ?? emoji.emoji,
+					insert: character,
+					key: character,
+					label: name,
 				})),
 			].slice(0, limit);
 
@@ -84,6 +88,25 @@ export function suggest(
 				label: placeholder.name,
 			}));
 	}
+}
+
+// The standard emojis a name finds, in the skin tone that is preferred, or in the one the name ends with: only those
+// that have skin tones, then
+export function findStandardEmojis(
+	emojis: readonly StandardEmoji[],
+	query: string,
+	skinTone: SkinTone,
+	limit?: number,
+): TonedEmoji[] {
+	const toned = TONED_QUERY.exec(query);
+	const tone = toned ? (SKIN_TONES[Number(toned[2])] ?? skinTone) : skinTone;
+
+	return rank(
+		toned ? emojis.filter((emoji) => emoji.toned !== undefined) : emojis,
+		toned?.[1] ?? query,
+		STANDARD_EMOJI_KEYS,
+		limit,
+	).map((emoji) => inSkinTone(emoji, tone));
 }
 
 // The closest matches first, in the order they were given when they match as well
@@ -159,6 +182,7 @@ export interface SuggestionSources {
 	readonly emojis: readonly Emoji[];
 	readonly placeholders: readonly MessagePlaceholder[];
 	readonly roles: readonly Role[];
+	readonly skinTone: SkinTone;
 	readonly standardEmojis: readonly StandardEmoji[];
 }
 

@@ -1,11 +1,20 @@
-import { Button, Spinner } from "@heroui/react";
+import { Button, Spinner, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { type KeyboardEvent, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Emoji } from "@/lib/guild.ts";
-import { emojiImage } from "@/utils/discord-cdn.ts";
 import type { MessageToken } from "@/utils/message-tokens.ts";
-import { loadEmojiData, type StandardEmoji, useEmojiData } from "./emoji-data.ts";
+import {
+	inSkinTone,
+	loadEmojiData,
+	setSkinTone,
+	SKIN_TONES,
+	type StandardEmoji,
+	type TonedEmoji,
+	useEmojiData,
+	useSkinTone,
+} from "./emoji-data.ts";
+import { EmojiImage } from "./EmojiImage.tsx";
 import { PickerSearch } from "./PickerSearch.tsx";
-import { rank, STANDARD_EMOJI_KEYS } from "./suggestions.tsx";
+import { findStandardEmojis, rank } from "./suggestions.tsx";
 
 const COLUMNS = 8;
 // In pixels. A cell is as tall as a touch target, and as wide where the scrollbar takes no room.
@@ -13,6 +22,10 @@ const CELL_HEIGHT = 40;
 const HEADING_HEIGHT = 28;
 
 const FIRST: Position = { index: 0, section: 0 };
+
+// The emoji Discord shows the skin tones on
+const SKIN_TONE_SAMPLE: StandardEmoji = { emoji: "👏", names: [], toned: "👏🏻" };
+const SKIN_TONE_LABELS = ["No", "Light", "Medium-light", "Medium", "Medium-dark", "Dark"];
 
 // Only the sections near the visible ones are laid out and painted, and only the one the active emoji is in, or was
 // in, is rendered again when that changes
@@ -66,6 +79,7 @@ const MemoizedEmojiSection = memo(EmojiSection);
 // of both whose name matches, the closest first
 export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 	const data = useEmojiData();
+	const skinTone = useSkinTone();
 	const [query, setQuery] = useState("");
 	const [active, setActive] = useState(FIRST);
 	// Left and right move the caret in what was typed in the search field, until up or down has gone into the grid
@@ -83,7 +97,7 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 		if (search) {
 			const cells = [
 				...rank(emojis, search, ["name"]).map(serverCell),
-				...rank(data.emojis, search, STANDARD_EMOJI_KEYS).map(standardCell),
+				...findStandardEmojis(data.emojis, search, skinTone).map(standardCell),
 			];
 
 			return cells.length > 0 ? [{ cells, name: "Results" }] : [];
@@ -91,9 +105,12 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 
 		return [
 			{ cells: emojis.map(serverCell), name: "This server" },
-			...data.categories.map((category) => ({ cells: category.emojis.map(standardCell), name: category.name })),
+			...data.categories.map((category) => ({
+				cells: category.emojis.map((emoji) => standardCell(inSkinTone(emoji, skinTone))),
+				name: category.name,
+			})),
 		].filter((section) => section.cells.length > 0);
-	}, [search, emojis, data]);
+	}, [search, emojis, data, skinTone]);
 
 	const position = sections[active.section]?.cells[active.index] ? active : FIRST;
 	const cell = sections[position.section]?.cells[position.index];
@@ -178,17 +195,77 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 				) : null}
 			</div>
 
-			{/* The name of the emoji the keys or the pointer are on, which a screen reader has from the list */}
-			<div aria-hidden className="flex h-8 items-center gap-2 px-1 text-sm">
-				{cell ? (
-					<>
-						<span className="flex size-7 shrink-0 items-center justify-center text-xl leading-none">
-							<EmojiGlyph cell={cell} />
-						</span>
-						<span className="truncate">:{cell.name}:</span>
-					</>
-				) : null}
-			</div>
+			<PickerFooter cell={cell} skinTone={skinTone} />
+		</div>
+	);
+}
+
+// The name of the emoji the keys or the pointer are on, and the skin tone of every emoji that has one: behind a
+// button, as in Discord's picker
+function PickerFooter({ cell, skinTone }: PickerFooterProps) {
+	const [isChoosingTone, setIsChoosingTone] = useState(false);
+	const tonesRef = useRef<HTMLDivElement>(null);
+	const buttonRef = useRef<HTMLButtonElement>(null);
+
+	return (
+		<div className="flex h-8 items-center gap-1 ps-1 text-sm pointer-coarse:h-10">
+			{isChoosingTone ? (
+				<ToggleButtonGroup
+					aria-label="Skin tone"
+					className="ms-auto"
+					disallowEmptySelection
+					isDetached
+					onSelectionChange={(tones) => {
+						setSkinTone(SKIN_TONES.find((tone) => tones.has(String(tone))) ?? 0);
+						setIsChoosingTone(false);
+						// The focus is here only when the keys chose: a press leaves it in the search field
+						if (tonesRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
+					}}
+					ref={tonesRef}
+					selectedKeys={[String(skinTone)]}
+					size="sm"
+				>
+					{SKIN_TONES.map((tone) => (
+						<ToggleButton
+							aria-label={`${SKIN_TONE_LABELS[tone]} skin tone`}
+							className="text-xl leading-none pointer-coarse:size-10"
+							id={String(tone)}
+							isIconOnly
+							key={tone}
+							preventFocusOnPress
+							variant="ghost"
+						>
+							{inSkinTone(SKIN_TONE_SAMPLE, tone).character}
+						</ToggleButton>
+					))}
+				</ToggleButtonGroup>
+			) : (
+				// A screen reader has the name from the list
+				<div aria-hidden className="flex min-w-0 flex-1 items-center gap-2">
+					{cell ? (
+						<>
+							<span className="flex size-7 shrink-0 items-center justify-center text-xl leading-none">
+								<EmojiGlyph cell={cell} />
+							</span>
+							<span className="truncate">:{cell.name}:</span>
+						</>
+					) : null}
+				</div>
+			)}
+
+			<Button
+				aria-expanded={isChoosingTone}
+				aria-label="Skin tone"
+				className="text-xl leading-none pointer-coarse:size-10"
+				isIconOnly
+				onPress={() => setIsChoosingTone(!isChoosingTone)}
+				preventFocusOnPress
+				ref={buttonRef}
+				size="sm"
+				variant="ghost"
+			>
+				{inSkinTone(SKIN_TONE_SAMPLE, skinTone).character}
+			</Button>
 		</div>
 	);
 }
@@ -197,21 +274,29 @@ function EmojiGlyph({ cell }: { readonly cell: Cell }) {
 	return typeof cell.insert === "string" ? (
 		cell.insert
 	) : (
-		<img alt="" className="size-[1.2em] object-contain" decoding="async" loading="lazy" src={cell.image} />
+		<EmojiImage
+			alt=""
+			animated={cell.insert.type === "emoji" && cell.insert.animated}
+			className="size-[1.2em] object-contain"
+			decoding="async"
+			// As much of the name as there is room for
+			fallback={<span className="max-w-full truncate px-0.5 text-[0.625rem] leading-none">{cell.name}</span>}
+			id={cell.key}
+			loading="lazy"
+		/>
 	);
 }
 
 function serverCell(emoji: Emoji): Cell {
 	return {
-		image: emojiImage(emoji.id, emoji.animated),
 		insert: { animated: emoji.animated, id: emoji.id, name: emoji.name, type: "emoji" },
 		key: emoji.id,
 		name: emoji.name,
 	};
 }
 
-function standardCell(emoji: StandardEmoji): Cell {
-	return { insert: emoji.emoji, key: emoji.emoji, name: emoji.names[0] ?? emoji.emoji };
+function standardCell({ character, name }: TonedEmoji): Cell {
+	return { insert: character, key: character, name };
 }
 
 // Where an arrow key leads from an emoji. Each section starts its own rows, so up and down keep the column across
@@ -247,7 +332,6 @@ function move(sections: readonly Section[], { index, section }: Position, key: s
 }
 
 interface Cell {
-	readonly image?: string;
 	readonly insert: MessageToken | string;
 	readonly key: string;
 	readonly name: string;
@@ -267,6 +351,11 @@ interface EmojiPickerProps {
 	readonly emojis: readonly Emoji[];
 	readonly onPick: (content: MessageToken | string, withShift: boolean) => void;
 	readonly shouldFocus: boolean;
+}
+
+interface PickerFooterProps {
+	readonly cell: Cell | undefined;
+	readonly skinTone: (typeof SKIN_TONES)[number];
 }
 
 interface EmojiSectionProps {

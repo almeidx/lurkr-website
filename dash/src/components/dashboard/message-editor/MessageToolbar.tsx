@@ -27,7 +27,7 @@ export function MessageToolbar({
 
 	if (!format.emojis && !hasRoles && placeholders.length === 0) return null;
 
-	const sources: SuggestionSources = { emojis, placeholders, roles, standardEmojis: [] };
+	const sources: SuggestionSources = { emojis, placeholders, roles, skinTone: 0, standardEmojis: [] };
 
 	return (
 		<Toolbar aria-labelledby={`${id} ${labelId}`} className={clsx("shrink-0 gap-0.5", className)}>

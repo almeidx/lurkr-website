@@ -14,9 +14,10 @@ interface ImportMeta {
 }
 
 declare module "virtual:emoji-data" {
-	const categories: readonly (readonly [
-		name: string,
-		emojis: readonly (readonly [emoji: string, ...names: string[]])[],
-	])[];
+	// The character, its names with a space between them, the character with the lightest skin tone if it has skin
+	// tones, and the version of Emoji it came with if that is a recent one
+	export type DatasetEmoji = readonly [emoji: string, names: string, toned?: string | 0, version?: number];
+
+	const categories: readonly (readonly [name: string, emojis: readonly DatasetEmoji[]])[];
 	export default categories;
 }

@@ -17,25 +17,42 @@ const CATEGORIES = [
 	{ groups: [9], name: "Flags" },
 ];
 
-// The dataset is 120 kB compressed, most of it what the emoji picker has no use for: this module is each emoji with the
-// names Discord knows it by, a sixth of that
+// The version of Emoji that every font in use is taken to have: only the emojis after it carry theirs, for the
+// picker to leave out the ones the device cannot draw
+const OLDEST_CHECKED_VERSION = 12;
+
+const LIGHTEST_SKIN_TONE = "\u{1F3FB}";
+const SKIN_TONES = [LIGHTEST_SKIN_TONE, "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"];
+
+// The dataset is 160 kB compressed, most of it what the emoji picker has no use for. This module is, for each emoji:
+// the character, its names, the character with the lightest skin tone when it has skin tones, and its version when
+// it is recent. It is an eighth of that.
 export function emojiData(): Plugin {
 	return {
 		load(id) {
 			if (id !== RESOLVED_ID) return;
 
-			const emojis = read<CompactEmoji[]>("emojibase-data/en/compact.json");
-			// JoyPixels' names are the ones Discord uses
-			const shortcodes = read<Record<string, string[] | string>>("emojibase-data/en/shortcodes/joypixels.json");
+			const emojis = read<DatasetEmoji[]>("emojibase-data/en/data.json");
+			// JoyPixels' names are the ones Discord uses: the newest emojis, which it does not have yet, keep the dataset's
+			const shortcodes = [
+				read<Shortcodes>("emojibase-data/en/shortcodes/joypixels.json"),
+				read<Shortcodes>("emojibase-data/en/shortcodes/emojibase.json"),
+			];
 
 			const categories = CATEGORIES.map(({ groups, name }) => [
 				name,
 				emojis.flatMap((emoji) => {
-					const names = shortcodes[emoji.hexcode];
-					// Without a name there is nothing to find an emoji by: those are the ones too new for Discord
-					return emoji.group === undefined || !groups.includes(emoji.group) || !names
-						? []
-						: [[emoji.unicode, ...[names].flat()]];
+					const names = shortcodes.map((preset) => preset[emoji.hexcode]).find((names) => names !== undefined);
+					if (emoji.group === undefined || !groups.includes(emoji.group) || names === undefined) return [];
+
+					const entry: (number | string)[] = [emoji.emoji, [names].flat().join(" ")];
+					const toned = tonedTemplate(emoji);
+					const version = emoji.version > OLDEST_CHECKED_VERSION ? emoji.version : 0;
+
+					if (toned || version) entry.push(toned ?? 0);
+					if (version) entry.push(version);
+
+					return [entry];
 				}),
 			]);
 
@@ -48,12 +65,33 @@ export function emojiData(): Plugin {
 	};
 }
 
+// The emoji with the lightest skin tone, when the other four are that one with its modifiers replaced: Discord has
+// one tone for an emoji, also when it shows several people
+function tonedTemplate(emoji: DatasetEmoji) {
+	const skins = emoji.skins?.filter((skin) => typeof skin.tone === "number") ?? [];
+	const lightest = skins.find((skin) => skin.tone === 1)?.emoji;
+
+	return lightest !== undefined &&
+		skins.length === SKIN_TONES.length &&
+		skins.every(
+			(skin) =>
+				typeof skin.tone === "number" &&
+				skin.emoji === lightest.replaceAll(LIGHTEST_SKIN_TONE, SKIN_TONES[skin.tone - 1] ?? ""),
+		)
+		? lightest
+		: null;
+}
+
 function read<Data>(path: string): Data {
 	return JSON.parse(readFileSync(createRequire(import.meta.url).resolve(path), "utf8")) as Data;
 }
 
-interface CompactEmoji {
+type Shortcodes = Record<string, string[] | string>;
+
+interface DatasetEmoji {
+	readonly emoji: string;
 	readonly group?: number;
 	readonly hexcode: string;
-	readonly unicode: string;
+	readonly skins?: readonly { readonly emoji: string; readonly tone: number | readonly number[] }[];
+	readonly version: number;
 }

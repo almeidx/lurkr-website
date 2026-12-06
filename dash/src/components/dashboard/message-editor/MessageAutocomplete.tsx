@@ -25,7 +25,7 @@ import {
 	type MessagePlaceholder,
 	type MessageToken,
 } from "@/utils/message-tokens.ts";
-import { loadEmojiData, useEmojiData } from "./emoji-data.ts";
+import { loadEmojiData, useEmojiData, useSkinTone } from "./emoji-data.ts";
 import { $insertContent, $locate, $offsetOf, $selectOffsets } from "./projection.ts";
 import { suggest, SuggestionList } from "./suggestions.tsx";
 
@@ -43,6 +43,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 	const listId = useId();
 
 	const { emojis: standardEmojis } = useEmojiData();
+	const skinTone = useSkinTone();
 	const trigger = active?.trigger;
 	const query = active?.query;
 	const suggestions = useMemo(
@@ -57,11 +58,12 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 							emojis: format.emojis ? emojis : NONE,
 							placeholders,
 							roles: format.roles ? roles : NONE,
+							skinTone,
 							standardEmojis: format.emojis ? standardEmojis : NONE,
 						},
 						MAX_SUGGESTIONS,
 					),
-		[trigger, query, format, emojis, placeholders, roles, standardEmojis],
+		[trigger, query, format, emojis, placeholders, roles, skinTone, standardEmojis],
 	);
 	const isOpen = suggestions.length > 0;
 	const activeIndex = active ? Math.min(active.index, suggestions.length - 1) : 0;
