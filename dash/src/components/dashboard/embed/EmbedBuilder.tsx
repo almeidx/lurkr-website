@@ -181,7 +181,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
-						format={MESSAGE_FORMATS.plain}
+						format={MESSAGE_FORMATS.url}
 						id="embed-url"
 						key={revision}
 						max={EMBED_URL_MAX_LENGTH}
@@ -254,7 +254,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
-						format={MESSAGE_FORMATS.plain}
+						format={MESSAGE_FORMATS.url}
 						id="embed-author-icon"
 						key={revision}
 						max={EMBED_URL_MAX_LENGTH}
@@ -275,7 +275,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
-						format={MESSAGE_FORMATS.plain}
+						format={MESSAGE_FORMATS.url}
 						id="embed-author-url"
 						key={revision}
 						max={EMBED_URL_MAX_LENGTH}
@@ -325,7 +325,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
-						format={MESSAGE_FORMATS.plain}
+						format={MESSAGE_FORMATS.url}
 						id="embed-footer-icon"
 						key={revision}
 						max={EMBED_URL_MAX_LENGTH}
@@ -350,7 +350,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
-						format={MESSAGE_FORMATS.plain}
+						format={MESSAGE_FORMATS.url}
 						id="embed-image-url"
 						key={revision}
 						max={EMBED_URL_MAX_LENGTH}
@@ -371,7 +371,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<MessageEditor
 						emojis={emojis}
 						emulateInput
-						format={MESSAGE_FORMATS.plain}
+						format={MESSAGE_FORMATS.url}
 						id="embed-thumbnail-url"
 						key={revision}
 						max={EMBED_URL_MAX_LENGTH}

@@ -111,7 +111,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 			if (!suggestion || (event?.key === "Tab" && event.shiftKey)) return false;
 
 			event?.preventDefault();
-			$insertSuggestion(active, suggestion.insert);
+			$insertSuggestion(active, suggestion.insert, format.spaced);
 			return true;
 		};
 
@@ -130,7 +130,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 				COMMAND_PRIORITY_NORMAL,
 			),
 		);
-	}, [editor, active, activeIndex, isOpen, suggestions]);
+	}, [editor, active, activeIndex, isOpen, suggestions, format.spaced]);
 
 	// After every render: the menu is as tall as its suggestions, which change without the query changing place
 	useLayoutEffect(() => {
@@ -180,7 +180,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 							id={listId}
 							label={LIST_LABELS[active.trigger]}
 							onActiveChange={(index) => setActive({ ...active, index })}
-							onPick={(suggestion) => editor.update(() => $insertSuggestion(active, suggestion.insert))}
+							onPick={(suggestion) => editor.update(() => $insertSuggestion(active, suggestion.insert, format.spaced))}
 							suggestions={suggestions}
 						/>
 					</div>,
@@ -217,9 +217,9 @@ function $findQuery(): ActiveQuery | null {
 	return query && { ...query, index: 0, start: $offsetOf(selection.anchor) - before.length + query.start };
 }
 
-function $insertSuggestion({ query, start }: ActiveQuery, content: MessageToken | string) {
+function $insertSuggestion({ query, start }: ActiveQuery, content: MessageToken | string, spaced: boolean) {
 	const typed = $selectOffsets(start, start + 1 + query.length);
-	if (typed) $insertContent(typed, content);
+	if (typed) $insertContent(typed, content, spaced);
 }
 
 // Below the line of the trigger character, or above it when that is where the room is, inside the visible viewport

@@ -4,13 +4,10 @@ import { twemojiUrl } from "@/utils/emoji-sequences.ts";
 
 // A custom emoji, or what stands for it when its image does not load: one the server has since deleted, say
 export function EmojiImage({ alt, animated, fallback, id, ...props }: EmojiImageProps) {
-	const [hasFailed, setHasFailed] = useState(false);
+	const src = emojiImage(id, animated);
+	const [failed, setFailed] = useState<string>();
 
-	return hasFailed ? (
-		fallback
-	) : (
-		<img {...props} alt={alt} onError={() => setHasFailed(true)} src={emojiImage(id, animated)} />
-	);
+	return failed === src ? fallback : <img {...props} alt={alt} onError={() => setFailed(src)} src={src} />;
 }
 
 // A standard emoji as Discord draws it, with Twemoji: or as the device draws it, when Twemoji has no image of it

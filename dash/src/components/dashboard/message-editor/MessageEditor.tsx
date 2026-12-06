@@ -128,7 +128,7 @@ export function MessageEditor({
 		editor.update(
 			() => {
 				const selection = $getSelection() ?? $getRoot().selectEnd();
-				if ($isRangeSelection(selection)) $insertContent(selection, content);
+				if ($isRangeSelection(selection)) $insertContent(selection, content, format.spaced);
 			},
 			// An undo step of its own, whatever was typed right before. The focus is in the picker: the selection of the
 			// page stays there too, until the editor takes the focus back.

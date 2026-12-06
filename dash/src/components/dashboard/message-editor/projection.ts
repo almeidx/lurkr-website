@@ -57,11 +57,12 @@ export function $setMessage(message: string, { format, placeholderNames }: Proje
 }
 
 // A token or a standard emoji, and the space that follows either when Discord inserts it
-export function $insertContent(selection: RangeSelection, content: MessageToken | string) {
+export function $insertContent(selection: RangeSelection, content: MessageToken | string, spaced: boolean) {
 	if (typeof content === "string") {
-		selection.insertText(`${content} `);
+		selection.insertText(spaced ? `${content} ` : content);
 	} else {
-		selection.insertNodes([new MessageTokenNode(content), $createTextNode(" ")]);
+		const token = new MessageTokenNode(content);
+		selection.insertNodes(spaced ? [token, $createTextNode(" ")] : [token]);
 	}
 }
 
