@@ -17,7 +17,7 @@ import { ColorPicker } from "../ColorPicker.tsx";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
 import { MessageEditor } from "../message-editor/MessageEditor.tsx";
-import { EmbedFieldsBuilder } from "./EmbedFieldsBuilder.tsx";
+import { EmbedFieldsBuilder, type EmbedFieldState } from "./EmbedFieldsBuilder.tsx";
 import { OverwriteJsonDialog } from "./OverwriteJsonDialog.tsx";
 
 export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: EmbedBuilderProps) {
@@ -38,9 +38,9 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 	}
 
 	const [embedState, setEmbedState] = useState(() => generateDefaultEmbedState(defaultValue ?? {}));
-	const [fields, setFields] = useState(
-		() => defaultValue?.fields?.map((field) => ({ ...field, inline: field.inline ?? false })) ?? [],
-	);
+	const [fields, setFields] = useState(() => toFieldStates(defaultValue?.fields));
+	// An editor keeps its undo history for as long as it is mounted: one of another embed must not come back
+	const [revision, setRevision] = useState(0);
 
 	const embed = useMemo(() => {
 		const embed: Embed = {};
@@ -121,7 +121,8 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 
 	function handleOverwriteJson(embed: Embed) {
 		setEmbedState(generateDefaultEmbedState(embed));
-		setFields(embed.fields?.map((field) => ({ ...field, inline: field.inline ?? false })) ?? []);
+		setFields(toFieldStates(embed.fields));
+		setRevision((revision) => revision + 1);
 	}
 
 	return (
@@ -160,6 +161,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 						emojis={emojis}
 						emulateInput
 						id="embed-title"
+						key={revision}
 						max={EMBED_TITLE_MAX_LENGTH}
 						min={1}
 						placeholder="Enter title"
@@ -196,6 +198,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 				<MessageEditor
 					emojis={emojis}
 					id="embed-description"
+					key={revision}
 					max={EMBED_DESCRIPTION_MAX_LENGTH}
 					min={1}
 					placeholder="Enter description"
@@ -221,6 +224,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					emojis={emojis}
 					emulateInput
 					id="embed-author-name"
+					key={revision}
 					max={EMBED_AUTHOR_NAME_MAX_LENGTH}
 					min={1}
 					placeholder="Enter author name"
@@ -275,6 +279,7 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 						emojis={emojis}
 						emulateInput
 						id="embed-footer-text"
+						key={revision}
 						max={EMBED_FOOTER_TEXT_MAX_LENGTH}
 						min={1}
 						placeholder="Enter footer text"
@@ -340,6 +345,10 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 			/>
 		</div>
 	);
+}
+
+function toFieldStates(fields: Embed["fields"]): EmbedFieldState[] {
+	return fields?.map((field) => ({ ...field, inline: field.inline ?? false, key: crypto.randomUUID() })) ?? [];
 }
 
 interface EmbedBuilderProps {

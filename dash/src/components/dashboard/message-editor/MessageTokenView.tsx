@@ -29,9 +29,10 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 		case "role": {
 			const role = roles.find((role) => role.id === token.id);
 			const color = decimalRoleColorToHex(role?.color ?? 0);
+			const explanation = role ? `Mentions the role ${role.name}` : "Mentions a role that is not in this server";
 
 			return (
-				<TokenTooltip content={role ? `Mentions the role ${role.name}` : "Mentions a role that is not in this server"}>
+				<TokenTooltip content={explanation} description={explanation}>
 					<span
 						className="rounded-sm px-0.5 font-medium"
 						style={{
@@ -58,6 +59,7 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 							</>
 						) : null
 					}
+					description={placeholder && `Replaced with: ${placeholder.description}. Example: ${placeholder.example}`}
 				>
 					<span className={placeholderChip.base({ className: "align-baseline font-mono text-[0.875em]" })}>
 						{token.name}
@@ -68,7 +70,7 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 	}
 }
 
-function TokenTooltip({ children, content }: PropsWithChildren<{ readonly content: ReactNode }>) {
+function TokenTooltip({ children, content, description }: TokenTooltipProps) {
 	const [isOpen, setIsOpen] = useState(false);
 
 	useEffect(() => {
@@ -88,6 +90,8 @@ function TokenTooltip({ children, content }: PropsWithChildren<{ readonly conten
 	return (
 		<Tooltip isOpen={isOpen} onOpenChange={setIsOpen}>
 			<Tooltip.Trigger<"span">
+				// The tooltip needs a pointer: the caret does not open it, so a screen reader gets the explanation here
+				aria-description={description}
 				className="inline"
 				onClick={() => setIsOpen(true)}
 				// Not the default button: a token is read as the text it stands for, and is not a tab stop
@@ -99,6 +103,11 @@ function TokenTooltip({ children, content }: PropsWithChildren<{ readonly conten
 			<Tooltip.Content className="max-w-prose break-normal">{content}</Tooltip.Content>
 		</Tooltip>
 	);
+}
+
+interface TokenTooltipProps extends PropsWithChildren {
+	readonly content: ReactNode;
+	readonly description?: string;
 }
 
 interface MessageTokenData {

@@ -17,10 +17,10 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 			return;
 		}
 
-		setFields((prevState) => [...prevState, { inline: false, name: "", value: "" }]);
+		setFields((prevState) => [...prevState, { inline: false, key: crypto.randomUUID(), name: "", value: "" }]);
 	}
 
-	function handleFieldChange(index: number, update: (field: NonNullableFields[number]) => NonNullableFields[number]) {
+	function handleFieldChange(index: number, update: (field: EmbedFieldState) => EmbedFieldState) {
 		setFields((prevState) => prevState.map((field, i) => (i === index ? update(field) : field)));
 	}
 
@@ -40,10 +40,7 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 			</div>
 
 			{fields.map((field, index) => (
-				<Fragment
-					// oxlint-disable-next-line react/no-array-index-key -- fields have no unique identifier
-					key={`field-${index}`}
-				>
+				<Fragment key={field.key}>
 					{index === 0 ? null : <Separator />}
 
 					<div className="flex flex-col gap-4">
@@ -117,11 +114,13 @@ export function EmbedFieldsBuilder({ fields, setFields, emojis, roles, placehold
 }
 
 interface EmbedFieldsBuilderProps {
-	readonly fields: NonNullableFields;
-	readonly setFields: Dispatch<SetStateAction<NonNullableFields>>;
+	readonly fields: EmbedFieldState[];
+	readonly setFields: Dispatch<SetStateAction<EmbedFieldState[]>>;
 	readonly emojis: Emoji[];
 	readonly roles: Role[];
 	readonly placeholders: MessagePlaceholder[];
 }
 
-type NonNullableFields = Required<NonNullable<Embed["fields"]>[number]>[];
+// The key is the field's identity while the page is open, so that removing one field does not hand its editor, and
+// with it its undo history, to the next: it is neither in the embed nor in a submitted name
+export type EmbedFieldState = Required<NonNullable<Embed["fields"]>[number]> & { readonly key: string };
