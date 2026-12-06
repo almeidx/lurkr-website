@@ -1,6 +1,8 @@
 import { defineConfig } from "vitest/config";
+import { emoji } from "./vite/emoji.ts";
 
 export default defineConfig({
+	plugins: [emoji()],
 	resolve: {
 		tsconfigPaths: true,
 	},

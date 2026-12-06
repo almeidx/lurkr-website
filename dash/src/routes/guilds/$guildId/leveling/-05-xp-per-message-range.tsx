@@ -17,11 +17,12 @@ export function XpPerMessageRange({ defaultMin, defaultMax }: XpPerMessageRangeP
 			</div>
 
 			<div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
-				<div className="flex flex-col gap-2">
+				<div className="flex min-w-0 flex-col gap-2">
 					<Label htmlFor="xpPerMessageMin" sub={`Between ${MIN_XP_PER_MESSAGE}-${MAX_XP_PER_MESSAGE}`}>
 						Minimum XP
 					</Label>
 					<Input
+						className="w-full min-w-0 lg:min-w-48"
 						defaultValue={defaultMin}
 						id="xpPerMessageMin"
 						max={MAX_XP_PER_MESSAGE}
@@ -35,11 +36,12 @@ export function XpPerMessageRange({ defaultMin, defaultMax }: XpPerMessageRangeP
 					<div className="h-16 w-px bg-separator-tertiary" />
 				</div>
 
-				<div className="flex flex-col gap-2">
+				<div className="flex min-w-0 flex-col gap-2">
 					<Label htmlFor="xpPerMessageMax" sub={`Between ${MIN_XP_PER_MESSAGE}-${MAX_XP_PER_MESSAGE}`}>
 						Maximum XP
 					</Label>
 					<Input
+						className="w-full min-w-0 lg:min-w-48"
 						defaultValue={defaultMax}
 						id="xpPerMessageMax"
 						max={MAX_XP_PER_MESSAGE}

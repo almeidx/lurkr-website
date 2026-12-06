@@ -38,10 +38,10 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 
 	return (
 		<>
-			<form className="mt-12 flex items-center gap-4" onSubmit={handleSubmit}>
+			<form className="mt-12 flex max-w-full items-center gap-4 px-4" onSubmit={handleSubmit}>
 				<input
 					aria-label="Search servers"
-					className={inputVariants({ className: "w-72 md:w-96" })}
+					className={inputVariants({ className: "w-72 min-w-0 md:w-96" })}
 					onChange={handleTermChange}
 					placeholder={
 						direct

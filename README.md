@@ -53,6 +53,8 @@ Both the dashboard (`dash/`) and the documentation site (`docs/`) are deployed o
 
 **lurkr-website** © [almeidx], released under the [GNU AGPLv3] license.
 
+The emoji graphics of the dashboard are [Twemoji], © Twitter, Inc and other contributors, licensed under [CC-BY 4.0].
+
 > GitHub [@almeidx]
 
 [lurkr.gg]: https://lurkr.gg
@@ -61,5 +63,7 @@ Both the dashboard (`dash/`) and the documentation site (`docs/`) are deployed o
 [cloudflare workers]: https://www.cloudflare.com/products/workers/
 [pnpm]: https://pnpm.io
 [gnu agplv3]: https://github.com/almeidx/lurkr-website/blob/main/LICENSE
+[twemoji]: https://github.com/discord/twemoji
+[cc-by 4.0]: https://creativecommons.org/licenses/by/4.0/
 [almeidx]: https://almeidx.dev
 [@almeidx]: https://github.com/almeidx

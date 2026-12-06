@@ -150,7 +150,7 @@ function Homepage() {
 				</>
 			) : null}
 
-			<div className="flex flex-col items-center gap-2 px-6 text-center text-balance">
+			<div className="flex max-w-full flex-col items-center gap-2 px-6 text-center text-balance">
 				<Showcase
 					description="Seamlessly transition to Lurkr and never look back at unreasonable paywalls."
 					imgSrc={importImg}
@@ -226,7 +226,10 @@ function Homepage() {
 function StartLevelingButton() {
 	return (
 		<ExternalLink
-			className={buttonVariants({ className: "group h-auto w-72 p-px text-3xl font-bold", variant: "primary" })}
+			className={buttonVariants({
+				className: "group h-auto w-72 max-w-full p-px text-3xl font-bold",
+				variant: "primary",
+			})}
 			href={BOT_INVITE}
 		>
 			<div className="absolute inset-0 rounded-[inherit] bg-linear-(--lurkr-gradient) transition-all group-hover:bg-clip-padding group-hover:p-px" />

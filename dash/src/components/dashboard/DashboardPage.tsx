@@ -4,7 +4,7 @@ import type { PropsWithChildren } from "react";
 
 export function DashboardPage({ children, description, title }: DashboardPageProps) {
 	return (
-		<div className="flex w-full flex-col gap-5 p-4">
+		<div className="flex w-full min-w-0 flex-col gap-5 p-4">
 			<div className="space-y-1">
 				<h2 className={typographyVariants({ type: "h3" }).base()}>{title}</h2>
 

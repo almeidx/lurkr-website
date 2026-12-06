@@ -1,8 +1,8 @@
-import { Button } from "@heroui/react";
+import { Button, Description, Link } from "@heroui/react";
 import { useState } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
 import { Label } from "@/components/dashboard/Label.tsx";
-import { Textarea } from "@/components/dashboard/Textarea.tsx";
+import { MessageEditor } from "@/components/dashboard/message-editor/MessageEditor.tsx";
 import { DEFAULT_XP_MESSAGE, MAX_XP_MESSAGE_LENGTH, MIN_XP_MESSAGE_LENGTH } from "@/lib/guild-config.ts";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
@@ -17,7 +17,11 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 	return (
 		<div className="flex max-w-3xl flex-col gap-2">
 			<div className="flex items-center justify-between gap-2">
-				<Label htmlFor="xpMessage" sub={`Max. ${MAX_XP_MESSAGE_LENGTH.toLocaleString("en")} chars`}>
+				<Label
+					htmlFor="xpMessage"
+					id="xpMessage-label"
+					sub={`Max. ${MAX_XP_MESSAGE_LENGTH.toLocaleString("en")} chars`}
+				>
 					Set the level up message to say something custom…
 				</Label>
 
@@ -27,7 +31,7 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 				</Button>
 			</div>
 
-			<Textarea
+			<MessageEditor
 				emojis={emojis}
 				id="xpMessage"
 				max={MAX_XP_MESSAGE_LENGTH}
@@ -38,6 +42,18 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 				setValue={setValue}
 				value={value}
 			/>
+
+			<Description>
+				Wrap text in <code>{"{#level.10}…{/level.10}"}</code> to show it only at level 10, here or in the embed.{" "}
+				<Link
+					className="text-xs underline"
+					href="/docs/guides/customize-level-up-messages#conditional-variables"
+					rel="noopener noreferrer"
+					target="_blank"
+				>
+					Learn more
+				</Link>
+			</Description>
 		</div>
 	);
 }

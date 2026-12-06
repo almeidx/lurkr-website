@@ -12,3 +12,21 @@ interface ImportMetaEnv {
 interface ImportMeta {
 	readonly env: ImportMetaEnv;
 }
+
+declare module "virtual:emoji-data" {
+	// `names` are separated by spaces; `toned` is the emoji with the lightest skin tone, when it has skin tones
+	const categories: readonly (readonly [
+		name: string,
+		emojis: readonly (readonly [emoji: string, names: string, toned?: string])[],
+	])[];
+	export default categories;
+}
+
+declare module "virtual:twemoji" {
+	export const base: string;
+	export const emojiPresentation: string;
+	export const flags: string;
+	export const joinedSequences: string;
+	export const modifierBases: string;
+	export const textPresentation: string;
+}
