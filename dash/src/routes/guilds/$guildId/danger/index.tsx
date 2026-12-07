@@ -1,35 +1,34 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { assertGuildId, getGuildSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { DownloadLevelingData } from "./-01-download-leveling-data.tsx";
 import { ResetGuildData } from "./-02-reset-guild-data.tsx";
-import { getLevelingExport } from "./-actions.ts";
+import { levelingExportQueryOptions } from "./-actions.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/danger/")({
 	component: DangerZone,
 	errorComponent: GuildError,
 	head: () =>
 		pageHead({ description: "Dangerous actions regarding your server configuration", title: "Danger Dashboard" }),
-	loader: async ({ params }) => {
-		assertGuildId(params.guildId);
-
-		const [{ settings }, levelingExport] = await Promise.all([
-			getGuildSettings({ data: params.guildId }),
-			getLevelingExport({ data: params.guildId }),
-		]);
-
-		return { levelingExport, settings };
+	loader: ({ context, params }) => {
+		prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId));
+		prefetch(context.queryClient, levelingExportQueryOptions(params.guildId));
 	},
+	pendingComponent: DashboardPageSkeleton,
 });
 
 function DangerZone() {
 	const { guildId } = Route.useParams();
-	const { levelingExport, settings } = Route.useLoaderData();
+	const { data: guildSettings } = useSuspenseQuery(guildSettingsQueryOptions(guildId));
+	const { data: levelingExport } = useSuspenseQuery(levelingExportQueryOptions(guildId));
 
 	return (
 		<DashboardPage
@@ -48,7 +47,7 @@ function DangerZone() {
 					<DownloadLevelingData
 						guildId={guildId}
 						levelingExport={levelingExport}
-						levelingSystemEnabled={settings.levels}
+						levelingSystemEnabled={guildSettings.settings.levels}
 					/>
 
 					<Separator />

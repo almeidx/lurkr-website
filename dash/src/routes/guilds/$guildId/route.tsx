@@ -1,75 +1,60 @@
-import { createFileRoute, isNotFound, Outlet } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { api } from "@/lib/api.ts";
-import { getUserGuilds } from "@/lib/auth.ts";
-import type { GuildMetadata } from "@/lib/guild.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
-import { isSnowflake } from "@/utils/is-snowflake.ts";
-import { Time } from "@/utils/time.ts";
-import { DashboardMenu } from "./-dashboard-menu.tsx";
-import { orGuildNotFound } from "./-settings.ts";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
+import { prefetch } from "@/lib/query-client.ts";
+import { userGuildsQueryOptions } from "@/routes/guilds/-queries.ts";
+import { DashboardMenu, DashboardMenuSkeleton } from "./-dashboard-menu.tsx";
+import { guildMetadataQueryOptions } from "./-guild-metadata.ts";
 import { GuildError, UnknownGuildOrMissingAccess } from "./-unknown-guild.tsx";
-
-// A failure here would be caught above the dashboard, so the layout handles its own failures: all but the guild not
-// existing or not being the user's to configure, which is a 404 for every page of the dashboard.
-async function getGuildMetadata(guildId: Snowflake) {
-	try {
-		return await orGuildNotFound(api.get(`guilds/${guildId}/metadata`).json<GuildMetadata>());
-	} catch (error) {
-		if (isNotFound(error)) {
-			throw error;
-		}
-
-		console.error("Failed to fetch guild metadata", error);
-		return null;
-	}
-}
-
-async function getBotGuilds() {
-	try {
-		const guilds = await getUserGuilds();
-		return guilds?.filter((guild) => guild.botIn) ?? [];
-	} catch (error) {
-		console.error("Failed to fetch the user's guilds", error);
-		return [];
-	}
-}
-
-const getDashboardLayout = createServerFn()
-	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => {
-		if (!isSnowflake(guildId)) {
-			return null;
-		}
-
-		const [guild, guilds] = await Promise.all([getGuildMetadata(guildId), getBotGuilds()]);
-
-		return guild ? { guild, guilds } : null;
-	});
 
 export const Route = createFileRoute("/guilds/$guildId")({
 	component: DashboardLayout,
 	errorComponent: GuildError,
-	loader: async ({ params }) => getDashboardLayout({ data: params.guildId }),
+	loader: async ({ context, params }) => {
+		// Only the server picker lists the user's servers: the page doesn't wait for Discord to.
+		prefetch(context.queryClient, userGuildsQueryOptions());
+		// An unknown guild is a 404.
+		await context.queryClient.query(guildMetadataQueryOptions(params.guildId));
+	},
 	notFoundComponent: UnknownGuildOrMissingAccess,
-	staleTime: Time.Minutes,
+	pendingComponent: DashboardLayoutPending,
+	// The settings forms start from the guild they were opened for: another guild's page is a new one
+	remountDeps: ({ params }) => params.guildId,
 });
 
 function DashboardLayout() {
-	const layout = Route.useLoaderData();
+	const { guildId } = Route.useParams();
+	const { data: guild } = useSuspenseQuery(guildMetadataQueryOptions(guildId));
 
-	if (!layout) {
+	if (!guild) {
 		return <UnknownGuildOrMissingAccess />;
 	}
 
 	return (
+		<DashboardFrame menu={<DashboardMenu guild={guild} />}>
+			<Outlet />
+		</DashboardFrame>
+	);
+}
+
+function DashboardLayoutPending() {
+	const { guildId } = Route.useParams();
+
+	return (
+		<DashboardFrame menu={<DashboardMenuSkeleton guildId={guildId} />}>
+			<DashboardPageSkeleton />
+		</DashboardFrame>
+	);
+}
+
+function DashboardFrame({ children, menu }: { readonly children: ReactNode; readonly menu: ReactNode }) {
+	return (
 		<div className="flex justify-center text-foreground">
 			<div className="relative container mt-5 flex">
-				<div className="hidden flex-col py-4 md:mr-4 md:flex md:border-r md:border-border">
-					<DashboardMenu guild={layout.guild} guilds={layout.guilds} />
-				</div>
+				<div className="hidden flex-col py-4 md:mr-4 md:flex md:border-r md:border-border">{menu}</div>
 
-				<Outlet />
+				{children}
 			</div>
 		</div>
 	);

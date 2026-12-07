@@ -1,8 +1,10 @@
 import { Accordion, Typography } from "@heroui/react";
 import { linkVariants, typographyVariants } from "@heroui/styles";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
+import { Suspense } from "react";
 import ArrowsExpand from "~icons/gravity-ui/arrows-expand";
 import Clock from "~icons/gravity-ui/clock";
 import LockOpen from "~icons/gravity-ui/lock-open";
@@ -13,6 +15,8 @@ import lurkrUltimateImg from "@/assets/premium-plans/lurkr-ultimate.webp";
 import { api } from "@/lib/api.ts";
 import { PremiumTier } from "@/lib/auth.ts";
 import { pageHead } from "@/lib/head.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { configLimitFeatures, extraFeatures } from "@/routes/premium/-features.ts";
 import { PremiumPlan } from "@/routes/premium/-plan.tsx";
 import { ComparisonTable } from "@/routes/premium/-table.tsx";
@@ -33,6 +37,15 @@ const getCurrentPlan = createServerFn().handler(async () => {
 	}
 });
 
+/** The signed-in user's plan, or `null` without a user or when it failed to load. */
+function currentPlanQueryOptions() {
+	return queryOptions({
+		queryFn: async () => getCurrentPlan(),
+		queryKey: queryKeys.userPremium(),
+		staleTime: 2 * Time.Minutes,
+	});
+}
+
 export const Route = createFileRoute("/premium/")({
 	component: Premium,
 	head: () =>
@@ -41,13 +54,10 @@ export const Route = createFileRoute("/premium/")({
 				"Support Lurkr development and get increased configuration limits. All features are free - premium just helps keep Lurkr running.",
 			title: "Support Lurkr",
 		}),
-	loader: async () => getCurrentPlan(),
-	staleTime: 2 * Time.Minutes,
+	loader: ({ context }) => prefetch(context.queryClient, currentPlanQueryOptions()),
 });
 
 function Premium() {
-	const currentPlan = Route.useLoaderData();
-
 	return (
 		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-4 text-center">
@@ -64,42 +74,10 @@ function Premium() {
 				</p>
 			</header>
 
-			{/* The plans stretch to one height: their borders are not equally thick, so their own heights differ by 2px */}
-			<div className="grid w-full max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
-				<PremiumPlan
-					buttonText="Stay Free"
-					funny="Buys you groceries…"
-					img={lurkrFreeImg}
-					isCurrent={currentPlan?.plan === PremiumTier.None}
-					name="Lurkr Free"
-					perks={["All features included", "Standard configuration limits", "Community support"]}
-					price={0}
-					tier={0}
-				/>
-
-				<PremiumPlan
-					buttonText="Support Us"
-					funny="Helps you pay taxes…"
-					img={lurkrUltimateImg}
-					isCurrent={currentPlan?.plan === PremiumTier.Guild}
-					isPopular
-					name="Lurkr Ultimate"
-					perks={["Increased limits for a whole server", "Everything from Lurkr Max", "Directly support development!"]}
-					price={5}
-					tier={2}
-				/>
-
-				<PremiumPlan
-					buttonText="Get Max"
-					funny="Kisses you goodnight…"
-					img={lurkrMaxImg}
-					isCurrent={currentPlan?.plan === PremiumTier.Basic}
-					name="Lurkr Max"
-					perks={["No tips on /level command", "Patreon role in support server", "Premium support"]}
-					price={1}
-					tier={1}
-				/>
-			</div>
+			{/* The plans are the same for everyone: only the badge of the user's plan waits for it */}
+			<Suspense fallback={<PremiumPlans plan={null} />}>
+				<CurrentPremiumPlans />
+			</Suspense>
 
 			<p className="max-w-prose text-center text-sm text-balance text-muted">
 				Purchases are subject to our{" "}
@@ -234,6 +212,53 @@ function Premium() {
 					</Accordion.Item>
 				</Accordion>
 			</div>
+		</div>
+	);
+}
+
+function CurrentPremiumPlans() {
+	const { data } = useSuspenseQuery(currentPlanQueryOptions());
+
+	return <PremiumPlans plan={data?.plan ?? null} />;
+}
+
+function PremiumPlans({ plan }: { readonly plan: PremiumTier | null }) {
+	return (
+		// The plans stretch to one height: their borders are not equally thick, so their own heights differ by 2px
+		<div className="grid w-full max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
+			<PremiumPlan
+				buttonText="Stay Free"
+				funny="Buys you groceries…"
+				img={lurkrFreeImg}
+				isCurrent={plan === PremiumTier.None}
+				name="Lurkr Free"
+				perks={["All features included", "Standard configuration limits", "Community support"]}
+				price={0}
+				tier={0}
+			/>
+
+			<PremiumPlan
+				buttonText="Support Us"
+				funny="Helps you pay taxes…"
+				img={lurkrUltimateImg}
+				isCurrent={plan === PremiumTier.Guild}
+				isPopular
+				name="Lurkr Ultimate"
+				perks={["Increased limits for a whole server", "Everything from Lurkr Max", "Directly support development!"]}
+				price={5}
+				tier={2}
+			/>
+
+			<PremiumPlan
+				buttonText="Get Max"
+				funny="Kisses you goodnight…"
+				img={lurkrMaxImg}
+				isCurrent={plan === PremiumTier.Basic}
+				name="Lurkr Max"
+				perks={["No tips on /level command", "Patreon role in support server", "Premium support"]}
+				price={1}
+				tier={1}
+			/>
 		</div>
 	);
 }

@@ -1,24 +1,31 @@
+import { Skeleton } from "@heroui/react";
 import { buttonVariants, linkVariants } from "@heroui/styles";
-import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, Navigate, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
+import clsx from "clsx";
 import { isHTTPError } from "ky";
 import prettyMilliseconds from "pretty-ms";
+import type { ReactNode } from "react";
+import { parse } from "valibot";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
-import { SidebarSection } from "@/components/leaderboard/SidebarSection.tsx";
+import { SidebarSection, SidebarSectionSkeleton } from "@/components/leaderboard/SidebarSection.tsx";
 import { SignInButton } from "@/components/navigation/sign-in.tsx";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
-import { LeaderboardTable } from "@/routes/levels/$entry/-01-leaderboard-table.tsx";
+import { queryKeys } from "@/lib/query-keys.ts";
+import { LeaderboardTable, LeaderboardTableSkeleton } from "@/routes/levels/$entry/-01-leaderboard-table.tsx";
 import { isLeaderboardEntry } from "@/routes/levels/$entry/-leaderboard-entry.ts";
 import {
 	LEADERBOARD_ENTRIES_PER_PAGE,
 	LEADERBOARD_MAX_PAGE,
 	leaderboardPath,
 	leaderboardSearch,
+	leaderboardSearchSchema,
 } from "@/routes/levels/$entry/-leaderboard-path.ts";
 import type { GetLevelsResponse } from "@/routes/levels/$entry/-leaderboard-types.ts";
 import { PageSelector } from "@/routes/levels/$entry/-page-selector.tsx";
@@ -26,6 +33,7 @@ import { MAX_WINDOW_TITLE_LENGTH, NSFW_CONSENT_ACK, NSFW_CONSENT_COOKIE, PUBLIC_
 import { guildIcon } from "@/utils/discord-cdn.ts";
 import { ellipsis } from "@/utils/ellipsis.ts";
 import { isSnowflake } from "@/utils/is-snowflake.ts";
+import { searchPage } from "@/utils/search-params.ts";
 import { LeaderboardNotFound } from "./-not-found.tsx";
 import { NsfwConsentGate } from "./-nsfw-consent-gate.tsx";
 import { SortableMultipliers } from "./-sortable-multipliers.tsx";
@@ -111,7 +119,10 @@ function describeLeaderboard(
 }
 
 const getLeaderboard = createServerFn()
-	.validator((data: { entry: string; page: number }) => ({ entry: data.entry, page: parsePage(data.page) }))
+	.validator((data: { entry: string; page: number }) => ({
+		entry: data.entry,
+		page: parse(searchPage(LEADERBOARD_MAX_PAGE), data.page) ?? 1,
+	}))
 	.handler(async ({ data: { entry, page } }) => {
 		if (!isLeaderboardEntry(entry)) {
 			throw notFound();
@@ -142,23 +153,38 @@ const getLeaderboard = createServerFn()
 		return { head, leaderboard, view: LeaderboardView.Leaderboard };
 	});
 
+/**
+ * A page of a leaderboard, as the signed-in user may see it: what it shows depends on their access and on their consent
+ * to an age-restricted one. Its key starts with `["levels", entry]`, which a change to either invalidates.
+ */
+function leaderboardQueryOptions(entry: string, page: number) {
+	return queryOptions({
+		queryFn: async () => getLeaderboard({ data: { entry, page } }),
+		queryKey: queryKeys.leaderboard(entry, page),
+	});
+}
+
 // oxlint-disable-next-line sort-keys -- each option's types are inferred from the ones before it
 export const Route = createFileRoute("/levels/$entry/")({
-	validateSearch: (search: Record<string, unknown>) => leaderboardSearch(parsePage(search.page)),
-	loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
-	loader: async ({ deps, params }) => {
-		const data = await getLeaderboard({ data: { entry: params.entry, page: deps.page } });
+	validateSearch: leaderboardSearchSchema,
+	// Without `loaderDeps`, a page is not a match of its own: another page keeps this one on screen while it loads,
+	// instead of the skeleton of a whole leaderboard. The loader still runs for it, for its head.
+	shouldReload: true,
+	// The redirect of a moved leaderboard, its 404 and its head depend on the data, so the loader waits for it
+	loader: async ({ context, location, params }) => {
+		const { page = 1 } = parse(leaderboardSearchSchema, location.search);
+		const data = await context.queryClient.query(leaderboardQueryOptions(params.entry, page));
 
 		if (data.view === LeaderboardView.Moved) {
 			throw redirect({
 				params: { entry: data.vanity },
 				replace: true,
-				search: leaderboardSearch(deps.page),
+				search: leaderboardSearch(page),
 				to: "/levels/$entry",
 			});
 		}
 
-		return data;
+		return data.head;
 	},
 	head: ({ loaderData, match }) => {
 		if (!loaderData) {
@@ -167,7 +193,7 @@ export const Route = createFileRoute("/levels/$entry/")({
 				: {};
 		}
 
-		const { canonical, description, indexable, next, previous, title } = loaderData.head;
+		const { canonical, description, indexable, next, previous, title } = loaderData;
 
 		return {
 			links: [
@@ -184,12 +210,27 @@ export const Route = createFileRoute("/levels/$entry/")({
 	},
 	component: Leaderboard,
 	notFoundComponent: LeaderboardNotFound,
+	pendingComponent: LeaderboardSkeleton,
 });
 
 function Leaderboard() {
-	const data = Route.useLoaderData();
 	const { entry } = Route.useParams();
 	const { page = 1 } = Route.useSearch();
+	const { data, isPlaceholderData } = useQuery({
+		...leaderboardQueryOptions(entry, page),
+		placeholderData: keepPreviousData,
+		// A page that failed to load is the route's error; a failed refetch keeps the page on screen
+		throwOnError: (_error, query) => query.state.data === undefined,
+	});
+
+	// Only for a query the cache dropped: the loader fetched the first page shown, and another keeps the last one shown
+	if (!data) {
+		return <LeaderboardSkeleton />;
+	}
+
+	if (data.view === LeaderboardView.Moved) {
+		return <Navigate params={{ entry: data.vanity }} replace search={leaderboardSearch(page)} to="/levels/$entry" />;
+	}
 
 	if (data.view === LeaderboardView.SignInRequired) {
 		return (
@@ -235,54 +276,25 @@ function Leaderboard() {
 	} = data.leaderboard;
 
 	return (
-		<div className="container mx-auto flex flex-col py-4 text-foreground">
-			<header className="flex flex-col items-center justify-center gap-6">
-				<div className="flex items-center gap-4">
-					<ImageWithFallback
-						alt={`${guild.name} guild icon`}
-						className="size-9 rounded-lg border"
-						fallback={fallbackAvatarImg}
-						height={36}
-						src={guildIcon(guild.id, guild.icon, { size: 64 })}
-						width={36}
-					/>
-
-					<h1 className="text-2xl font-bold md:text-3xl">{guild.name}</h1>
-				</div>
-
+		<LeaderboardPage
+			description={
 				<p className="px-8 text-center md:px-0">
 					View the leveling leaderboard of {guild.name}, including rewards and multipliers!
 				</p>
-			</header>
-
-			<main className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-12 px-4 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_24rem]">
-				<div className="space-y-4">
-					<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} />
-
-					{levels.length === 0 ? (
-						page > 2 ? (
-							<p className="mb-4 text-center text-balance">
-								There are no users in this page. Try going back to{" "}
-								<Link
-									className={linkVariants().base({ className: "underline" })}
-									params={{ entry: vanity ?? guild.id }}
-									to="/levels/$entry"
-								>
-									page 1
-								</Link>
-								?
-							</p>
-						) : page > 1 ? (
-							<p className="mb-4 text-center text-balance">There are no users in this page. Try going back</p>
-						) : (
-							<p className="mb-4 text-center">There are no users with experience yet</p>
-						)
-					) : null}
-
-					<PageSelector amount={levels.length} entry={entry} page={page} />
-				</div>
-
-				<div className="flex flex-col gap-5">
+			}
+			heading={<h1 className="text-2xl font-bold md:text-3xl">{guild.name}</h1>}
+			icon={
+				<ImageWithFallback
+					alt={`${guild.name} guild icon`}
+					className="size-9 rounded-lg border"
+					fallback={fallbackAvatarImg}
+					height={36}
+					src={guildIcon(guild.id, guild.icon, { size: 64 })}
+					width={36}
+				/>
+			}
+			sidebar={
+				<>
 					<SortableRoleRewards roleRewards={roleRewards} />
 
 					<SortableMultipliers globalMultiplier={xpGlobalMultiplier} multipliers={multipliers} />
@@ -300,20 +312,88 @@ function Leaderboard() {
 							</p>
 						</div>
 					</SidebarSection>
+				</>
+			}
+		>
+			<div
+				aria-busy={isPlaceholderData}
+				className={clsx("space-y-4 transition-opacity", isPlaceholderData && "opacity-60")}
+			>
+				<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} />
+
+				{levels.length === 0 ? (
+					page > 2 ? (
+						<p className="mb-4 text-center text-balance">
+							There are no users in this page. Try going back to{" "}
+							<Link
+								className={linkVariants().base({ className: "underline" })}
+								params={{ entry: vanity ?? guild.id }}
+								to="/levels/$entry"
+							>
+								page 1
+							</Link>
+							?
+						</p>
+					) : page > 1 ? (
+						<p className="mb-4 text-center text-balance">There are no users in this page. Try going back</p>
+					) : (
+						<p className="mb-4 text-center">There are no users with experience yet</p>
+					)
+				) : null}
+
+				<PageSelector amount={levels.length} entry={entry} page={page} />
+			</div>
+		</LeaderboardPage>
+	);
+}
+
+function LeaderboardSkeleton() {
+	return (
+		<LeaderboardPage
+			description={<Skeleton className="h-6 w-96 max-w-[calc(100%-4rem)] rounded-lg" />}
+			heading={<Skeleton className="h-8 w-56 rounded-lg md:h-9" />}
+			icon={<Skeleton className="size-9 rounded-lg" />}
+			sidebar={
+				<>
+					<SidebarSectionSkeleton rows={3} />
+					<SidebarSectionSkeleton rows={2} />
+					<SidebarSectionSkeleton rows={2} />
+				</>
+			}
+		>
+			<LeaderboardTableSkeleton />
+		</LeaderboardPage>
+	);
+}
+
+function LeaderboardPage({ children, description, heading, icon, sidebar }: LeaderboardPageProps) {
+	return (
+		<div className="container mx-auto flex flex-col py-4 text-foreground">
+			<header className="flex flex-col items-center justify-center gap-6">
+				<div className="flex items-center gap-4">
+					{icon}
+
+					{heading}
 				</div>
+
+				{description}
+			</header>
+
+			<main className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-12 px-4 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_24rem]">
+				{children}
+
+				<div className="flex flex-col gap-5">{sidebar}</div>
 			</main>
 		</div>
 	);
 }
 
-function parsePage(rawPage: unknown) {
-	const page = Number(rawPage);
-
-	if (!Number.isInteger(page) || page < 1 || page > LEADERBOARD_MAX_PAGE) {
-		return 1;
-	}
-
-	return page;
+interface LeaderboardPageProps {
+	readonly children: ReactNode;
+	readonly description: ReactNode;
+	readonly heading: ReactNode;
+	readonly icon: ReactNode;
+	readonly sidebar: ReactNode;
 }
 
 interface LevelsGuildMetadataResponse {

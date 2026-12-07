@@ -1,9 +1,11 @@
+import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { type BaseIssue, type GenericSchema, getDotPath, parse, safeParse } from "valibot";
 import { api } from "@/lib/api.ts";
 import type { Guild, GuildSettings, SaveResult } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { isSnowflake } from "@/utils/is-snowflake.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
@@ -86,4 +88,12 @@ function describeIssues(issues: readonly BaseIssue<unknown>[]) {
 			return path ? `${path}: ${issue.message}` : issue.message;
 		})
 		.join("\n");
+}
+
+/** A guild with its settings. Every page of a guild's dashboard reads the same query, and a save refetches it. */
+export function guildSettingsQueryOptions(guildId: string) {
+	return queryOptions({
+		queryFn: async () => getGuildSettings({ data: guildId }),
+		queryKey: queryKeys.guildSettings(guildId),
+	});
 }

@@ -1,7 +1,7 @@
 import { Alert, Spinner } from "@heroui/react";
 import { LevelingImportError } from "@/lib/guild.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
-import type { GetImportStatusResponse, StartImportError, StartLevelingImportResult } from "./-actions.ts";
+import type { GetImportStatusResponse } from "./-actions.ts";
 
 export function ImportStatusTitle({ createdAt, completedAt }: { createdAt: Date; completedAt: Date | null }) {
 	const createdAt_ = new Date(createdAt);
@@ -30,13 +30,13 @@ export function ImportStatusTitle({ createdAt, completedAt }: { createdAt: Date;
 	);
 }
 
-export function ImportStatus({ formState, importStatus }: ImportStatusProps) {
-	if (formState && "error" in formState) {
+export function ImportStatus({ importStatus, started, startFailed }: ImportStatusProps) {
+	if (startFailed) {
 		return <ImportFailed message="Failed to start. Please, try again later." />;
 	}
 
 	if (!importStatus) {
-		return formState ? (
+		return started ? (
 			<Alert status="accent">
 				<Alert.Indicator>
 					<Spinner size="sm" />
@@ -121,6 +121,9 @@ function getImportStatusErrorText(error: LevelingImportError): string {
 }
 
 interface ImportStatusProps {
-	readonly formState: StartLevelingImportResult | { error: StartImportError } | null;
 	readonly importStatus: GetImportStatusResponse | null;
+	/** Whether the last start of an import from this page succeeded. */
+	readonly started: boolean;
+	/** Whether the last start of an import from this page failed. */
+	readonly startFailed: boolean;
 }

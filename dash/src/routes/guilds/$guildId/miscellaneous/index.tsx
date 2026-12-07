@@ -1,10 +1,13 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { Form } from "@/components/dashboard/Form.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { getGuildSettings, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { guildSettingsQueryOptions, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { StoreMemberCountData } from "./-01-store-member-count-data.tsx";
 import { AutomaticallyPublishChannels } from "./-02-automatically-publish-channels.tsx";
@@ -14,12 +17,13 @@ export const Route = createFileRoute("/guilds/$guildId/miscellaneous/")({
 	component: Miscellaneous,
 	errorComponent: GuildError,
 	head: () => pageHead({ description: "Configure miscellaneous Lurkr settings", title: "Miscellaneous Dashboard" }),
-	loader: async ({ params }) => getGuildSettings({ data: params.guildId }),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	pendingComponent: DashboardPageSkeleton,
 });
 
 function Miscellaneous() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = Route.useLoaderData();
+	const { guild, settings } = useSuspenseQuery(guildSettingsQueryOptions(guildId)).data;
 
 	return (
 		<Form

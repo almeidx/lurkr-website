@@ -1,4 +1,5 @@
 import { Description, Spinner } from "@heroui/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isHTTPError } from "ky";
 import { useRef, useState } from "react";
 import Done from "~icons/material-symbols/check";
@@ -10,33 +11,53 @@ import { Label } from "@/components/dashboard/Label.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { FileDropzone } from "@/components/FileDropzone.tsx";
 import { api } from "@/lib/api.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { ImportConfirmationMessage } from "./-begin-import-button.tsx";
 
-type ImportState =
-	| { status: "idle" }
-	| { status: "uploading" }
-	| { status: "success"; count: number }
-	| { status: "error"; message: string };
-
 export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const [file, setFile] = useState<File | null>(null);
-	const [importState, setImportState] = useState<ImportState>({ status: "idle" });
+	const [fileError, setFileError] = useState<string | null>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const queryClient = useQueryClient();
+	const upload = useMutation({
+		mutationFn: async (selectedFile: File) => {
+			const body = new FormData();
+			body.append("file", selectedFile);
+
+			// The response only arrives once the whole import has run, which can outlast the default timeout.
+			return api.post(`levels/${guildId}/import/lurkr`, { body, timeout: false }).json<{ count: number }>();
+		},
+		onSuccess: () => {
+			setFile(null);
+			// The browser reports no change for a pick of the file the input still holds
+			if (inputRef.current) inputRef.current.value = "";
+			// The restored levels are on the guild's leaderboard, keyed by its id or its vanity
+			void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
+		},
+	});
 
 	function handleFileSelect(selectedFile: File | null) {
+		// The running upload keeps its file, and its outcome is still to be shown
+		if (upload.isPending) {
+			return;
+		}
+
 		if (!selectedFile) {
 			setFile(null);
 			return;
 		}
 
+		// A new pick replaces the outcome of the last upload
+		upload.reset();
+
 		if (selectedFile.type !== "application/json") {
-			setImportState({ message: "Please select a JSON file.", status: "error" });
+			setFileError("Please select a JSON file.");
 			return;
 		}
 
 		setFile(selectedFile);
-		setImportState({ status: "idle" });
+		setFileError(null);
 	}
 
 	function handleInputChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -44,37 +65,18 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 		handleFileSelect(selectedFile);
 	}
 
-	async function handleImport() {
+	function handleImport() {
 		if (!file) {
-			setImportState({ message: "Please select a file first.", status: "error" });
+			setFileError("Please select a file first.");
 			return;
 		}
 
-		setImportState({ status: "uploading" });
-
-		const body = new FormData();
-		body.append("file", file);
-
-		try {
-			// The response only arrives once the whole import has run, which can outlast the default timeout.
-			const { count } = await api
-				.post(`levels/${guildId}/import/lurkr`, { body, timeout: false })
-				.json<{ count: number }>();
-			setImportState({ count, status: "success" });
-			setFile(null);
-		} catch (error) {
-			if (!isHTTPError<{ message?: string }>(error)) {
-				setImportState({ message: "Failed to connect to the server. Please try again.", status: "error" });
-			} else if (error.response.status === 429) {
-				setImportState({ message: "Import is rate limited. Please try again later.", status: "error" });
-			} else {
-				const message = typeof error.data === "object" ? error.data.message : undefined;
-				setImportState({ message: message ?? "An error occurred during import.", status: "error" });
-			}
-		}
+		setFileError(null);
+		upload.mutate(file);
 	}
 
-	const isUploading = importState.status === "uploading";
+	const isUploading = upload.isPending;
+	const errorMessage = fileError ?? (upload.isError ? uploadErrorMessage(upload.error) : null);
 
 	return (
 		<Section name="Import Lurkr leveling backup" tooltip="Import your own Lurkr leveling data backup">
@@ -130,19 +132,32 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 				</Confirmation>
 			</div>
 
-			{importState.status === "success" && (
+			{upload.isSuccess && (
 				<div className="mt-4 flex items-center gap-2">
 					<Done className="text-success-soft-foreground" />
-					<p>Import completed successfully. {importState.count.toLocaleString("en")} users were imported.</p>
+					<p>Import completed successfully. {upload.data.count.toLocaleString("en")} users were imported.</p>
 				</div>
 			)}
 
-			{importState.status === "error" && (
+			{errorMessage !== null && (
 				<div className="mt-4 flex items-center gap-2">
 					<ErrorOutline className="text-danger-soft-foreground" />
-					<p>{importState.message}</p>
+					<p>{errorMessage}</p>
 				</div>
 			)}
 		</Section>
 	);
+}
+
+function uploadErrorMessage(error: Error) {
+	if (!isHTTPError<{ message?: string }>(error)) {
+		return "Failed to connect to the server. Please try again.";
+	}
+
+	if (error.response.status === 429) {
+		return "Import is rate limited. Please try again later.";
+	}
+
+	const message = typeof error.data === "object" ? error.data.message : undefined;
+	return message ?? "An error occurred during import.";
 }

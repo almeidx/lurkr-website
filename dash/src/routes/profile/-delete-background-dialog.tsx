@@ -1,21 +1,6 @@
-import { Button, Modal, toast } from "@heroui/react";
-import { useState } from "react";
-import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import { Button, Modal } from "@heroui/react";
 
-export function DeleteBackgroundDialog({ onConfirm, onClose }: DeleteBackgroundDialogProps) {
-	const [isDeleting, setIsDeleting] = useState(false);
-
-	async function handleDelete() {
-		setIsDeleting(true);
-
-		try {
-			await onConfirm();
-		} catch (error) {
-			toast.danger(extractErrorMessage(error, "Failed to delete background."));
-			setIsDeleting(false);
-		}
-	}
-
+export function DeleteBackgroundDialog({ isDeleting, onConfirm, onClose }: DeleteBackgroundDialogProps) {
 	return (
 		<Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
 			<Modal.Container placement="center">
@@ -31,7 +16,7 @@ export function DeleteBackgroundDialog({ onConfirm, onClose }: DeleteBackgroundD
 						<Button onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={isDeleting} onPress={handleDelete} variant="danger">
+						<Button isDisabled={isDeleting} onPress={onConfirm} variant="danger">
 							{isDeleting ? "Deleting..." : "Delete"}
 						</Button>
 					</Modal.Footer>
@@ -42,6 +27,7 @@ export function DeleteBackgroundDialog({ onConfirm, onClose }: DeleteBackgroundD
 }
 
 interface DeleteBackgroundDialogProps {
-	readonly onConfirm: () => Promise<void>;
-	readonly onClose: () => void;
+	readonly isDeleting: boolean;
+	onConfirm(): void;
+	onClose(): void;
 }
