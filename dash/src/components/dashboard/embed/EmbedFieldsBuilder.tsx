@@ -9,7 +9,7 @@ import { Separator } from "@/components/Separator.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import { EMBED_FIELD_NAME_MAX_LENGTH, EMBED_FIELD_VALUE_MAX_LENGTH, MAX_EMBED_FIELDS } from "@/utils/embed-limits.ts";
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
-import { type EmbedFieldValues, NEW_EMBED_FIELD } from "./embed-values.ts";
+import { type EmbedFieldValues, newEmbedField } from "./embed-values.ts";
 import { type EmbedAutocomplete, EmbedMessageInput } from "./EmbedInputs.tsx";
 
 /** Edits the fields of an embed, in the form field `name` (`EmbedFieldValues[]`). */
@@ -23,7 +23,7 @@ export function EmbedFieldsBuilder({ emojis, name, placeholders, roles }: EmbedF
 
 						<Button
 							isDisabled={fields.state.value.length >= MAX_EMBED_FIELDS}
-							onPress={() => fields.pushValue(NEW_EMBED_FIELD)}
+							onPress={() => fields.pushValue(newEmbedField())}
 							size="sm"
 							variant="tertiary"
 						>
@@ -34,11 +34,8 @@ export function EmbedFieldsBuilder({ emojis, name, placeholders, roles }: EmbedF
 
 					<FieldError field={fields} />
 
-					{fields.state.value.map((_, index) => (
-						<Fragment
-							// oxlint-disable-next-line react/no-array-index-key -- fields have no unique identifier
-							key={`field-${index}`}
-						>
+					{fields.state.value.map(({ key }, index) => (
+						<Fragment key={key}>
 							{index === 0 ? null : <Separator />}
 
 							<div className="flex flex-col gap-4">

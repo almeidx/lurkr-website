@@ -17,6 +17,7 @@ import { formValidationLogic, scrollToFirstError, useAppForm, useFormContext } f
 import type { GuildSettings, SaveResult } from "@/lib/guild.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { guildSettingsQueryOptions, patchGuildSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 type SuccessfulSave = Extract<SaveResult, { ok: true }>;
 
@@ -41,7 +42,10 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 	const form = useAppForm({
 		defaultValues: values(data.settings),
 		onSubmit: async ({ formApi, value }) => {
-			const result = await patchGuildSettings({ data: { guildId, settings: parse(settingsSchema, value) } });
+			// A request that never reached the server fails like one the API refused
+			const result = await patchGuildSettings({
+				data: { guildId, settings: parse(settingsSchema, value) },
+			}).catch((error: unknown): SaveResult => ({ error: extractErrorMessage(error, "Please try again."), ok: false }));
 			setLastSave(result);
 
 			if (!result.ok) {

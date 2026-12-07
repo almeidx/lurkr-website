@@ -21,8 +21,13 @@ export function LevelUpMessageEmbed({ emojis, roles }: LevelUpMessageEmbedProps)
 		),
 	);
 
+	// Opened by an error, it stays open once the error is fixed: it is being typed in
+	if (hasErrors && !isExpanded) {
+		setIsExpanded(true);
+	}
+
 	return (
-		<Disclosure className="max-w-3xl" isExpanded={isExpanded || hasErrors} onExpandedChange={setIsExpanded}>
+		<Disclosure className="max-w-3xl" isExpanded={isExpanded} onExpandedChange={setIsExpanded}>
 			<Disclosure.Heading>
 				<Button fullWidth slot="trigger" variant="secondary">
 					Embed
@@ -31,7 +36,7 @@ export function LevelUpMessageEmbed({ emojis, roles }: LevelUpMessageEmbedProps)
 			</Disclosure.Heading>
 
 			{/* Opened by a field that blocks the save, the panel is not animated: the field is scrolled to where it ends up */}
-			<Disclosure.Content className={hasErrors && !isExpanded ? "transition-none" : undefined}>
+			<Disclosure.Content className={hasErrors ? "transition-none" : undefined}>
 				{/* The body is padded: pulled back out, the editor shares the edges of the button that opens it */}
 				<Disclosure.Body className="-mx-2">
 					<Surface className="rounded-2xl border border-border p-4" variant="transparent">

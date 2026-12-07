@@ -32,11 +32,15 @@ export interface EmbedValues {
 
 export interface EmbedFieldValues {
 	inline: boolean;
+	/** Tells the field from the others while it is edited: its editors, and their undo history, stay with it. */
+	key: string;
 	name: string;
 	value: string;
 }
 
-export const NEW_EMBED_FIELD: EmbedFieldValues = { inline: false, name: "", value: "" };
+export function newEmbedField(): EmbedFieldValues {
+	return { inline: false, key: crypto.randomUUID(), name: "", value: "" };
+}
 
 /** The values of the embed builder for `embed`, or for an empty embed. */
 export function embedValues(embed: Embed | null): EmbedValues {
@@ -48,7 +52,14 @@ export function embedValues(embed: Embed | null): EmbedValues {
 		},
 		color: embed?.color ? `#${embed.color.toString(16).padStart(6, "0")}` : BRAND_COLOR,
 		description: embed?.description ?? "",
-		fields: embed?.fields?.map(({ inline, name, value }) => ({ inline: inline ?? false, name, value })) ?? [],
+		// The position is the key of a saved field: the same values are made for the same embed, render after render
+		fields:
+			embed?.fields?.map(({ inline, name, value }, index) => ({
+				inline: inline ?? false,
+				key: String(index),
+				name,
+				value,
+			})) ?? [],
 		footer: { icon_url: embed?.footer?.icon_url ?? "", text: embed?.footer?.text ?? "" },
 		image: { url: embed?.image?.url ?? "" },
 		thumbnail: { url: embed?.thumbnail?.url ?? "" },
@@ -114,6 +125,7 @@ export const embedValuesSchema = pipe(
 			array(
 				object({
 					inline: boolean(),
+					key: string(),
 					name: pipe(text(EMBED_FIELD_NAME_MAX_LENGTH), minLength(1, "Required")),
 					value: pipe(text(EMBED_FIELD_VALUE_MAX_LENGTH), minLength(1, "Required")),
 				}),

@@ -30,8 +30,9 @@ export function OnJoinRolesForBadges({ field, roles }: OnJoinRolesForBadgesProps
 			return;
 		}
 
-		field.handleChange(
-			[...autoRoleFlags, { flagId, id: crypto.randomUUID(), roleIds: newRoleIds }].sort((a, b) => a.flagId - b.flagId),
+		// From the current rows: in array mode this component isn't rendered again when the roles of one change
+		field.handleChange((current: AutoRoleFlag[]) =>
+			[...current, { flagId, id: crypto.randomUUID(), roleIds: newRoleIds }].sort((a, b) => a.flagId - b.flagId),
 		);
 
 		setNewRoleIds([]);

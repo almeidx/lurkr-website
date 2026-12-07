@@ -315,6 +315,17 @@ describe("leveling schema", () => {
 			]);
 		});
 
+		it("makes the same values for the same embed, so a render doesn't reset the form", () => {
+			expect(embedValues(embed)).toEqual(embedValues(embed));
+		});
+
+		it("saves the fields without the keys they are edited under", () => {
+			expect(parse({ xpMessageEmbed: embedValues(embed) }).output).toHaveProperty(
+				"xpMessageEmbed.fields",
+				embed.fields,
+			);
+		});
+
 		it("saves an empty embed as no embed", () => {
 			expect(parse({ xpMessageEmbed: embedValues(null) }).output).toHaveProperty("xpMessageEmbed", null);
 		});

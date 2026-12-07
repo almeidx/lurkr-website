@@ -10,7 +10,7 @@ export function FieldError({ field }: { readonly field: AnyFieldApi }) {
 	}
 
 	return (
-		<div className="flex flex-col gap-0.5 text-sm text-danger" id={fieldErrorId(field)} role="alert">
+		<div className="flex flex-col gap-0.5 text-sm text-danger" data-field-error id={fieldErrorId(field)} role="alert">
 			{messages.map((message) => (
 				<p key={message}>{message}</p>
 			))}

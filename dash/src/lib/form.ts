@@ -33,10 +33,16 @@ export function errorMessages(errors: readonly unknown[]): string[] {
 	return [...new Set(messages)];
 }
 
-/** A form's `onSubmitInvalid`: brings the first field with an error into view, once React has rendered the errors. */
+/**
+ * A form's `onSubmitInvalid`: brings the first field with an error into view and focuses it, once React has rendered
+ * the errors. A button can't be `aria-invalid` and is marked `data-invalid`; an error without a control of its own,
+ * such as one of a row of a list, is brought into view itself.
+ */
 export function scrollToFirstError() {
 	requestAnimationFrame(() => {
-		const invalid = document.querySelector<HTMLElement>('form [aria-invalid="true"], form [data-invalid="true"]');
+		const invalid = document.querySelector<HTMLElement>(
+			'form [aria-invalid="true"], form button[data-invalid="true"], form [data-field-error]',
+		);
 		invalid?.scrollIntoView({ behavior: "smooth", block: "center" });
 		invalid?.focus({ preventScroll: true });
 	});
