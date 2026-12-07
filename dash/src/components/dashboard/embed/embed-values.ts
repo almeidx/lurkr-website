@@ -50,7 +50,8 @@ export function embedValues(embed: Embed | null): EmbedValues {
 			name: embed?.author?.name ?? "",
 			url: embed?.author?.url ?? "",
 		},
-		color: embed?.color ? `#${embed.color.toString(16).padStart(6, "0")}` : BRAND_COLOR,
+		// 0 is black, a colour like any other
+		color: typeof embed?.color === "number" ? `#${embed.color.toString(16).padStart(6, "0")}` : BRAND_COLOR,
 		description: embed?.description ?? "",
 		// The position is the key of a saved field: the same values are made for the same embed, render after render
 		fields:

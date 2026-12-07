@@ -326,6 +326,14 @@ describe("leveling schema", () => {
 			);
 		});
 
+		it("keeps a black embed black", () => {
+			expect(embedValues({ ...embed, color: 0 }).color).toBe("#000000");
+			expect(parse({ xpMessageEmbed: embedValues({ ...embed, color: 0 }) }).output).toHaveProperty(
+				"xpMessageEmbed.color",
+				0,
+			);
+		});
+
 		it("saves an empty embed as no embed", () => {
 			expect(parse({ xpMessageEmbed: embedValues(null) }).output).toHaveProperty("xpMessageEmbed", null);
 		});
