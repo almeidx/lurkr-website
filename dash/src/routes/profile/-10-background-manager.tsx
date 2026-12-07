@@ -1,12 +1,14 @@
-import { Button } from "@heroui/react";
+import { Button, Skeleton, toast } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
-import { type ChangeEvent, lazy, Suspense, useRef, useState } from "react";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { type ChangeEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import Picture from "~icons/gravity-ui/picture";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { FileDropzone } from "@/components/FileDropzone.tsx";
 import { api } from "@/lib/api.ts";
-import { getUserBackground } from "./-get-user-background.ts";
+import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import { userBackgroundQueryOptions } from "./-queries.ts";
 
 const CropBackgroundDialog = lazy(async () =>
 	import("./-crop-background-dialog.tsx").then((mod) => ({ default: mod.CropBackgroundDialog })),
@@ -18,12 +20,50 @@ const DeleteBackgroundDialog = lazy(async () =>
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export function BackgroundManager({ initialUrl }: { readonly initialUrl: string | null }) {
-	const [backgroundUrl, setBackgroundUrl] = useState(initialUrl);
+export function BackgroundManager() {
+	return (
+		<Suspense fallback={<BackgroundManagerSkeleton />}>
+			<BackgroundEditor />
+		</Suspense>
+	);
+}
+
+export function BackgroundManagerSkeleton() {
+	return (
+		<BackgroundLayout actions={null}>
+			<Skeleton className="aspect-4/2 w-full rounded-2xl sm:aspect-4/1" />
+		</BackgroundLayout>
+	);
+}
+
+function BackgroundEditor() {
+	const queryClient = useQueryClient();
+	const { queryKey } = userBackgroundQueryOptions();
+	const { data: backgroundUrl } = useSuspenseQuery(userBackgroundQueryOptions());
 	const [error, setError] = useState<string | null>(null);
 	const [pendingFile, setPendingFile] = useState<File | null>(null);
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+
+	const upload = useMutation({
+		mutationFn: async (file: File) => {
+			const body = new FormData();
+			body.append("file", file);
+
+			await api.post("users/@me/background", { body });
+		},
+		// Returned, so the crop dialog stays open until the new background shows
+		onSuccess: async () => queryClient.invalidateQueries({ queryKey }),
+	});
+
+	const remove = useMutation({
+		mutationFn: async () => api.delete("users/@me/background"),
+		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete background.")),
+		onSuccess: () => {
+			queryClient.setQueryData(queryKey, null);
+			setDeleteModalOpen(false);
+		},
+	});
 
 	function validateAndOpenCrop(file: File) {
 		if (!ACCEPTED_TYPES.includes(file.type)) {
@@ -46,25 +86,8 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 	}
 
 	async function handleCropConfirm(croppedFile: File) {
-		const formData = new FormData();
-		formData.append("file", croppedFile);
-
-		await api.post("users/@me/background", { body: formData });
-
-		// The upload already succeeded, so failing to load the new URL only leaves the old preview.
-		const url = await getUserBackground().catch((error: unknown) => {
-			console.error("Failed to load the new background", error);
-			return null;
-		});
-		if (url) setBackgroundUrl(url);
-
+		await upload.mutateAsync(croppedFile);
 		closeCropModal();
-	}
-
-	async function handleDeleteConfirm() {
-		await api.delete("users/@me/background");
-		setBackgroundUrl(null);
-		setDeleteModalOpen(false);
 	}
 
 	function handleFileInput(event: ChangeEvent<HTMLInputElement>) {
@@ -77,17 +100,9 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 	}
 
 	return (
-		<div className="space-y-4">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div>
-					<div className="flex items-center gap-2">
-						<Picture className="size-5 text-muted" />
-						<h3 className={typographyVariants({ type: "h5" }).base()}>Background Image</h3>
-					</div>
-					<p className="text-sm text-muted">Used as the background of your rank card.</p>
-				</div>
-
-				{backgroundUrl && (
+		<BackgroundLayout
+			actions={
+				backgroundUrl && (
 					<div className="flex gap-2">
 						<Button className="font-medium" onPress={() => fileInputRef.current?.click()} size="sm" variant="secondary">
 							<ArrowUpFromLine className="size-4" />
@@ -103,9 +118,9 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 							<TrashBin className="size-4" />
 						</Button>
 					</div>
-				)}
-			</div>
-
+				)
+			}
+		>
 			<input
 				accept={ACCEPTED_TYPES.join(",")}
 				className="hidden"
@@ -146,9 +161,33 @@ export function BackgroundManager({ initialUrl }: { readonly initialUrl: string 
 				)}
 
 				{deleteModalOpen && (
-					<DeleteBackgroundDialog onClose={() => setDeleteModalOpen(false)} onConfirm={handleDeleteConfirm} />
+					<DeleteBackgroundDialog
+						isDeleting={remove.isPending}
+						onClose={() => setDeleteModalOpen(false)}
+						onConfirm={() => remove.mutate()}
+					/>
 				)}
 			</Suspense>
+		</BackgroundLayout>
+	);
+}
+
+function BackgroundLayout({ actions, children }: { readonly actions: ReactNode; readonly children: ReactNode }) {
+	return (
+		<div className="space-y-4">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<div>
+					<div className="flex items-center gap-2">
+						<Picture className="size-5 text-muted" />
+						<h3 className={typographyVariants({ type: "h5" }).base()}>Background Image</h3>
+					</div>
+					<p className="text-sm text-muted">Used as the background of your rank card.</p>
+				</div>
+
+				{actions}
+			</div>
+
+			{children}
 		</div>
 	);
 }

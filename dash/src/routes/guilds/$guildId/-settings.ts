@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
@@ -86,4 +87,12 @@ function describeIssues(issues: readonly BaseIssue<unknown>[]) {
 			return path ? `${path}: ${issue.message}` : issue.message;
 		})
 		.join("\n");
+}
+
+/** A guild with its settings. Every page of a guild's dashboard reads the same query, and a save refetches it. */
+export function guildSettingsQueryOptions(guildId: string) {
+	return queryOptions({
+		queryFn: async () => getGuildSettings({ data: guildId }),
+		queryKey: ["guilds", guildId, "settings"],
+	});
 }

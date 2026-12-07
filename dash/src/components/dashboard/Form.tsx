@@ -1,5 +1,6 @@
 import { Label, Surface, toast } from "@heroui/react";
-import { useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useParams } from "@tanstack/react-router";
 import {
 	createContext,
 	type FormEvent,
@@ -15,6 +16,7 @@ import { SaveButton } from "@/components/dashboard/SaveButton.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { SaveResult } from "@/lib/guild.ts";
 import type { SettingField } from "@/lib/setting-field.ts";
+import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { formValues } from "@/utils/form-values.ts";
 
 type SuccessfulSave = Extract<SaveResult, { ok: true }>;
@@ -27,11 +29,12 @@ export function useLastSave(): SuccessfulSave | null {
 }
 
 export function Form({ title, action, children, description, settingId, defaultValue }: FormProps) {
-	const router = useRouter();
+	const queryClient = useQueryClient();
+	const { guildId } = useParams({ from: "/guilds/$guildId" });
 	const [state, save, isPending] = useActionState(async (_state: SaveResult | null, { form, values }: Submission) => {
 		const result = await action(values);
 		if (result.ok) {
-			await router.invalidate();
+			await queryClient.invalidateQueries({ queryKey: guildSettingsQueryOptions(guildId).queryKey });
 			// Once the saved values are the defaults, the fields are reset to them. A failed save keeps the edits instead.
 			startTransition(() => requestFormReset(form));
 		}

@@ -1,4 +1,5 @@
 import { Button, Disclosure, Dropdown, Label, RouterProvider, Separator } from "@heroui/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import ArrowRightFromSquare from "~icons/gravity-ui/arrow-right-from-square";
 import ArrowUpRightFromSquare from "~icons/gravity-ui/arrow-up-right-from-square";
@@ -15,11 +16,14 @@ const MOBILE_ITEM_CLASSES =
 	"flex w-full items-center gap-5 rounded-xl py-2.5 pr-3 pl-5 text-sm text-muted transition-colors hover:bg-default hover:text-foreground";
 
 function useSignOut() {
+	const queryClient = useQueryClient();
 	const router = useRouter();
 
 	return async () => {
 		await logout();
 		await router.navigate({ to: "/" });
+		// The cached queries are the signed-out user's, but for the home page's, which is on screen and the same for anyone
+		queryClient.removeQueries({ type: "inactive" });
 		await router.invalidate();
 	};
 }

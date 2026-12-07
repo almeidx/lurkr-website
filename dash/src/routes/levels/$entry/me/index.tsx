@@ -1,13 +1,16 @@
+import { Skeleton } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
+import type { ReactNode } from "react";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { requireSignIn } from "@/lib/protected-routes.ts";
+import { prefetch } from "@/lib/query-client.ts";
 import { isLeaderboardEntry } from "@/routes/levels/$entry/-leaderboard-entry.ts";
 import { type GetMyMonthlyProgressResponse, MessageCounts } from "@/routes/levels/$entry/me/-message-counts.tsx";
-import { Time } from "@/utils/time.ts";
 
 const getMonthlyProgress = createServerFn()
 	.validator((entry: string) => entry)
@@ -27,21 +30,53 @@ const getMonthlyProgress = createServerFn()
 		}
 	});
 
+/** The signed-in user's messages in a server over the last month, or `null` without a user. */
+function monthlyProgressQueryOptions(entry: string) {
+	return queryOptions({
+		queryFn: async () => getMonthlyProgress({ data: entry }),
+		queryKey: ["levels", entry, "me"],
+	});
+}
+
 export const Route = createFileRoute("/levels/$entry/me/")({
 	beforeLoad: async ({ location, matches, preload }): Promise<void> => requireSignIn({ location, matches, preload }),
 	component: MyLevel,
 	head: () => pageHead({ description: "View your leveling progress over time.", title: "Your Leveling Progress" }),
-	loader: async ({ params }) => getMonthlyProgress({ data: params.entry }),
-	staleTime: Time.Minutes,
+	loader: ({ context, params }) => {
+		// A malformed entry is a 404 without asking the API
+		if (!isLeaderboardEntry(params.entry)) {
+			throw notFound();
+		}
+
+		prefetch(context.queryClient, monthlyProgressQueryOptions(params.entry));
+	},
+	pendingComponent: MyLevelPending,
 });
 
 function MyLevel() {
-	const data = Route.useLoaderData();
+	const { entry } = Route.useParams();
+	const { data } = useSuspenseQuery(monthlyProgressQueryOptions(entry));
 
 	if (!data) {
 		return <NotLoggedIn />;
 	}
 
+	return (
+		<MyLevelPage>
+			<MessageCounts data={data} />
+		</MyLevelPage>
+	);
+}
+
+function MyLevelPending() {
+	return (
+		<MyLevelPage>
+			<Skeleton className="size-full max-h-96 rounded-2xl" />
+		</MyLevelPage>
+	);
+}
+
+function MyLevelPage({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="mx-auto my-4 max-w-7xl space-y-6 px-4 text-foreground">
 			<header className="space-y-2">
@@ -54,7 +89,7 @@ function MyLevel() {
 			<div className="mx-auto h-64 w-full">
 				<p className="mb-2 text-sm text-muted">Number of messages that qualified for experience points each day.</p>
 
-				<MessageCounts data={data} />
+				{children}
 			</div>
 		</div>
 	);

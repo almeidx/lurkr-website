@@ -1,4 +1,5 @@
 import { Button, Drawer, Separator } from "@heroui/react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useLocation, useMatch } from "@tanstack/react-router";
 import clsx from "clsx";
 import { type PropsWithChildren, useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import WorkspacePremium from "~icons/material-symbols/workspace-premium";
 import logoSmallImg from "@/assets/logo-small.webp";
 import { DASHBOARD_SECTIONS } from "@/components/navigation/dashboard-sections.ts";
 import { GuildPicker } from "@/components/navigation/guild-picker.tsx";
+import { guildMetadataQueryOptions } from "@/routes/guilds/$guildId/-guild-metadata.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
 const NAV_LINKS = [
@@ -43,7 +45,12 @@ export function Navbar({ children }: PropsWithChildren) {
 
 	const guildId = /^\/guilds\/(\d+)/.exec(pathname)?.[1];
 	const showDashboardLinks = !!guildId;
-	const dashboard = useMatch({ from: "/guilds/$guildId", select: (match) => match.loaderData, shouldThrow: false });
+	// The dashboard's layout has loaded its guild once its match succeeds
+	const loadedGuildId = useMatch({
+		from: "/guilds/$guildId",
+		select: (match) => (match.status === "success" ? match.params.guildId : undefined),
+		shouldThrow: false,
+	});
 	const activeNavLink = getActiveNavLink(pathname);
 
 	/* oxlint-disable react/set-state-in-effect, react/exhaustive-effect-dependencies -- close the mobile menu on navigation; no event to hook into, re-run only when the route changes */
@@ -124,9 +131,7 @@ export function Navbar({ children }: PropsWithChildren) {
 							{showDashboardLinks && guildId ? (
 								<>
 									<p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
-									{dashboard ? (
-										<GuildPicker className="mb-2" guild={dashboard.guild} guilds={dashboard.guilds} />
-									) : null}
+									{loadedGuildId ? <DashboardGuildPicker guildId={loadedGuildId} /> : null}
 									<DashboardMobileLinks guildId={guildId} />
 									<Separator className="my-3" />
 									<p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>
@@ -164,6 +169,12 @@ function MobileNavLinks({ activeNavLink }: { activeNavLink: string | undefined }
 			</li>
 		</ul>
 	);
+}
+
+function DashboardGuildPicker({ guildId }: { guildId: Snowflake }) {
+	const { data: guild } = useSuspenseQuery(guildMetadataQueryOptions(guildId));
+
+	return guild ? <GuildPicker className="mb-2" guild={guild} /> : null;
 }
 
 function DashboardMobileLinks({ guildId }: { guildId: Snowflake }) {

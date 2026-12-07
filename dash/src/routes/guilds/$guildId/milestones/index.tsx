@@ -1,4 +1,6 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { Form } from "@/components/dashboard/Form.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
@@ -6,7 +8,8 @@ import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelec
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { getGuildSettings, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { guildSettingsQueryOptions, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { MilestoneInterval } from "./-02-milestone-interval.tsx";
 import { MilestoneMessage } from "./-03-milestone-message.tsx";
@@ -20,12 +23,13 @@ export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 			description: "Configure Lurkr to automatically celebrate a milestone with you!",
 			title: "Milestones Dashboard",
 		}),
-	loader: async ({ params }) => getGuildSettings({ data: params.guildId }),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	pendingComponent: DashboardPageSkeleton,
 });
 
 function Milestones() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = Route.useLoaderData();
+	const { guild, settings } = useSuspenseQuery(guildSettingsQueryOptions(guildId)).data;
 
 	return (
 		<Form

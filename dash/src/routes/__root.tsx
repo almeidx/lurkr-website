@@ -1,6 +1,7 @@
 import latinFontUrl from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
 import { Toast } from "@heroui/react";
-import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/react-query";
+import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import type { PropsWithChildren } from "react";
@@ -52,7 +53,11 @@ const getNavbarUser = createServerFn().handler(async () => {
 	}
 });
 
-export const Route = createRootRoute({
+export interface RouterContext {
+	readonly queryClient: QueryClient;
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({
 	component: RootLayout,
 	errorComponent: RootError,
 	head: () => ({

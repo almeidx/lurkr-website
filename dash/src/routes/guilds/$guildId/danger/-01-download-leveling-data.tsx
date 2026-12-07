@@ -1,33 +1,29 @@
 import { Button, Spinner, toast } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
-import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import FileDownload from "~icons/material-symbols/download";
 import { ExternalLink } from "@/components/ExternalLink.tsx";
 import { api } from "@/lib/api.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
-import type { LevelingExport } from "./-actions.ts";
+import { type LevelingExport, levelingExportQueryOptions } from "./-actions.ts";
 
 export function DownloadLevelingData({ guildId, levelingExport, levelingSystemEnabled }: DownloadLevelingDataProps) {
-	const router = useRouter();
-	const [isLoading, setIsLoading] = useState(false);
+	const queryClient = useQueryClient();
+	const createExport = useMutation({
+		mutationFn: async () => api.post(`levels/${guildId}/export`),
+		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to create the export.")),
+		// Pending until the export's link has loaded
+		onSuccess: async () => queryClient.invalidateQueries({ queryKey: levelingExportQueryOptions(guildId).queryKey }),
+	});
+	const isLoading = createExport.isPending;
 
-	async function handleCreateExport() {
+	function handleCreateExport() {
 		if (!levelingSystemEnabled || isLoading) {
 			return;
 		}
 
-		setIsLoading(true);
-
-		try {
-			await api.post(`levels/${guildId}/export`);
-			await router.invalidate();
-		} catch (error) {
-			toast.danger(extractErrorMessage(error, "Failed to create the export."));
-		}
-
-		setIsLoading(false);
+		createExport.mutate();
 	}
 
 	if (levelingSystemEnabled && levelingExport) {

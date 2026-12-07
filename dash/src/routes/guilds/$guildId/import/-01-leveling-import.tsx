@@ -1,5 +1,6 @@
 import { typographyVariants } from "@heroui/styles";
-import { type FormEvent, startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { type FormEvent, startTransition, useActionState } from "react";
 import { requestFormReset } from "react-dom";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
@@ -9,66 +10,34 @@ import { Time } from "@/utils/time.ts";
 import { BotSelector } from "./-02-bot-selector.tsx";
 import { IncludeRoleRewards } from "./-03-include-role-rewards.tsx";
 import { ImportMinLevel } from "./-04-import-min-level.tsx";
-import { fetchImportStatus, type GetImportStatusResponse, importBotData, StartImportError } from "./-actions.ts";
+import { importBotData, importStatusQueryOptions, StartImportError } from "./-actions.ts";
 import { BeginImportButton } from "./-begin-import-button.tsx";
 import { ImportStatus, ImportStatusTitle } from "./-import-status.tsx";
 
-export function ImportForm({ guildId, data }: { guildId: Snowflake; data: GetImportStatusResponse | null }) {
-	const [importStatusState, setImportStatusState] = useState<GetImportStatusResponse | null>(null);
+export function ImportForm({ guildId }: { guildId: Snowflake }) {
+	const queryClient = useQueryClient();
+	// `dataUpdatedAt` dates the status, and is the same on the server and in the browser
+	const { data: importStatus, dataUpdatedAt } = useSuspenseQuery(importStatusQueryOptions(guildId));
 	const [formState, startImport] = useActionState(async (_state: unknown, { form, values }: Submission) => {
 		const result = await importBotData({ data: { guildId, values } });
 		if (!("error" in result)) {
+			// Shows the new import, and polls it until it completes
+			await queryClient.invalidateQueries({ queryKey: importStatusQueryOptions(guildId).queryKey });
 			// A failed import keeps the choices instead, for the retry
 			startTransition(() => requestFormReset(form));
 		}
 
 		return result;
 	}, null);
-	const intervalRef = useRef<NodeJS.Timeout>(null);
 
-	const importStatus = importStatusState ?? data;
 	const importStatusCreatedAt = importStatus ? new Date(importStatus.createdAt) : null;
 	const importStatusCompletedAt = importStatus?.completedAt ? new Date(importStatus.completedAt) : null;
 
-	const lastImportIsWithinHour = !!data && dateIsYoungerThanHours(new Date(data.createdAt), 1);
-	const importOngoing = importStatusState?.completedAt === null;
-	const isRateLimited = !!formState && "error" in formState && formState?.error === StartImportError.RateLimited;
-
-	useEffect(() => {
-		async function updateData() {
-			const data = await fetchImportStatus(guildId);
-			setImportStatusState(data);
-		}
-
-		function startInterval() {
-			stopInterval();
-
-			intervalRef.current = setInterval(updateData, 5 * Time.Seconds);
-		}
-
-		function stopInterval() {
-			if (intervalRef.current) {
-				clearInterval(intervalRef.current);
-			}
-		}
-
-		function handleVisibilityChange() {
-			if (document.hidden) {
-				stopInterval();
-			} else {
-				startInterval();
-			}
-		}
-
-		document.addEventListener("visibilitychange", handleVisibilityChange);
-
-		startInterval();
-
-		return () => {
-			stopInterval();
-			document.removeEventListener("visibilitychange", handleVisibilityChange);
-		};
-	}, [guildId]);
+	const lastImportIsWithinHour =
+		!!importStatusCreatedAt && dataUpdatedAt - importStatusCreatedAt.getTime() < Time.Hours;
+	const importOngoing = importStatus?.completedAt === null;
+	const startFailed = !!formState && "error" in formState;
+	const isRateLimited = startFailed && formState.error === StartImportError.RateLimited;
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		// Not `<form action>`, which React resets after a failed import too
@@ -114,15 +83,15 @@ export function ImportForm({ guildId, data }: { guildId: Snowflake; data: GetImp
 						)}
 					</div>
 
-					<ImportStatus formState={formState} importStatus={importStatus} />
+					<ImportStatus
+						importStatus={importStatus}
+						started={formState !== null && !startFailed}
+						startFailed={startFailed}
+					/>
 				</Section>
 			) : null}
 		</form>
 	);
-}
-
-function dateIsYoungerThanHours(date: Date, hours: number) {
-	return Date.now() - date.getTime() < hours * Time.Hours;
 }
 
 interface Submission {

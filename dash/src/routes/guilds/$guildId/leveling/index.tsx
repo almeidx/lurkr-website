@@ -1,4 +1,6 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 import { Form } from "@/components/dashboard/Form.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
@@ -9,7 +11,8 @@ import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH } from "@/lib/guild-config.ts";
 import { pageHead } from "@/lib/head.ts";
-import { getGuildSettings, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { guildSettingsQueryOptions, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { LevelingChannelMode } from "./-01-leveling-channel-mode.tsx";
 import { LevelingInThreads } from "./-03-leveling-in-threads.tsx";
@@ -36,12 +39,13 @@ export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 	errorComponent: GuildError,
 	head: () =>
 		pageHead({ description: "Configure your server's leveling system with Lurkr!", title: "Leveling Dashboard" }),
-	loader: async ({ params }) => getGuildSettings({ data: params.guildId }),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	pendingComponent: DashboardPageSkeleton,
 });
 
 function Leveling() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = Route.useLoaderData();
+	const { guild, settings } = useSuspenseQuery(guildSettingsQueryOptions(guildId)).data;
 
 	return (
 		<Form

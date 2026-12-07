@@ -1,4 +1,4 @@
-import { Card } from "@heroui/react";
+import { Card, Skeleton } from "@heroui/react";
 import type { PropsWithChildren, ReactNode } from "react";
 
 export function SidebarSection({ title, titleAction, children }: SidebarSectionProps) {
@@ -11,6 +11,24 @@ export function SidebarSection({ title, titleAction, children }: SidebarSectionP
 			</Card.Header>
 
 			<Card.Content>{children}</Card.Content>
+		</Card>
+	);
+}
+
+/** A section while its content loads, with `rows` lines of it. */
+export function SidebarSectionSkeleton({ rows }: { readonly rows: number }) {
+	return (
+		<Card>
+			<Card.Header className="min-h-8 flex-row items-center">
+				<Skeleton className="h-4 w-32 rounded-lg" />
+			</Card.Header>
+
+			<Card.Content className="gap-4">
+				{Array.from({ length: rows }, (_, index) => (
+					// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
+					<Skeleton className="h-7 w-full rounded-lg" key={index} />
+				))}
+			</Card.Content>
 		</Card>
 	);
 }
