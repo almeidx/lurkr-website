@@ -108,8 +108,9 @@ export function MessageEditor({
 	}, [error]);
 
 	const group = inputGroupVariants({ fullWidth: true, variant: "secondary" });
+	const describedBy = clsx(showError && errorId, showCounter && counterId);
 	const field = {
-		"aria-describedby": clsx(showError && errorId, showCounter && counterId) || undefined,
+		"aria-describedby": describedBy || undefined,
 		"aria-invalid": isInvalid || undefined,
 		"aria-labelledby": `${id}-label`,
 		"aria-multiline": format.multiline,
