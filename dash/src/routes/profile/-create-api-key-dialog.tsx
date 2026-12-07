@@ -1,10 +1,15 @@
 import { Button, Input, Label, ListBox, Modal, Select, TextField, toast } from "@heroui/react";
-import { type SubmitEvent, useRef, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, useState } from "react";
+import { type InferOutput, nonEmpty, object, parse, picklist, pipe, string, transform, trim } from "valibot";
 import Copy from "~icons/gravity-ui/copy";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { api } from "@/lib/api.ts";
+import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
 import { ApiKeyPermission } from "@/lib/guild.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { Time } from "@/utils/time.ts";
+import { userApiKeysQueryOptions } from "./-queries.ts";
 
 const EXPIRATION_OPTIONS = [
 	{ days: 7, id: "7d", label: "7 days" },
@@ -14,51 +19,66 @@ const EXPIRATION_OPTIONS = [
 	{ days: undefined, id: "never", label: "Never" },
 ] as const;
 
-export function CreateApiKeyDialog({ revalidateApiKeys }: { revalidateApiKeys: () => void }) {
+type Expiration = (typeof EXPIRATION_OPTIONS)[number]["id"];
+
+interface CreateApiKeyValues {
+	expiration: Expiration;
+	name: string;
+	permission: ApiKeyPermission;
+}
+
+const DEFAULT_VALUES: CreateApiKeyValues = { expiration: "never", name: "", permission: ApiKeyPermission.Read };
+
+const createApiKeySchema = pipe(
+	object({
+		expiration: picklist(EXPIRATION_OPTIONS.map((option) => option.id)),
+		name: pipe(string(), trim(), nonEmpty("Enter a name for the key.")),
+		permission: picklist(Object.values(ApiKeyPermission)),
+	}),
+	transform(({ expiration, name, permission }) => {
+		const days = EXPIRATION_OPTIONS.find((option) => option.id === expiration)?.days;
+		return { expiresAt: days ? new Date(Date.now() + days * Time.Days).toISOString() : undefined, name, permission };
+	}),
+);
+
+export function CreateApiKeyDialog() {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState(false);
-	const [apiKey, setApiKey] = useState<string | null>(null);
-	const [permission, setPermission] = useState<ApiKeyPermission>(ApiKeyPermission.Read);
-	const [expiration, setExpiration] = useState<string>("never");
-	const [isBusy, setIsBusy] = useState(false);
-	const isBusyRef = useRef(false);
 
-	async function handleCreateApiKey(event: SubmitEvent<HTMLFormElement>) {
-		event.preventDefault();
-		if (isBusyRef.current) return;
-
-		const data = new FormData(event.currentTarget);
-		const name = data.get("name") as string;
-		const days = EXPIRATION_OPTIONS.find((o) => o.id === expiration)?.days;
-		const expiresAt = days ? new Date(Date.now() + days * Time.Days).toISOString() : undefined;
-
-		isBusyRef.current = true;
-		setIsBusy(true);
-
-		try {
-			const result = await api
-				.post("users/@me/keys", {
-					json: { expiresAt, name, permission },
-				})
-				.json<CreateApiKeyResult>();
-			setApiKey(result.key);
-		} catch (error) {
+	const create = useMutation({
+		mutationFn: async (json: InferOutput<typeof createApiKeySchema>) =>
+			api.post("users/@me/keys", { json }).json<CreateApiKeyResult>(),
+		onError: (error) => {
 			console.error("Failed to create API key", error);
 			toast.danger(extractErrorMessage(error, "Failed to create API key."));
-		}
+		},
+	});
+	const apiKey = create.data?.key ?? null;
 
-		isBusyRef.current = false;
-		setIsBusy(false);
-	}
+	const form = useAppForm({
+		defaultValues: DEFAULT_VALUES,
+		onSubmit: ({ value }) => {
+			if (!create.isPending) create.mutate(parse(createApiKeySchema, value));
+		},
+		onSubmitInvalid: scrollToFirstError,
+		validationLogic: formValidationLogic,
+		validators: { onDynamic: createApiKeySchema },
+	});
 
 	function handleCloseDialog(open: boolean) {
 		setIsOpen(open);
 		if (!open) {
-			const didCreate = apiKey !== null;
-			setApiKey(null);
-			setPermission(ApiKeyPermission.Read);
-			setExpiration("never");
-			if (didCreate) revalidateApiKeys();
+			// Not before: a fifth key would hide the button, and this dialog with it, while it shows the new key
+			if (create.isSuccess) void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
+			create.reset();
+			form.reset();
 		}
+	}
+
+	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		event.stopPropagation();
+		void form.handleSubmit();
 	}
 
 	async function handleCopyApiKey(key: string) {
@@ -118,72 +138,100 @@ export function CreateApiKeyDialog({ revalidateApiKeys }: { revalidateApiKeys: (
 								</Modal.Footer>
 							</>
 						) : (
-							<form onSubmit={handleCreateApiKey}>
+							// `noValidate`: the schema is the only validator, and reports its errors under the fields
+							<form noValidate onSubmit={handleSubmit}>
 								<Modal.Body className="overflow-visible pt-4">
 									<div className="space-y-4">
-										<TextField isRequired name="name">
-											<Label>Name</Label>
-											<Input placeholder="Enter a name" />
-										</TextField>
+										<form.Field name="name">
+											{(field) => (
+												<TextField
+													isInvalid={!field.state.meta.isValid}
+													name={field.name}
+													onBlur={field.handleBlur}
+													onChange={field.handleChange}
+													value={field.state.value}
+												>
+													<Label>Name</Label>
+													<Input {...fieldAria(field)} placeholder="Enter a name" />
+													<FieldError field={field} />
+												</TextField>
+											)}
+										</form.Field>
 
-										<Select
-											className="w-full"
-											onChange={(key) => {
-												if (key) setPermission(key as ApiKeyPermission);
-											}}
-											placeholder="Select permission"
-											value={permission}
-										>
-											<Label>Permission</Label>
-											<Select.Trigger>
-												<Select.Value />
-												<Select.Indicator />
-											</Select.Trigger>
-											<Select.Popover>
-												<ListBox>
-													<ListBox.Item id={ApiKeyPermission.Read} textValue="Read">
-														Read
-														<ListBox.ItemIndicator />
-													</ListBox.Item>
-													<ListBox.Item id={ApiKeyPermission.Write} textValue="Read/Write">
-														Read/Write
-														<ListBox.ItemIndicator />
-													</ListBox.Item>
-												</ListBox>
-											</Select.Popover>
-										</Select>
+										<form.Field name="permission">
+											{(field) => (
+												<Select
+													aria-describedby={fieldAria(field)["aria-describedby"]}
+													className="w-full"
+													isInvalid={!field.state.meta.isValid}
+													onBlur={field.handleBlur}
+													onChange={(key) => {
+														if (key) field.handleChange(key as ApiKeyPermission);
+													}}
+													placeholder="Select permission"
+													value={field.state.value}
+												>
+													<Label>Permission</Label>
+													<Select.Trigger>
+														<Select.Value />
+														<Select.Indicator />
+													</Select.Trigger>
+													<Select.Popover>
+														<ListBox>
+															<ListBox.Item id={ApiKeyPermission.Read} textValue="Read">
+																Read
+																<ListBox.ItemIndicator />
+															</ListBox.Item>
+															<ListBox.Item id={ApiKeyPermission.Write} textValue="Read/Write">
+																Read/Write
+																<ListBox.ItemIndicator />
+															</ListBox.Item>
+														</ListBox>
+													</Select.Popover>
+													<FieldError field={field} />
+												</Select>
+											)}
+										</form.Field>
 
-										<Select
-											className="w-full"
-											onChange={(key) => {
-												if (key) setExpiration(key as string);
-											}}
-											value={expiration}
-										>
-											<Label>Expiration</Label>
-											<Select.Trigger>
-												<Select.Value />
-												<Select.Indicator />
-											</Select.Trigger>
-											<Select.Popover>
-												<ListBox>
-													{EXPIRATION_OPTIONS.map((option) => (
-														<ListBox.Item id={option.id} key={option.id} textValue={option.label}>
-															{option.label}
-															<ListBox.ItemIndicator />
-														</ListBox.Item>
-													))}
-												</ListBox>
-											</Select.Popover>
-										</Select>
+										<form.Field name="expiration">
+											{(field) => (
+												<Select
+													aria-describedby={fieldAria(field)["aria-describedby"]}
+													className="w-full"
+													isInvalid={!field.state.meta.isValid}
+													onBlur={field.handleBlur}
+													onChange={(key) => {
+														if (key) field.handleChange(key as Expiration);
+													}}
+													value={field.state.value}
+												>
+													<Label>Expiration</Label>
+													<Select.Trigger>
+														<Select.Value />
+														<Select.Indicator />
+													</Select.Trigger>
+													<Select.Popover>
+														<ListBox>
+															{EXPIRATION_OPTIONS.map((option) => (
+																<ListBox.Item id={option.id} key={option.id} textValue={option.label}>
+																	{option.label}
+																	<ListBox.ItemIndicator />
+																</ListBox.Item>
+															))}
+														</ListBox>
+													</Select.Popover>
+													<FieldError field={field} />
+												</Select>
+											)}
+										</form.Field>
 									</div>
 								</Modal.Body>
 								<Modal.Footer>
 									<Button onPress={() => handleCloseDialog(false)} variant="secondary">
 										Cancel
 									</Button>
-									<Button isDisabled={isBusy} type="submit" variant="primary">
-										{isBusy ? "Creating..." : "Create"}
+									<Button isDisabled={create.isPending} type="submit" variant="primary">
+										{create.isPending ? "Creating..." : "Create"}
 									</Button>
 								</Modal.Footer>
 							</form>

@@ -1,7 +1,6 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { Form } from "@/components/dashboard/Form.tsx";
+import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelector.tsx";
@@ -9,11 +8,11 @@ import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { MilestoneInterval } from "./-02-milestone-interval.tsx";
 import { MilestoneMessage } from "./-03-milestone-message.tsx";
-import { milestonesSchema } from "./-schema.ts";
+import { milestonesSchema, milestonesValues } from "./-schema.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 	component: Milestones,
@@ -29,14 +28,14 @@ export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 
 function Milestones() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = useSuspenseQuery(guildSettingsQueryOptions(guildId)).data;
+	const { form, guild, lastSave } = useSettingsForm({ guildId, schema: milestonesSchema, values: milestonesValues });
 
 	return (
-		<Form
-			action={async (values) => saveSettings(guildId, milestonesSchema(guild.premium), values)}
-			defaultValue={settings.storeMilestones}
+		<SettingsForm
 			description="Configure Lurkr to automatically celebrate a milestone with you!"
 			settingId="storeMilestones"
+			form={form}
+			lastSave={lastSave}
 			title="Milestones"
 		>
 			<Section
@@ -51,20 +50,19 @@ function Milestones() {
 					Set the channel where milestone announcements will be posted…
 				</Text>
 
-				<SingleChannelSelector
-					channels={guild.channels}
-					defaultValue={settings.milestonesChannel}
-					inputId="milestones-channel"
-					settingId="milestonesChannel"
-				/>
+				<form.Field name="milestonesChannel">
+					{(field) => <SingleChannelSelector channels={guild.channels} field={field} inputId="milestones-channel" />}
+				</form.Field>
 
 				<Separator />
 
-				<MilestoneInterval defaultValue={settings.milestonesInterval} />
+				<form.Field name="milestonesInterval">{(field) => <MilestoneInterval field={field} />}</form.Field>
 
 				<Separator />
 
-				<MilestoneMessage defaultValue={settings.milestonesMessage} emojis={guild.emojis} roles={guild.roles} />
+				<form.Field name="milestonesMessage">
+					{(field) => <MilestoneMessage emojis={guild.emojis} field={field} roles={guild.roles} />}
+				</form.Field>
 
 				<Separator />
 
@@ -75,16 +73,20 @@ function Milestones() {
 					Set the milestone reward roles…
 				</Text>
 
-				<LimitedRoleSelector
-					defaultValues={settings.milestonesRoles}
-					inputId="milestone-roles"
-					label="Roles"
-					limit="milestonesRoles"
-					premium={guild.premium}
-					roles={guild.roles}
-					unit="roles"
-				/>
+				<form.Field name="milestonesRoles">
+					{(field) => (
+						<LimitedRoleSelector
+							field={field}
+							inputId="milestone-roles"
+							label="Roles"
+							limit="milestonesRoles"
+							premium={guild.premium}
+							roles={guild.roles}
+							unit="roles"
+						/>
+					)}
+				</form.Field>
 			</Section>
-		</Form>
+		</SettingsForm>
 	);
 }

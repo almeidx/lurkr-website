@@ -1,95 +1,136 @@
 import { Label, Surface, toast } from "@heroui/react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
+	type ComponentType,
 	createContext,
 	type FormEvent,
 	type PropsWithChildren,
-	startTransition,
+	type ReactNode,
 	use,
-	useActionState,
-	useEffect,
+	useState,
 } from "react";
-import { requestFormReset } from "react-dom";
+import { type GenericSchema, parse } from "valibot";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { SaveButton } from "@/components/dashboard/SaveButton.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
-import type { SaveResult } from "@/lib/guild.ts";
+import { formValidationLogic, scrollToFirstError, useAppForm, useFormContext } from "@/lib/form.ts";
+import type { GuildSettings, SaveResult } from "@/lib/guild.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import type { SettingField } from "@/lib/setting-field.ts";
-import { formValues } from "@/utils/form-values.ts";
+import { guildSettingsQueryOptions, patchGuildSettings } from "@/routes/guilds/$guildId/-settings.ts";
 
 type SuccessfulSave = Extract<SaveResult, { ok: true }>;
 
 const LastSaveContext = createContext<SuccessfulSave | null>(null);
 
-/** The last successful save of the surrounding `Form`, if there was one. */
+/** The last successful save of the surrounding `SettingsForm`, if there was one. */
 export function useLastSave(): SuccessfulSave | null {
 	return use(LastSaveContext);
 }
 
-export function Form({ title, action, children, description, settingId, defaultValue }: FormProps) {
+/**
+ * A form over the settings of a guild. `values` maps the saved settings to the form's values, and `schema` (for the
+ * guild's premium status) checks those values and turns them into the settings to save. After a save the form is reset
+ * to the settings as saved.
+ */
+export function useSettingsForm<Values extends object>({ guildId, schema, values }: SettingsFormOptions<Values>) {
 	const queryClient = useQueryClient();
-	const { guildId } = useParams({ from: "/guilds/$guildId" });
-	const [state, save, isPending] = useActionState(async (_state: SaveResult | null, { form, values }: Submission) => {
-		const result = await action(values);
-		if (result.ok) {
-			// The settings, and what else is derived from them: the overview's statuses and the leaderboard, which is
-			// keyed by the guild's id or its vanity
-			await queryClient.invalidateQueries({ queryKey: queryKeys.guild(guildId) });
+	const { data } = useSuspenseQuery(guildSettingsQueryOptions(guildId));
+	const [lastSave, setLastSave] = useState<SaveResult | null>(null);
+	const settingsSchema = schema(data.guild.premium);
+
+	const form = useAppForm({
+		defaultValues: values(data.settings),
+		onSubmit: async ({ formApi, value }) => {
+			const result = await patchGuildSettings({ data: { guildId, settings: parse(settingsSchema, value) } });
+			setLastSave(result);
+
+			if (!result.ok) {
+				// A failed save keeps the edits, for the retry
+				console.error("Failed to save settings", result.error);
+				toast.danger("Failed to save settings", { description: result.error });
+				return;
+			}
+
+			const saved = await queryClient.query({ ...guildSettingsQueryOptions(guildId), staleTime: 0 });
+			formApi.reset(values(saved.settings));
+			// Also derived from the settings: the overview's statuses and the leaderboard, which is keyed by the guild's id
+			// or its vanity
+			void queryClient.invalidateQueries({ queryKey: queryKeys.guildOverview(guildId) });
 			void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
-			// Once the saved values are the defaults, the fields are reset to them. A failed save keeps the edits instead.
-			startTransition(() => requestFormReset(form));
-		}
+		},
+		onSubmitInvalid: scrollToFirstError,
+		validationLogic: formValidationLogic,
+		validators: { onDynamic: settingsSchema },
+	});
 
-		return result;
-	}, null);
+	return { form, guild: data.guild, lastSave, settings: data.settings };
+}
 
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		// Not `<form action>`, which React resets after a failed save too, throwing the edits away
-		event.preventDefault();
-		const form = event.currentTarget;
-		const values = formValues(new FormData(form));
-		startTransition(() => save({ form, values }));
-	}
+interface SettingsFormOptions<Values> {
+	readonly guildId: string;
+	schema(premium: boolean): GenericSchema<NoInfer<Values>, Partial<GuildSettings>>;
+	values(settings: GuildSettings): Values;
+}
 
-	useEffect(() => {
-		if (state?.ok === false) {
-			console.error("Failed to save settings", state.error);
-			toast.danger("Failed to save settings", { description: state.error });
-		}
-	}, [state]);
-
+/** The page of a settings form, with its save button and, given `settingId`, the switch that turns the system on. */
+export function SettingsForm({ children, description, form, lastSave, settingId, title }: SettingsFormProps) {
 	return (
-		<DashboardPage description={description} title={title}>
-			<form className="mb-12 flex flex-col gap-4" onSubmit={handleSubmit}>
-				<div className="flex flex-col gap-3 md:flex-row md:items-center">
-					{settingId ? (
-						<Surface className="flex w-fit items-center gap-4 rounded-2xl px-4 py-2">
-							<Label htmlFor={settingId}>Turn this system on or off</Label>
-
-							<Toggle id={settingId} initialValue={defaultValue ?? false} />
-						</Surface>
-					) : null}
-
-					<SaveButton pending={isPending} success={state?.ok ?? null} />
-				</div>
-
-				<LastSaveContext value={state?.ok ? state : null}>{children}</LastSaveContext>
-			</form>
-		</DashboardPage>
+		<form.AppForm>
+			<DashboardPage description={description} title={title}>
+				<FormElement lastSave={lastSave} settingId={settingId}>
+					{children}
+				</FormElement>
+			</DashboardPage>
+		</form.AppForm>
 	);
 }
 
-interface Submission {
-	readonly form: HTMLFormElement;
-	readonly values: Record<string, string>;
+function FormElement({ children, lastSave, settingId }: Omit<SettingsFormProps, "description" | "form" | "title">) {
+	const form = useFormContext();
+
+	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		event.stopPropagation();
+		void form.handleSubmit();
+	}
+
+	return (
+		// `noValidate`: the schema is the only validator, and reports its errors under the fields. The browser's own checks
+		// would cancel the submit before it runs.
+		<form className="mb-12 flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+			<div className="flex flex-col gap-3 md:flex-row md:items-center">
+				{settingId ? (
+					<Surface className="flex w-fit items-center gap-4 rounded-2xl px-4 py-2">
+						<Label htmlFor={settingId}>Turn this system on or off</Label>
+
+						<form.Field name={settingId as never}>
+							{(field) => (
+								<Toggle
+									checked={field.state.value === true}
+									id={settingId}
+									onChange={(checked) => field.handleChange(checked as never)}
+								/>
+							)}
+						</form.Field>
+					</Surface>
+				) : null}
+
+				<form.Subscribe selector={(state) => state.isSubmitting}>
+					{(isSubmitting) => <SaveButton pending={isSubmitting} success={lastSave?.ok ?? null} />}
+				</form.Subscribe>
+			</div>
+
+			<LastSaveContext value={lastSave?.ok ? lastSave : null}>{children}</LastSaveContext>
+		</form>
+	);
 }
 
-type FormProps = PropsWithChildren<{
-	action(values: Record<string, string>): Promise<SaveResult>;
-	readonly defaultValue?: boolean;
+interface SettingsFormProps {
+	readonly children: ReactNode;
 	readonly description?: string;
-	readonly settingId?: SettingField;
+	readonly form: { readonly AppForm: ComponentType<PropsWithChildren> };
+	readonly lastSave: SaveResult | null;
+	/** A boolean field of the form: the setting that turns the system on or off. */
+	readonly settingId?: string;
 	readonly title: string;
-}>;
+}

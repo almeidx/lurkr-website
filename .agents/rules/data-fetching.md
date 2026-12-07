@@ -63,7 +63,7 @@ or `api` from the browser where the request must come from there (a file
 upload), then brings the cache in line: `queryClient.invalidateQueries({
 queryKey })` for what it changed, `queryClient.setQueryData` when the response
 is the new data, or `queryClient.query({ ...options, staleTime: 0 })` when it
-needs the saved data at once (a form resetting to what was saved).
+needs the saved data at once (a settings form resetting to what was saved).
 Use `router.invalidate()` only for data that is still route loader data (the
 root route's document state).
 

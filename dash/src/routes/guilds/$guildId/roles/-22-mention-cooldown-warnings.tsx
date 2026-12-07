@@ -2,23 +2,25 @@ import { Alert } from "@heroui/react";
 import { useLastSave } from "@/components/dashboard/Form.tsx";
 import type { Role } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
-import { useMentionCooldownEdits } from "./-mention-cooldown-context.tsx";
 
 /**
  * Warns about roles that are unmentionable because of the cooldown and would be, or just were, taken off it, as
  * those are left unmentionable.
  */
-export function MentionCooldownWarnings({ mentionedRoleIds, roles, savedRoleIds }: MentionCooldownWarningsProps) {
-	const { isCooldownDisabled, selectedRoleIds } = useMentionCooldownEdits();
+export function MentionCooldownWarnings({
+	cooldown,
+	mentionedRoleIds,
+	roleIds,
+	roles,
+	savedCooldown,
+	savedRoleIds,
+}: MentionCooldownWarningsProps) {
 	const lastSave = useLastSave();
-
-	// An untouched selector submits the saved roles it could find, which is not all of them if a role is missing
-	// from `roles`.
-	const submittedRoleIds = selectedRoleIds ?? savedRoleIds.filter((roleId) => roles.some((role) => role.id === roleId));
+	const isCooldownDisabled = cooldown === 0 && Boolean(savedCooldown);
 
 	// Roles on cooldown that saving would take off it.
 	const affectedRoleIds = mentionedRoleIds.filter(
-		(roleId) => savedRoleIds.includes(roleId) && (isCooldownDisabled || !submittedRoleIds.includes(roleId)),
+		(roleId) => savedRoleIds.includes(roleId) && (isCooldownDisabled || !roleIds.includes(roleId)),
 	);
 
 	return (
@@ -68,9 +70,15 @@ function UnmentionableRolesWarning({ description, roleIds, roles, title }: Unmen
 }
 
 interface MentionCooldownWarningsProps {
+	/** The cooldown being edited, in minutes, 0 when it is off. */
+	readonly cooldown: number;
 	/** Roles currently unmentionable due to the cooldown. */
 	readonly mentionedRoleIds: Snowflake[];
+	/** The roles being edited as having the cooldown. */
+	readonly roleIds: readonly Snowflake[];
 	readonly roles: Role[];
+	/** The saved cooldown, in milliseconds, `null` when it is off. */
+	readonly savedCooldown: number | null;
 	/** The roles saved as having the cooldown. */
 	readonly savedRoleIds: Snowflake[];
 }

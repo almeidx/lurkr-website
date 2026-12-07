@@ -1,6 +1,6 @@
 import { Chip, Skeleton, Table } from "@heroui/react";
 import { linkVariants, typographyVariants } from "@heroui/styles";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { CatchBoundary } from "@tanstack/react-router";
 import { type ReactNode, Suspense, useState } from "react";
 import Key from "~icons/gravity-ui/key";
@@ -54,12 +54,6 @@ export function ApiKeysSkeleton() {
 }
 
 function ApiKeysTable() {
-	const queryClient = useQueryClient();
-
-	function revalidateApiKeys() {
-		void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
-	}
-
 	const { data: keys } = useSuspenseQuery(userApiKeysQueryOptions());
 	const [focusedKeyId, setFocusedKeyId] = useState<string | null>(null);
 	const [openDialog, setOpenDialog] = useState<"guild-access" | "delete" | null>(null);
@@ -79,9 +73,7 @@ function ApiKeysTable() {
 	const focusedKey = keys.find((key) => key.id === focusedKeyId);
 
 	return (
-		<ApiKeysLayout
-			action={keys.length < MAX_API_KEYS ? <CreateApiKeyDialog revalidateApiKeys={revalidateApiKeys} /> : null}
-		>
+		<ApiKeysLayout action={keys.length < MAX_API_KEYS ? <CreateApiKeyDialog /> : null}>
 			<Table>
 				<Table.ScrollContainer>
 					<Table.Content aria-label="API Keys">

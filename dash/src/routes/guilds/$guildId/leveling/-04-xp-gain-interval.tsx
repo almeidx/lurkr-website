@@ -1,7 +1,7 @@
 import { Label, ListBox, Select } from "@heroui/react";
-import { useState } from "react";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
-import type { SettingField } from "@/lib/setting-field.ts";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 
 const XP_GAIN_INTERVALS = [
 	{ label: "10 seconds", value: 10 * 1000 },
@@ -24,52 +24,49 @@ const XP_GAIN_INTERVALS = [
 	{ label: "24 hours", value: 24 * 60 * 60 * 1000 },
 ] as const;
 
-export function XpGainInterval({ defaultValue }: { readonly defaultValue: number }) {
-	return (
-		// `key` is required here to prevent rollback to previous setting after saving
-		<XpGainIntervalSelect initialValue={defaultValue.toString()} key={defaultValue} />
-	);
-}
-
-function XpGainIntervalSelect({ initialValue }: { readonly initialValue: string }) {
-	const [value, setValue] = useState(initialValue);
+export function XpGainInterval({ field }: { readonly field: AnyFieldApi }) {
+	const { "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid } = fieldAria(field);
 
 	return (
-		<Select
-			onChange={(key) => {
-				if (key) setValue(key.toString());
-			}}
-			placeholder="Select cooldown time"
-			value={value}
-			variant="secondary"
-		>
-			{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
-			<input name={"xpGainInterval" satisfies SettingField} type="hidden" value={value} />
+		<div className="flex flex-col gap-2">
+			<Select
+				aria-describedby={ariaDescribedBy}
+				isInvalid={ariaInvalid}
+				onBlur={field.handleBlur}
+				onChange={(key) => {
+					if (key) field.handleChange(Number(key));
+				}}
+				placeholder="Select cooldown time"
+				value={String(field.state.value)}
+				variant="secondary"
+			>
+				<div className="flex items-center">
+					<Label>Choose how long users must wait between XP-earning messages…</Label>
 
-			<div className="flex items-center">
-				<Label>Choose how long users must wait between XP-earning messages…</Label>
+					<DocsBubble
+						path="/guides/leveling-automation#xp-gain-cooldown"
+						tooltip="This prevents users from spamming messages to gain XP quickly. Only messages sent after this cooldown period will count towards XP gain."
+					/>
+				</div>
 
-				<DocsBubble
-					path="/guides/leveling-automation#xp-gain-cooldown"
-					tooltip="This prevents users from spamming messages to gain XP quickly. Only messages sent after this cooldown period will count towards XP gain."
-				/>
-			</div>
+				<Select.Trigger className="w-48">
+					<Select.Value />
+					<Select.Indicator />
+				</Select.Trigger>
 
-			<Select.Trigger className="w-48">
-				<Select.Value />
-				<Select.Indicator />
-			</Select.Trigger>
+				<Select.Popover maxHeight={256}>
+					<ListBox>
+						{XP_GAIN_INTERVALS.map(({ value, label }) => (
+							<ListBox.Item id={value.toString()} key={value} textValue={label}>
+								{label}
+								<ListBox.ItemIndicator />
+							</ListBox.Item>
+						))}
+					</ListBox>
+				</Select.Popover>
+			</Select>
 
-			<Select.Popover maxHeight={256}>
-				<ListBox>
-					{XP_GAIN_INTERVALS.map(({ value, label }) => (
-						<ListBox.Item id={value.toString()} key={value} textValue={label}>
-							{label}
-							<ListBox.ItemIndicator />
-						</ListBox.Item>
-					))}
-				</ListBox>
-			</Select.Popover>
-		</Select>
+			<FieldError field={field} />
+		</div>
 	);
 }

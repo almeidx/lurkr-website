@@ -1,7 +1,6 @@
 import {
 	array,
 	boolean,
-	check,
 	enum_,
 	forward,
 	integer,
@@ -10,11 +9,9 @@ import {
 	maxValue,
 	minLength,
 	minValue,
-	nullable,
 	number,
 	object,
-	optional,
-	parseJson,
+	partialCheck,
 	pipe,
 	rawCheck,
 	regex,
@@ -22,6 +19,7 @@ import {
 	transform,
 	union,
 } from "valibot";
+import { type EmbedValues, embedValues, embedValuesSchema } from "@/components/dashboard/embed/embed-values.ts";
 import {
 	limitFor,
 	MAX_XP_ANNOUNCE_LEVEL,
@@ -41,40 +39,135 @@ import {
 	MIN_XP_PER_MESSAGE,
 	MIN_XP_ROLE_REWARD_LEVEL,
 } from "@/lib/guild-config.ts";
-import { AutoResetLevels, LeaderboardVisibility, XpAnnouncementChannelType, XpChannelMode } from "@/lib/guild.ts";
+import {
+	AutoResetLevels,
+	type GuildSettings,
+	LeaderboardVisibility,
+	XpAnnouncementChannelType,
+	XpChannelMode,
+} from "@/lib/guild.ts";
 import { xpCurveError } from "@/lib/xp-curve.ts";
-import { embedSchema } from "@/utils/embed-schema.ts";
+import { DEFAULT_ACCENT_COLOR } from "@/utils/constants.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
 import {
 	coerceToInt,
 	emptyStringToNull,
 	requiredSnowflake,
 	snowflake,
 	snowflakeList,
-	toggle,
 	vanitySchema,
 } from "@/utils/schemas.ts";
+
+export interface LevelingValues {
+	/** A `#rrggbb` hex. */
+	accentColour: string;
+	autoResetLevelsBan: boolean;
+	autoResetLevelsLeave: boolean;
+	leaderboardVisibility: LeaderboardVisibility;
+	levels: boolean;
+	noRoleRewardRoles: Snowflake[];
+	noTopXpRoles: Snowflake[];
+	noXpRoles: Snowflake[];
+	syncRoleRewardsOnJoin: boolean;
+	topXpRole: Snowflake | null;
+	/** `""` for none. */
+	vanity: string;
+	/** Kept while another channel type is picked, to come back with Custom; saved only with Custom. */
+	xpAnnounceChannel: Snowflake | null;
+	xpAnnounceChannelType: XpAnnouncementChannelType;
+	xpAnnounceLevels: string[];
+	/** `""` for none. */
+	xpAnnounceMinimumLevel: string;
+	/** `""` for none. */
+	xpAnnounceMultipleOf: string;
+	xpAnnounceOnlyXpRoles: boolean;
+	xpChannelMode: XpChannelMode;
+	xpChannels: Snowflake[];
+	xpCurve: number[];
+	xpDisallowedPrefixes: string[];
+	xpFromCommands: boolean;
+	/** Milliseconds. */
+	xpGainInterval: number;
+	xpInThreads: boolean;
+	/** `""` for none. */
+	xpMessage: string;
+	xpMessageEmbed: EmbedValues;
+	xpPerMessageMax: string;
+	xpPerMessageMin: string;
+	xpRoleRewards: RoleRewardValues[];
+}
+
+export interface RoleRewardValues {
+	id: string;
+	/** As typed when the role reward was added. */
+	level: string;
+	roleIds: Snowflake[];
+	stack: boolean;
+}
+
+/**
+ * The form's values for `settings`. On an age-restricted (`nsfw`) server a public leaderboard reads as members-only,
+ * the most open visibility it can have.
+ */
+export function levelingValues(settings: GuildSettings, nsfw: boolean): LevelingValues {
+	return {
+		accentColour: settings.accentColour ?? DEFAULT_ACCENT_COLOR,
+		autoResetLevelsBan:
+			settings.autoResetLevels === AutoResetLevels.Ban || settings.autoResetLevels === AutoResetLevels.BanAndLeave,
+		autoResetLevelsLeave:
+			settings.autoResetLevels === AutoResetLevels.Leave || settings.autoResetLevels === AutoResetLevels.BanAndLeave,
+		leaderboardVisibility:
+			nsfw && settings.leaderboardVisibility === LeaderboardVisibility.Public
+				? LeaderboardVisibility.MembersOnly
+				: settings.leaderboardVisibility,
+		levels: settings.levels,
+		noRoleRewardRoles: settings.noRoleRewardRoles,
+		noTopXpRoles: settings.noTopXpRoles,
+		noXpRoles: settings.noXpRoles,
+		syncRoleRewardsOnJoin: settings.syncRoleRewardsOnJoin,
+		topXpRole: settings.topXpRole,
+		vanity: settings.vanity ?? "",
+		xpAnnounceChannel: settings.xpAnnounceChannel,
+		xpAnnounceChannelType: settings.xpAnnounceChannelType,
+		xpAnnounceLevels: settings.xpAnnounceLevels.map(String),
+		// 0 is the API default but not an allowed input, so it shows as empty
+		xpAnnounceMinimumLevel: settings.xpAnnounceMinimumLevel === 0 ? "" : String(settings.xpAnnounceMinimumLevel),
+		xpAnnounceMultipleOf: settings.xpAnnounceMultipleOf === null ? "" : String(settings.xpAnnounceMultipleOf),
+		xpAnnounceOnlyXpRoles: settings.xpAnnounceOnlyXpRoles,
+		xpChannelMode: settings.xpChannelMode,
+		xpChannels: settings.xpChannels,
+		xpCurve: settings.xpCurve,
+		xpDisallowedPrefixes: settings.xpDisallowedPrefixes,
+		xpFromCommands: settings.xpFromCommands,
+		xpGainInterval: settings.xpGainInterval,
+		xpInThreads: settings.xpInThreads,
+		xpMessage: settings.xpMessage ?? "",
+		xpMessageEmbed: embedValues(settings.xpMessageEmbed),
+		xpPerMessageMax: String(settings.xpPerMessageMax),
+		xpPerMessageMin: String(settings.xpPerMessageMin),
+		xpRoleRewards: settings.xpRoleRewards.map((roleReward) => ({ ...roleReward, level: String(roleReward.level) })),
+	};
+}
 
 const xpPerMessage = pipe(coerceToInt, minValue(MIN_XP_PER_MESSAGE), maxValue(MAX_XP_PER_MESSAGE));
 
 export function levelingSchema(premium: boolean) {
 	return pipe(
 		object({
-			accentColour: optional(pipe(string(), regex(/^#[\da-f]{6}$/i))),
-			autoResetLevelsBan: toggle,
-			autoResetLevelsLeave: toggle,
+			accentColour: pipe(string(), regex(/^#[\da-f]{6}$/i)),
+			autoResetLevelsBan: boolean(),
+			autoResetLevelsLeave: boolean(),
 			leaderboardVisibility: enum_(LeaderboardVisibility),
-			levels: toggle,
+			levels: boolean(),
 			noRoleRewardRoles: snowflakeList(limitFor("noRoleRewardRoles", premium)),
 			noTopXpRoles: snowflakeList(limitFor("noTopXpRoles", premium)),
 			noXpRoles: snowflakeList(limitFor("noXpRoles", premium)),
-			syncRoleRewardsOnJoin: toggle,
+			syncRoleRewardsOnJoin: boolean(),
 			topXpRole: snowflake,
 			vanity: union([emptyStringToNull, vanitySchema]),
 			xpAnnounceChannel: snowflake,
 			xpAnnounceChannelType: enum_(XpAnnouncementChannelType),
 			xpAnnounceLevels: pipe(
-				string(),
-				parseJson(),
 				array(pipe(coerceToInt, minValue(MIN_XP_ANNOUNCE_LEVEL), maxValue(MAX_XP_ANNOUNCE_LEVEL))),
 				maxLength(MAX_XP_ANNOUNCE_LEVELS),
 			),
@@ -89,12 +182,10 @@ export function levelingSchema(premium: boolean) {
 				emptyStringToNull,
 				pipe(coerceToInt, minValue(MIN_XP_ANNOUNCE_MULTIPLE_OF), maxValue(MAX_XP_ANNOUNCE_MULTIPLE_OF)),
 			]),
-			xpAnnounceOnlyXpRoles: toggle,
+			xpAnnounceOnlyXpRoles: boolean(),
 			xpChannelMode: enum_(XpChannelMode),
 			xpChannels: snowflakeList(limitFor("xpChannels", premium)),
 			xpCurve: pipe(
-				string(),
-				parseJson(),
 				array(number()),
 				rawCheck(({ addIssue, dataset }) => {
 					const error = dataset.typed ? xpCurveError(dataset.value) : null;
@@ -104,40 +195,24 @@ export function levelingSchema(premium: boolean) {
 				}),
 			),
 			xpDisallowedPrefixes: pipe(
-				string(),
-				parseJson(),
 				array(pipe(string(), maxLength(MAX_XP_DISALLOWED_PREFIX_LENGTH))),
 				maxLength(limitFor("xpDisallowedPrefixes", premium)),
 			),
-			xpFromCommands: toggle,
-			xpGainInterval: pipe(coerceToInt, minValue(MIN_XP_GAIN_INTERVAL), maxValue(MAX_XP_GAIN_INTERVAL)),
-			xpInThreads: toggle,
+			xpFromCommands: boolean(),
+			xpGainInterval: pipe(number(), integer(), minValue(MIN_XP_GAIN_INTERVAL), maxValue(MAX_XP_GAIN_INTERVAL)),
+			xpInThreads: boolean(),
 			xpMessage: union([
 				emptyStringToNull,
 				pipe(string(), minLength(MIN_XP_MESSAGE_LENGTH), maxLength(MAX_XP_MESSAGE_LENGTH)),
 			]),
-			xpMessageEmbed: pipe(
-				string(),
-				parseJson(),
-				// `nullable()` below is for the empty embed, not for a submitted `null`
-				check((value) => value !== null, "Expected a JSON object"),
-				// An empty embed in any whitespace means no embed; an empty array still fails as not an object
-				transform((value) =>
-					typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length === 0
-						? null
-						: value,
-				),
-				nullable(embedSchema),
-			),
+			xpMessageEmbed: embedValuesSchema,
 			xpPerMessageMax: xpPerMessage,
 			xpPerMessageMin: xpPerMessage,
 			xpRoleRewards: pipe(
-				string(),
-				parseJson(),
 				array(
 					object({
 						id: string(),
-						level: pipe(number(), integer(), minValue(MIN_XP_ROLE_REWARD_LEVEL), maxValue(MAX_XP_ROLE_REWARD_LEVEL)),
+						level: pipe(coerceToInt, minValue(MIN_XP_ROLE_REWARD_LEVEL), maxValue(MAX_XP_ROLE_REWARD_LEVEL)),
 						roleIds: pipe(array(requiredSnowflake), maxLength(limitFor("xpRoleRewardRoles", premium))),
 						stack: boolean(),
 					}),
@@ -145,8 +220,10 @@ export function levelingSchema(premium: boolean) {
 				maxLength(limitFor("xpRoleRewards", premium)),
 			),
 		}),
+		// Partial checks run once the fields they read are valid, whatever the rest of the form holds
 		forward(
-			check(
+			partialCheck(
+				[["xpAnnounceChannel"], ["xpAnnounceChannelType"]],
 				({ xpAnnounceChannel, xpAnnounceChannelType }) =>
 					xpAnnounceChannelType !== XpAnnouncementChannelType.Custom || xpAnnounceChannel !== null,
 				"Missing Level Up Message Announcement channel",
@@ -154,20 +231,22 @@ export function levelingSchema(premium: boolean) {
 			["xpAnnounceChannel"],
 		),
 		forward(
-			check(
+			partialCheck(
+				[["xpPerMessageMax"], ["xpPerMessageMin"]],
 				({ xpPerMessageMax, xpPerMessageMin }) => xpPerMessageMin <= xpPerMessageMax,
 				"Minimum XP per message must be less than or equal to maximum XP per message",
 			),
 			["xpPerMessageMin"],
 		),
-		transform(({ autoResetLevelsBan, autoResetLevelsLeave, ...settings }) => ({
+		transform(({ autoResetLevelsBan, autoResetLevelsLeave, xpAnnounceChannel, ...settings }) => ({
 			...settings,
 			autoResetLevels: autoResetLevels(autoResetLevelsLeave, autoResetLevelsBan),
+			xpAnnounceChannel: settings.xpAnnounceChannelType === XpAnnouncementChannelType.Custom ? xpAnnounceChannel : null,
 		})),
 	);
 }
 
-function autoResetLevels(leave: boolean | undefined, ban: boolean | undefined) {
+function autoResetLevels(leave: boolean, ban: boolean) {
 	if (leave && ban) {
 		return AutoResetLevels.BanAndLeave;
 	}

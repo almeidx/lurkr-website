@@ -8,7 +8,7 @@ import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId } from "@/routes/guilds/$guildId/-settings.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import { Time } from "@/utils/time.ts";
-import { importBotDataSchema } from "./-schema.ts";
+import { importBotDataSchema, type ImportValues } from "./-schema.ts";
 
 export const StartImportError = {
 	RateLimited: 0,
@@ -22,7 +22,7 @@ export interface StartLevelingImportResult {
 }
 
 export const importBotData = createServerFn({ method: "POST" })
-	.validator((data: { guildId: string; values: Record<string, string> }) => ({
+	.validator((data: { guildId: string; values: ImportValues }) => ({
 		guildId: parse(requiredSnowflake, data.guildId),
 		options: parse(importBotDataSchema, data.values),
 	}))

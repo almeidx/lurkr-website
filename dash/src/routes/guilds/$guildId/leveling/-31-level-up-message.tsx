@@ -1,19 +1,14 @@
 import { Button, Description, Link } from "@heroui/react";
-import { useState } from "react";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import RestartAlt from "~icons/material-symbols/restart-alt";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { MessageEditor } from "@/components/dashboard/message-editor/MessageEditor.tsx";
-import { DEFAULT_XP_MESSAGE, MAX_XP_MESSAGE_LENGTH, MIN_XP_MESSAGE_LENGTH } from "@/lib/guild-config.ts";
+import { DEFAULT_XP_MESSAGE, MAX_XP_MESSAGE_LENGTH } from "@/lib/guild-config.ts";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
 
-export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessageProps) {
-	const [value, setValue] = useState(defaultValue ?? "");
-
-	function handleReset() {
-		setValue(DEFAULT_XP_MESSAGE);
-	}
-
+export function LevelUpMessage({ emojis, field, roles }: LevelUpMessageProps) {
 	return (
 		<div className="flex max-w-3xl flex-col gap-2">
 			<div className="flex items-center justify-between gap-2">
@@ -25,24 +20,31 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 					Set the level up message to say something custom…
 				</Label>
 
-				<Button className="shrink-0" onPress={handleReset} size="sm" variant="tertiary">
+				<Button
+					className="shrink-0"
+					onPress={() => field.handleChange(DEFAULT_XP_MESSAGE)}
+					size="sm"
+					variant="tertiary"
+				>
 					Reset
 					<RestartAlt />
 				</Button>
 			</div>
 
 			<MessageEditor
+				{...fieldAria(field)}
 				emojis={emojis}
 				id="xpMessage"
 				max={MAX_XP_MESSAGE_LENGTH}
-				min={MIN_XP_MESSAGE_LENGTH}
-				name="xpMessage"
+				onBlur={field.handleBlur}
 				placeholder="e.g. {user} has leveled up to **level {level}**!"
 				placeholders={levelUpMessagePlaceholders}
 				roles={roles}
-				setValue={setValue}
-				value={value}
+				setValue={field.handleChange}
+				value={field.state.value}
 			/>
+
+			<FieldError field={field} />
 
 			<Description>
 				Wrap text in <code>{"{#level.10}…{/level.10}"}</code> to show it only at level 10, here or in the embed.{" "}
@@ -60,7 +62,7 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 }
 
 interface LevelUpMessageProps {
-	readonly defaultValue: string | null;
 	readonly emojis: Emoji[];
+	readonly field: AnyFieldApi;
 	readonly roles: Role[];
 }

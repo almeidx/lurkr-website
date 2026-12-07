@@ -1,22 +1,46 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { Checkbox } from "@/components/dashboard/Checkbox.tsx";
-import { AutoResetLevels } from "@/lib/guild.ts";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 
-export function AutomaticallyResetLevels({ defaultValue }: { readonly defaultValue: AutoResetLevels }) {
+export function AutomaticallyResetLevels({ banField, leaveField }: AutomaticallyResetLevelsProps) {
 	return (
 		<div className="flex flex-col gap-3">
-			<Checkbox
-				defaultValue={defaultValue === AutoResetLevels.Leave || defaultValue === AutoResetLevels.BanAndLeave}
-				id="autoResetLevelsLeave"
-			>
+			<ResetCheckbox field={leaveField} id="autoResetLevelsLeave">
 				When the user leaves
-			</Checkbox>
+			</ResetCheckbox>
 
-			<Checkbox
-				defaultValue={defaultValue === AutoResetLevels.Ban || defaultValue === AutoResetLevels.BanAndLeave}
-				id="autoResetLevelsBan"
-			>
+			<ResetCheckbox field={banField} id="autoResetLevelsBan">
 				When the user is banned
-			</Checkbox>
+			</ResetCheckbox>
 		</div>
 	);
+}
+
+function ResetCheckbox({ children, field, id }: ResetCheckboxProps) {
+	return (
+		<>
+			<Checkbox
+				{...fieldAria(field)}
+				checked={field.state.value}
+				id={id}
+				onBlur={field.handleBlur}
+				onChange={field.handleChange}
+			>
+				{children}
+			</Checkbox>
+
+			<FieldError field={field} />
+		</>
+	);
+}
+
+interface AutomaticallyResetLevelsProps {
+	readonly banField: AnyFieldApi;
+	readonly leaveField: AnyFieldApi;
+}
+
+interface ResetCheckboxProps {
+	readonly children: string;
+	readonly field: AnyFieldApi;
+	readonly id: string;
 }

@@ -1,3 +1,5 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import {
@@ -6,7 +8,7 @@ import {
 	MIN_MILESTONES_INTERVAL,
 } from "@/lib/guild-config.ts";
 
-export function MilestoneInterval({ defaultValue }: { readonly defaultValue: number }) {
+export function MilestoneInterval({ field }: { readonly field: AnyFieldApi }) {
 	return (
 		<>
 			<Text
@@ -18,15 +20,19 @@ export function MilestoneInterval({ defaultValue }: { readonly defaultValue: num
 			</Text>
 
 			<Input
-				defaultValue={defaultValue}
+				{...fieldAria(field)}
 				id="milestonesInterval"
 				max={MAX_MILESTONES_INTERVAL}
 				min={MIN_MILESTONES_INTERVAL}
+				onBlur={field.handleBlur}
+				onChange={field.handleChange}
 				placeholder={`Enter a number that is a multiple of ${MILESTONES_INTERVAL_MULTIPLE_OF}…`}
-				required
 				step={MILESTONES_INTERVAL_MULTIPLE_OF}
 				type="number"
+				value={field.state.value}
 			/>
+
+			<FieldError field={field} />
 		</>
 	);
 }

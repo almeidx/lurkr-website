@@ -1,8 +1,9 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
 import parseDuration from "parse-duration";
 import prettyMilliseconds from "pretty-ms";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Slider } from "@/components/dashboard/Slider.tsx";
 import { limitFor } from "@/lib/guild-config.ts";
-import { useMentionCooldownEdits } from "./-mention-cooldown-context.tsx";
 
 const FREE_STEPS = ["0", "1h", "2h", "3h", "4h", "5h", "6h"];
 const PREMIUM_STEPS = ["0", "4h", "8h", "12h", "16h", "20h", "24h"];
@@ -21,26 +22,29 @@ function parseMinutes(input: string): number | null {
 	return minutes === null ? null : Math.round(minutes);
 }
 
-export function MentionCooldown({ defaultValue, premium }: MentionCooldownProps) {
-	const defaultValueInMinutes = defaultValue ? defaultValue / 1_000 / 60 : 0;
-	const { setIsCooldownDisabled } = useMentionCooldownEdits();
-
+export function MentionCooldown({ field, premium }: MentionCooldownProps) {
 	return (
-		<Slider
-			defaultValue={defaultValueInMinutes}
-			id="mentionCooldown"
-			max={limitFor("mentionCooldown", premium)}
-			min={0}
-			mobileStepsToHide={[1, 2, 4, 5]}
-			onChange={(minutes) => setIsCooldownDisabled(minutes === 0 && defaultValueInMinutes !== 0)}
-			step={1}
-			steps={premium ? PREMIUM_STEPS : FREE_STEPS}
-			text={{ format: formatMinutes, parse: parseMinutes }}
-		/>
+		<div className="flex flex-col gap-2">
+			<Slider
+				{...fieldAria(field)}
+				id="mentionCooldown"
+				max={limitFor("mentionCooldown", premium)}
+				min={0}
+				mobileStepsToHide={[1, 2, 4, 5]}
+				onBlur={field.handleBlur}
+				onChange={field.handleChange}
+				step={1}
+				steps={premium ? PREMIUM_STEPS : FREE_STEPS}
+				text={{ format: formatMinutes, parse: parseMinutes }}
+				value={field.state.value}
+			/>
+
+			<FieldError field={field} />
+		</div>
 	);
 }
 
 interface MentionCooldownProps {
-	readonly defaultValue: number | null;
+	readonly field: AnyFieldApi;
 	readonly premium: boolean;
 }

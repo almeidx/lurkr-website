@@ -1,18 +1,28 @@
 import { Button, Disclosure, Surface } from "@heroui/react";
+import { useSelector } from "@tanstack/react-form";
 import { lazy, Suspense, useState } from "react";
-import { flushSync } from "react-dom";
-import type { Embed, Emoji, Role } from "@/lib/guild.ts";
+import { useNestedForm } from "@/components/dashboard/SubField.tsx";
+import type { Emoji, Role } from "@/lib/guild.ts";
 import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
 
 const EmbedBuilder = lazy(async () =>
 	import("@/components/dashboard/embed/EmbedBuilder.tsx").then((mod) => ({ default: mod.EmbedBuilder })),
 );
 
-export function LevelUpMessageEmbed({ defaultValue, emojis, roles }: LevelUpMessageEmbedProps) {
-	const [expanded, setExpanded] = useState<boolean | "unanimated">(false);
+const NAME = "xpMessageEmbed";
+
+export function LevelUpMessageEmbed({ emojis, roles }: LevelUpMessageEmbedProps) {
+	const form = useNestedForm();
+	const [isExpanded, setIsExpanded] = useState(false);
+	// An error in the embed is shown under its input, so the editor stays open while there is one
+	const hasErrors = useSelector(form.store, (state) =>
+		Object.entries(state.fieldMeta).some(
+			([name, meta]) => (name === NAME || name.startsWith(`${NAME}.`)) && meta !== undefined && !meta.isValid,
+		),
+	);
 
 	return (
-		<Disclosure className="max-w-3xl" isExpanded={expanded !== false} onExpandedChange={setExpanded}>
+		<Disclosure className="max-w-3xl" isExpanded={isExpanded || hasErrors} onExpandedChange={setIsExpanded}>
 			<Disclosure.Heading>
 				<Button fullWidth slot="trigger" variant="secondary">
 					Embed
@@ -21,24 +31,12 @@ export function LevelUpMessageEmbed({ defaultValue, emojis, roles }: LevelUpMess
 			</Disclosure.Heading>
 
 			{/* Opened by a field that blocks the save, the panel is not animated: the field is scrolled to where it ends up */}
-			<Disclosure.Content className={expanded === "unanimated" ? "transition-none" : undefined}>
+			<Disclosure.Content className={hasErrors && !isExpanded ? "transition-none" : undefined}>
 				{/* The body is padded: pulled back out, the editor shares the edges of the button that opens it */}
 				<Disclosure.Body className="-mx-2">
-					<Surface
-						className="rounded-2xl border border-border p-4"
-						// `invalid` doesn't bubble, but is captured: the panel is open before the field is focused
-						onInvalidCapture={() => {
-							if (!expanded) flushSync(() => setExpanded("unanimated"));
-						}}
-						variant="transparent"
-					>
+					<Surface className="rounded-2xl border border-border p-4" variant="transparent">
 						<Suspense>
-							<EmbedBuilder
-								defaultValue={defaultValue}
-								emojis={emojis}
-								placeholders={levelUpMessagePlaceholders}
-								roles={roles}
-							/>
+							<EmbedBuilder emojis={emojis} name={NAME} placeholders={levelUpMessagePlaceholders} roles={roles} />
 						</Suspense>
 					</Surface>
 				</Disclosure.Body>
@@ -50,5 +48,4 @@ export function LevelUpMessageEmbed({ defaultValue, emojis, roles }: LevelUpMess
 interface LevelUpMessageEmbedProps {
 	readonly emojis: Emoji[];
 	readonly roles: Role[];
-	readonly defaultValue: Embed | null;
 }

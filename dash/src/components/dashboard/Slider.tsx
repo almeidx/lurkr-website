@@ -1,37 +1,29 @@
 import { Slider as HeroSlider } from "@heroui/react";
 import { inputVariants } from "@heroui/styles";
-import { type ChangeEvent, type FocusEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import type { SettingField } from "@/lib/setting-field.ts";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
-export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange, step, steps, text }: SliderProps) {
+/**
+ * A number from `min` to `max` in steps of `step`, picked on a slider or typed in the box beside it. The label is the
+ * caller's, with the id `${id}-label` (`Text` with `htmlFor={id}`).
+ */
+export function Slider({
+	"aria-describedby": ariaDescribedBy,
+	"aria-invalid": ariaInvalid,
+	id,
+	max,
+	min,
+	mobileStepsToHide,
+	onBlur,
+	onChange,
+	step,
+	steps,
+	text,
+	value,
+}: SliderProps) {
 	const thumbInputRef = useRef<HTMLInputElement>(null);
-	const secondaryRef = useRef<HTMLInputElement>(null);
-	const isResetting = useRef(false);
-
-	const initialValue = Math.min(Math.max(defaultValue, min), max);
-	const initialText = text ? text.format(initialValue) : String(initialValue);
-	// Like the value of an uncontrolled input: the default until it is edited, and again once the form is reset
-	const [editedValue, setEditedValue] = useState<number | null>(null);
-	const value = editedValue ?? initialValue;
+	// What is typed in the box, until it is left: a box that showed `value` instead couldn't be cleared to type another
+	const [draft, setDraft] = useState<string | null>(null);
 	const labelId = `${id}-label`;
-
-	// React Aria resets the thumb to the value it was mounted with and reports that as a change. A reset goes back
-	// to the current default instead, without calling `onChange`, as it does for a native input.
-	useEffect(() => {
-		const form = thumbInputRef.current?.form;
-		if (!form) return;
-
-		function handleReset() {
-			isResetting.current = true;
-			setEditedValue(null);
-			queueMicrotask(() => {
-				isResetting.current = false;
-			});
-		}
-
-		form.addEventListener("reset", handleReset, { capture: true });
-		return () => form.removeEventListener("reset", handleReset, { capture: true });
-	}, []);
 
 	// The label is rendered by the caller, and React Aria picks the id of the thumb's input, so the label's `htmlFor`
 	// cannot point at it: a click on the label is forwarded instead.
@@ -58,46 +50,45 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 		</HeroSlider.Mark>
 	));
 
-	function commit(raw: number, options?: { skipDisplay?: boolean }) {
+	function commit(raw: number) {
 		if (Number.isNaN(raw)) return;
-		const clamped = Math.min(Math.max(raw, min), max);
-		setEditedValue(snapToStep(clamped, min, max, step));
-		if (!options?.skipDisplay && secondaryRef.current) {
-			secondaryRef.current.value = text ? text.format(clamped) : String(clamped);
+		onChange(snapToStep(Math.min(Math.max(raw, min), max), min, max, step));
+	}
+
+	function commitDraft() {
+		if (draft !== null && draft.trim() !== "") {
+			commit((text ? text.parse(draft) : Number(draft)) ?? Number.NaN);
 		}
-		onChange?.(clamped);
+
+		setDraft(null);
 	}
 
 	function handleSliderChange(next: number | number[]) {
-		if (isResetting.current || typeof next !== "number") return;
-		commit(next);
+		if (typeof next === "number") commit(next);
 	}
 
-	function handleNumberChange(event: ChangeEvent<HTMLInputElement>) {
-		const raw = event.target.value;
-		if (raw === "") return;
-		commit(Number(raw), { skipDisplay: true });
+	function handleNumberChange(raw: string) {
+		setDraft(raw);
+		// The slider follows what is typed; a box left empty goes back to the value when it is left
+		if (raw !== "") commit(Number(raw));
 	}
 
-	function handleNumberBlur(event: FocusEvent<HTMLInputElement>) {
-		const raw = event.target.value;
-		const val = raw === "" ? Number.NaN : Number(raw);
-		commit(Number.isNaN(val) ? value : val);
-	}
-
-	function commitTextInput(raw: string) {
-		if (!text) return;
-		const parsed = text.parse(raw);
-		commit(parsed == null || Number.isNaN(parsed) ? value : parsed);
-	}
-
-	function handleTextBlur(event: FocusEvent<HTMLInputElement>) {
-		commitTextInput(event.target.value);
+	function handleBlur() {
+		commitDraft();
+		onBlur?.();
 	}
 
 	function handleTextKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-		if (event.key === "Enter") commitTextInput(event.currentTarget.value);
+		if (event.key === "Enter") commitDraft();
 	}
+
+	const box = {
+		"aria-describedby": ariaDescribedBy,
+		"aria-invalid": ariaInvalid,
+		"aria-label": "Value",
+		onBlur: handleBlur,
+		value: draft ?? (text ? text.format(value) : String(value)),
+	};
 
 	return (
 		<div className="mb-3 flex max-w-lg items-center gap-4">
@@ -109,11 +100,11 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 				minValue={min}
 				onChange={handleSliderChange}
 				step={step}
-				value={value}
+				value={Math.min(Math.max(value, min), max)}
 			>
 				<HeroSlider.Track>
 					<HeroSlider.Fill />
-					<HeroSlider.Thumb aria-labelledby={labelId} inputRef={thumbInputRef} name={id} />
+					<HeroSlider.Thumb aria-labelledby={labelId} inputRef={thumbInputRef} onBlur={onBlur} />
 				</HeroSlider.Track>
 
 				{/* React Aria names the thumb after everything in the slider, so the scale is kept out of it */}
@@ -122,30 +113,25 @@ export function Slider({ defaultValue, id, max, min, mobileStepsToHide, onChange
 
 			{text ? (
 				<input
-					aria-label="Value"
+					{...box}
 					className={inputVariants({
 						className: "w-24 px-2 text-center font-medium tabular-nums",
 						variant: "secondary",
 					})}
-					defaultValue={initialText}
-					onBlur={handleTextBlur}
+					onChange={(event) => setDraft(event.target.value)}
 					onKeyDown={handleTextKeyDown}
-					ref={secondaryRef}
 					type="text"
 				/>
 			) : (
 				<input
-					aria-label="Value"
+					{...box}
 					className={inputVariants({
 						className: "w-20 px-2 text-center font-medium tabular-nums",
 						variant: "secondary",
 					})}
-					defaultValue={initialValue}
 					max={max}
 					min={min}
-					onBlur={handleNumberBlur}
-					onChange={handleNumberChange}
-					ref={secondaryRef}
+					onChange={(event) => handleNumberChange(event.target.value)}
 					step={step}
 					type="number"
 				/>
@@ -164,16 +150,22 @@ function snapToStep(value: number, min: number, max: number, step: number) {
 }
 
 interface SliderProps {
-	readonly defaultValue: number;
-	readonly id: SettingField;
+	readonly "aria-describedby"?: string | undefined;
+	readonly "aria-invalid"?: boolean | undefined;
+	/** Also the slider's id, to which the caller's label (`${id}-label`) forwards clicks. */
+	readonly id: string;
 	readonly max: number;
 	readonly min: number;
+	readonly mobileStepsToHide?: number[];
+	onBlur?(): void;
+	/** Called with the new value, kept within `min` and `max` and on a step. */
+	onChange(value: number): void;
 	readonly step: number;
 	readonly steps: number[] | string[];
-	readonly mobileStepsToHide?: number[];
-	onChange?(value: number): void;
+	/** Shows the value in the box as text, read back with `parse` (`null` when it isn't a value). */
 	readonly text?: {
 		readonly format: (value: number) => string;
 		readonly parse: (text: string) => number | null;
 	};
+	readonly value: number;
 }

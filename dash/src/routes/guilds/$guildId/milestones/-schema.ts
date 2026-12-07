@@ -1,4 +1,4 @@
-import { maxLength, maxValue, minLength, minValue, multipleOf, object, pipe, string, union } from "valibot";
+import { boolean, maxLength, maxValue, minLength, minValue, multipleOf, object, pipe, string, union } from "valibot";
 import {
 	limitFor,
 	MAX_MILESTONES_INTERVAL,
@@ -7,7 +7,29 @@ import {
 	MIN_MILESTONES_INTERVAL,
 	MIN_MILESTONES_MESSAGE_LENGTH,
 } from "@/lib/guild-config.ts";
-import { coerceToInt, emptyStringToNull, snowflake, snowflakeList, toggle } from "@/utils/schemas.ts";
+import type { GuildSettings } from "@/lib/guild.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { coerceToInt, emptyStringToNull, snowflake, snowflakeList } from "@/utils/schemas.ts";
+
+export interface MilestonesValues {
+	milestonesChannel: Snowflake | null;
+	/** As typed, so the schema can report a value that is not a number. `number` is the input `coerceToInt` also takes. */
+	milestonesInterval: string;
+	/** Empty for no custom message. */
+	milestonesMessage: string;
+	milestonesRoles: Snowflake[];
+	storeMilestones: boolean;
+}
+
+export function milestonesValues(settings: GuildSettings): MilestonesValues {
+	return {
+		milestonesChannel: settings.milestonesChannel,
+		milestonesInterval: String(settings.milestonesInterval),
+		milestonesMessage: settings.milestonesMessage ?? "",
+		milestonesRoles: settings.milestonesRoles,
+		storeMilestones: settings.storeMilestones,
+	};
+}
 
 export function milestonesSchema(premium: boolean) {
 	return object({
@@ -23,6 +45,6 @@ export function milestonesSchema(premium: boolean) {
 			pipe(string(), minLength(MIN_MILESTONES_MESSAGE_LENGTH), maxLength(MAX_MILESTONES_MESSAGE_LENGTH)),
 		]),
 		milestonesRoles: snowflakeList(limitFor("milestonesRoles", premium)),
-		storeMilestones: toggle,
+		storeMilestones: boolean(),
 	});
 }

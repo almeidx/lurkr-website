@@ -28,4 +28,5 @@ export const queryKeys = {
 	/** The user's servers with leveling turned on. */
 	userLevelingGuilds: () => ["users", "@me", "guilds", "leveling-enabled"] as const,
 	userPremium: () => ["users", "@me", "premium"] as const,
+	vanityAvailability: (vanity: string) => ["vanity", vanity] as const,
 };

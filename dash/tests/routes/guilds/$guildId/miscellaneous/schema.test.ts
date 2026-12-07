@@ -4,10 +4,10 @@ import { miscellaneousSchema } from "@/routes/guilds/$guildId/miscellaneous/-sch
 import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
 describe("miscellaneous schema", () => {
-	it("parses a submitted form", () => {
+	it("parses the form's values", () => {
 		const result = safeParse(miscellaneousSchema(false), {
-			autoPublishChannels: "123456789012345678,223456789012345678",
-			storeCounts: "on",
+			autoPublishChannels: ["123456789012345678", "223456789012345678"],
+			storeCounts: true,
 		});
 
 		expect(result.output).toEqual({
@@ -16,20 +16,23 @@ describe("miscellaneous schema", () => {
 		});
 	});
 
-	it("parses a form with everything turned off", () => {
-		expect(safeParse(miscellaneousSchema(false), { autoPublishChannels: "" }).output).toEqual({
-			autoPublishChannels: [],
-			storeCounts: false,
-		});
-	});
-
 	it("limits a regular server to 5 auto-publish channels", () => {
-		expect(safeParse(miscellaneousSchema(false), { autoPublishChannels: snowflakes(5).join(",") }).success).toBe(true);
-		expect(safeParse(miscellaneousSchema(false), { autoPublishChannels: snowflakes(6).join(",") }).success).toBe(false);
+		const values = (count: number) => ({ autoPublishChannels: snowflakes(count), storeCounts: false });
+
+		expect(safeParse(miscellaneousSchema(false), values(5)).success).toBe(true);
+		expect(safeParse(miscellaneousSchema(false), values(6)).success).toBe(false);
 	});
 
 	it("limits a premium server to 25 auto-publish channels", () => {
-		expect(safeParse(miscellaneousSchema(true), { autoPublishChannels: snowflakes(25).join(",") }).success).toBe(true);
-		expect(safeParse(miscellaneousSchema(true), { autoPublishChannels: snowflakes(26).join(",") }).success).toBe(false);
+		const values = (count: number) => ({ autoPublishChannels: snowflakes(count), storeCounts: false });
+
+		expect(safeParse(miscellaneousSchema(true), values(25)).success).toBe(true);
+		expect(safeParse(miscellaneousSchema(true), values(26)).success).toBe(false);
+	});
+
+	it("reports too many channels under the field", () => {
+		const result = safeParse(miscellaneousSchema(false), { autoPublishChannels: snowflakes(6), storeCounts: false });
+
+		expect(result.issues?.map((issue) => issue.path?.map(({ key }) => key))).toEqual([["autoPublishChannels"]]);
 	});
 });

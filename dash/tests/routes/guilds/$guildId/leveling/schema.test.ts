@@ -1,7 +1,14 @@
 import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
+import { embedValues } from "@/components/dashboard/embed/embed-values.ts";
 import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
-import { levelingSchema } from "@/routes/guilds/$guildId/leveling/-schema.ts";
+import type { GuildSettings } from "@/lib/guild.ts";
+import {
+	levelingSchema,
+	type LevelingValues,
+	levelingValues,
+	type RoleRewardValues,
+} from "@/routes/guilds/$guildId/leveling/-schema.ts";
 import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
 const embed = {
@@ -16,148 +23,148 @@ const embed = {
 	url: "https://lurkr.gg/levels",
 };
 
-const roleReward = { id: "a1", level: 5, roleIds: ["423456789012345678"], stack: true };
+const roleReward: RoleRewardValues = { id: "a1", level: "5", roleIds: ["423456789012345678"], stack: true };
 
-const form = {
+const values: LevelingValues = {
 	accentColour: "#ff7077",
-	autoResetLevelsLeave: "on",
+	autoResetLevelsBan: false,
+	autoResetLevelsLeave: true,
 	leaderboardVisibility: "Public",
-	levels: "on",
-	noRoleRewardRoles: "",
-	noTopXpRoles: "",
-	noXpRoles: "523456789012345678",
+	levels: true,
+	noRoleRewardRoles: [],
+	noTopXpRoles: [],
+	noXpRoles: ["523456789012345678"],
+	syncRoleRewardsOnJoin: false,
 	topXpRole: "623456789012345678",
 	vanity: "lurkr",
 	xpAnnounceChannel: "123456789012345678",
 	xpAnnounceChannelType: "Custom",
-	xpAnnounceLevels: '["5","10"]',
+	xpAnnounceLevels: ["5", "10"],
 	xpAnnounceMinimumLevel: "3",
 	xpAnnounceMultipleOf: "5",
+	xpAnnounceOnlyXpRoles: false,
 	xpChannelMode: "Blacklist",
-	xpChannels: "223456789012345678,323456789012345678",
-	xpCurve: "[150,-100,50]",
-	xpDisallowedPrefixes: '["!","?"]',
-	xpGainInterval: "60000",
-	xpInThreads: "on",
+	xpChannels: ["223456789012345678", "323456789012345678"],
+	xpCurve: [150, -100, 50],
+	xpDisallowedPrefixes: ["!", "?"],
+	xpFromCommands: false,
+	xpGainInterval: 60_000,
+	xpInThreads: true,
 	xpMessage: "{user} has reached level **{level}**",
-	xpMessageEmbed: JSON.stringify(embed),
+	xpMessageEmbed: embedValues(embed),
 	xpPerMessageMax: "40",
 	xpPerMessageMin: "15",
-	xpRoleRewards: JSON.stringify([roleReward]),
+	xpRoleRewards: [roleReward],
 };
 
-function parse(overrides: Record<string, string>, premium = false) {
-	return safeParse(levelingSchema(premium), { ...form, ...overrides });
+const output = {
+	accentColour: "#ff7077",
+	autoResetLevels: "Leave",
+	leaderboardVisibility: "Public",
+	levels: true,
+	noRoleRewardRoles: [],
+	noTopXpRoles: [],
+	noXpRoles: ["523456789012345678"],
+	syncRoleRewardsOnJoin: false,
+	topXpRole: "623456789012345678",
+	vanity: "lurkr",
+	xpAnnounceChannel: "123456789012345678",
+	xpAnnounceChannelType: "Custom",
+	xpAnnounceLevels: [5, 10],
+	xpAnnounceMinimumLevel: 3,
+	xpAnnounceMultipleOf: 5,
+	xpAnnounceOnlyXpRoles: false,
+	xpChannelMode: "Blacklist",
+	xpChannels: ["223456789012345678", "323456789012345678"],
+	xpCurve: [150, -100, 50],
+	xpDisallowedPrefixes: ["!", "?"],
+	xpFromCommands: false,
+	xpGainInterval: 60_000,
+	xpInThreads: true,
+	xpMessage: "{user} has reached level **{level}**",
+	xpMessageEmbed: embed,
+	xpPerMessageMax: 40,
+	xpPerMessageMin: 15,
+	xpRoleRewards: [{ ...roleReward, level: 5 }],
+} satisfies Partial<GuildSettings>;
+
+function parse(overrides: Partial<Record<keyof LevelingValues, unknown>>, premium = false) {
+	return safeParse(levelingSchema(premium), { ...values, ...overrides });
 }
 
-function issues(overrides: Record<string, string>) {
+function issues(overrides: Partial<Record<keyof LevelingValues, unknown>>) {
 	return parse(overrides).issues?.map((issue) => ({ message: issue.message, path: getDotPath(issue) }));
 }
 
-function withRoleReward(patch: Record<string, unknown>, premium = false) {
-	return parse({ xpRoleRewards: JSON.stringify([{ ...roleReward, ...patch }]) }, premium);
+function withRoleReward(patch: Partial<Record<keyof RoleRewardValues, unknown>>, premium = false) {
+	return parse({ xpRoleRewards: [{ ...roleReward, ...patch }] }, premium);
 }
 
-describe("leveling schema", () => {
-	it("parses a submitted form", () => {
-		expect(safeParse(levelingSchema(false), form).output).toEqual({
-			accentColour: "#ff7077",
-			autoResetLevels: "Leave",
-			leaderboardVisibility: "Public",
-			levels: true,
-			noRoleRewardRoles: [],
-			noTopXpRoles: [],
-			noXpRoles: ["523456789012345678"],
-			syncRoleRewardsOnJoin: false,
-			topXpRole: "623456789012345678",
-			vanity: "lurkr",
-			xpAnnounceChannel: "123456789012345678",
-			xpAnnounceChannelType: "Custom",
-			xpAnnounceLevels: [5, 10],
-			xpAnnounceMinimumLevel: 3,
-			xpAnnounceMultipleOf: 5,
-			xpAnnounceOnlyXpRoles: false,
-			xpChannelMode: "Blacklist",
-			xpChannels: ["223456789012345678", "323456789012345678"],
-			xpCurve: [150, -100, 50],
-			xpDisallowedPrefixes: ["!", "?"],
-			xpFromCommands: false,
-			xpGainInterval: 60_000,
-			xpInThreads: true,
-			xpMessage: "{user} has reached level **{level}**",
-			xpMessageEmbed: embed,
-			xpPerMessageMax: 40,
-			xpPerMessageMin: 15,
-			xpRoleRewards: [roleReward],
-		});
+describe("leveling values", () => {
+	const settings = { ...output, xpAnnounceMinimumLevel: 0 } as unknown as GuildSettings;
+
+	it("are saved back as the settings they were read from", () => {
+		expect(safeParse(levelingSchema(false), levelingValues(settings, false)).output).toEqual(settings);
 	});
 
-	it("parses a form with every optional setting cleared", () => {
-		const result = safeParse(levelingSchema(false), {
-			leaderboardVisibility: "ManagersOnly",
-			noRoleRewardRoles: "",
-			noTopXpRoles: "",
-			noXpRoles: "",
-			topXpRole: "",
-			vanity: "",
-			xpAnnounceChannel: "",
-			xpAnnounceChannelType: "None",
-			xpAnnounceLevels: "[]",
-			xpAnnounceMinimumLevel: "",
-			xpAnnounceMultipleOf: "",
-			xpChannelMode: "Whitelist",
-			xpChannels: "",
-			xpCurve: "[150,-100,50]",
-			xpDisallowedPrefixes: "[]",
-			xpGainInterval: "10000",
-			xpMessage: "",
-			xpMessageEmbed: "{}",
-			xpPerMessageMax: "1",
-			xpPerMessageMin: "1",
-			xpRoleRewards: "[]",
-		});
+	it("show a minimum level of 0, the API's default, as empty", () => {
+		expect(levelingValues(settings, false).xpAnnounceMinimumLevel).toBe("");
+	});
 
-		expect(result.output).toEqual({
-			autoResetLevels: "None",
+	it("read a public leaderboard as members-only on an age-restricted server", () => {
+		expect(levelingValues(settings, true).leaderboardVisibility).toBe("MembersOnly");
+		expect(levelingValues({ ...settings, leaderboardVisibility: "ManagersOnly" }, true).leaderboardVisibility).toBe(
+			"ManagersOnly",
+		);
+	});
+});
+
+describe("leveling schema", () => {
+	it("parses the form's values", () => {
+		expect(safeParse(levelingSchema(false), values).output).toEqual(output);
+	});
+
+	it("parses values with every optional setting cleared", () => {
+		const result = parse({
 			leaderboardVisibility: "ManagersOnly",
 			levels: false,
-			noRoleRewardRoles: [],
-			noTopXpRoles: [],
 			noXpRoles: [],
-			syncRoleRewardsOnJoin: false,
 			topXpRole: null,
-			vanity: null,
+			vanity: "",
 			xpAnnounceChannel: null,
 			xpAnnounceChannelType: "None",
 			xpAnnounceLevels: [],
-			xpAnnounceMinimumLevel: 0,
-			xpAnnounceMultipleOf: null,
-			xpAnnounceOnlyXpRoles: false,
+			xpAnnounceMinimumLevel: "",
+			xpAnnounceMultipleOf: "",
 			xpChannelMode: "Whitelist",
 			xpChannels: [],
-			xpCurve: [150, -100, 50],
 			xpDisallowedPrefixes: [],
-			xpFromCommands: false,
-			xpGainInterval: 10_000,
-			xpInThreads: false,
+			xpMessage: "",
+			xpMessageEmbed: embedValues(null),
+			xpRoleRewards: [],
+		});
+
+		expect(result.output).toMatchObject({
+			topXpRole: null,
+			vanity: null,
+			xpAnnounceChannel: null,
+			xpAnnounceLevels: [],
+			xpAnnounceMinimumLevel: 0,
+			xpAnnounceMultipleOf: null,
 			xpMessage: null,
 			xpMessageEmbed: null,
-			xpPerMessageMax: 1,
-			xpPerMessageMin: 1,
 			xpRoleRewards: [],
 		});
 	});
 
 	describe("automatic level reset", () => {
-		const { autoResetLevelsLeave: _leave, ...withoutResets } = form;
-
 		it.each([
-			[{}, "None"],
-			[{ autoResetLevelsLeave: "on" }, "Leave"],
-			[{ autoResetLevelsBan: "on" }, "Ban"],
-			[{ autoResetLevelsBan: "on", autoResetLevelsLeave: "on" }, "BanAndLeave"],
-		])("combines the toggles %j into %s", (toggles, autoResetLevels) => {
-			const result = safeParse(levelingSchema(false), { ...withoutResets, ...toggles });
+			[false, false, "None"],
+			[true, false, "Leave"],
+			[false, true, "Ban"],
+			[true, true, "BanAndLeave"],
+		])("combines leave %j and ban %j into %s", (autoResetLevelsLeave, autoResetLevelsBan, autoResetLevels) => {
+			const result = parse({ autoResetLevelsBan, autoResetLevelsLeave });
 
 			expect(result.output).toMatchObject({ autoResetLevels });
 			expect(result.output).not.toHaveProperty("autoResetLevelsBan");
@@ -179,6 +186,13 @@ describe("leveling schema", () => {
 			]);
 		});
 
+		it("reports a minimum above the maximum while another field is invalid", () => {
+			expect(issues({ vanity: "a", xpPerMessageMax: "15", xpPerMessageMin: "16" })?.map(({ path }) => path)).toEqual([
+				"vanity",
+				"xpPerMessageMin",
+			]);
+		});
+
 		it("accepts the range 1 to 1000", () => {
 			expect(parse({ xpPerMessageMax: "1000", xpPerMessageMin: "1" }).success).toBe(true);
 		});
@@ -188,33 +202,32 @@ describe("leveling schema", () => {
 			expect(parse({ xpPerMessageMax: "1001" }).success).toBe(false);
 		});
 
-		it("rejects a value that is not a whole number", () => {
-			expect(parse({ xpPerMessageMin: "15.5" }).success).toBe(false);
-			expect(parse({ xpPerMessageMax: "40xp" }).success).toBe(false);
+		it.each(["", "15.5", "40xp"])("rejects %j, which is not a whole number, under the field", (xpPerMessageMax) => {
+			expect(issues({ xpPerMessageMax })?.map(({ path }) => path)).toEqual(["xpPerMessageMax"]);
 		});
 	});
 
 	describe("XP gain cooldown", () => {
 		it("accepts 10 seconds to 24 hours", () => {
-			expect(parse({ xpGainInterval: "10000" }).success).toBe(true);
-			expect(parse({ xpGainInterval: "86400000" }).success).toBe(true);
+			expect(parse({ xpGainInterval: 10_000 }).success).toBe(true);
+			expect(parse({ xpGainInterval: 86_400_000 }).success).toBe(true);
 		});
 
 		it("rejects values outside 10 seconds to 24 hours", () => {
-			expect(parse({ xpGainInterval: "9999" }).success).toBe(false);
-			expect(parse({ xpGainInterval: "86400001" }).success).toBe(false);
+			expect(parse({ xpGainInterval: 9999 }).success).toBe(false);
+			expect(parse({ xpGainInterval: 86_400_001 }).success).toBe(false);
 		});
 	});
 
 	describe("XP curve", () => {
 		it("accepts a curve with fractional coefficients", () => {
-			const result = parse({ xpCurve: JSON.stringify(XP_CURVE_PRESETS.mee6) });
+			const result = parse({ xpCurve: [...XP_CURVE_PRESETS.mee6] });
 
 			expect(result.output).toHaveProperty("xpCurve", XP_CURVE_PRESETS.mee6);
 		});
 
 		it("rejects an unusable curve with the reason it cannot be used", () => {
-			expect(issues({ xpCurve: "[0,0]" })).toEqual([
+			expect(issues({ xpCurve: [0, 0] })).toEqual([
 				{
 					message: "All coefficients cannot be zero. At least one non-zero coefficient is required.",
 					path: "xpCurve",
@@ -223,11 +236,8 @@ describe("leveling schema", () => {
 		});
 
 		it.each([
-			["with too few coefficients", "[100]"],
-			["that decreases", "[1000,-1]"],
-			["with a coefficient that is not a number", '[0,"100"]'],
-			["that is not a list", '{"0":100}'],
-			["that is not JSON", "150,-100,50"],
+			["with too few coefficients", [100]],
+			["that decreases", [1000, -1]],
 		])("rejects a curve %s", (_reason, xpCurve) => {
 			expect(parse({ xpCurve }).success).toBe(false);
 		});
@@ -235,13 +245,17 @@ describe("leveling schema", () => {
 
 	describe("level up message", () => {
 		it("requires a channel when announcing in a custom channel", () => {
-			expect(issues({ xpAnnounceChannel: "", xpAnnounceChannelType: "Custom" })).toEqual([
+			expect(issues({ xpAnnounceChannel: null, xpAnnounceChannelType: "Custom" })).toEqual([
 				{ message: "Missing Level Up Message Announcement channel", path: "xpAnnounceChannel" },
 			]);
 		});
 
 		it.each(["Direct", "None", "SameChannel"])("needs no channel when announcing with %s", (xpAnnounceChannelType) => {
-			expect(parse({ xpAnnounceChannel: "", xpAnnounceChannelType }).success).toBe(true);
+			expect(parse({ xpAnnounceChannel: null, xpAnnounceChannelType }).success).toBe(true);
+		});
+
+		it("saves no channel when announcing elsewhere than a custom channel", () => {
+			expect(parse({ xpAnnounceChannelType: "Direct" }).output).toHaveProperty("xpAnnounceChannel", null);
 		});
 
 		it("rejects an unknown announcement type", () => {
@@ -253,29 +267,24 @@ describe("leveling schema", () => {
 			expect(parse({ xpMessage: "a".repeat(1800) }).success).toBe(true);
 		});
 
-		it("rejects a message outside 10 to 1800 characters", () => {
-			expect(parse({ xpMessage: "a".repeat(9) }).success).toBe(false);
-			expect(parse({ xpMessage: "a".repeat(1801) }).success).toBe(false);
+		it("rejects a message outside 10 to 1800 characters, under the field", () => {
+			expect(issues({ xpMessage: "a".repeat(9) })?.map(({ path }) => path)).toEqual(["xpMessage"]);
+			expect(issues({ xpMessage: "a".repeat(1801) })?.map(({ path }) => path)).toEqual(["xpMessage"]);
 		});
 	});
 
 	describe("level up message conditions", () => {
-		it("accepts announce levels submitted as numbers", () => {
-			expect(parse({ xpAnnounceLevels: "[1,100]" }).output).toHaveProperty("xpAnnounceLevels", [1, 100]);
+		it.each(["0", "101", "ten", "1.5"])("rejects the announce level %j under its entry", (level) => {
+			expect(issues({ xpAnnounceLevels: ["5", level] })?.map(({ path }) => path)).toEqual(["xpAnnounceLevels.1"]);
 		});
 
-		it.each(['["0"]', '["101"]', '["ten"]', "[1.5]", "not json"])(
-			"rejects the announce levels %s",
-			(xpAnnounceLevels) => {
-				expect(parse({ xpAnnounceLevels }).success).toBe(false);
-			},
-		);
-
 		it("limits the announce levels to 100 entries", () => {
-			const levels = (count: number) => JSON.stringify(Array.from({ length: count }, () => "1"));
+			const levels = (count: number) => Array.from({ length: count }, (_, index) => String(index + 1));
 
 			expect(parse({ xpAnnounceLevels: levels(100) }).success).toBe(true);
-			expect(parse({ xpAnnounceLevels: levels(101) }).success).toBe(false);
+			expect(issues({ xpAnnounceLevels: [...levels(100), "1"] })?.map(({ path }) => path)).toEqual([
+				"xpAnnounceLevels",
+			]);
 		});
 
 		it("accepts a minimum level of 1 to 500", () => {
@@ -300,65 +309,40 @@ describe("leveling schema", () => {
 	});
 
 	describe("level up message embed", () => {
-		it("accepts an embed with only a description", () => {
-			const result = parse({ xpMessageEmbed: '{"description":"{user} leveled up"}' });
-
-			expect(result.output).toHaveProperty("xpMessageEmbed", { description: "{user} leveled up" });
-		});
-
 		it("rejects an embed that breaks a limit, reporting where in the embed", () => {
-			expect(issues({ xpMessageEmbed: JSON.stringify({ ...embed, title: "a".repeat(257) }) })).toEqual([
+			expect(issues({ xpMessageEmbed: embedValues({ ...embed, title: "a".repeat(257) }) })).toEqual([
 				{ message: expect.any(String), path: "xpMessageEmbed.title" },
 			]);
 		});
 
-		it("reports malformed embed JSON as a validation failure", () => {
-			expect(parse({ xpMessageEmbed: "{" }).success).toBe(false);
-		});
-
-		it.each(["{}", "{ }", "{\n\t}", " {} "])("saves the empty embed %j as no embed", (xpMessageEmbed) => {
-			expect(parse({ xpMessageEmbed }).output).toHaveProperty("xpMessageEmbed", null);
-		});
-
-		it.each(["[]", "[ ]", JSON.stringify([embed]), "null", '"text"', "5"])(
-			"rejects %j, which is not an embed object",
-			(xpMessageEmbed) => {
-				expect(parse({ xpMessageEmbed }).success).toBe(false);
-			},
-		);
-
-		it("drops keys an embed does not have", () => {
-			expect(parse({ xpMessageEmbed: '{"foo":1}' }).output).toHaveProperty("xpMessageEmbed", {});
+		it("saves an empty embed as no embed", () => {
+			expect(parse({ xpMessageEmbed: embedValues(null) }).output).toHaveProperty("xpMessageEmbed", null);
 		});
 	});
 
 	describe("role rewards", () => {
 		it("accepts levels 1 to 10000", () => {
-			expect(withRoleReward({ level: 1 }).success).toBe(true);
-			expect(withRoleReward({ level: 10_000 }).success).toBe(true);
+			expect(withRoleReward({ level: "1" }).success).toBe(true);
+			expect(withRoleReward({ level: "10000" }).success).toBe(true);
 		});
 
-		it.each([0, 10_001, 2.5, "5", null])("rejects a reward at level %j", (level) => {
-			expect(withRoleReward({ level }).success).toBe(false);
+		it.each(["0", "10001", "2.5", ""])("rejects a reward at level %j under its level", (level) => {
+			expect(
+				parse({ xpRoleRewards: [roleReward, { ...roleReward, id: "a2", level }] }).issues?.map((issue) =>
+					getDotPath(issue),
+				),
+			).toEqual(["xpRoleRewards.1.level"]);
 		});
 
 		it("rejects a reward role that is not an ID", () => {
 			expect(withRoleReward({ roleIds: ["everyone"] }).success).toBe(false);
 		});
 
-		it("rejects a reward that does not say whether it stacks", () => {
-			const { stack: _stack, ...withoutStack } = roleReward;
-
-			expect(parse({ xpRoleRewards: JSON.stringify([withoutStack]) }).success).toBe(false);
-		});
-
-		it("reports malformed role reward JSON as a validation failure", () => {
-			expect(parse({ xpRoleRewards: "[{" }).success).toBe(false);
-		});
-
-		it("limits a regular server to 3 roles per reward", () => {
+		it("limits a regular server to 3 roles per reward, under the reward's roles", () => {
 			expect(withRoleReward({ roleIds: snowflakes(3) }).success).toBe(true);
-			expect(withRoleReward({ roleIds: snowflakes(4) }).success).toBe(false);
+			expect(withRoleReward({ roleIds: snowflakes(4) }).issues?.map((issue) => getDotPath(issue))).toEqual([
+				"xpRoleRewards.0.roleIds",
+			]);
 		});
 
 		it("limits a premium server to 10 roles per reward", () => {
@@ -371,7 +355,7 @@ describe("leveling schema", () => {
 			[true, 100],
 		])("limits a server with premium %j to %i rewards", (premium, limit) => {
 			const rewards = (count: number) =>
-				JSON.stringify(Array.from({ length: count }, (_, index) => ({ ...roleReward, id: `id-${index}` })));
+				Array.from({ length: count }, (_, index) => ({ ...roleReward, id: `id-${index}` }));
 
 			expect(parse({ xpRoleRewards: rewards(limit) }, premium).success).toBe(true);
 			expect(parse({ xpRoleRewards: rewards(limit + 1) }, premium).success).toBe(false);
@@ -389,17 +373,19 @@ describe("leveling schema", () => {
 			["xpChannels", false, 30],
 			["xpChannels", true, 50],
 		])("limits %s on a server with premium %j to %i entries", (setting, premium, limit) => {
-			expect(parse({ [setting]: snowflakes(limit).join(",") }, premium).success).toBe(true);
-			expect(parse({ [setting]: snowflakes(limit + 1).join(",") }, premium).success).toBe(false);
+			expect(parse({ [setting]: snowflakes(limit) }, premium).success).toBe(true);
+			expect(parse({ [setting]: snowflakes(limit + 1) }, premium).success).toBe(false);
 		});
 	});
 
 	describe("disallowed prefixes", () => {
-		const prefixes = (count: number) => JSON.stringify(Array.from({ length: count }, (_, index) => `!${index}`));
+		const prefixes = (count: number) => Array.from({ length: count }, (_, index) => `!${index}`);
 
-		it("accepts a prefix of up to 25 characters", () => {
-			expect(parse({ xpDisallowedPrefixes: JSON.stringify(["a".repeat(25)]) }).success).toBe(true);
-			expect(parse({ xpDisallowedPrefixes: JSON.stringify(["a".repeat(26)]) }).success).toBe(false);
+		it("accepts a prefix of up to 25 characters, reporting a longer one under its entry", () => {
+			expect(parse({ xpDisallowedPrefixes: ["a".repeat(25)] }).success).toBe(true);
+			expect(issues({ xpDisallowedPrefixes: ["!", "a".repeat(26)] })?.map(({ path }) => path)).toEqual([
+				"xpDisallowedPrefixes.1",
+			]);
 		});
 
 		it("limits a regular server to 10 prefixes", () => {
@@ -414,12 +400,6 @@ describe("leveling schema", () => {
 	});
 
 	describe("customisation and leaderboard", () => {
-		it("accepts a form without a rank card colour", () => {
-			const { accentColour: _accentColour, ...withoutColour } = form;
-
-			expect(safeParse(levelingSchema(false), withoutColour).success).toBe(true);
-		});
-
 		it("accepts a rank card colour in either case", () => {
 			expect(parse({ accentColour: "#FFAA00" }).output).toHaveProperty("accentColour", "#FFAA00");
 		});
@@ -428,8 +408,8 @@ describe("leveling schema", () => {
 			expect(parse({ accentColour }).success).toBe(false);
 		});
 
-		it.each(["My Server", "a", "a".repeat(33)])("rejects the leaderboard vanity %j", (vanity) => {
-			expect(parse({ vanity }).success).toBe(false);
+		it.each(["My Server", "a", "a".repeat(33)])("rejects the leaderboard vanity %j under the field", (vanity) => {
+			expect(issues({ vanity })?.map(({ path }) => path)).toEqual(["vanity"]);
 		});
 
 		it("rejects an unknown leaderboard visibility", () => {
