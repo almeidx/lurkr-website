@@ -23,10 +23,11 @@ function triggerClassName(className: string | undefined) {
  * they load, and if they fail to, the picker shows the current server without opening.
  */
 export function GuildPicker({ className, guild }: GuildPickerProps) {
-	// Not suspended: a list that failed to load is picked up again by the next fetch of it
+	// Not suspended: a list that failed to load is picked up again by the next fetch of it. It is `null` for an
+	// expired session, which is no list either.
 	const { data: guilds } = useQuery({
 		...userGuildsQueryOptions(),
-		select: (userGuilds) => userGuilds?.filter((userGuild) => userGuild.botIn) ?? [],
+		select: (userGuilds) => userGuilds?.filter((userGuild) => userGuild.botIn),
 	});
 
 	return guilds ? (

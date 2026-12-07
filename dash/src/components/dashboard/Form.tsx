@@ -34,8 +34,10 @@ export function Form({ title, action, children, description, settingId, defaultV
 	const [state, save, isPending] = useActionState(async (_state: SaveResult | null, { form, values }: Submission) => {
 		const result = await action(values);
 		if (result.ok) {
-			// The settings, and what else is derived from them: the overview's statuses
+			// The settings, and what else is derived from them: the overview's statuses and the leaderboard, which is
+			// keyed by the guild's id or its vanity
 			await queryClient.invalidateQueries({ queryKey: queryKeys.guild(guildId) });
+			void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
 			// Once the saved values are the defaults, the fields are reset to them. A failed save keeps the edits instead.
 			startTransition(() => requestFormReset(form));
 		}

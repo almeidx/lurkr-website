@@ -1,5 +1,5 @@
 import { Description, Spinner } from "@heroui/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isHTTPError } from "ky";
 import { useRef, useState } from "react";
 import Done from "~icons/material-symbols/check";
@@ -11,6 +11,7 @@ import { Label } from "@/components/dashboard/Label.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { FileDropzone } from "@/components/FileDropzone.tsx";
 import { api } from "@/lib/api.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { ImportConfirmationMessage } from "./-begin-import-button.tsx";
 
@@ -18,6 +19,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const [file, setFile] = useState<File | null>(null);
 	const [fileError, setFileError] = useState<string | null>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const queryClient = useQueryClient();
 	const upload = useMutation({
 		mutationFn: async (selectedFile: File) => {
 			const body = new FormData();
@@ -26,7 +28,13 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 			// The response only arrives once the whole import has run, which can outlast the default timeout.
 			return api.post(`levels/${guildId}/import/lurkr`, { body, timeout: false }).json<{ count: number }>();
 		},
-		onSuccess: () => setFile(null),
+		onSuccess: () => {
+			setFile(null);
+			// The browser reports no change for a pick of the file the input still holds
+			if (inputRef.current) inputRef.current.value = "";
+			// The restored levels are on the guild's leaderboard, keyed by its id or its vanity
+			void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
+		},
 	});
 
 	function handleFileSelect(selectedFile: File | null) {
