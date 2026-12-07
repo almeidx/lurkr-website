@@ -3,6 +3,7 @@ import { isNotFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { api } from "@/lib/api.ts";
 import type { GuildMetadata } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId, orGuildNotFound } from "./-settings.ts";
 
 // A failure here would be caught above the dashboard, so the layout handles its own failures: all but the guild not
@@ -31,6 +32,6 @@ const getGuildMetadata = createServerFn()
 export function guildMetadataQueryOptions(guildId: string) {
 	return queryOptions({
 		queryFn: async () => getGuildMetadata({ data: guildId }),
-		queryKey: ["guilds", guildId, "metadata"],
+		queryKey: queryKeys.guildMetadata(guildId),
 	});
 }

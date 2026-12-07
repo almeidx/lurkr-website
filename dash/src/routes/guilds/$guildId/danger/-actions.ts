@@ -4,6 +4,7 @@ import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import type { ActionResult } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId } from "@/routes/guilds/$guildId/-settings.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 
@@ -47,7 +48,7 @@ const getLevelingExport = createServerFn()
 export function levelingExportQueryOptions(guildId: string) {
 	return queryOptions({
 		queryFn: async () => getLevelingExport({ data: guildId }),
-		queryKey: ["guilds", guildId, "leveling-export"],
+		queryKey: queryKeys.guildLevelingExport(guildId),
 	});
 }
 

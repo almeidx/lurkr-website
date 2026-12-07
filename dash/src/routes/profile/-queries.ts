@@ -4,6 +4,7 @@ import { isHTTPError } from "ky";
 import { api } from "@/lib/api.ts";
 import { getUserGuilds } from "@/lib/auth.ts";
 import type { ApiKeyPermission } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
 /**
@@ -31,14 +32,14 @@ const getUserApiKeys = createServerFn().handler(async () => {
 export function userBackgroundQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getUserBackground(),
-		queryKey: ["users", "@me", "background"],
+		queryKey: queryKeys.userBackground(),
 	});
 }
 
 export function userApiKeysQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getUserApiKeys(),
-		queryKey: ["users", "@me", "keys"],
+		queryKey: queryKeys.userApiKeys(),
 	});
 }
 
@@ -51,7 +52,7 @@ const ADMIN_GUILDS_FILTER = { botIn: true, isAdmin: true };
 export function userAdminGuildsQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getUserGuilds({ data: ADMIN_GUILDS_FILTER }),
-		queryKey: ["users", "@me", "guilds", ADMIN_GUILDS_FILTER],
+		queryKey: queryKeys.userAdminGuilds(),
 	});
 }
 

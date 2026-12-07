@@ -5,6 +5,7 @@ import { isHTTPError } from "ky";
 import { type BaseIssue, type GenericSchema, getDotPath, parse, safeParse } from "valibot";
 import { api } from "@/lib/api.ts";
 import type { Guild, GuildSettings, SaveResult } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { isSnowflake } from "@/utils/is-snowflake.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
@@ -93,6 +94,6 @@ function describeIssues(issues: readonly BaseIssue<unknown>[]) {
 export function guildSettingsQueryOptions(guildId: string) {
 	return queryOptions({
 		queryFn: async () => getGuildSettings({ data: guildId }),
-		queryKey: ["guilds", guildId, "settings"],
+		queryKey: queryKeys.guildSettings(guildId),
 	});
 }

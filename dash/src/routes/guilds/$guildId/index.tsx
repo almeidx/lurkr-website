@@ -10,6 +10,7 @@ import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
 import { greeting, timePeriod } from "@/utils/time-of-day.ts";
@@ -30,7 +31,7 @@ const getGuildOverview = createServerFn()
 function guildOverviewQueryOptions(guildId: string) {
 	return queryOptions({
 		queryFn: async () => getGuildOverview({ data: guildId }),
-		queryKey: ["guilds", guildId, "overview"],
+		queryKey: queryKeys.guildOverview(guildId),
 		staleTime: 30 * Time.Seconds,
 	});
 }
@@ -104,7 +105,7 @@ function DashboardPending() {
 		>
 			{Array.from({ length: OVERVIEW_ITEM_COUNT }, (_, index) => (
 				// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
-				<div className="flex min-w-80 items-center gap-4" key={index}>
+				<div className="flex w-full items-center gap-4 sm:w-auto sm:min-w-80" key={index}>
 					<Skeleton className="size-9 shrink-0 rounded-xl" />
 					<Skeleton className="h-4 w-44 rounded-lg" />
 				</div>

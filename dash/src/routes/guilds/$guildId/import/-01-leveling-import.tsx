@@ -16,8 +16,6 @@ import { ImportStatus, ImportStatusTitle } from "./-import-status.tsx";
 
 export function ImportForm({ guildId }: { guildId: Snowflake }) {
 	const queryClient = useQueryClient();
-	// `dataUpdatedAt` dates the status, and is the same on the server and in the browser
-	const { data: importStatus, dataUpdatedAt } = useSuspenseQuery(importStatusQueryOptions(guildId));
 	const [formState, startImport] = useActionState(async (_state: unknown, { form, values }: Submission) => {
 		const result = await importBotData({ data: { guildId, values } });
 		if (!("error" in result)) {
@@ -29,6 +27,15 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 
 		return result;
 	}, null);
+	const startFailed = !!formState && "error" in formState;
+	const started = formState !== null && !startFailed;
+	// `dataUpdatedAt` dates the status, and is the same on the server and in the browser
+	const { data: importStatus, dataUpdatedAt } = useSuspenseQuery({
+		...importStatusQueryOptions(guildId),
+		// A status that could not be read is `null` too: an import started here is polled until it shows up
+		refetchInterval: (query) =>
+			query.state.data?.completedAt === null || (started && !query.state.data) ? 5 * Time.Seconds : false,
+	});
 
 	const importStatusCreatedAt = importStatus ? new Date(importStatus.createdAt) : null;
 	const importStatusCompletedAt = importStatus?.completedAt ? new Date(importStatus.completedAt) : null;
@@ -36,7 +43,6 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 	const lastImportIsWithinHour =
 		!!importStatusCreatedAt && dataUpdatedAt - importStatusCreatedAt.getTime() < Time.Hours;
 	const importOngoing = importStatus?.completedAt === null;
-	const startFailed = !!formState && "error" in formState;
 	const isRateLimited = startFailed && formState.error === StartImportError.RateLimited;
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -83,11 +89,7 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 						)}
 					</div>
 
-					<ImportStatus
-						importStatus={importStatus}
-						started={formState !== null && !startFailed}
-						startFailed={startFailed}
-					/>
+					<ImportStatus importStatus={importStatus} started={started} startFailed={startFailed} />
 				</Section>
 			) : null}
 		</form>

@@ -17,6 +17,7 @@ import { SignInButton } from "@/components/navigation/sign-in.tsx";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { LeaderboardTable, LeaderboardTableSkeleton } from "@/routes/levels/$entry/-01-leaderboard-table.tsx";
 import { isLeaderboardEntry } from "@/routes/levels/$entry/-leaderboard-entry.ts";
 import {
@@ -159,7 +160,7 @@ const getLeaderboard = createServerFn()
 function leaderboardQueryOptions(entry: string, page: number) {
 	return queryOptions({
 		queryFn: async () => getLeaderboard({ data: { entry, page } }),
-		queryKey: ["levels", entry, page],
+		queryKey: queryKeys.leaderboard(entry, page),
 	});
 }
 
@@ -258,7 +259,7 @@ function Leaderboard() {
 	}
 
 	if (data.view === LeaderboardView.NsfwConsent) {
-		return <NsfwConsentGate entry={entry} guildName={data.guildName} />;
+		return <NsfwConsentGate guildName={data.guildName} />;
 	}
 
 	const {

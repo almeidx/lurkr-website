@@ -25,6 +25,7 @@ import { Showcase } from "@/components/Showcase.tsx";
 import { WrappedNotice } from "@/components/wrapped-notice.tsx";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { type FeaturedGuild, FeaturedGuilds } from "@/routes/-featured-guilds.tsx";
 import { LoginFailureNotice } from "@/routes/-login-failure-notice.tsx";
 import { BOT_INVITE } from "@/shared-links.ts";
@@ -61,7 +62,7 @@ const getHomepage = createServerFn().handler(async () => {
 function homepageQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getHomepage(),
-		queryKey: ["homepage"],
+		queryKey: queryKeys.homepage(),
 		staleTime: Time.Hours,
 	});
 }

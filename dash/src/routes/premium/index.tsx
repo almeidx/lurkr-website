@@ -16,6 +16,7 @@ import { api } from "@/lib/api.ts";
 import { PremiumTier } from "@/lib/auth.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { configLimitFeatures, extraFeatures } from "@/routes/premium/-features.ts";
 import { PremiumPlan } from "@/routes/premium/-plan.tsx";
 import { ComparisonTable } from "@/routes/premium/-table.tsx";
@@ -40,7 +41,7 @@ const getCurrentPlan = createServerFn().handler(async () => {
 function currentPlanQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getCurrentPlan(),
-		queryKey: ["users", "@me", "premium"],
+		queryKey: queryKeys.userPremium(),
 		staleTime: 2 * Time.Minutes,
 	});
 }

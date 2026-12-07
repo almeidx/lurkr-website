@@ -30,6 +30,11 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	});
 
 	function handleFileSelect(selectedFile: File | null) {
+		// The running upload keeps its file, and its outcome is still to be shown
+		if (upload.isPending) {
+			return;
+		}
+
 		if (!selectedFile) {
 			setFile(null);
 			return;

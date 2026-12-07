@@ -26,7 +26,12 @@ and every reader shares it. The `queryFn` calls a server function, so the
 user's token stays on the server, and resolves to the API's response as sent:
 derive form values and rows from it in render.
 
-Keys start with the resource, then its ids: `["guilds", guildId, "settings"]`.
+Every key comes from `queryKeys` in `dash/src/lib/query-keys.ts`, never an
+inline array: a factory's `queryKey` and an invalidation then can't drift
+apart. Keys start with the resource, then its ids
+(`["guilds", guildId, "settings"]`), so a shorter key is the prefix a write
+invalidates to reach everything under it (`queryKeys.guild(guildId)`,
+`queryKeys.levels()`).
 
 ## Loading a page
 

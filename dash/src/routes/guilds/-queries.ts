@@ -1,11 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getCurrentUser, getUserGuilds } from "@/lib/auth.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 
 /** The signed-in user, or `null` when the token is missing or expired. */
 export function currentUserQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getCurrentUser(),
-		queryKey: ["users", "@me"],
+		queryKey: queryKeys.currentUser(),
 	});
 }
 
@@ -17,6 +18,6 @@ export function currentUserQueryOptions() {
 export function userGuildsQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getUserGuilds(),
-		queryKey: ["users", "@me", "guilds"],
+		queryKey: queryKeys.userGuilds(),
 	});
 }

@@ -9,6 +9,7 @@ import { SignInButton } from "@/components/navigation/sign-in.tsx";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { type LeaderboardGuild, LeaderboardGuildList } from "./-guild-list.tsx";
 
 const getLevelingGuilds = createServerFn().handler(async () => {
@@ -27,7 +28,7 @@ const getLevelingGuilds = createServerFn().handler(async () => {
 function levelingGuildsQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getLevelingGuilds(),
-		queryKey: ["users", "@me", "guilds", "leveling-enabled"],
+		queryKey: queryKeys.userLevelingGuilds(),
 	});
 }
 

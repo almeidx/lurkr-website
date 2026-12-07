@@ -15,8 +15,8 @@ import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { SaveButton } from "@/components/dashboard/SaveButton.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import type { SaveResult } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import type { SettingField } from "@/lib/setting-field.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { formValues } from "@/utils/form-values.ts";
 
 type SuccessfulSave = Extract<SaveResult, { ok: true }>;
@@ -34,7 +34,8 @@ export function Form({ title, action, children, description, settingId, defaultV
 	const [state, save, isPending] = useActionState(async (_state: SaveResult | null, { form, values }: Submission) => {
 		const result = await action(values);
 		if (result.ok) {
-			await queryClient.invalidateQueries({ queryKey: guildSettingsQueryOptions(guildId).queryKey });
+			// The settings, and what else is derived from them: the overview's statuses
+			await queryClient.invalidateQueries({ queryKey: queryKeys.guild(guildId) });
 			// Once the saved values are the defaults, the fields are reset to them. A failed save keeps the edits instead.
 			startTransition(() => requestFormReset(form));
 		}

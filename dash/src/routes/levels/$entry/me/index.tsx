@@ -9,6 +9,7 @@ import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { requireSignIn } from "@/lib/protected-routes.ts";
 import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { isLeaderboardEntry } from "@/routes/levels/$entry/-leaderboard-entry.ts";
 import { type GetMyMonthlyProgressResponse, MessageCounts } from "@/routes/levels/$entry/me/-message-counts.tsx";
 
@@ -34,7 +35,7 @@ const getMonthlyProgress = createServerFn()
 function monthlyProgressQueryOptions(entry: string) {
 	return queryOptions({
 		queryFn: async () => getMonthlyProgress({ data: entry }),
-		queryKey: ["levels", entry, "me"],
+		queryKey: queryKeys.leaderboardMember(entry),
 	});
 }
 

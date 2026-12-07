@@ -1,13 +1,12 @@
 import { Dropdown, Label, RouterProvider, Skeleton } from "@heroui/react";
 import { selectVariants } from "@heroui/styles";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { CatchBoundary, useRouter } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
-import { Suspense } from "react";
 import ChevronDown from "~icons/gravity-ui/chevron-down";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
-import type { GuildMetadata } from "@/lib/guild.ts";
+import type { GuildMetadata, UserGuildInfo } from "@/lib/guild.ts";
 import { userGuildsQueryOptions } from "@/routes/guilds/-queries.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 
@@ -24,18 +23,16 @@ function triggerClassName(className: string | undefined) {
  * they load, and if they fail to, the picker shows the current server without opening.
  */
 export function GuildPicker({ className, guild }: GuildPickerProps) {
-	const fallback = <CurrentGuild className={className} guild={guild} />;
+	// Not suspended: a list that failed to load is picked up again by the next fetch of it
+	const { data: guilds } = useQuery({
+		...userGuildsQueryOptions(),
+		select: (userGuilds) => userGuilds?.filter((userGuild) => userGuild.botIn) ?? [],
+	});
 
-	return (
-		<CatchBoundary
-			errorComponent={() => fallback}
-			getResetKey={() => guild.id}
-			onCatch={(error) => console.error("Failed to fetch the user's guilds", error)}
-		>
-			<Suspense fallback={fallback}>
-				<GuildMenu className={className} guild={guild} />
-			</Suspense>
-		</CatchBoundary>
+	return guilds ? (
+		<GuildMenu className={className} guild={guild} guilds={guilds} />
+	) : (
+		<CurrentGuild className={className} guild={guild} />
 	);
 }
 
@@ -50,12 +47,8 @@ export function GuildPickerSkeleton({ className }: { readonly className?: string
 	);
 }
 
-function GuildMenu({ className, guild }: GuildPickerProps) {
+function GuildMenu({ className, guild, guilds }: GuildPickerProps & { readonly guilds: readonly UserGuildInfo[] }) {
 	const router = useRouter();
-	const { data: guilds } = useSuspenseQuery({
-		...userGuildsQueryOptions(),
-		select: (userGuilds) => userGuilds?.filter((userGuild) => userGuild.botIn) ?? [],
-	});
 
 	return (
 		// Menu items with an `href` are links, which this makes navigate through the router instead of reloading.

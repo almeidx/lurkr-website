@@ -7,6 +7,7 @@ import ReportProblem from "~icons/material-symbols/warning";
 import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { Time } from "@/utils/time.ts";
 import type { Shard } from "./-shard.tsx";
 import { ShardsContainer, ShardsSkeleton } from "./-shards-container.tsx";
@@ -25,7 +26,7 @@ const getStatus = createServerFn().handler(async () => {
 function statusQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getStatus(),
-		queryKey: ["status"],
+		queryKey: queryKeys.status(),
 		staleTime: STATUS_MAX_AGE_SECONDS * Time.Seconds,
 	});
 }
