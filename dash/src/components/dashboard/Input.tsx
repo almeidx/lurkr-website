@@ -1,7 +1,7 @@
 import { inputVariants } from "@heroui/styles";
 import clsx from "clsx";
 import type { ComponentProps } from "react";
-import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 export function Input<Name extends SettingField | null | undefined = undefined>({
 	className,
@@ -22,7 +22,7 @@ export function Input<Name extends SettingField | null | undefined = undefined>(
 }
 
 type InputProps<Name extends SettingField | null | undefined> = Omit<ComponentProps<"input">, "id" | "name"> & {
-	readonly id: [Name] extends [undefined] ? EmbedBuilderField | SettingField : string;
+	readonly id: [Name] extends [undefined] ? SettingField : string;
 	/** Form field to submit the value in. Defaults to `id`; `null` doesn't submit it. */
 	readonly name?: Name;
 	readonly placeholder: string;

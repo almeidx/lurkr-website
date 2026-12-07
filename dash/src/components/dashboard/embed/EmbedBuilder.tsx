@@ -135,7 +135,6 @@ export function EmbedBuilder({ defaultValue, emojis, roles, placeholders }: Embe
 					<ColorPicker
 						aria-label="Color"
 						id="embed-color"
-						name="embed-color"
 						onChange={(color) => handleChange("color", color)}
 						value={embedState.color}
 					/>

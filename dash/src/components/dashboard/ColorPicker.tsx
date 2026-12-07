@@ -1,7 +1,7 @@
 import { Label, Popover, Pressable } from "@heroui/react";
 import { colorPickerVariants, colorSwatchVariants } from "@heroui/styles";
 import { type CSSProperties, lazy, startTransition, useState } from "react";
-import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 
 // HeroUI's colour components are only downloaded once a popover opens: they are left out of the trigger, which draws
 // what `ColorPicker.Trigger` and `ColorSwatch` would from the hex.
@@ -51,7 +51,7 @@ export function ColorPicker({ "aria-label": ariaLabel, id, name, onChange, value
 interface ColorPickerProps {
 	readonly "aria-label": string;
 	readonly id?: string;
-	readonly name?: EmbedBuilderField | SettingField;
+	readonly name?: SettingField;
 	onChange(value: string): void;
 	readonly value: string;
 }

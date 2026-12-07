@@ -59,6 +59,7 @@ export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessa
 				id="milestonesMessage"
 				max={MAX_MILESTONES_MESSAGE_LENGTH}
 				min={MIN_MILESTONES_MESSAGE_LENGTH}
+				name="milestonesMessage"
 				placeholder="e.g. {user} is the {milestone}th member!"
 				placeholders={placeholders}
 				roles={roles}

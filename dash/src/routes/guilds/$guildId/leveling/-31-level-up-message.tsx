@@ -36,6 +36,7 @@ export function LevelUpMessage({ defaultValue, emojis, roles }: LevelUpMessagePr
 				id="xpMessage"
 				max={MAX_XP_MESSAGE_LENGTH}
 				min={MIN_XP_MESSAGE_LENGTH}
+				name="xpMessage"
 				placeholder="e.g. {user} has leveled up to **level {level}**!"
 				placeholders={levelUpMessagePlaceholders}
 				roles={roles}

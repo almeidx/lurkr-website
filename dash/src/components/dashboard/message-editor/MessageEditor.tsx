@@ -47,7 +47,7 @@ import {
 	useState,
 } from "react";
 import type { Emoji, Role } from "@/lib/guild.ts";
-import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
+import type { SettingField } from "@/lib/setting-field.ts";
 import { MESSAGE_FORMATS, type MessageFormat } from "@/utils/message-format.ts";
 import { type MessagePlaceholder, type MessageToken, normalizeNewlines } from "@/utils/message-tokens.ts";
 import { loadEmojiData } from "./emoji-data.ts";
@@ -70,6 +70,7 @@ export function MessageEditor({
 	format = MESSAGE_FORMATS.content,
 	max,
 	min,
+	name,
 	placeholder,
 	placeholders,
 	required = false,
@@ -139,13 +140,13 @@ export function MessageEditor({
 
 	return (
 		<div className="relative w-full max-w-3xl" ref={wrapperRef}>
-			{/* What the form submits and validates, and what the label points to */}
+			{/* What the form validates and, given a name, submits, and what the label points to */}
 			<textarea
 				aria-hidden
 				autoComplete="off"
 				className="sr-only"
 				id={id}
-				name={id}
+				name={name}
 				onChange={() => {}}
 				onFocus={() => editorRef.current?.focus()}
 				onInvalid={(event) => {
@@ -453,10 +454,11 @@ function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
 
 interface MessageEditorProps {
 	readonly emojis?: readonly Emoji[];
-	readonly id: EmbedBuilderField | SettingField;
+	readonly id: string;
 	readonly format?: MessageFormat;
 	readonly max: number;
 	readonly min: number;
+	readonly name?: SettingField;
 	readonly placeholder: string;
 	readonly placeholders: readonly MessagePlaceholder[];
 	readonly required?: boolean;
