@@ -4,7 +4,7 @@ description: Stay up to date with the latest changes to Lurkr.
 ---
 
 import { SUPPORT_SERVER_INVITE, UPDATES_CHANNEL_LINK } from "@/shared-links.ts";
-import { ExternalLink } from "@/components/ExternalLink.tsx";
+import Link from "fumadocs-core/link";
 
 Here you can find some of the relevant changes we've made to Lurkr over the past few months. We're always working on
 improving the bot and adding new features, so make sure to check back here regularly!
@@ -12,8 +12,8 @@ improving the bot and adding new features, so make sure to check back here regul
 {/* prettier-ignore-start */}
 
 Despite our efforts, this page is not always so up-to-date. For the most recent changes, please check the
-<ExternalLink href={UPDATES_CHANNEL_LINK}>#updates</ExternalLink> channel in our
-<ExternalLink href={SUPPORT_SERVER_INVITE}>Discord Server</ExternalLink>.
+<Link href={UPDATES_CHANNEL_LINK}>#updates</Link> channel in our
+<Link href={SUPPORT_SERVER_INVITE}>Discord Server</Link>.
 
 {/* prettier-ignore-end */}
 

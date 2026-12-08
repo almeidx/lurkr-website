@@ -13,7 +13,6 @@ export default defineConfig({
 			// in `yaml`). The site is fully static, so the Node.js adapter is safe.
 			adapter: "waku/adapters/node",
 			basePath: "/docs/",
-			components: "./src/components/mdx.tsx",
 		}),
 		fumadocsMdx(),
 		tailwindcss(),
