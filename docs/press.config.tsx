@@ -97,7 +97,6 @@ export default app.config({
 			{ attrs: { href: "/manifest.json", rel: "manifest" }, tag: "link" },
 			{ attrs: { content: "Lurkr", name: "application-name" }, tag: "meta" },
 			{ attrs: { content: BRAND_COLOR, name: "theme-color" }, tag: "meta" },
-			{ attrs: { content: "Lurkr", property: "og:site_name" }, tag: "meta" },
 			{ attrs: { content: "website", property: "og:type" }, tag: "meta" },
 			{ attrs: { content: BRAND_COLOR, name: "msapplication-TileColor" }, tag: "meta" },
 		];
