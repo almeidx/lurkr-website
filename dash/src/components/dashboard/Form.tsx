@@ -55,8 +55,15 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				return;
 			}
 
-			const saved = await queryClient.query({ ...guildSettingsQueryOptions(guildId), staleTime: 0 });
-			formApi.reset(values(saved.settings));
+			const saved = await queryClient.query({ ...guildSettingsQueryOptions(guildId), staleTime: 0 }).catch(() => null);
+			if (saved) {
+				formApi.reset(values(saved.settings));
+			} else {
+				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
+				// cached settings, which are older, are read again when next needed
+				void queryClient.invalidateQueries({ queryKey: queryKeys.guildSettings(guildId) });
+			}
+
 			// Also derived from the settings: the overview's statuses and the leaderboard, which is keyed by the guild's id
 			// or its vanity
 			void queryClient.invalidateQueries({ queryKey: queryKeys.guildOverview(guildId) });
