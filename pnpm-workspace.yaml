@@ -34,11 +34,11 @@ catalog:
   "@vitejs/plugin-react": ^6.3.1
   clsx: ^2.1.1
   emojibase-data: ^18.0.0
-  fumadocs-core: ^16.19.11
-  fumadocs-mdx: ^15.6.6
-  fumadocs-openapi: 12.6.11
-  fumadocs-ui: "npm:@fumadocs/base-ui@^16.19.11"
-  fumapress: ^2.0.3
+  fumadocs-core: ^16.20.0
+  fumadocs-mdx: ^16.0.0
+  fumadocs-openapi: 12.6.12
+  fumadocs-ui: "npm:@fumadocs/base-ui@^16.20.0"
+  fumapress: ^2.1.0
   hono: ^4.13.23
   husky: ^9.1.7
   isbot: ^5.2.5
@@ -58,7 +58,6 @@ catalog:
   react-image-crop: ^11.1.2
   react: ^19.3.1
   recharts: ^3.11.3
-  sharp: ^0.35.6
   shiki: ^4.6.0
   tailwindcss: ^4.3.5
   typescript: ~7.0.2
@@ -67,13 +66,6 @@ catalog:
   vite: ^8.4.1
   vitest: ^5.1.2
   wrangler: ^4.171.0
-minimumReleaseAgeExclude:
-  - "@fumadocs/base-ui@16.19.6"
-  - "@fumadocs/json-schema@0.3.6"
-  - "@fumapress/core@0.2.0"
-  - fumadocs-core@16.19.6
-  - fumadocs-openapi@12.6.7
-  - fumapress@2.0.3
 overrides:
   react-is: ^19.3.1
 permissions:

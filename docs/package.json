@@ -5,17 +5,15 @@
 	"type": "module",
 	"sideEffects": false,
 	"scripts": {
-		"build": "node scripts/fetch-openapi.mjs && fumapress build && node scripts/postbuild.mjs",
+		"build": "fumapress build && node scripts/postbuild.mjs",
 		"build:cf": "pnpm run build",
-		"build:typecheck": "fumadocs-mdx && tsc --noEmit",
+		"build:typecheck": "tsc --noEmit",
 		"deploy:cf": "pnpm run build && wrangler deploy",
-		"dev": "node scripts/fetch-openapi.mjs --allow-cached && fumapress dev",
-		"fetch:openapi": "node scripts/fetch-openapi.mjs",
+		"dev": "fumapress dev",
 		"fmt": "oxlint --fix && oxfmt",
 		"fmt:content": "oxfmt --write content",
 		"format": "pnpm run fmt",
 		"lint": "oxlint && oxfmt --check",
-		"postinstall": "fumadocs-mdx",
 		"preview:cf": "pnpm run build && wrangler dev",
 		"start": "fumapress start"
 	},
@@ -29,7 +27,6 @@
 		"hono": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
-		"sharp": "catalog:",
 		"shiki": "catalog:"
 	},
 	"devDependencies": {

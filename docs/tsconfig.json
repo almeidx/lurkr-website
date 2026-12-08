@@ -7,5 +7,7 @@
 		"types": ["vite/client"]
 	},
 	"exclude": ["node_modules", "dist"],
-	"extends": "../tsconfig.json"
+	"extends": "../tsconfig.json",
+	// MDX files are listed so that Vite resolves `paths` for their imports too
+	"include": ["**/*", "content/**/*.mdx"]
 }
