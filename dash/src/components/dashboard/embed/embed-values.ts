@@ -42,6 +42,24 @@ export function newEmbedField(): EmbedFieldValues {
 	return { inline: false, key: crypto.randomUUID(), name: "", value: "" };
 }
 
+const savedFieldKeys = new WeakMap<object, string>();
+
+/**
+ * The key of a field as the API sent it, made up the first time the field is seen. The form's values are worked out
+ * from the cached settings on every render and have to come out the same, so the key is remembered for the field's
+ * object rather than made anew: the cache hands out the same object until the field changes.
+ */
+function savedFieldKey(field: object) {
+	let key = savedFieldKeys.get(field);
+
+	if (!key) {
+		key = crypto.randomUUID();
+		savedFieldKeys.set(field, key);
+	}
+
+	return key;
+}
+
 /** The values of the embed builder for `embed`, or for an empty embed. */
 export function embedValues(embed: Embed | null): EmbedValues {
 	return {
@@ -53,14 +71,12 @@ export function embedValues(embed: Embed | null): EmbedValues {
 		// 0 is black, a colour like any other
 		color: typeof embed?.color === "number" ? `#${embed.color.toString(16).padStart(6, "0")}` : BRAND_COLOR,
 		description: embed?.description ?? "",
-		// The key of a saved field is made of what it holds: the same embed gives the same values, render after render,
-		// and after a save that moved or changed a field its editors are new ones, not those of the field that was there
 		fields:
-			embed?.fields?.map(({ inline, name, value }, index) => ({
-				inline: inline ?? false,
-				key: `${index}:${name}:${value}`,
-				name,
-				value,
+			embed?.fields?.map((field) => ({
+				inline: field.inline ?? false,
+				key: savedFieldKey(field),
+				name: field.name,
+				value: field.value,
 			})) ?? [],
 		footer: { icon_url: embed?.footer?.icon_url ?? "", text: embed?.footer?.text ?? "" },
 		image: { url: embed?.image?.url ?? "" },

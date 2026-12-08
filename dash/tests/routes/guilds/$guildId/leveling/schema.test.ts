@@ -319,16 +319,15 @@ describe("leveling schema", () => {
 			expect(embedValues(embed)).toEqual(embedValues(embed));
 		});
 
-		it("gives a field another key once it has moved, so it doesn't take over the editors of the one that was there", () => {
-			const fields = [
-				{ name: "A", value: "a" },
-				{ name: "B", value: "b" },
-			];
-			const [, before] = embedValues({ fields }).fields;
-			const [after] = embedValues({ fields: fields.slice(1) }).fields;
+		it("gives each saved field a key of its own, however alike two of them are", () => {
+			const [first, second] = embedValues({
+				fields: [
+					{ name: "A", value: "a" },
+					{ name: "A", value: "a" },
+				],
+			}).fields;
 
-			expect(after?.key).not.toBe(before?.key);
-			expect(after?.key).not.toBe(embedValues({ fields }).fields[0]?.key);
+			expect(first?.key).not.toBe(second?.key);
 		});
 
 		it("saves the fields without the keys they are edited under", () => {
