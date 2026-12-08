@@ -53,11 +53,12 @@ export function embedValues(embed: Embed | null): EmbedValues {
 		// 0 is black, a colour like any other
 		color: typeof embed?.color === "number" ? `#${embed.color.toString(16).padStart(6, "0")}` : BRAND_COLOR,
 		description: embed?.description ?? "",
-		// The position is the key of a saved field: the same values are made for the same embed, render after render
+		// The key of a saved field is made of what it holds: the same embed gives the same values, render after render,
+		// and after a save that moved or changed a field its editors are new ones, not those of the field that was there
 		fields:
 			embed?.fields?.map(({ inline, name, value }, index) => ({
 				inline: inline ?? false,
-				key: String(index),
+				key: `${index}:${name}:${value}`,
 				name,
 				value,
 			})) ?? [],

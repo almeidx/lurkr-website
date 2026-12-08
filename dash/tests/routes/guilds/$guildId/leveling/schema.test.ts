@@ -319,6 +319,18 @@ describe("leveling schema", () => {
 			expect(embedValues(embed)).toEqual(embedValues(embed));
 		});
 
+		it("gives a field another key once it has moved, so it doesn't take over the editors of the one that was there", () => {
+			const fields = [
+				{ name: "A", value: "a" },
+				{ name: "B", value: "b" },
+			];
+			const [, before] = embedValues({ fields }).fields;
+			const [after] = embedValues({ fields: fields.slice(1) }).fields;
+
+			expect(after?.key).not.toBe(before?.key);
+			expect(after?.key).not.toBe(embedValues({ fields }).fields[0]?.key);
+		});
+
 		it("saves the fields without the keys they are edited under", () => {
 			expect(parse({ xpMessageEmbed: embedValues(embed) }).output).toHaveProperty(
 				"xpMessageEmbed.fields",
