@@ -1,14 +1,14 @@
 import path from "node:path";
+import { defineDocs } from "fumadocs-mdx/macro";
 import openapiPlugin from "fumadocs-openapi/press";
 import { createOpenAPI } from "fumadocs-openapi/server";
 import { createPress, type HeadTag, recommendedPreset, type WakuAppShape, type WakuPlugin } from "fumapress";
-import { oramaSearchPlugin } from "fumapress/plugins/orama-search";
+import { metaSchema, pageSchema } from "fumapress/schema";
 import logoSmall from "@/assets/logo-small.webp";
 import { ThemeCookie } from "@/components/ThemeCookie.tsx";
 import { OpenAPIPage } from "@/openapi.tsx";
 import { BASE_URL, GITHUB_REPOSITORY_NAME, GITHUB_REPOSITORY_OWNER } from "@/shared-links.ts";
 import { THEME_COOKIE_SCRIPT } from "@/theme-cookie.ts";
-import { docs } from "./.source/server";
 
 const BRAND_COLOR = "#ff7077";
 const OPENAPI_METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as const;
@@ -18,6 +18,17 @@ const slugify = (value: string) =>
 		.toLowerCase()
 		.replaceAll(/[^a-z0-9]+/g, "-")
 		.replaceAll(/^-+|-+$/g, "");
+
+const docs = defineDocs({
+	dir: "content",
+	docs: {
+		lastModified: true,
+		schema: pageSchema,
+	},
+	meta: {
+		schema: metaSchema,
+	},
+});
 
 const openapi = createOpenAPI({
 	input: [path.resolve("./openapi.json")],
@@ -64,7 +75,7 @@ export const app = createPress({
 		},
 		per: "operation",
 	}),
-}).plugins(oramaSearchPlugin(), openapiPlugin({ ClientAPIPage: OpenAPIPage, server: openapi }), themeCookiePlugin);
+}).plugins(openapiPlugin({ ClientAPIPage: OpenAPIPage, server: openapi }), themeCookiePlugin);
 
 export default app.config({
 	head({ page }): HeadTag[] {
@@ -92,7 +103,7 @@ export default app.config({
 		];
 	},
 	// Image optimization needs a server, which the static export doesn't have.
-	preset: recommendedPreset({ image: false, robots: false, rss: false, search: false }),
+	preset: recommendedPreset({ image: false, robots: false, rss: false }),
 	site: {
 		baseUrl: import.meta.env.DEV ? "http://localhost:3000/docs" : `${BASE_URL}/docs`,
 		git: {
