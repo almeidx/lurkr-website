@@ -1,4 +1,3 @@
-import path from "node:path";
 import { defineDocs } from "fumadocs-mdx/macro";
 import openapiPlugin from "fumadocs-openapi/press";
 import { createOpenAPI } from "fumadocs-openapi/server";
@@ -31,7 +30,7 @@ const docs = defineDocs({
 });
 
 const openapi = createOpenAPI({
-	input: [path.resolve("./openapi.json")],
+	input: ["https://api.lurkr.gg/v2/docs/json"],
 });
 
 // The docs share their colour scheme with the dashboard through its `theme` cookie
