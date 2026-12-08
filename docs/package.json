@@ -28,7 +28,6 @@
 		"hono": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
-		"sharp": "catalog:",
 		"shiki": "catalog:"
 	},
 	"devDependencies": {

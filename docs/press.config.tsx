@@ -101,8 +101,7 @@ export default app.config({
 			{ attrs: { content: BRAND_COLOR, name: "msapplication-TileColor" }, tag: "meta" },
 		];
 	},
-	// Image optimization needs a server, which the static export doesn't have.
-	preset: recommendedPreset({ image: false, robots: false, rss: false }),
+	preset: recommendedPreset({ robots: false, rss: false }),
 	site: {
 		baseUrl: import.meta.env.DEV ? "http://localhost:3000/docs" : `${BASE_URL}/docs`,
 		git: {
