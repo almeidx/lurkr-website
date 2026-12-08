@@ -16,6 +16,9 @@ command you can do it manually.
 Members with the `Manage Messages` permission can also manually synchronize other members' role rewards with the
 `member` option.
 
+If Lurkr cannot update the roles, the command tells you so instead of reporting success. This happens when the bot is
+missing the `Manage Roles` permission, or when its highest role is not above the reward roles.
+
 ### Command Structure
 
 ```
@@ -27,4 +30,4 @@ Members with the `Manage Messages` permission can also manually synchronize othe
 ### Permission
 
 - N/A **(User)** (`Manage Messages` required to sync other members)
-- `Manage Roles` **(Bot)**
+- `Manage Roles` **(Bot)**, with the bot's highest role above the reward roles
