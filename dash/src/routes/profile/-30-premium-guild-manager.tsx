@@ -1,141 +1,43 @@
 import { Button, ListBox, Select, Skeleton, Surface } from "@heroui/react";
 import { linkVariants, typographyVariants } from "@heroui/styles";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState } from "react";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { CatchBoundary, Link } from "@tanstack/react-router";
+import { type FormEvent, type ReactNode, Suspense, useState } from "react";
+import { object, parse } from "valibot";
 import Star from "~icons/gravity-ui/star";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { api } from "@/lib/api.ts";
-import { PremiumTier } from "@/lib/auth.ts";
+import { PremiumTier, type User } from "@/lib/auth.ts";
+import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
 import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import { requiredSnowflake } from "@/utils/schemas.ts";
 import { userAdminGuildsQueryOptions } from "./-queries.ts";
 import { SectionError } from "./-section-error.tsx";
 
-interface PremiumGuild {
-	id: string;
-	icon: string | null;
-	name: string;
-}
+type PremiumGuild = User["premiumGuild"];
+
+const premiumGuildSchema = object({ guildId: requiredSnowflake });
 
 interface PremiumGuildManagerProps {
 	readonly premium: PremiumTier;
-	readonly premiumGuild: PremiumGuild | null;
+	readonly premiumGuild: PremiumGuild;
 }
 
 export function PremiumGuildManager({ premium, premiumGuild }: PremiumGuildManagerProps) {
-	const queryClient = useQueryClient();
-	const guildsQuery = useQuery({ ...userAdminGuildsQueryOptions(), enabled: premium === PremiumTier.Guild });
-	const guilds = guildsQuery.data;
-	const [currentGuild, setCurrentGuild] = useState<PremiumGuild | null>(premiumGuild);
-	const [selectedGuildId, setSelectedGuildId] = useState<string | null>(premiumGuild?.id ?? null);
-	const [isSaving, setIsSaving] = useState(false);
-	const [isRemoving, setIsRemoving] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-
-	const isGuildTier = premium === PremiumTier.Guild;
-	const hasChanges = selectedGuildId !== (currentGuild?.id ?? null);
-
-	// The page reads the user from the cache when it is opened again
-	function setCachedGuild(guild: PremiumGuild | null) {
-		queryClient.setQueryData(currentUserQueryOptions().queryKey, (user) => user && { ...user, premiumGuild: guild });
-	}
-
-	useEffect(() => {
-		if (guildsQuery.error) console.error("Failed to fetch the user's guilds", guildsQuery.error);
-	}, [guildsQuery.error]);
-
-	async function handleSave() {
-		if (!selectedGuildId) return;
-		setError(null);
-		setIsSaving(true);
-
-		try {
-			const guild = await api
-				.post("users/@me/premium-guild", {
-					json: { guildId: selectedGuildId },
-				})
-				.json<PremiumGuild>();
-			setCurrentGuild(guild);
-			setCachedGuild(guild);
-		} catch (error) {
-			setError(extractErrorMessage(error, "Failed to assign premium guild."));
-		}
-		setIsSaving(false);
-	}
-
-	async function handleRemove() {
-		setError(null);
-		setIsRemoving(true);
-
-		try {
-			await api.delete("users/@me/premium-guild");
-
-			setCurrentGuild(null);
-			setCachedGuild(null);
-			setSelectedGuildId(null);
-		} catch (error) {
-			setError(extractErrorMessage(error, "Failed to remove premium guild."));
-		}
-		setIsRemoving(false);
-	}
-
 	return (
 		<PremiumGuildLayout>
-			{isGuildTier ? (
-				guildsQuery.isPending ? (
-					<Skeleton className="h-10 w-full rounded-xl" />
-				) : guilds ? (
-					<>
-						<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-							<Select
-								className="flex-1"
-								onChange={(key) => {
-									if (key) {
-										setSelectedGuildId(key as string);
-										setError(null);
-									}
-								}}
-								placeholder="Select a server"
-								value={selectedGuildId}
-							>
-								<Select.Trigger>
-									<Select.Value />
-									<Select.Indicator />
-								</Select.Trigger>
-								<Select.Popover>
-									<ListBox>
-										{guilds.map((guild) => (
-											<ListBox.Item id={guild.id} key={guild.id} textValue={guild.name}>
-												{guild.name}
-												<ListBox.ItemIndicator />
-											</ListBox.Item>
-										))}
-									</ListBox>
-								</Select.Popover>
-							</Select>
-
-							<div className="flex gap-2">
-								{hasChanges && selectedGuildId && (
-									<Button isDisabled={isSaving} onPress={handleSave} variant="primary">
-										{isSaving ? "Saving..." : "Save"}
-									</Button>
-								)}
-								{currentGuild && (
-									<Button isDisabled={isRemoving} onPress={handleRemove} variant="danger">
-										{isRemoving ? "Removing..." : "Remove"}
-									</Button>
-								)}
-							</div>
-						</div>
-
-						{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
-					</>
-				) : (
-					<SectionError
-						description="Refresh the page to manage your premium server."
-						title="Your servers could not be loaded"
-					/>
-				)
+			{premium === PremiumTier.Guild ? (
+				<CatchBoundary
+					errorComponent={GuildsError}
+					getResetKey={() => "premium-guild"}
+					onCatch={(error) => console.error("Failed to fetch the user's guilds", error)}
+				>
+					<Suspense fallback={<Skeleton className="h-10 w-full rounded-xl" />}>
+						<PremiumGuildForm premiumGuild={premiumGuild} />
+					</Suspense>
+				</CatchBoundary>
 			) : (
 				<Surface className="rounded-xl px-4 py-3" variant="secondary">
 					<p className="text-sm text-muted">
@@ -156,6 +58,129 @@ export function PremiumGuildManagerSkeleton() {
 		<PremiumGuildLayout>
 			<Skeleton className="h-10 w-full rounded-xl" />
 		</PremiumGuildLayout>
+	);
+}
+
+function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuild }) {
+	const queryClient = useQueryClient();
+	const { data: guilds } = useSuspenseQuery(userAdminGuildsQueryOptions());
+	const [error, setError] = useState<string | null>(null);
+
+	function setPremiumGuild(guild: PremiumGuild) {
+		queryClient.setQueryData(currentUserQueryOptions().queryKey, (user): User | null | undefined =>
+			user ? { ...user, premiumGuild: guild } : user,
+		);
+	}
+
+	const assign = useMutation({
+		mutationFn: async (guildId: Snowflake) =>
+			api.post("users/@me/premium-guild", { json: { guildId } }).json<NonNullable<PremiumGuild>>(),
+		onError: (error) => setError(extractErrorMessage(error, "Failed to assign premium guild.")),
+		onMutate: () => setError(null),
+		onSuccess: setPremiumGuild,
+	});
+
+	const form = useAppForm({
+		defaultValues: { guildId: premiumGuild?.id ?? null },
+		onSubmit: ({ formApi, value }) =>
+			assign.mutate(parse(premiumGuildSchema, value).guildId, {
+				onSuccess: (guild) => formApi.reset({ guildId: guild.id }),
+			}),
+		onSubmitInvalid: scrollToFirstError,
+		validationLogic: formValidationLogic,
+		validators: { onDynamic: premiumGuildSchema },
+	});
+
+	const remove = useMutation({
+		mutationFn: async () => api.delete("users/@me/premium-guild"),
+		onError: (error) => setError(extractErrorMessage(error, "Failed to remove premium guild.")),
+		onMutate: () => setError(null),
+		onSuccess: () => {
+			setPremiumGuild(null);
+			form.reset({ guildId: null });
+		},
+	});
+
+	if (!guilds) {
+		return <GuildsError />;
+	}
+
+	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		event.stopPropagation();
+		void form.handleSubmit();
+	}
+
+	return (
+		// `noValidate`: the schema is the only validator, and reports its errors under the select
+		<form className="space-y-4" noValidate onSubmit={handleSubmit}>
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+				<form.Field name="guildId">
+					{(field) => (
+						<div className="flex flex-1 flex-col gap-1">
+							<Select
+								aria-describedby={fieldAria(field)["aria-describedby"]}
+								aria-label="Premium server"
+								isInvalid={!field.state.meta.isValid}
+								onBlur={field.handleBlur}
+								onChange={(key) => {
+									if (key) {
+										field.handleChange(key as Snowflake);
+										setError(null);
+									}
+								}}
+								placeholder="Select a server"
+								value={field.state.value}
+							>
+								<Select.Trigger>
+									<Select.Value />
+									<Select.Indicator />
+								</Select.Trigger>
+								<Select.Popover>
+									<ListBox>
+										{guilds.map((guild) => (
+											<ListBox.Item id={guild.id} key={guild.id} textValue={guild.name}>
+												{guild.name}
+												<ListBox.ItemIndicator />
+											</ListBox.Item>
+										))}
+									</ListBox>
+								</Select.Popover>
+							</Select>
+							<FieldError field={field} />
+						</div>
+					)}
+				</form.Field>
+
+				<div className="flex gap-2">
+					<form.Subscribe selector={(state) => !state.isDefaultValue && state.values.guildId !== null}>
+						{(canSave) =>
+							canSave ? (
+								<Button isDisabled={assign.isPending} type="submit" variant="primary">
+									{assign.isPending ? "Saving..." : "Save"}
+								</Button>
+							) : null
+						}
+					</form.Subscribe>
+					{premiumGuild && (
+						<Button isDisabled={remove.isPending} onPress={() => remove.mutate()} variant="danger">
+							{remove.isPending ? "Removing..." : "Remove"}
+						</Button>
+					)}
+				</div>
+			</div>
+
+			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
+		</form>
+	);
+}
+
+function GuildsError() {
+	return (
+		<SectionError
+			description="Refresh the page to manage your premium server."
+			title="Your servers could not be loaded"
+		/>
 	);
 }
 

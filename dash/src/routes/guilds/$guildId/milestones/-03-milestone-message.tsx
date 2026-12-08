@@ -1,13 +1,10 @@
 import { Button, Description, Link } from "@heroui/react";
-import { useState } from "react";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import RestartAlt from "~icons/material-symbols/restart-alt";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { MessageEditor } from "@/components/dashboard/message-editor/MessageEditor.tsx";
-import {
-	DEFAULT_MILESTONES_MESSAGE,
-	MAX_MILESTONES_MESSAGE_LENGTH,
-	MIN_MILESTONES_MESSAGE_LENGTH,
-} from "@/lib/guild-config.ts";
+import { DEFAULT_MILESTONES_MESSAGE, MAX_MILESTONES_MESSAGE_LENGTH } from "@/lib/guild-config.ts";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 
@@ -30,11 +27,9 @@ const placeholders = [
 	{ description: "The milestone reached", example: "10,000", name: "{milestone}" },
 ] satisfies MessagePlaceholder[];
 
-export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessageProps) {
-	const [value, setValue] = useState(defaultValue ?? "");
-
+export function MilestoneMessage({ emojis, field, roles }: MilestoneMessageProps) {
 	function handleReset() {
-		setValue(DEFAULT_MILESTONES_MESSAGE);
+		field.handleChange(DEFAULT_MILESTONES_MESSAGE);
 	}
 
 	return (
@@ -55,17 +50,19 @@ export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessa
 			</div>
 
 			<MessageEditor
+				{...fieldAria(field)}
 				emojis={emojis}
 				id="milestonesMessage"
 				max={MAX_MILESTONES_MESSAGE_LENGTH}
-				min={MIN_MILESTONES_MESSAGE_LENGTH}
-				name="milestonesMessage"
+				onBlur={field.handleBlur}
 				placeholder="e.g. {user} is the {milestone}th member!"
 				placeholders={placeholders}
 				roles={roles}
-				setValue={setValue}
-				value={value}
+				setValue={field.handleChange}
+				value={field.state.value}
 			/>
+
+			<FieldError field={field} />
 
 			<Description>
 				Wrap text in <code>{"{#milestone.1000}…{/milestone.1000}"}</code> to show it only at 1,000 members.{" "}
@@ -83,7 +80,7 @@ export function MilestoneMessage({ defaultValue, emojis, roles }: MilestoneMessa
 }
 
 interface MilestoneMessageProps {
-	readonly defaultValue: string | null;
 	readonly emojis: Emoji[];
+	readonly field: AnyFieldApi;
 	readonly roles: Role[];
 }

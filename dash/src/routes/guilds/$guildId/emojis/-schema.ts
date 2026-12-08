@@ -1,7 +1,20 @@
-import { object } from "valibot";
-import { snowflake, toggle } from "@/utils/schemas.ts";
+import { boolean, object } from "valibot";
+import type { GuildSettings } from "@/lib/guild.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { snowflake } from "@/utils/schemas.ts";
 
-export const emojisSchema = object({
-	emojiList: toggle,
-	emojiListChannel: snowflake,
-});
+export interface EmojisValues {
+	emojiList: boolean;
+	emojiListChannel: Snowflake | null;
+}
+
+export function emojisValues(settings: GuildSettings): EmojisValues {
+	return { emojiList: settings.emojiList, emojiListChannel: settings.emojiListChannel };
+}
+
+export function emojisSchema() {
+	return object({
+		emojiList: boolean(),
+		emojiListChannel: snowflake,
+	});
+}

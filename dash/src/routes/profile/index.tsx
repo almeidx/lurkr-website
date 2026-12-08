@@ -48,7 +48,7 @@ function ProfilePage() {
 
 	return (
 		<ProfileLayout
-			accentColor={<AccentColorPicker avatarUrl={avatarUrl} initialColor={user.accentColour} />}
+			accentColor={<AccentColorPicker avatarUrl={avatarUrl} savedColor={user.accentColour} />}
 			apiKeys={<ApiKeys />}
 			background={<BackgroundManager />}
 			header={<ProfileHeader avatarUrl={avatarUrl} user={user} />}

@@ -1,10 +1,10 @@
-import { Description, FieldError, Label, Link, ListBox, Select } from "@heroui/react";
-import { useState } from "react";
+import { Description, Label, Link, ListBox, Select } from "@heroui/react";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
 import polarisIcon from "@/assets/bots/polaris.svg";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { LevelingImportBot } from "@/lib/guild.ts";
-import type { SettingField } from "@/lib/setting-field.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 
 interface BotEntry {
@@ -25,17 +25,16 @@ const bots: BotEntry[] = [
 	},
 ];
 
-export function BotSelector() {
-	const [selectedBot, setSelectedBot] = useState<LevelingImportBot | null>(null);
-
+export function BotSelector({ field }: { readonly field: AnyFieldApi }) {
 	return (
 		<div className="flex flex-col gap-2">
 			<Select
-				isRequired
-				name={"bot" satisfies SettingField}
-				onChange={(key) => setSelectedBot(key as LevelingImportBot | null)}
+				aria-describedby={fieldAria(field)["aria-describedby"]}
+				isInvalid={!field.state.meta.isValid}
+				onBlur={field.handleBlur}
+				onChange={(key) => field.handleChange(key)}
 				placeholder="Select your current bot"
-				value={selectedBot}
+				value={field.state.value}
 				variant="secondary"
 			>
 				<Label>Select your current bot: </Label>
@@ -44,8 +43,6 @@ export function BotSelector() {
 					<Select.Value className="flex items-center gap-2" />
 					<Select.Indicator />
 				</Select.Trigger>
-
-				<FieldError />
 
 				<Select.Popover className="w-(--trigger-width)">
 					<ListBox>
@@ -63,7 +60,9 @@ export function BotSelector() {
 				</Select.Popover>
 			</Select>
 
-			{selectedBot === null ? (
+			<FieldError field={field} />
+
+			{field.state.value === null ? (
 				<Description>
 					For Polaris imports, you can request a manual import with your JSON data in our{" "}
 					<Link className="text-xs underline" href={SUPPORT_SERVER_INVITE} rel="noopener noreferrer" target="_blank">

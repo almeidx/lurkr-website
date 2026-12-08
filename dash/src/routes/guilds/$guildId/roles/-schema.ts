@@ -1,4 +1,4 @@
-import { array, maxLength, object, parseJson, picklist, pipe, string } from "valibot";
+import { array, maxLength, object, picklist, pipe, string } from "valibot";
 import {
 	limitFor,
 	MAX_AUTO_ROLE_FLAG_ROLES,
@@ -8,22 +8,48 @@ import {
 	MIN_AUTO_ROLE_TIMEOUT,
 	MIN_MENTION_COOLDOWN,
 } from "@/lib/guild-config.ts";
-import { minuteInterval, requiredSnowflake, snowflakeList } from "@/utils/schemas.ts";
+import type { AutoRoleFlag, GuildSettings } from "@/lib/guild.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { minuteInterval, snowflakeList } from "@/utils/schemas.ts";
+import { Time } from "@/utils/time.ts";
 import { UserFlags } from "@/utils/user-flags.ts";
 
 const userFlags = Object.values(UserFlags);
+
+export interface RolesValues {
+	autoRole: Snowflake[];
+	autoRoleFlags: AutoRoleFlag[];
+	/** Minutes, 0 when the roles are given right away. */
+	autoRoleTimeout: number;
+	/** Minutes, 0 when there is no cooldown. */
+	mentionCooldown: number;
+	mentionCooldownRoles: Snowflake[];
+}
+
+/** Milliseconds as the minutes of a slider, where 0 is off. */
+function minutes(milliseconds: number | null): number {
+	return milliseconds ? milliseconds / Time.Minutes : 0;
+}
+
+export function rolesValues(settings: GuildSettings): RolesValues {
+	return {
+		autoRole: settings.autoRole,
+		autoRoleFlags: settings.autoRoleFlags,
+		autoRoleTimeout: minutes(settings.autoRoleTimeout),
+		mentionCooldown: minutes(settings.mentionCooldown),
+		mentionCooldownRoles: settings.mentionCooldownRoles,
+	};
+}
 
 export function rolesSchema(premium: boolean) {
 	return object({
 		autoRole: snowflakeList(limitFor("autoRole", premium)),
 		autoRoleFlags: pipe(
-			string(),
-			parseJson(),
 			array(
 				object({
 					flagId: picklist(userFlags),
 					id: string(),
-					roleIds: pipe(array(requiredSnowflake), maxLength(MAX_AUTO_ROLE_FLAG_ROLES)),
+					roleIds: snowflakeList(MAX_AUTO_ROLE_FLAG_ROLES),
 				}),
 			),
 			maxLength(MAX_AUTO_ROLE_FLAGS),

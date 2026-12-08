@@ -1,8 +1,10 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Slider } from "@/components/dashboard/Slider.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/lib/guild-config.ts";
 
-export function GlobalMultipliers({ defaultValue }: { readonly defaultValue: number }) {
+export function GlobalMultipliers({ field }: { readonly field: AnyFieldApi }) {
 	return (
 		<>
 			<Text
@@ -13,14 +15,21 @@ export function GlobalMultipliers({ defaultValue }: { readonly defaultValue: num
 				Set a global multiplier that applies to everyone in the server…
 			</Text>
 
-			<Slider
-				defaultValue={defaultValue}
-				id="xpGlobalMultiplier"
-				max={MAX_XP_MULTIPLIER_VALUE}
-				min={MIN_XP_MULTIPLIER_VALUE}
-				step={MIN_XP_MULTIPLIER_VALUE}
-				steps={[0, 1, 2, 3, 4, 5]}
-			/>
+			<div className="flex flex-col gap-2">
+				<Slider
+					{...fieldAria(field)}
+					id="xpGlobalMultiplier"
+					max={MAX_XP_MULTIPLIER_VALUE}
+					min={MIN_XP_MULTIPLIER_VALUE}
+					onBlur={field.handleBlur}
+					onChange={field.handleChange}
+					step={MIN_XP_MULTIPLIER_VALUE}
+					steps={[0, 1, 2, 3, 4, 5]}
+					value={field.state.value}
+				/>
+
+				<FieldError field={field} />
+			</div>
 		</>
 	);
 }

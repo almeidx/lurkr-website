@@ -1,82 +1,49 @@
 import { Button } from "@heroui/react";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { useState } from "react";
 import Plus from "~icons/gravity-ui/plus";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { RemoveButton } from "@/components/dashboard/RemoveButton.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
+import { SubField } from "@/components/dashboard/SubField.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
 import { limitFor, limitLabel, MAX_XP_ROLE_REWARD_LEVEL, MIN_XP_ROLE_REWARD_LEVEL } from "@/lib/guild-config.ts";
-import type { Role, XpRoleReward } from "@/lib/guild.ts";
-import type { SettingField } from "@/lib/setting-field.ts";
-import { existingIds } from "@/utils/existing-ids.ts";
-import { mapRoleIdsToRoles } from "@/utils/map-role-ids-to-roles.ts";
+import type { Role } from "@/lib/guild.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { RoleRewardValues } from "./-schema.ts";
 
-/** Role ids of deleted roles aren't shown, so they aren't saved either. */
-function withExistingRoles(roleRewards: XpRoleReward[], roles: Role[]): XpRoleReward[] {
-	return roleRewards.map((roleReward) => ({
-		...roleReward,
-		roleIds: existingIds(roleReward.roleIds, roles),
-	}));
-}
-
-export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: LevelingRoleRewardsProps) {
-	const [roleRewards, setRoleRewards] = useState(() => withExistingRoles(defaultRoleRewards, roles));
-	const [newRoles, setNewRoles] = useState<readonly Role[]>([]);
-	// Changed by every added role reward, for the picker of the next one to start empty as `newRoles` does
-	const [newRolesKey, setNewRolesKey] = useState(0);
+/** The role rewards of `field` (`RoleRewardValues[]`, bound with `mode="array"`), in order of level. */
+export function LevelingRoleRewards({ field, premium, roles }: LevelingRoleRewardsProps) {
+	const [newRoleIds, setNewRoleIds] = useState<string[]>([]);
 	const [newLevel, setNewLevel] = useState("");
 
+	const roleRewards: RoleRewardValues[] = field.state.value;
 	const maxRoleRewards = limitFor("xpRoleRewards", premium);
 	const maxRoleRewardRoles = limitFor("xpRoleRewardRoles", premium);
 
-	const isDuplicate = roleRewards.some((roleReward) => roleReward.level === Number.parseInt(newLevel, 10));
-
-	const [prevDefaultRoleRewards, setPrevDefaultRoleRewards] = useState(defaultRoleRewards);
-	if (prevDefaultRoleRewards !== defaultRoleRewards) {
-		setPrevDefaultRoleRewards(defaultRoleRewards);
-		setRoleRewards(withExistingRoles(defaultRoleRewards, roles));
-	}
+	const isDuplicate = roleRewards.some((roleReward) => Number(roleReward.level) === Number(newLevel));
 
 	function handleCreateRoleReward() {
-		const level = Number.parseInt(newLevel, 10);
-		const roleIds = newRoles.map(({ id }) => id);
+		// Added as typed: a level out of range is reported under its row
+		const index = roleRewards.findIndex((roleReward) => Number(roleReward.level) > Number(newLevel));
+		const roleReward: RoleRewardValues = { id: crypto.randomUUID(), level: newLevel, roleIds: newRoleIds, stack: true };
 
-		if (
-			isDuplicate ||
-			Number.isNaN(level) ||
-			level < MIN_XP_ROLE_REWARD_LEVEL ||
-			level > MAX_XP_ROLE_REWARD_LEVEL ||
-			roleIds.length === 0 ||
-			roleIds.length > maxRoleRewardRoles ||
-			roleRewards.length >= maxRoleRewards
-		) {
-			return;
+		if (index === -1) {
+			field.pushValue(roleReward);
+		} else {
+			field.insertValue(index, roleReward);
 		}
 
-		setRoleRewards((prev) =>
-			[...prev, { id: crypto.randomUUID(), level, roleIds, stack: true }].sort((a, b) => a.level - b.level),
-		);
-
-		setNewRoles([]);
-		setNewRolesKey((key) => key + 1);
+		setNewRoleIds([]);
 		setNewLevel("");
-	}
-
-	function handleUpdateRoleReward(updated: XpRoleReward) {
-		setRoleRewards((prev) => prev.map((roleReward) => (roleReward.id === updated.id ? updated : roleReward)));
-	}
-
-	function handleDeleteRoleReward(id: string) {
-		setRoleRewards((prev) => prev.filter((roleReward) => roleReward.id !== id));
 	}
 
 	return (
 		<>
-			<input name={"xpRoleRewards" satisfies SettingField} type="hidden" value={JSON.stringify(roleRewards)} />
-
 			<Label htmlFor="newXpRoleRewardLevel" sub={limitLabel("xpRoleRewardRoles", "roles per level")}>
 				Create your role rewards…
 			</Label>
@@ -85,13 +52,12 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 				<Text htmlFor="role-rewards-sel">Select your role: </Text>
 
 				<RoleSelector
-					defaultValues={[]}
 					aria-label="Roles of the new role reward"
 					inputId="role-rewards-sel"
-					key={newRolesKey}
 					max={maxRoleRewardRoles}
-					onChange={(newRoles) => setNewRoles(newRoles)}
+					onChange={setNewRoleIds}
 					roles={roles}
+					value={newRoleIds}
 				/>
 
 				<Text htmlFor="newXpRoleRewardLevel">and the level to reward it at: </Text>
@@ -100,8 +66,7 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 					id="newXpRoleRewardLevel"
 					max={MAX_XP_ROLE_REWARD_LEVEL}
 					min={MIN_XP_ROLE_REWARD_LEVEL}
-					name={null}
-					onChange={(event) => setNewLevel(event.target.value)}
+					onChange={setNewLevel}
 					placeholder="Enter a level…"
 					type="number"
 					value={newLevel}
@@ -109,7 +74,7 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 
 				<Button
 					aria-label="Add role reward"
-					isDisabled={roleRewards.length >= maxRoleRewards || !newRoles.length || !newLevel || isDuplicate}
+					isDisabled={roleRewards.length >= maxRoleRewards || !newRoleIds.length || !newLevel || isDuplicate}
 					isIconOnly
 					onPress={handleCreateRoleReward}
 					variant="primary"
@@ -118,17 +83,19 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 				</Button>
 			</div>
 
+			<FieldError field={field} />
+
 			{roleRewards.length ? (
 				<>
 					<Label sub={limitLabel("xpRoleRewards", "rewards total")}>Manage your role rewards…</Label>
 
-					{roleRewards.map((roleReward) => (
-						<RoleRewardDisplay
-							key={roleReward.id}
+					{roleRewards.map(({ id }, index) => (
+						<RoleRewardRow
+							id={id}
+							key={id}
 							maxRoles={maxRoleRewardRoles}
-							onChange={handleUpdateRoleReward}
-							onDelete={handleDeleteRoleReward}
-							roleReward={roleReward}
+							name={`${field.name}[${index}]`}
+							onDelete={() => field.removeValue(index)}
 							roles={roles}
 						/>
 					))}
@@ -138,52 +105,72 @@ export function LevelingRoleRewards({ defaultRoleRewards, premium, roles }: Leve
 	);
 }
 
-function RoleRewardDisplay({ maxRoles, onChange, onDelete, roleReward, roles }: RoleRewardDisplayProps) {
-	const { id, level, roleIds, stack } = roleReward;
-
+/** A role reward, edited in place, with the errors of its level and roles under it. */
+function RoleRewardRow({ id, maxRoles, name, onDelete, roles }: RoleRewardRowProps) {
 	return (
-		<div className="flex flex-wrap items-center gap-4">
-			<RemoveButton aria-label={`Remove the level ${level} role reward`} onPress={() => onDelete(id)}>
-				{level}
-			</RemoveButton>
+		<SubField<string> name={`${name}.level`}>
+			{(level) => (
+				<SubField<Snowflake[]> name={`${name}.roleIds`}>
+					{(roleIds) => (
+						<div className="flex flex-col gap-2">
+							<div className="flex flex-wrap items-center gap-4">
+								<RemoveButton aria-label={`Remove the level ${level.state.value} role reward`} onPress={onDelete}>
+									{level.state.value}
+								</RemoveButton>
 
-			<div className="flex items-center gap-2">
-				<Toggle
-					aria-label="Stack"
-					checked={stack}
-					onChange={(newStack) => onChange({ ...roleReward, stack: newStack })}
-				/>
+								<SubField<boolean> name={`${name}.stack`}>
+									{(stack) => (
+										<div className="flex items-center gap-2">
+											<Toggle
+												aria-label="Stack"
+												checked={stack.state.value}
+												onBlur={stack.handleBlur}
+												onChange={stack.handleChange}
+											/>
 
-				<span className="text-sm text-muted">Stack</span>
+											<span className="text-sm text-muted">Stack</span>
 
-				<DocsBubble
-					path="/guides/leveling-automation#stacking-role-rewards"
-					tooltip="When disabled, members will lose this role reward if they earn a higher level role reward"
-				/>
-			</div>
+											<DocsBubble
+												path="/guides/leveling-automation#stacking-role-rewards"
+												tooltip="When disabled, members will lose this role reward if they earn a higher level role reward"
+											/>
+										</div>
+									)}
+								</SubField>
 
-			<RoleSelector
-				defaultValues={mapRoleIdsToRoles(roleIds, roles)}
-				aria-label={`Roles rewarded at level ${level}`}
-				inputId={`role-rewards-${id}`}
-				max={maxRoles}
-				onChange={(newRoles) => onChange({ ...roleReward, roleIds: newRoles.map((role) => role.id) })}
-				roles={roles}
-			/>
-		</div>
+								<RoleSelector
+									{...fieldAria(roleIds)}
+									aria-label={`Roles rewarded at level ${level.state.value}`}
+									inputId={`role-rewards-${id}`}
+									max={maxRoles}
+									onBlur={roleIds.handleBlur}
+									onChange={roleIds.handleChange}
+									roles={roles}
+									value={roleIds.state.value}
+								/>
+							</div>
+
+							<FieldError field={level} />
+							<FieldError field={roleIds} />
+						</div>
+					)}
+				</SubField>
+			)}
+		</SubField>
 	);
 }
 
-interface RoleRewardDisplayProps {
+interface RoleRewardRowProps {
+	readonly id: string;
 	readonly maxRoles: number;
-	onChange(roleReward: XpRoleReward): void;
-	onDelete(id: string): void;
-	readonly roleReward: XpRoleReward;
+	/** The name of the role reward's field, e.g. `xpRoleRewards[2]`. */
+	readonly name: string;
+	onDelete(): void;
 	readonly roles: Role[];
 }
 
 interface LevelingRoleRewardsProps {
-	readonly defaultRoleRewards: XpRoleReward[];
+	readonly field: AnyFieldApi;
 	readonly premium: boolean;
 	readonly roles: Role[];
 }

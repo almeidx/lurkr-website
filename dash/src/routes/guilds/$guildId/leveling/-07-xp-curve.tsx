@@ -1,5 +1,7 @@
 import { Button, Description, Disclosure, Label as HeroLabel, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { lazy, Suspense, useCallback, useMemo, useState } from "react";
+import type { AnyFieldApi } from "@tanstack/react-form";
+import { lazy, Suspense, useState } from "react";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import {
@@ -8,7 +10,6 @@ import {
 	XP_CURVE_PRESETS,
 	type XpCurvePresetName,
 } from "@/lib/guild-config.ts";
-import type { SettingField } from "@/lib/setting-field.ts";
 import { describeXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
@@ -50,45 +51,32 @@ function detectPreset(coefficients: readonly number[]): XpCurvePresetName | "cus
 	return "custom";
 }
 
-export function XpCurve({ defaultValue }: XpCurveProps) {
-	const initialPreset = detectPreset(defaultValue);
-	const [selectedPreset, setSelectedPreset] = useState<XpCurvePresetName | "custom">(initialPreset);
-	const [coefficients, setCoefficients] = useState<number[]>([...defaultValue]);
-
-	const activeCoefficients = useMemo(
-		() => (selectedPreset === "custom" ? coefficients : [...XP_CURVE_PRESETS[selectedPreset]]),
-		[selectedPreset, coefficients],
-	);
-
-	const validationError = useMemo(() => xpCurveError(activeCoefficients), [activeCoefficients]);
-
+export function XpCurve({ field }: { readonly field: AnyFieldApi }) {
+	const coefficients: number[] = field.state.value;
+	const [selectedPreset, setSelectedPreset] = useState(() => detectPreset(coefficients));
 	const [hasOpenedChart, setHasOpenedChart] = useState(false);
 
-	const handlePresetChange = useCallback((preset: XpCurvePresetName | "custom") => {
-		setSelectedPreset(preset);
-		if (preset !== "custom") {
-			setCoefficients([...XP_CURVE_PRESETS[preset]]);
-		}
-	}, []);
+	const validationError = xpCurveError(coefficients);
 
-	const handleCoefficientChange = useCallback((index: number, value: string) => {
+	function handlePresetChange(preset: XpCurvePresetName | "custom") {
+		setSelectedPreset(preset);
+		// Custom starts from the curve picked last
+		if (preset !== "custom") {
+			field.handleChange([...XP_CURVE_PRESETS[preset]]);
+		}
+	}
+
+	function handleCoefficientChange(index: number, value: string) {
 		const num = value === "" || value === "-" ? 0 : Number.parseFloat(value);
-		setCoefficients((prev) => {
-			const next = [...prev];
-			if (index >= next.length) {
-				while (next.length <= index) next.push(0);
-			}
-			next[index] = Number.isNaN(num) ? 0 : num;
-			while (next.length > MIN_XP_CURVE_COEFFICIENTS && next.at(-1) === 0) next.pop();
-			return next;
-		});
-		setSelectedPreset("custom");
-	}, []);
+		const next: number[] = [...field.state.value];
+		while (next.length <= index) next.push(0);
+		next[index] = Number.isNaN(num) ? 0 : num;
+		while (next.length > MIN_XP_CURVE_COEFFICIENTS && next.at(-1) === 0) next.pop();
+		field.handleChange(next);
+	}
 
 	return (
 		<div className="flex flex-col gap-6">
-			<input name={"xpCurve" satisfies SettingField} type="hidden" value={JSON.stringify(activeCoefficients)} />
-
 			<div className="flex flex-col gap-3">
 				<Label>Select a preset or customize the XP curve…</Label>
 
@@ -122,25 +110,20 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 
 					<div className="flex flex-wrap gap-3">
 						{COEFFICIENT_LABELS.map((label, index) => (
-							<div className="flex flex-col gap-1" key={label}>
-								<HeroLabel htmlFor={`xpCurveCoeff${index}`}>{label}</HeroLabel>
-								<Input
-									className="w-28 min-w-0!"
-									defaultValue={coefficients[index] ?? ""}
-									id={`xpCurveCoeff${index}`}
-									name={null}
-									onChange={(e) => handleCoefficientChange(index, e.target.value)}
-									placeholder="0"
-									step="any"
-									type="number"
-								/>
-							</div>
+							<CoefficientInput
+								field={field}
+								index={index}
+								initialValue={coefficients[index]}
+								key={label}
+								label={label}
+								onChange={(value) => handleCoefficientChange(index, value)}
+							/>
 						))}
 					</div>
-
-					{validationError && <p className="text-xs text-danger-soft-foreground">{validationError}</p>}
 				</div>
 			)}
+
+			<FieldError field={field} />
 
 			<Disclosure onExpandedChange={(isExpanded) => isExpanded && setHasOpenedChart(true)}>
 				<Disclosure.Heading>
@@ -157,11 +140,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 							<Suspense
 								fallback={<div className="rounded-2xl bg-surface-secondary" style={{ height: CHART_HEIGHT }} />}
 							>
-								<XpCurveChart
-									coefficients={activeCoefficients}
-									height={CHART_HEIGHT}
-									isInvalid={validationError !== null}
-								/>
+								<XpCurveChart coefficients={coefficients} height={CHART_HEIGHT} isInvalid={validationError !== null} />
 							</Suspense>
 						)}
 					</Disclosure.Body>
@@ -171,7 +150,7 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 			<div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
 				{SUMMARY_LEVELS.map((level) => (
 					<span key={level}>
-						Level {level}: {formatNumber(shownXp(activeCoefficients, level))} XP
+						Level {level}: {formatNumber(shownXp(coefficients, level))} XP
 					</span>
 				))}
 			</div>
@@ -179,6 +158,38 @@ export function XpCurve({ defaultValue }: XpCurveProps) {
 	);
 }
 
-interface XpCurveProps {
-	readonly defaultValue: number[];
+/**
+ * A coefficient as typed, which the curve can't hold: `-` or `1.` while typing, or a trailing 0 the curve drops. It
+ * starts from the curve when Custom is picked.
+ */
+function CoefficientInput({ field, index, initialValue, label, onChange }: CoefficientInputProps) {
+	const [value, setValue] = useState(initialValue === undefined ? "" : String(initialValue));
+
+	return (
+		<div className="flex flex-col gap-1">
+			<HeroLabel htmlFor={`xpCurveCoeff${index}`}>{label}</HeroLabel>
+			<Input
+				{...fieldAria(field)}
+				className="w-28 min-w-0!"
+				id={`xpCurveCoeff${index}`}
+				onBlur={field.handleBlur}
+				onChange={(newValue) => {
+					setValue(newValue);
+					onChange(newValue);
+				}}
+				placeholder="0"
+				step="any"
+				type="number"
+				value={value}
+			/>
+		</div>
+	);
+}
+
+interface CoefficientInputProps {
+	readonly field: AnyFieldApi;
+	readonly index: number;
+	readonly initialValue: number | undefined;
+	readonly label: string;
+	onChange(value: string): void;
 }

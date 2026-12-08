@@ -20,6 +20,7 @@
 		"@heroui/react": "catalog:",
 		"@heroui/styles": "catalog:",
 		"@lexical/react": "catalog:",
+		"@tanstack/react-form": "catalog:",
 		"@tanstack/react-query": "catalog:",
 		"@tanstack/react-router": "catalog:",
 		"@tanstack/react-router-ssr-query": "catalog:",

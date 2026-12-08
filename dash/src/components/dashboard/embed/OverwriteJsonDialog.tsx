@@ -17,7 +17,7 @@ export function OverwriteJsonDialog({ currentJson, onApply }: OverwriteJsonDialo
 	function handleOpen() {
 		// Safari does not focus a clicked button, and the modal returns focus to the focused element when it closes.
 		triggerRef.current?.focus();
-		setJson(currentJson);
+		setJson(currentJson());
 		setError(null);
 		setIsOpen(true);
 	}
@@ -125,6 +125,7 @@ function parseEmbedFromJson(json: string): { embed: Embed; ok: true } | { error:
 }
 
 interface OverwriteJsonDialogProps {
-	readonly currentJson: string;
+	/** The JSON of the embed as it is when the dialog opens, to edit. */
+	currentJson(): string;
 	onApply(embed: Embed): void;
 }

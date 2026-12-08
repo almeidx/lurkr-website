@@ -1,18 +1,25 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Slider } from "@/components/dashboard/Slider.tsx";
 import { MAX_AUTO_ROLE_TIMEOUT } from "@/lib/guild-config.ts";
 
-export function OnJoinRolesDelay({ defaultValue }: { readonly defaultValue: number | null }) {
-	const defaultValueInMinutes = defaultValue ? defaultValue / 1_000 / 60 : 0;
-
+export function OnJoinRolesDelay({ field }: { readonly field: AnyFieldApi }) {
 	return (
-		<Slider
-			defaultValue={defaultValueInMinutes}
-			id="autoRoleTimeout"
-			max={MAX_AUTO_ROLE_TIMEOUT}
-			min={0}
-			mobileStepsToHide={[1, 2, 4, 5]}
-			step={1}
-			steps={["0m", "5m", "10m", "15m", "20m", "25m", "30m"]}
-		/>
+		<div className="flex flex-col gap-2">
+			<Slider
+				{...fieldAria(field)}
+				id="autoRoleTimeout"
+				max={MAX_AUTO_ROLE_TIMEOUT}
+				min={0}
+				mobileStepsToHide={[1, 2, 4, 5]}
+				onBlur={field.handleBlur}
+				onChange={field.handleChange}
+				step={1}
+				steps={["0m", "5m", "10m", "15m", "20m", "25m", "30m"]}
+				value={field.state.value}
+			/>
+
+			<FieldError field={field} />
+		</div>
 	);
 }

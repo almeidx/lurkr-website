@@ -1,36 +1,26 @@
 import { Description, Label, ListBox, Select } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { LeaderboardVisibility } from "@/lib/guild.ts";
-import type { SettingField } from "@/lib/setting-field.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
-export function EditLeaderboardVisibility({ defaultValue, guildId, nsfw }: EditLeaderboardVisibilityProps) {
-	const initialValue =
-		nsfw && defaultValue === LeaderboardVisibility.Public ? LeaderboardVisibility.MembersOnly : defaultValue;
-
-	return (
-		// `key` is required here to prevent rollback to previous setting after saving
-		<LeaderboardVisibilitySelect guildId={guildId} initialValue={initialValue} key={initialValue} nsfw={nsfw} />
-	);
-}
-
-function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: LeaderboardVisibilitySelectProps) {
-	const [value, setValue] = useState(initialValue);
+export function EditLeaderboardVisibility({ field, guildId, nsfw }: EditLeaderboardVisibilityProps) {
+	const { "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid } = fieldAria(field);
 
 	return (
 		<div className="flex flex-col gap-2">
 			<Select
+				aria-describedby={ariaDescribedBy}
+				isInvalid={ariaInvalid}
+				onBlur={field.handleBlur}
 				onChange={(key) => {
-					if (key) setValue(key as LeaderboardVisibility);
+					if (key) field.handleChange(key);
 				}}
-				value={value}
+				value={field.state.value}
 				variant="secondary"
 			>
-				{/* Submitted from here, as the form reset that follows a save empties the select element of `Select` */}
-				<input name={"leaderboardVisibility" satisfies SettingField} type="hidden" value={value} />
-
 				<Label>
 					Choose the visibility for the{" "}
 					<Link
@@ -68,7 +58,9 @@ function LeaderboardVisibilitySelect({ guildId, initialValue, nsfw }: Leaderboar
 				</Select.Popover>
 			</Select>
 
-			<Description>{getSubtitle(value)}</Description>
+			<FieldError field={field} />
+
+			<Description>{getSubtitle(field.state.value)}</Description>
 
 			{nsfw ? (
 				<Description>
@@ -91,13 +83,7 @@ function getSubtitle(visibility: LeaderboardVisibility) {
 }
 
 interface EditLeaderboardVisibilityProps {
-	readonly defaultValue: LeaderboardVisibility;
+	readonly field: AnyFieldApi;
 	readonly guildId: Snowflake;
-	readonly nsfw: boolean;
-}
-
-interface LeaderboardVisibilitySelectProps {
-	readonly guildId: Snowflake;
-	readonly initialValue: LeaderboardVisibility;
 	readonly nsfw: boolean;
 }

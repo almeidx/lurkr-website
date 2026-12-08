@@ -1,15 +1,14 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { Form } from "@/components/dashboard/Form.tsx";
+import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { emojisSchema } from "./-schema.ts";
+import { emojisSchema, emojisValues } from "./-schema.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/emojis/")({
 	component: Emojis,
@@ -25,14 +24,14 @@ export const Route = createFileRoute("/guilds/$guildId/emojis/")({
 
 function Emojis() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = useSuspenseQuery(guildSettingsQueryOptions(guildId)).data;
+	const { form, guild, lastSave } = useSettingsForm({ guildId, schema: emojisSchema, values: emojisValues });
 
 	return (
-		<Form
-			action={async (values) => saveSettings(guildId, emojisSchema, values)}
-			defaultValue={settings.emojiList}
+		<SettingsForm
 			description="Set up a list of all of your server emojis and forget about it as it updates itself!"
 			settingId="emojiList"
+			form={form}
+			lastSave={lastSave}
 			title="Emoji List"
 		>
 			<Section>
@@ -43,13 +42,10 @@ function Emojis() {
 					Set the channel where the emoji list will be posted…
 				</Text>
 
-				<SingleChannelSelector
-					channels={guild.channels}
-					defaultValue={settings.emojiListChannel}
-					inputId="emoji-list-channel"
-					settingId="emojiListChannel"
-				/>
+				<form.Field name="emojiListChannel">
+					{(field) => <SingleChannelSelector channels={guild.channels} field={field} inputId="emoji-list-channel" />}
+				</form.Field>
 			</Section>
-		</Form>
+		</SettingsForm>
 	);
 }

@@ -1,26 +1,30 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import type { Role } from "@/lib/guild.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
-import { mapRoleIdsToRoles } from "@/utils/map-role-ids-to-roles.ts";
 
-export function TopLevelingRole({ defaultValue, roles }: AllTimeLeaderboardChampionProps) {
-	const defaultValues = mapRoleIdsToRoles(defaultValue, roles);
-
+export function TopLevelingRole({ field, roles }: AllTimeLeaderboardChampionProps) {
 	return (
-		<RoleSelector
-			defaultValues={defaultValues}
-			inputId="all-time-leaderboard-champion"
-			max={1}
-			roles={roles}
-			settingId="topXpRole"
-		>
-			<Label sub="Max. 1">Role</Label>
-		</RoleSelector>
+		<div className="flex flex-col gap-2">
+			<RoleSelector
+				{...fieldAria(field)}
+				inputId="all-time-leaderboard-champion"
+				max={1}
+				onBlur={field.handleBlur}
+				onChange={(ids) => field.handleChange(ids[0] ?? null)}
+				roles={roles}
+				value={field.state.value === null ? [] : [field.state.value]}
+			>
+				<Label sub="Max. 1">Role</Label>
+			</RoleSelector>
+
+			<FieldError field={field} />
+		</div>
 	);
 }
 
 interface AllTimeLeaderboardChampionProps {
-	readonly defaultValue: Snowflake | null;
+	readonly field: AnyFieldApi;
 	readonly roles: Role[];
 }
