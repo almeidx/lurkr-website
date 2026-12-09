@@ -1,4 +1,4 @@
-import { array, maxLength, object, picklist, pipe, string } from "valibot";
+import { array, maxLength, minLength, object, picklist, pipe, string } from "valibot";
 import {
 	limitFor,
 	MAX_AUTO_ROLE_FLAG_ROLES,
@@ -49,7 +49,7 @@ export function rolesSchema(premium: boolean) {
 				object({
 					flagId: picklist(userFlags),
 					id: string(),
-					roleIds: snowflakeList(MAX_AUTO_ROLE_FLAG_ROLES),
+					roleIds: pipe(snowflakeList(MAX_AUTO_ROLE_FLAG_ROLES), minLength(1, "Pick at least one role")),
 				}),
 			),
 			maxLength(MAX_AUTO_ROLE_FLAGS),

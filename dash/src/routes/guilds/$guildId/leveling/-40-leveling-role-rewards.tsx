@@ -1,123 +1,87 @@
-import { Button } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useState } from "react";
-import Plus from "~icons/gravity-ui/plus";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
+import { EntryList, EntryRow } from "@/components/dashboard/EntryList.tsx";
 import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
-import { RemoveButton } from "@/components/dashboard/RemoveButton.tsx";
 import { RoleSelector } from "@/components/dashboard/RoleSelector.tsx";
 import { SubField } from "@/components/dashboard/SubField.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
 import { Toggle } from "@/components/Toggle.tsx";
-import { limitFor, limitLabel, MAX_XP_ROLE_REWARD_LEVEL, MIN_XP_ROLE_REWARD_LEVEL } from "@/lib/guild-config.ts";
+import {
+	limitFor,
+	limitLabel,
+	MAX_XP_ROLE_REWARD_LEVEL,
+	MIN_XP_ROLE_REWARD_LEVEL,
+	PREMIUM_LIMITS,
+} from "@/lib/guild-config.ts";
 import type { Role } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import type { RoleRewardValues } from "./-schema.ts";
 
-/** The role rewards of `field` (`RoleRewardValues[]`, bound with `mode="array"`), in order of level. */
+/**
+ * The role rewards of `field` (`RoleRewardValues[]`, bound with `mode="array"`), each edited in place. A new one is
+ * added empty, after the others: they are saved in order of level.
+ */
 export function LevelingRoleRewards({ field, premium, roles }: LevelingRoleRewardsProps) {
-	const [newRoleIds, setNewRoleIds] = useState<string[]>([]);
-	const [newLevel, setNewLevel] = useState("");
+	const [addedId, setAddedId] = useState<string | null>(null);
 
 	const roleRewards: RoleRewardValues[] = field.state.value;
-	const maxRoleRewards = limitFor("xpRoleRewards", premium);
-	const maxRoleRewardRoles = limitFor("xpRoleRewardRoles", premium);
+	const maxRoles = limitFor("xpRoleRewardRoles", premium);
 
-	const isDuplicate = roleRewards.some((roleReward) => Number(roleReward.level) === Number(newLevel));
+	function handleAdd() {
+		const id = crypto.randomUUID();
 
-	function handleCreateRoleReward() {
-		// Added as typed: a level out of range is reported under its row
-		const index = roleRewards.findIndex((roleReward) => Number(roleReward.level) > Number(newLevel));
-		const roleReward: RoleRewardValues = { id: crypto.randomUUID(), level: newLevel, roleIds: newRoleIds, stack: true };
-
-		if (index === -1) {
-			field.pushValue(roleReward);
-		} else {
-			field.insertValue(index, roleReward);
-		}
-
-		setNewRoleIds([]);
-		setNewLevel("");
+		field.pushValue({ id, level: "", roleIds: [], stack: true } satisfies RoleRewardValues);
+		setAddedId(id);
 	}
 
 	return (
 		<>
-			<Label htmlFor="newXpRoleRewardLevel" sub={limitLabel("xpRoleRewardRoles", "roles per level")}>
-				Create your role rewards…
-			</Label>
+			<Label sub={limitLabel("xpRoleRewardRoles", "roles per level")}>Manage your role rewards…</Label>
 
-			<div className="flex flex-wrap items-center gap-3">
-				<Text htmlFor="role-rewards-sel">Select your role: </Text>
-
-				<RoleSelector
-					aria-label="Roles of the new role reward"
-					inputId="role-rewards-sel"
-					max={maxRoleRewardRoles}
-					onChange={setNewRoleIds}
-					roles={roles}
-					value={newRoleIds}
-				/>
-
-				<Text htmlFor="newXpRoleRewardLevel">and the level to reward it at: </Text>
-
-				<Input
-					id="newXpRoleRewardLevel"
-					max={MAX_XP_ROLE_REWARD_LEVEL}
-					min={MIN_XP_ROLE_REWARD_LEVEL}
-					onChange={setNewLevel}
-					placeholder="Enter a level…"
-					type="number"
-					value={newLevel}
-				/>
-
-				<Button
-					aria-label="Add role reward"
-					isDisabled={roleRewards.length >= maxRoleRewards || !newRoleIds.length || !newLevel || isDuplicate}
-					isIconOnly
-					onPress={handleCreateRoleReward}
-					variant="primary"
-				>
-					<Plus />
-				</Button>
-			</div>
+			<EntryList
+				addLabel="Add role reward"
+				emptyText="No role rewards yet. Add one to give members a role when they reach a level."
+				max={limitFor("xpRoleRewards", premium)}
+				onAdd={handleAdd}
+				premiumMax={premium ? undefined : PREMIUM_LIMITS.xpRoleRewards.premium}
+				unit="role rewards"
+				used={roleRewards.length}
+			>
+				{roleRewards.map(({ id }, index) => (
+					<RoleRewardRow
+						id={id}
+						isNew={id === addedId}
+						key={id}
+						maxRoles={maxRoles}
+						name={`${field.name}[${index}]`}
+						onRemove={() => field.removeValue(index)}
+						roles={roles}
+					/>
+				))}
+			</EntryList>
 
 			<FieldError field={field} />
-
-			{roleRewards.length ? (
-				<>
-					<Label sub={limitLabel("xpRoleRewards", "rewards total")}>Manage your role rewards…</Label>
-
-					{roleRewards.map(({ id }, index) => (
-						<RoleRewardRow
-							id={id}
-							key={id}
-							maxRoles={maxRoleRewardRoles}
-							name={`${field.name}[${index}]`}
-							onDelete={() => field.removeValue(index)}
-							roles={roles}
-						/>
-					))}
-				</>
-			) : null}
 		</>
 	);
 }
 
-/** A role reward, edited in place, with the errors of its level and roles under it. */
-function RoleRewardRow({ id, maxRoles, name, onDelete, roles }: RoleRewardRowProps) {
+/** A role reward, with the errors of its level and roles under it. */
+function RoleRewardRow({ id, isNew, maxRoles, name, onRemove, roles }: RoleRewardRowProps) {
 	return (
 		<SubField<string> name={`${name}.level`}>
 			{(level) => (
 				<SubField<Snowflake[]> name={`${name}.roleIds`}>
 					{(roleIds) => (
-						<div className="flex flex-col gap-2">
-							<div className="flex flex-wrap items-center gap-4">
-								<RemoveButton aria-label={`Remove the level ${level.state.value} role reward`} onPress={onDelete}>
-									{level.state.value}
-								</RemoveButton>
-
+						<EntryRow
+							errors={
+								<>
+									<FieldError field={level} />
+									<FieldError field={roleIds} />
+								</>
+							}
+							extras={
 								<SubField<boolean> name={`${name}.stack`}>
 									{(stack) => (
 										<div className="flex items-center gap-2">
@@ -137,22 +101,42 @@ function RoleRewardRow({ id, maxRoles, name, onDelete, roles }: RoleRewardRowPro
 										</div>
 									)}
 								</SubField>
-
-								<RoleSelector
-									{...fieldAria(roleIds)}
-									aria-label={`Roles rewarded at level ${level.state.value}`}
-									inputId={`role-rewards-${id}`}
-									max={maxRoles}
-									onBlur={roleIds.handleBlur}
-									onChange={roleIds.handleChange}
-									roles={roles}
-									value={roleIds.state.value}
+							}
+							onRemove={onRemove}
+							removeLabel={
+								level.state.value ? `Remove the level ${level.state.value} role reward` : "Remove the new role reward"
+							}
+							value={
+								<Input
+									{...fieldAria(level)}
+									aria-label="Level"
+									// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
+									autoFocus={isNew}
+									id={`role-reward-level-${id}`}
+									inputMode="numeric"
+									max={MAX_XP_ROLE_REWARD_LEVEL}
+									min={MIN_XP_ROLE_REWARD_LEVEL}
+									onBlur={level.handleBlur}
+									onChange={level.handleChange}
+									placeholder="e.g. 5"
+									prefix="Level"
+									type="number"
+									value={level.state.value}
 								/>
-							</div>
-
-							<FieldError field={level} />
-							<FieldError field={roleIds} />
-						</div>
+							}
+							valueClassName="sm:w-36"
+						>
+							<RoleSelector
+								{...fieldAria(roleIds)}
+								aria-label={level.state.value ? `Roles rewarded at level ${level.state.value}` : "Roles rewarded"}
+								inputId={`role-reward-roles-${id}`}
+								max={maxRoles}
+								onBlur={roleIds.handleBlur}
+								onChange={roleIds.handleChange}
+								roles={roles}
+								value={roleIds.state.value}
+							/>
+						</EntryRow>
 					)}
 				</SubField>
 			)}
@@ -162,10 +146,12 @@ function RoleRewardRow({ id, maxRoles, name, onDelete, roles }: RoleRewardRowPro
 
 interface RoleRewardRowProps {
 	readonly id: string;
+	/** Whether the row was just added: its level is then where the typing goes. */
+	readonly isNew: boolean;
 	readonly maxRoles: number;
 	/** The name of the role reward's field, e.g. `xpRoleRewards[2]`. */
 	readonly name: string;
-	onDelete(): void;
+	onRemove(): void;
 	readonly roles: Role[];
 }
 

@@ -85,6 +85,14 @@ describe("roles schema", () => {
 		expect(parse({ autoRoleFlags: [{ ...badgeRole, flagId: 3 as AutoRoleFlag["flagId"] }] }).success).toBe(false);
 	});
 
+	it("rejects a badge without roles, under them", () => {
+		expect(
+			parse({ autoRoleFlags: [{ ...badgeRole, roleIds: [] }] }).issues?.map((issue) =>
+				issue.path?.map(({ key }) => key),
+			),
+		).toEqual([["autoRoleFlags", 0, "roleIds"]]);
+	});
+
 	it("limits a badge to 5 roles, reported under its row", () => {
 		const withRoles = (count: number) => [{ ...badgeRole, roleIds: snowflakes(count) }];
 

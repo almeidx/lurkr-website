@@ -54,7 +54,6 @@ function Multipliers() {
 						<Section name="Role Multipliers">
 							<Text
 								docsPath="/guides/setting-up-leveling-multipliers#setting-role-multipliers"
-								htmlFor="role-selector"
 								tooltip="Choose certain roles that, if a member has at least one of, will multiply with the global multiplier. The end multiplier is calculated by this formula: Global Multiplier x Channel Multiplier x Role Multiplier."
 							>
 								Setup role multipliers that only apply to members in those roles…
@@ -87,7 +86,6 @@ function Multipliers() {
 						<Section name="Channel Multipliers">
 							<Text
 								docsPath="/guides/setting-up-leveling-multipliers#setting-channel-multipliers"
-								htmlFor="channel-selector"
 								tooltip="Choose certain channels that, if a member is chatting in one of those channels, will multiply with the global multiplier. The end multiplier is calculated by this formula: Global Multiplier x Channel Multiplier x Role Multiplier."
 							>
 								Setup channel multipliers that only apply to members chatting in those channels…
