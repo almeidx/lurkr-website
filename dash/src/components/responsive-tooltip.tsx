@@ -1,14 +1,5 @@
 import { Popover } from "@heroui/react";
-import {
-	type FocusEvent,
-	type KeyboardEvent,
-	type PointerEvent,
-	type ReactNode,
-	useEffect,
-	useId,
-	useRef,
-	useState,
-} from "react";
+import { type FocusEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 const CLOSE_DELAY = 150;
 
@@ -36,19 +27,30 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content, 
 
 	useEffect(() => () => clearTimeout(timer.current), []);
 
-	// The popover is non-modal, so the page stays usable under it: closing it on a press elsewhere is then up to this
+	// The popover is non-modal, so the page stays usable under it: closing it on a press elsewhere is then up to this.
+	// So is Escape, wherever the focus is: a hover opens the tooltip without moving the focus to the trigger.
 	useEffect(() => {
 		if (!open) return;
 
+		function close() {
+			clearTimeout(timer.current);
+			setOpen(false);
+		}
+
 		function closeOnOutsidePress(event: globalThis.PointerEvent) {
-			if (!(event.target instanceof Element && event.target.closest(`[data-responsive-tooltip="${id}"]`))) {
-				clearTimeout(timer.current);
-				setOpen(false);
-			}
+			if (!(event.target instanceof Element && event.target.closest(`[data-responsive-tooltip="${id}"]`))) close();
+		}
+
+		function closeOnEscape(event: globalThis.KeyboardEvent) {
+			if (event.key === "Escape") close();
 		}
 
 		document.addEventListener("pointerdown", closeOnOutsidePress, true);
-		return () => document.removeEventListener("pointerdown", closeOnOutsidePress, true);
+		document.addEventListener("keydown", closeOnEscape, true);
+		return () => {
+			document.removeEventListener("pointerdown", closeOnOutsidePress, true);
+			document.removeEventListener("keydown", closeOnEscape, true);
+		};
 	}, [id, open]);
 
 	// Only a mouse hovers: a touch fires these around its tap too, and the press is what opens it there
@@ -83,10 +85,6 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content, 
 							domProps.onFocus?.(event);
 							// The keyboard's focus only: a press focuses the trigger as well, and then toggles it
 							if (event.target.matches(":focus-visible")) setOpenNow(true);
-						}}
-						onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-							domProps.onKeyDown?.(event);
-							if (event.key === "Escape") setOpenNow(false);
 						}}
 						type="button"
 					/>
