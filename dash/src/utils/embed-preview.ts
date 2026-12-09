@@ -81,7 +81,7 @@ export function renderEmbed(embed: Embed, view: TemplateView): RenderedEmbed | n
 }
 
 // Discord puts inline fields that follow each other three to a row, and the ones of the last row share its width
-export function fieldColumns(fields: readonly { readonly inline: boolean }[]): string[] {
+export function fieldColumns(fields: readonly { readonly inline?: boolean }[]): string[] {
 	const columns: string[] = [];
 
 	for (let start = 0; start < fields.length;) {

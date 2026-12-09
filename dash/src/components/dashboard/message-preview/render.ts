@@ -1,0 +1,27 @@
+import { queryOptions } from "@tanstack/react-query";
+import { api } from "@/lib/api.ts";
+import type { Embed } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
+
+// The templates as the editors hold them, saved or not, and the level or milestone they are rendered for
+export type TemplateRenderRequest =
+	| { readonly embed: Embed | null; readonly kind: "xp"; readonly level: number; readonly message: string | null }
+	| { readonly kind: "milestone"; readonly message: string | null; readonly milestone: number };
+
+// What the bot would send to Discord: `null` for a part it would not send
+interface RenderedMessage {
+	readonly content: string | null;
+	readonly embed: Embed | null;
+}
+
+export function templateRenderQueryOptions(guildId: Snowflake, request: TemplateRenderRequest) {
+	return queryOptions({
+		queryFn: async ({ signal }) =>
+			api.post(`guilds/${guildId}/templates/render`, { json: request, signal }).json<RenderedMessage>(),
+		queryKey: queryKeys.guildTemplateRender(guildId, request),
+		// The same templates render the same until the settings are saved, which invalidates them. Nothing else asks
+		// again: the route is rate limited.
+		staleTime: Infinity,
+	});
+}

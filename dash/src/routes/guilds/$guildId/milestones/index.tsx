@@ -69,13 +69,13 @@ function Milestones() {
 					{(field) => (
 						<MilestoneMessage
 							actions={
-								<PreviewButton preload={loadPreview}>
-									<form.Subscribe
-										selector={(state) => [state.values.milestonesMessage, state.values.milestonesInterval] as const}
-									>
-										{([content, interval]) => (
-											<MilestoneMessagePreview content={content} guild={guild} interval={interval} />
-										)}
+								<PreviewButton
+									preload={async (queryClient) =>
+										(await loadPreview()).prefetchMilestonePreview(queryClient, guild, form.state.values)
+									}
+								>
+									<form.Subscribe selector={(state) => state.values}>
+										{(values) => <MilestoneMessagePreview guild={guild} values={values} />}
 									</form.Subscribe>
 								</PreviewButton>
 							}

@@ -1,60 +1,74 @@
-import { useState } from "react";
-import { MessagePreview, PreviewSample } from "@/components/dashboard/message-preview/MessagePreview.tsx";
-import { mentionedUser } from "@/components/dashboard/message-preview/samples.ts";
-import { SignedInUser } from "@/components/dashboard/message-preview/SignedInUser.tsx";
-import type { User } from "@/lib/auth.ts";
-import type { Embed, Guild } from "@/lib/guild.ts";
-import { xpForLevel } from "@/lib/xp-curve.ts";
-import { levelUpView } from "./-level-up-message-view.ts";
-import type { RoleRewardValues } from "./-schema.ts";
+import type { QueryClient } from "@tanstack/react-query";
+import { getDotPath, safeParse } from "valibot";
+import { embedFromValues, embedValuesSchema } from "@/components/dashboard/embed/embed-values.ts";
+import {
+	MessagePreview,
+	PreviewSample,
+	usePreviewSample,
+} from "@/components/dashboard/message-preview/MessagePreview.tsx";
+import {
+	templateRenderQueryOptions,
+	type TemplateRenderRequest,
+} from "@/components/dashboard/message-preview/render.ts";
+import { MAX_XP_ROLE_REWARD_LEVEL } from "@/lib/guild-config.ts";
+import type { Guild } from "@/lib/guild.ts";
+import type { LevelingValues } from "./-schema.ts";
+
+type LevelUpTemplates = Pick<LevelingValues, "xpMessage" | "xpMessageEmbed" | "xpRoleRewards">;
 
 const EXAMPLE_LEVEL = 5;
 
-export function LevelUpMessagePreview(props: LevelUpMessagePreviewProps) {
-	return <SignedInUser>{(user) => <Preview {...props} user={user} />}</SignedInUser>;
+// The first level with a role reward, so that the placeholders of the rewards have something to show
+function defaultLevel({ xpRoleRewards }: LevelUpTemplates) {
+	const levels = xpRoleRewards
+		.map((reward) => Number.parseInt(reward.level, 10))
+		.filter((level) => level >= 1 && level <= MAX_XP_ROLE_REWARD_LEVEL);
+
+	return levels.length > 0 ? Math.min(...levels) : EXAMPLE_LEVEL;
 }
 
-function Preview({
-	content,
-	embed,
-	guild,
-	roleRewards,
-	user,
-	xpCurve,
-}: LevelUpMessagePreviewProps & { readonly user: User | null }) {
-	// The first level with a role reward, so that the placeholders of the rewards have something to show
-	const rewardLevels = roleRewards.map((reward) => Number.parseInt(reward.level, 10)).filter((level) => level >= 1);
-	const defaultLevel = rewardLevels.length > 0 ? Math.min(...rewardLevels) : EXAMPLE_LEVEL;
-	const [sample, setSample] = useState(String(defaultLevel));
-	const typedLevel = Number.parseInt(sample, 10);
-	const level = typedLevel >= 1 ? typedLevel : defaultLevel;
+function levelUpRequest({ xpMessage, xpMessageEmbed }: LevelUpTemplates, level: number): TemplateRenderRequest {
+	return { embed: embedFromValues(xpMessageEmbed), kind: "xp", level, message: xpMessage || null };
+}
 
-	const rewards = roleRewards
-		.filter((reward) => Number.parseInt(reward.level, 10) === level)
-		.flatMap((reward) => reward.roleIds)
-		.flatMap((roleId) => guild.roles.find((role) => role.id === roleId) ?? []);
+// What the form says of an embed it would not save, each under the name of its input: `fields.0.name` is "field 1 name"
+function embedIssues({ xpMessageEmbed }: LevelUpTemplates) {
+	const { issues = [] } = safeParse(embedValuesSchema, xpMessageEmbed);
 
-	// The user has just reached the level: the XP it takes
-	const view = levelUpView({ guild, level, roleRewards: rewards, user, xp: xpForLevel(xpCurve, level) || 0 });
+	return issues.map((issue) => {
+		const input = (getDotPath(issue) ?? "embed")
+			.replace(/^fields\.(\d+)/, (_, index) => `field ${Number(index) + 1}`)
+			.replaceAll(/[._]/g, " ");
+
+		return `${input}: ${issue.message}`;
+	});
+}
+
+// Asks for what the dialog opens with, as its button is reached
+export function prefetchLevelUpPreview(queryClient: QueryClient, guild: Guild, values: LevelUpTemplates) {
+	if (embedIssues(values).length > 0) return;
+
+	void queryClient.prefetchQuery(templateRenderQueryOptions(guild.id, levelUpRequest(values, defaultLevel(values))));
+}
+
+export function LevelUpMessagePreview({ guild, values }: LevelUpMessagePreviewProps) {
+	const [level, sample, setSample] = usePreviewSample(defaultLevel(values), MAX_XP_ROLE_REWARD_LEVEL);
 
 	return (
 		<MessagePreview
 			channels={guild.channels}
-			content={content}
-			embed={embed}
+			guildId={guild.id}
+			issues={embedIssues(values)}
+			request={levelUpRequest(values, level)}
 			roles={guild.roles}
-			user={mentionedUser(user)}
-			view={view}
 		>
-			<PreviewSample label="Level" setValue={setSample} value={sample} />
+			<PreviewSample label="Level" max={MAX_XP_ROLE_REWARD_LEVEL} setValue={setSample} value={sample} />
 		</MessagePreview>
 	);
 }
 
 interface LevelUpMessagePreviewProps {
-	readonly content: string;
-	readonly embed: Embed | null;
 	readonly guild: Guild;
-	readonly roleRewards: readonly RoleRewardValues[];
-	readonly xpCurve: readonly number[];
+	// The form's values, saved or not
+	readonly values: LevelUpTemplates;
 }

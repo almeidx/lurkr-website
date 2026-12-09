@@ -64,9 +64,10 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				void queryClient.invalidateQueries({ queryKey: queryKeys.guildSettings(guildId) });
 			}
 
-			// Also derived from the settings: the overview's statuses and the leaderboard, which is keyed by the guild's id
-			// or its vanity
+			// Also derived from the settings: the overview's statuses, the previews of the messages, which are rendered with
+			// the saved XP curve and role rewards, and the leaderboard, which is keyed by the guild's id or its vanity
 			void queryClient.invalidateQueries({ queryKey: queryKeys.guildOverview(guildId) });
+			void queryClient.invalidateQueries({ queryKey: queryKeys.guildTemplates(guildId) });
 			void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
 		},
 		onSubmitInvalid: scrollToFirstError,

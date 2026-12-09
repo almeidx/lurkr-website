@@ -3,29 +3,34 @@ import { type ReactNode, useState } from "react";
 import Picture from "~icons/gravity-ui/picture";
 import { ExternalLink } from "@/components/ExternalLink.tsx";
 import { reportEarlierFailure } from "@/components/ImageWithFallback.tsx";
+import type { Embed } from "@/lib/guild.ts";
 import { IMAGE_ORIGINS } from "@/utils/constants.ts";
-import { fieldColumns, type RenderedEmbed } from "@/utils/embed-preview.ts";
+import { fieldColumns } from "@/utils/embed-preview.ts";
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import { MessageMarkup } from "./MessageMarkup.tsx";
 
 const TEXT = "whitespace-pre-wrap [overflow-wrap:anywhere]";
 
-export function EmbedPreview({ embed }: { readonly embed: RenderedEmbed }) {
-	const columns = fieldColumns(embed.fields);
+// An embed as the bot sends it: nothing is cut or left out here
+export function EmbedPreview({ embed }: { readonly embed: Embed }) {
+	const { author, fields = [], footer } = embed;
+	const columns = fieldColumns(fields);
 
 	return (
 		<div
 			className="mt-2 grid max-w-[516px] grid-cols-[minmax(0,1fr)_auto] rounded-sm border-l-4 border-(--discord-code) bg-(--discord-embed) pt-2 pr-4 pb-4 pl-3 text-sm leading-[1.125rem]"
 			style={
-				embed.color === undefined ? undefined : { borderLeftColor: `#${embed.color.toString(16).padStart(6, "0")}` }
+				typeof embed.color === "number"
+					? { borderLeftColor: `#${embed.color.toString(16).padStart(6, "0")}` }
+					: undefined
 			}
 		>
-			{embed.authorName ? (
+			{author ? (
 				<div className="col-start-1 mt-2 flex items-center gap-2 font-semibold text-(--discord-strong)">
-					<EmbedImage alt="Author icon" className="size-6 shrink-0 rounded-full" src={embed.authorIcon} />
+					<EmbedImage alt="Author icon" className="size-6 shrink-0 rounded-full" src={author.icon_url} />
 
 					<span className={TEXT}>
-						<Linked href={embed.authorUrl}>{embed.authorName}</Linked>
+						<Linked href={author.url}>{author.name}</Linked>
 					</span>
 				</div>
 			) : null}
@@ -50,9 +55,9 @@ export function EmbedPreview({ embed }: { readonly embed: RenderedEmbed }) {
 				</div>
 			) : null}
 
-			{embed.fields.length > 0 ? (
+			{fields.length > 0 ? (
 				<div className="col-start-1 mt-2 grid grid-cols-12 gap-2">
-					{embed.fields.map((field, index) => (
+					{fields.map((field, index) => (
 						// oxlint-disable-next-line react/no-array-index-key -- the fields have no identity but their place
 						<div className={clsx(TEXT, "min-w-0")} key={index} style={{ gridColumn: columns[index] }}>
 							<div className="mb-0.5 font-semibold text-(--discord-strong)">
@@ -69,27 +74,27 @@ export function EmbedPreview({ embed }: { readonly embed: RenderedEmbed }) {
 				alt="Image"
 				className="col-start-1 mt-4 max-h-[300px] max-w-full rounded-sm"
 				isLabelled
-				src={embed.image}
+				src={embed.image?.url}
 			/>
 
 			{/* A box of the size Discord fits a thumbnail in: its place is taken before it loads */}
 			<EmbedImage
 				alt="Thumbnail"
 				className="col-start-2 row-span-5 row-start-1 mt-2 ml-4 size-20 rounded-sm object-contain object-top-right"
-				src={embed.thumbnail}
+				src={embed.thumbnail?.url}
 			/>
 
-			{embed.footerText ? (
+			{footer ? (
 				<div className="col-span-2 mt-2 flex items-center gap-2 text-xs font-medium">
-					<EmbedImage alt="Footer icon" className="size-5 shrink-0 rounded-full" src={embed.footerIcon} />
-					<span className={TEXT}>{embed.footerText}</span>
+					<EmbedImage alt="Footer icon" className="size-5 shrink-0 rounded-full" src={footer.icon_url} />
+					<span className={TEXT}>{footer.text}</span>
 				</div>
 			) : null}
 		</div>
 	);
 }
 
-function Linked({ children, href }: { readonly children: ReactNode; readonly href: string }): ReactNode {
+function Linked({ children, href }: { readonly children: ReactNode; readonly href: string | undefined }): ReactNode {
 	return href ? (
 		<ExternalLink className="hover:underline" href={href}>
 			{children}
@@ -132,5 +137,5 @@ interface EmbedImageProps {
 	readonly className: string;
 	// Whether the box that stands for an image that is not loaded has room to say so
 	readonly isLabelled?: boolean;
-	readonly src: string;
+	readonly src: string | undefined;
 }

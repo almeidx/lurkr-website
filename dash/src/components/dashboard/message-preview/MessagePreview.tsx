@@ -1,19 +1,70 @@
-import { type PropsWithChildren, use, useId } from "react";
+import { Alert, Button } from "@heroui/react";
+import { useQuery } from "@tanstack/react-query";
+import clsx from "clsx";
+import { isHTTPError } from "ky";
+import { type PropsWithChildren, use, useId, useState } from "react";
 import logoSmallImg from "@/assets/logo-small.webp";
-import type { Embed } from "@/lib/guild.ts";
-import { renderEmbed } from "@/utils/embed-preview.ts";
+import type { Channel, Role } from "@/lib/guild.ts";
+import { isGuildUnavailable } from "@/routes/guilds/$guildId/-settings.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
-import { renderTemplate, type TemplateView } from "@/utils/message-template.ts";
+import { useDebouncedValue } from "@/utils/use-debounced-value.ts";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
 import { EmbedPreview } from "./EmbedPreview.tsx";
-import { markdownReady, MessageMarkup, type MessageMentions, MessagePreviewContext } from "./MessageMarkup.tsx";
+import { markdownReady, MessageMarkup, MessagePreviewContext } from "./MessageMarkup.tsx";
+import { PreviewSpinner } from "./PreviewButton.tsx";
+import { templateRenderQueryOptions, type TemplateRenderRequest } from "./render.ts";
+import { SignedInUser } from "./SignedInUser.tsx";
 
-// What the bot posts for the templates, with `view` as the values of their placeholders and their controls as children
-export function MessagePreview({ channels, children, content, embed, roles, user, view }: MessagePreviewProps) {
+const SAMPLE_DELAY = 300;
+
+// What the bot posts for `request`, as the API renders it, with the control of its example value as children. The API is
+// not asked about templates the form has `issues` with: it would refuse them.
+export function MessagePreview({ channels, children, guildId, issues, request, roles }: MessagePreviewProps) {
 	const hasMarkdown = use(markdownReady);
-	const text = renderTemplate(content, view).trim();
-	const card = embed ? renderEmbed(embed, view) : null;
+	const { data, error, isFetching, refetch } = useQuery({
+		...templateRenderQueryOptions(guildId, request),
+		enabled: !issues?.length,
+		// The route is rate limited: a request that failed as the button was reached is asked again by "Try again" only
+		retryOnMount: false,
+		// Being refused the guild is the page's failure, which its route shows as it does for the settings
+		throwOnError: isGuildUnavailable,
+	});
+	// A request that is loading or has failed has no message: the last one stays in its place
+	const [message, setMessage] = useState(data);
+
+	if (data && data !== message) {
+		setMessage(data);
+	}
+
+	if (issues?.length) {
+		return (
+			<Alert role="alert" status="warning">
+				<Alert.Indicator />
+				<Alert.Content>
+					<Alert.Title>Fix these to see the preview</Alert.Title>
+					<Alert.Description>
+						<ul>
+							{issues.map((issue) => (
+								<li className="first-letter:uppercase" key={issue}>
+									{issue}
+								</li>
+							))}
+						</ul>
+					</Alert.Description>
+				</Alert.Content>
+			</Alert>
+		);
+	}
+
+	if (!message && !error) {
+		return <PreviewSpinner />;
+	}
+
+	// Discord trims the content of a message
+	const content = message?.content?.trim();
+	const embed = message?.embed;
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -25,68 +76,118 @@ export function MessagePreview({ channels, children, content, embed, roles, user
 				</p>
 			)}
 
-			<div className="message-preview @container rounded-2xl border border-border bg-(--discord-background) p-3 text-(--discord-text) sm:p-4">
-				{text || card ? (
-					// Narrow, the avatar is small and beside the name, so that the message has the whole width
-					<div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 @sm:items-start @sm:gap-x-4">
-						<img
-							alt="Lurkr's avatar"
-							className="size-6 rounded-full @sm:row-span-2 @sm:size-10"
-							height={40}
-							src={logoSmallImg}
-							width={40}
-						/>
+			{error ? (
+				<Alert role="alert" status="danger">
+					<Alert.Indicator />
+					<Alert.Content>
+						<Alert.Title>The preview could not be loaded</Alert.Title>
+						<Alert.Description>
+							{isHTTPError(error) && error.response.status === 400
+								? "Lurkr would not save these values: saving shows what to fix."
+								: error.message}
+						</Alert.Description>
+						<Button className="mt-2" isPending={isFetching} onPress={() => void refetch()} size="sm" variant="danger">
+							Try again
+						</Button>
+					</Alert.Content>
+				</Alert>
+			) : null}
 
-						<div className="flex items-center gap-1.5 leading-[1.375rem]">
-							<span className="font-medium text-(--discord-strong)">Lurkr</span>
-							<span className="rounded-sm bg-blurple px-1 text-[0.625rem] leading-[0.9375rem] font-semibold text-white">
-								APP
-							</span>
+			{message ? (
+				<div
+					aria-busy={isFetching}
+					className={clsx(
+						"message-preview @container rounded-2xl border border-border bg-(--discord-background) p-3 text-(--discord-text) transition-opacity sm:p-4",
+						message !== data && "opacity-60",
+					)}
+				>
+					{content || embed ? (
+						// Narrow, the avatar is small and beside the name, so that the message has the whole width
+						<div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 @sm:items-start @sm:gap-x-4">
+							<img
+								alt="Lurkr's avatar"
+								className="size-6 rounded-full @sm:row-span-2 @sm:size-10"
+								height={40}
+								src={logoSmallImg}
+								width={40}
+							/>
+
+							<div className="flex items-center gap-1.5 leading-[1.375rem]">
+								<span className="font-medium text-(--discord-strong)">Lurkr</span>
+								<span className="rounded-sm bg-blurple px-1 text-[0.625rem] leading-[0.9375rem] font-semibold text-white">
+									APP
+								</span>
+							</div>
+
+							<div className="col-span-2 @sm:col-span-1 @sm:col-start-2">
+								<SignedInUser>
+									{(user) => (
+										<MessagePreviewContext value={{ channels, roles, user }}>
+											{content ? (
+												<div className="leading-[1.375rem] [overflow-wrap:anywhere] whitespace-pre-wrap">
+													<MessageMarkup format={MESSAGE_FORMATS.content} jumbo text={content} />
+												</div>
+											) : null}
+
+											{embed ? <EmbedPreview embed={embed} /> : null}
+										</MessagePreviewContext>
+									)}
+								</SignedInUser>
+							</div>
 						</div>
-
-						<div className="col-span-2 @sm:col-span-1 @sm:col-start-2">
-							<MessagePreviewContext value={{ channels, roles, user }}>
-								{text ? (
-									<div className="leading-[1.375rem] [overflow-wrap:anywhere] whitespace-pre-wrap">
-										<MessageMarkup format={MESSAGE_FORMATS.content} jumbo text={text} />
-									</div>
-								) : null}
-
-								{card ? <EmbedPreview embed={card} /> : null}
-							</MessagePreviewContext>
-						</div>
-					</div>
-				) : (
-					<p className="text-sm text-(--discord-muted)">
-						Nothing is posted: there is no message{embed === undefined ? "" : " or embed"} for these example values.
-					</p>
-				)}
-			</div>
+					) : (
+						<p className="text-sm text-(--discord-muted)">
+							Nothing is posted: there is no message{request.kind === "xp" ? " or embed" : ""} for these example values.
+						</p>
+					)}
+				</div>
+			) : null}
 		</div>
 	);
 }
 
-export function PreviewSample({ label, setValue, value }: PreviewSampleProps) {
+// The example value typed in a `PreviewSample`, once it has stayed the same for a moment: `fallback` while it is not one
+export function usePreviewSample(fallback: number, max = Number.MAX_SAFE_INTEGER) {
+	const [typed, setTyped] = useState(String(fallback));
+	const number = Number.parseInt(typed, 10);
+	const value = useDebouncedValue(number >= 1 && number <= max ? number : fallback, SAMPLE_DELAY);
+
+	return [value, typed, setTyped] as const;
+}
+
+export function PreviewSample({ label, max, setValue, value }: PreviewSampleProps) {
 	const id = useId();
 
 	return (
 		<div className="flex items-center gap-2">
 			<Label htmlFor={id}>{label}</Label>
 
-			<Input className="w-24 min-w-0" id={id} min={1} onChange={setValue} placeholder="1" type="number" value={value} />
+			<Input
+				className="w-24 min-w-0"
+				id={id}
+				max={max}
+				min={1}
+				onChange={setValue}
+				placeholder="1"
+				type="number"
+				value={value}
+			/>
 		</div>
 	);
 }
 
-interface MessagePreviewProps extends PropsWithChildren, MessageMentions {
-	readonly content: string;
-	// Left out where the message has no embed
-	readonly embed?: Embed | null;
-	readonly view: TemplateView;
+interface MessagePreviewProps extends PropsWithChildren {
+	readonly channels: readonly Channel[];
+	readonly guildId: Snowflake;
+	// What the form's schema says of the templates, when it would not save them
+	readonly issues?: readonly string[];
+	readonly request: TemplateRenderRequest;
+	readonly roles: readonly Role[];
 }
 
 interface PreviewSampleProps {
 	readonly label: string;
+	readonly max?: number;
 	readonly setValue: (value: string) => void;
 	readonly value: string;
 }

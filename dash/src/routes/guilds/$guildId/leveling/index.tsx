@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy } from "react";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
-import { embedFromValues } from "@/components/dashboard/embed/embed-values.ts";
 import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { LimitedChannelSelector } from "@/components/dashboard/LimitedChannelSelector.tsx";
@@ -69,26 +68,13 @@ function Leveling() {
 
 	// Beside the message and in the embed builder: each is a button with a dialog of its own
 	const preview = (
-		<PreviewButton preload={loadPreview}>
-			<form.Subscribe
-				selector={(state) =>
-					[
-						state.values.xpMessage,
-						state.values.xpMessageEmbed,
-						state.values.xpRoleRewards,
-						state.values.xpCurve,
-					] as const
-				}
-			>
-				{([content, embed, roleRewards, xpCurve]) => (
-					<LevelUpMessagePreview
-						content={content}
-						embed={embedFromValues(embed)}
-						guild={guild}
-						roleRewards={roleRewards}
-						xpCurve={xpCurve}
-					/>
-				)}
+		<PreviewButton
+			preload={async (queryClient) =>
+				(await loadPreview()).prefetchLevelUpPreview(queryClient, guild, form.state.values)
+			}
+		>
+			<form.Subscribe selector={(state) => state.values}>
+				{(values) => <LevelUpMessagePreview guild={guild} values={values} />}
 			</form.Subscribe>
 		</PreviewButton>
 	);

@@ -10,6 +10,7 @@ import {
 	useState,
 } from "react";
 import { ExternalLink } from "@/components/ExternalLink.tsx";
+import type { User } from "@/lib/auth.ts";
 import type { Channel, Role } from "@/lib/guild.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
@@ -20,11 +21,7 @@ import { EmojiImage, UnicodeEmoji } from "../message-editor/EmojiImage.tsx";
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- with one, the bundler splits the whole client into a few hundred chunks
 export const markdownReady = loadMarkdown();
 
-export const MessagePreviewContext = createContext<MessageMentions>({
-	channels: [],
-	roles: [],
-	user: { id: "", name: "" },
-});
+export const MessagePreviewContext = createContext<MessageMentions>({ channels: [], roles: [], user: null });
 
 const MENTION = "rounded-[3px] px-0.5 font-medium";
 const DEFAULT_MENTION = `${MENTION} bg-(--discord-mention-background) text-(--discord-mention)`;
@@ -158,8 +155,8 @@ function Mention(mention: RendererProps["mention"]) {
 		);
 	}
 
-	// The one user the preview knows is the example one, whom `{user}` mentions: any other mention is left as written
-	return id === user.id ? <span className={DEFAULT_MENTION}>@{user.name}</span> : `<@${id}>`;
+	// The one user the preview knows is the signed-in one, whom `{user}` mentions: any other mention is left as written
+	return id === user?.id ? <span className={DEFAULT_MENTION}>@{user.globalName ?? user.username}</span> : `<@${id}>`;
 }
 
 function Spoiler({ children }: PropsWithChildren) {
@@ -208,5 +205,5 @@ interface MessageMarkupProps {
 export interface MessageMentions {
 	readonly channels: readonly Channel[];
 	readonly roles: readonly Role[];
-	readonly user: { readonly id: string; readonly name: string };
+	readonly user: User | null;
 }
