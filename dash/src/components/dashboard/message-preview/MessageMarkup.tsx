@@ -201,7 +201,14 @@ function renderUserMentions(text: string, key: number, user: MessageMentions["us
 function Spoiler({ children }: PropsWithChildren) {
 	const [isRevealed, setIsRevealed] = useState(false);
 
-	if (isRevealed) return <span className="rounded-sm bg-(--discord-rule)/40">{children}</span>;
+	if (isRevealed) {
+		return (
+			// Still focusable: opened by keyboard, it keeps the focus, which a dialog must not lose
+			<span className="rounded-sm bg-(--discord-rule)/40 outline-none" tabIndex={-1}>
+				{children}
+			</span>
+		);
+	}
 
 	function reveal(event: KeyboardEvent | MouseEvent) {
 		// A spoiler in a title that is a link does not follow the link

@@ -54,14 +54,7 @@ function Preview({
 	);
 
 	return (
-		<MessagePreview
-			className="xl:col-start-2 xl:row-span-2 xl:row-start-1"
-			content={content}
-			embed={embed}
-			roles={guild.roles}
-			user={mentionedUser(user)}
-			view={view}
-		>
+		<MessagePreview content={content} embed={embed} roles={guild.roles} user={mentionedUser(user)} view={view}>
 			<PreviewSample label="Level" setValue={setSample} value={sample} />
 		</MessagePreview>
 	);

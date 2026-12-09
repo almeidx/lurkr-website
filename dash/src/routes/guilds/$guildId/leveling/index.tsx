@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { lazy } from "react";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 import { embedFromValues } from "@/components/dashboard/embed/embed-values.ts";
@@ -7,6 +8,7 @@ import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { LimitedChannelSelector } from "@/components/dashboard/LimitedChannelSelector.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
+import { PreviewButton } from "@/components/dashboard/message-preview/PreviewButton.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
@@ -32,7 +34,6 @@ import {
 	AnnounceMultipleOf,
 	AnnounceOnlyXpRoles,
 } from "./-33-level-up-message-conditions.tsx";
-import { LevelUpMessagePreview } from "./-34-level-up-message-preview.tsx";
 import { LevelingRoleRewards } from "./-40-leveling-role-rewards.tsx";
 import { SyncRoleRewardsOnJoin } from "./-42-sync-role-rewards-on-join.tsx";
 import { AutomaticallyResetLevels } from "./-50-automatically-reset-levels.tsx";
@@ -40,6 +41,9 @@ import { DefaultRankCardColor } from "./-60-default-rank-card-color.tsx";
 import { LeaderboardVanity } from "./-70-leaderboard-vanity.tsx";
 import { EditLeaderboardVisibility } from "./-71-leaderboard-visibility.tsx";
 import { levelingSchema, levelingValues } from "./-schema.ts";
+
+const loadPreview = async () => import("./-34-level-up-message-preview.tsx");
+const LevelUpMessagePreview = lazy(async () => ({ default: (await loadPreview()).LevelUpMessagePreview }));
 
 export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 	component: Leveling,
@@ -62,6 +66,24 @@ function Leveling() {
 		schema: levelingSchema,
 		values: (saved) => levelingValues(saved, nsfw),
 	});
+
+	// Beside the message and in the embed builder: each is a button with a dialog of its own
+	const preview = (
+		<PreviewButton preload={loadPreview}>
+			<form.Subscribe
+				selector={(state) => [state.values.xpMessage, state.values.xpMessageEmbed, state.values.xpRoleRewards] as const}
+			>
+				{([content, embed, roleRewards]) => (
+					<LevelUpMessagePreview
+						content={content}
+						embed={embedFromValues(embed)}
+						guild={guild}
+						roleRewards={roleRewards}
+					/>
+				)}
+			</form.Subscribe>
+		</PreviewButton>
+	);
 
 	return (
 		<SettingsForm
@@ -196,29 +218,11 @@ function Leveling() {
 					)}
 				</form.Field>
 
-				{/* The preview is under the message where the page is narrow, and beside both editors where there is room */}
-				<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_1fr] xl:gap-x-6">
-					<form.Field name="xpMessage">
-						{(field) => <LevelUpMessage emojis={guild.emojis} field={field} roles={guild.roles} />}
-					</form.Field>
+				<form.Field name="xpMessage">
+					{(field) => <LevelUpMessage actions={preview} emojis={guild.emojis} field={field} roles={guild.roles} />}
+				</form.Field>
 
-					<form.Subscribe
-						selector={(state) =>
-							[state.values.xpMessage, state.values.xpMessageEmbed, state.values.xpRoleRewards] as const
-						}
-					>
-						{([content, embed, roleRewards]) => (
-							<LevelUpMessagePreview
-								content={content}
-								embed={embedFromValues(embed)}
-								guild={guild}
-								roleRewards={roleRewards}
-							/>
-						)}
-					</form.Subscribe>
-
-					<LevelUpMessageEmbed emojis={guild.emojis} roles={guild.roles} />
-				</div>
+				<LevelUpMessageEmbed actions={preview} emojis={guild.emojis} roles={guild.roles} />
 
 				<form.Field name="xpAnnounceLevels">{(field) => <AnnounceLevels field={field} />}</form.Field>
 

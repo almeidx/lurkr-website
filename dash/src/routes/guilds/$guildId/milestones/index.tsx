@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { lazy } from "react";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
+import { PreviewButton } from "@/components/dashboard/message-preview/PreviewButton.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
@@ -11,8 +13,11 @@ import { prefetch } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { MilestoneInterval } from "./-02-milestone-interval.tsx";
-import { MilestoneMessage, MilestoneMessagePreview } from "./-03-milestone-message.tsx";
+import { MilestoneMessage } from "./-03-milestone-message.tsx";
 import { milestonesSchema, milestonesValues } from "./-schema.ts";
+
+const loadPreview = async () => import("./-04-milestone-message-preview.tsx");
+const MilestoneMessagePreview = lazy(async () => ({ default: (await loadPreview()).MilestoneMessagePreview }));
 
 export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 	component: Milestones,
@@ -60,18 +65,26 @@ function Milestones() {
 
 				<Separator />
 
-				{/* The preview is under the message where the page is narrow, and beside it where there is room */}
-				<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-6">
-					<form.Field name="milestonesMessage">
-						{(field) => <MilestoneMessage emojis={guild.emojis} field={field} roles={guild.roles} />}
-					</form.Field>
-
-					<form.Subscribe
-						selector={(state) => [state.values.milestonesMessage, state.values.milestonesInterval] as const}
-					>
-						{([content, interval]) => <MilestoneMessagePreview content={content} guild={guild} interval={interval} />}
-					</form.Subscribe>
-				</div>
+				<form.Field name="milestonesMessage">
+					{(field) => (
+						<MilestoneMessage
+							actions={
+								<PreviewButton preload={loadPreview}>
+									<form.Subscribe
+										selector={(state) => [state.values.milestonesMessage, state.values.milestonesInterval] as const}
+									>
+										{([content, interval]) => (
+											<MilestoneMessagePreview content={content} guild={guild} interval={interval} />
+										)}
+									</form.Subscribe>
+								</PreviewButton>
+							}
+							emojis={guild.emojis}
+							field={field}
+							roles={guild.roles}
+						/>
+					)}
+				</form.Field>
 
 				<Separator />
 
