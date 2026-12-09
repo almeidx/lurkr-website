@@ -267,6 +267,9 @@ catalogs:
     clsx:
       specifier: ^2.1.1
       version: 2.1.1
+    core-js:
+      specifier: ^3.51.0
+      version: 3.51.0
     emojibase-data:
       specifier: ^18.0.0
       version: 18.0.0
@@ -431,6 +434,9 @@ importers:
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
+      core-js:
+        specifier: 'catalog:'
+        version: 3.51.0
       isbot:
         specifier: 'catalog:'
         version: 5.2.5
@@ -3230,6 +3236,9 @@ packages:
   cookie@1.1.1:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
+
+  core-js@3.51.0:
+    resolution: {integrity: sha512-7bDKx/5jm5MxzsXxc93g6Z2+4ZsuT/MddrfRmTDJNAkWsYWHU8EVNEsBiIEWnMAMCHMmRfUEjkuo3jeNBOIHRw==}
 
   cosmiconfig@8.3.6:
     resolution: {integrity: sha512-kcZ6+W5QzcJ3P1Mt+83OUv/oHFqZHIx8DuxG6eZ5RGMERoLqp4BuGjhHLYGK+Kf5XVkQvqBSmAy/nGWN3qDgEA==}
@@ -7376,6 +7385,8 @@ snapshots:
   cookie-es@3.1.1: {}
 
   cookie@1.1.1: {}
+
+  core-js@3.51.0: {}
 
   cosmiconfig@8.3.6(typescript@7.0.2):
     dependencies:

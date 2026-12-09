@@ -2,6 +2,7 @@ packages:
   - dash
   - docs
 allowBuilds:
+  core-js: false
   esbuild: true
   workerd: true
 catalog:
@@ -33,6 +34,7 @@ catalog:
   "@types/react-dom": ^19.3.0
   "@vitejs/plugin-react": ^6.3.1
   clsx: ^2.1.1
+  core-js: ^3.51.0
   emojibase-data: ^18.0.0
   fumadocs-core: ^16.20.0
   fumadocs-mdx: ^16.0.0
