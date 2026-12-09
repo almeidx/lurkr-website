@@ -1,4 +1,4 @@
-import { type PropsWithChildren, useId } from "react";
+import { type PropsWithChildren, use, useId } from "react";
 import logoSmallImg from "@/assets/logo-small.webp";
 import type { Embed } from "@/lib/guild.ts";
 import { renderEmbed } from "@/utils/embed-preview.ts";
@@ -7,16 +7,23 @@ import { renderTemplate, type TemplateView } from "@/utils/message-template.ts";
 import { Input } from "../Input.tsx";
 import { Label } from "../Label.tsx";
 import { EmbedPreview } from "./EmbedPreview.tsx";
-import { MessageMarkup, type MessageMentions, MessagePreviewContext } from "./MessageMarkup.tsx";
+import { markdownReady, MessageMarkup, type MessageMentions, MessagePreviewContext } from "./MessageMarkup.tsx";
 
 // What the bot posts for the templates, with `view` as the values of their placeholders and their controls as children
-export function MessagePreview({ children, content, embed, roles, user, view }: MessagePreviewProps) {
+export function MessagePreview({ channels, children, content, embed, roles, user, view }: MessagePreviewProps) {
+	const hasMarkdown = use(markdownReady);
 	const text = renderTemplate(content, view).trim();
 	const card = embed ? renderEmbed(embed, view) : null;
 
 	return (
 		<div className="flex flex-col gap-4">
 			{children}
+
+			{hasMarkdown ? null : (
+				<p className="text-sm text-warning" role="alert">
+					Discord's formatting could not be loaded: the text is shown as it is written.
+				</p>
+			)}
 
 			<div className="message-preview @container rounded-2xl border border-border bg-(--discord-background) p-3 text-(--discord-text) sm:p-4">
 				{text || card ? (
@@ -38,7 +45,7 @@ export function MessagePreview({ children, content, embed, roles, user, view }: 
 						</div>
 
 						<div className="col-span-2 @sm:col-span-1 @sm:col-start-2">
-							<MessagePreviewContext value={{ roles, user }}>
+							<MessagePreviewContext value={{ channels, roles, user }}>
 								{text ? (
 									<div className="leading-[1.375rem] [overflow-wrap:anywhere] whitespace-pre-wrap">
 										<MessageMarkup format={MESSAGE_FORMATS.content} jumbo text={text} />

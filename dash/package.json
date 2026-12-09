@@ -16,6 +16,8 @@
 	},
 	"dependencies": {
 		"@almeidx/version-check-react": "catalog:",
+		"@discord/markdown-react": "catalog:",
+		"@discord/markdown-wasm": "catalog:",
 		"@fontsource-variable/open-sans": "catalog:",
 		"@heroui/react": "catalog:",
 		"@heroui/styles": "catalog:",

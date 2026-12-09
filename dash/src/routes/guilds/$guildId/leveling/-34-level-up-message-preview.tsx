@@ -54,7 +54,14 @@ function Preview({
 	);
 
 	return (
-		<MessagePreview content={content} embed={embed} roles={guild.roles} user={mentionedUser(user)} view={view}>
+		<MessagePreview
+			channels={guild.channels}
+			content={content}
+			embed={embed}
+			roles={guild.roles}
+			user={mentionedUser(user)}
+			view={view}
+		>
 			<PreviewSample label="Level" setValue={setSample} value={sample} />
 		</MessagePreview>
 	);

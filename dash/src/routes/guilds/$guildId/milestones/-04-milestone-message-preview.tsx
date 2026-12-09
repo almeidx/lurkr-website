@@ -40,6 +40,7 @@ function Preview({ content, guild, interval, user }: MilestoneMessagePreviewProp
 	return (
 		// The bot posts its default message when there is none
 		<MessagePreview
+			channels={guild.channels}
 			content={content || DEFAULT_MILESTONES_MESSAGE}
 			roles={guild.roles}
 			user={mentionedUser(user)}

@@ -25,7 +25,8 @@ export function contentSecurityPolicy(nonce: string) {
 
 	return [
 		"default-src 'self'",
-		`script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com`,
+		// `wasm-unsafe-eval` lets the message preview compile Discord's markdown parser, and nothing be evaluated from text
+		`script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval' https://static.cloudflareinsights.com`,
 		"style-src 'self' 'unsafe-inline'",
 		`img-src 'self' ${IMAGE_ORIGINS.join(" ")} ${bucketDomain ? `https://${bucketDomain} ` : ""}blob: data:`,
 		"font-src 'self'",
