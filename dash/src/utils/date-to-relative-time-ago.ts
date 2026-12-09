@@ -2,15 +2,8 @@ import { Time } from "./time.ts";
 
 const rtfCache = new Map<string, Intl.RelativeTimeFormat>();
 
-// Not `Map.prototype.getOrInsertComputed`: browsers from before 2026 don't have it, and this runs in them
 function getRtf(locale: string) {
-	let rtf = rtfCache.get(locale);
-	if (!rtf) {
-		rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-		rtfCache.set(locale, rtf);
-	}
-
-	return rtf;
+	return rtfCache.getOrInsertComputed(locale, () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }));
 }
 
 // Adapted from https://stackoverflow.com/a/62029040/11252146
