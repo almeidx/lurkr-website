@@ -1,25 +1,51 @@
-import { safeParse } from "valibot";
+import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import type { XpMultiplier } from "@/lib/guild.ts";
-import { multipliersSchema, type MultipliersValues } from "@/routes/guilds/$guildId/multipliers/-schema.ts";
+import type { GuildSettings, XpMultiplier } from "@/lib/guild.ts";
+import {
+	multipliersSchema,
+	type MultipliersValues,
+	multipliersValues,
+	type MultiplierValues,
+} from "@/routes/guilds/$guildId/multipliers/-schema.ts";
 import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
-const roleMultiplier: XpMultiplier = { id: "a1", multiplier: 1.5, targets: ["123456789012345678"], type: "Role" };
-const channelMultiplier: XpMultiplier = { id: "b2", multiplier: 0.5, targets: ["223456789012345678"], type: "Channel" };
+const roleMultiplier: MultiplierValues = { id: "a1", multiplier: "1.5", targets: ["123456789012345678"], type: "Role" };
+const channelMultiplier: MultiplierValues = {
+	id: "b2",
+	multiplier: "0.5",
+	targets: ["223456789012345678"],
+	type: "Channel",
+};
 
 const values: MultipliersValues = {
 	prioritiseMultiplierRoleHierarchy: true,
 	voteBoostedXp: true,
 	xpGlobalMultiplier: 1.25,
-	xpMultipliers: [roleMultiplier, channelMultiplier],
+	xpMultipliers: [channelMultiplier, roleMultiplier],
 };
+
+const output = {
+	...values,
+	xpMultipliers: [
+		{ ...channelMultiplier, multiplier: 0.5 },
+		{ ...roleMultiplier, multiplier: 1.5 },
+	],
+} satisfies Partial<GuildSettings>;
 
 function parse(overrides: Partial<MultipliersValues>, premium = false) {
 	return safeParse(multipliersSchema(premium), { ...values, ...overrides });
 }
 
+function issues(xpMultipliers: MultiplierValues[]) {
+	return parse({ xpMultipliers }).issues?.map((issue) => getDotPath(issue));
+}
+
 function multipliers(count: number) {
-	return Array.from({ length: count }, (_, index) => ({ ...roleMultiplier, id: `id-${index}` }));
+	return Array.from({ length: count }, (_, index) => ({
+		...roleMultiplier,
+		id: `id-${index}`,
+		multiplier: String((index + 1) / 10),
+	}));
 }
 
 function withTargets(count: number) {
@@ -28,7 +54,13 @@ function withTargets(count: number) {
 
 describe("multipliers schema", () => {
 	it("parses the form's values", () => {
-		expect(parse({}).output).toEqual(values);
+		expect(parse({}).output).toEqual(output);
+	});
+
+	it("saves the values the settings were read as", () => {
+		const settings = output as unknown as GuildSettings;
+
+		expect(safeParse(multipliersSchema(false), multipliersValues(settings)).output).toEqual(output);
 	});
 
 	it("parses no multipliers and the toggles off", () => {
@@ -59,12 +91,40 @@ describe("multipliers schema", () => {
 		},
 	);
 
-	it.each([0, 0.009, 5.01, Number.NaN])("rejects a target multiplier of %d under its row", (multiplier) => {
-		const result = parse({ xpMultipliers: [channelMultiplier, { ...roleMultiplier, multiplier }] });
+	it.each([
+		["0.01", 0.01],
+		["5", 5],
+		[" 2.50 ", 2.5],
+		[".5", 0.5],
+	])("reads a target multiplier typed as %j", (multiplier, value) => {
+		expect(parse({ xpMultipliers: [{ ...roleMultiplier, multiplier }] }).output).toHaveProperty("xpMultipliers", [
+			{ ...roleMultiplier, multiplier: value },
+		]);
+	});
 
-		expect(result.success).toBe(false);
-		expect(result.issues?.map((issue) => issue.path?.map(({ key }) => key))).toEqual([
-			["xpMultipliers", 1, "multiplier"],
+	it.each(["", "0", "0.009", "5.01", "-1", "1e1", "1,5", "abc"])(
+		"rejects a target multiplier typed as %j under its row",
+		(multiplier) => {
+			expect(issues([channelMultiplier, { ...roleMultiplier, multiplier }])).toEqual(["xpMultipliers.1.multiplier"]);
+		},
+	);
+
+	it("rejects a value that another multiplier of its kind has, under the later one", () => {
+		expect(issues([roleMultiplier, channelMultiplier, { ...roleMultiplier, id: "c3", multiplier: "1.50" }])).toEqual([
+			"xpMultipliers.2.multiplier",
+		]);
+	});
+
+	it("accepts a role and a channel multiplier of one value", () => {
+		expect(parse({ xpMultipliers: [roleMultiplier, { ...channelMultiplier, multiplier: "1.5" }] }).success).toBe(true);
+	});
+
+	it("saves the multipliers in order of value", () => {
+		const result = parse({ xpMultipliers: [{ ...roleMultiplier, multiplier: "3" }, channelMultiplier] });
+
+		expect(result.output).toHaveProperty("xpMultipliers", [
+			{ ...channelMultiplier, multiplier: 0.5 },
+			{ ...roleMultiplier, multiplier: 3 },
 		]);
 	});
 
@@ -74,6 +134,10 @@ describe("multipliers schema", () => {
 
 	it("rejects a multiplier whose target is not an ID", () => {
 		expect(parse({ xpMultipliers: [{ ...roleMultiplier, targets: ["everyone"] }] }).success).toBe(false);
+	});
+
+	it("rejects a multiplier without targets, under them", () => {
+		expect(issues([{ ...roleMultiplier, targets: [] }])).toEqual(["xpMultipliers.0.targets"]);
 	});
 
 	it("limits a regular server to 5 multipliers", () => {
@@ -88,9 +152,7 @@ describe("multipliers schema", () => {
 
 	it("limits a regular server to 30 targets per multiplier, reported under its row", () => {
 		expect(parse({ xpMultipliers: withTargets(30) }).success).toBe(true);
-		expect(parse({ xpMultipliers: withTargets(31) }).issues?.map((issue) => issue.path?.map(({ key }) => key))).toEqual(
-			[["xpMultipliers", 0, "targets"]],
-		);
+		expect(issues(withTargets(31))).toEqual(["xpMultipliers.0.targets"]);
 	});
 
 	it("limits a premium server to 50 targets per multiplier", () => {

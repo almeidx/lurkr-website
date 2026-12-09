@@ -55,6 +55,7 @@ import {
 	requiredSnowflake,
 	snowflake,
 	snowflakeList,
+	uniqueBy,
 	vanitySchema,
 } from "@/utils/schemas.ts";
 
@@ -99,7 +100,7 @@ export interface LevelingValues {
 
 export interface RoleRewardValues {
 	id: string;
-	/** As typed when the role reward was added. */
+	/** As typed, `""` until it is. */
 	level: string;
 	roleIds: Snowflake[];
 	stack: boolean;
@@ -213,11 +214,17 @@ export function levelingSchema(premium: boolean) {
 					object({
 						id: string(),
 						level: pipe(coerceToInt, minValue(MIN_XP_ROLE_REWARD_LEVEL), maxValue(MAX_XP_ROLE_REWARD_LEVEL)),
-						roleIds: pipe(array(requiredSnowflake), maxLength(limitFor("xpRoleRewardRoles", premium))),
+						roleIds: pipe(
+							array(requiredSnowflake),
+							minLength(1, "Pick at least one role"),
+							maxLength(limitFor("xpRoleRewardRoles", premium)),
+						),
 						stack: boolean(),
 					}),
 				),
 				maxLength(limitFor("xpRoleRewards", premium)),
+				uniqueBy("level", "Another role reward is for this level"),
+				transform((roleRewards) => roleRewards.toSorted((a, b) => a.level - b.level)),
 			),
 		}),
 		// Partial checks run once the fields they read are valid, whatever the rest of the form holds

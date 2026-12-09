@@ -77,7 +77,6 @@ function Roles() {
 			<Section name="On Join Roles for Badges">
 				<Text
 					docsPath="/guides/automatically-added-roles-with-timeout#setting-badge-specific-on-join-roles"
-					htmlFor="role-selector"
 					tooltip="Select roles that will be assigned to every new member who joins, depending on if they have a Discord Badge. If you have set a time between joining and getting the roles, this will also wait the set amount of time before assigning."
 				>
 					Set roles to be Discord badge-specific…
