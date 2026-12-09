@@ -28,6 +28,7 @@ catalog:
   "@tanstack/react-start": ^1.170.0
   "@types/js-cookie": ^3.0.6
   "@types/mdx": ^2.0.14
+  "@types/mustache": ^4.2.6
   "@types/node": ^26.6.11
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
@@ -46,6 +47,7 @@ catalog:
   ky: ^2.2.0
   lexical: ^0.54.0
   match-sorter: ^8.3.2
+  mustache: ^4.2.0
   nano-staged: ^1.0.2
   oxc-transform-react: ^0.158.0
   oxfmt: ^0.81.0
