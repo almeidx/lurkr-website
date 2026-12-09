@@ -142,8 +142,11 @@ function Mention(mention: RendererProps["mention"]) {
 
 	if (mention.type === "role") {
 		const role = roles.find((role) => role.id === id);
-		// A role without a colour is mentioned in Discord's own
-		const color = role?.color ? decimalRoleColorToHex(role.color) : null;
+		// A role without a colour is mentioned in Discord's own. A colour the background would hide, as white in the light
+		// theme, is brought to the lightness the theme can show.
+		const color = role?.color
+			? `oklab(from ${decimalRoleColorToHex(role.color)} clamp(var(--discord-role-darkest), l, var(--discord-role-lightest)) a b)`
+			: null;
 
 		return (
 			<span

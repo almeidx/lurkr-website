@@ -11,6 +11,9 @@
 	--discord-spoiler: #b5bac1;
 	--discord-mention: #4752c4;
 	--discord-mention-background: rgb(88 101 242 / 15%);
+	/* The lightness, in Oklab, a role's colour is kept within: about that of the yellow of Discord's role colours */
+	--discord-role-darkest: 0;
+	--discord-role-lightest: 0.8;
 }
 
 .dark .message-preview {
@@ -25,4 +28,7 @@
 	--discord-spoiler: #1e1f22;
 	--discord-mention: #c9cdfb;
 	--discord-mention-background: rgb(88 101 242 / 30%);
+	/* About the lightness of the darkest of Discord's role colours */
+	--discord-role-darkest: 0.48;
+	--discord-role-lightest: 1;
 }
