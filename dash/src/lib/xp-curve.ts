@@ -57,13 +57,9 @@ const MAX_XP = 2_147_483_647;
  * be valid, so XP rises with every level.
  */
 export function maxLevelForXpCurve(curve: XpCurve): number {
-	if (xpForLevel(curve, MAX_XP_ROLE_REWARD_LEVEL) <= MAX_XP) {
-		return MAX_XP_ROLE_REWARD_LEVEL;
-	}
-
-	// `low` is within the limit and `high` is past it
+	// `low` is within the limit; `high` is past it, or one above the last level, which is never looked at
 	let low = 0;
-	let high = MAX_XP_ROLE_REWARD_LEVEL;
+	let high = MAX_XP_ROLE_REWARD_LEVEL + 1;
 
 	while (high - low > 1) {
 		const middle = Math.floor((low + high) / 2);

@@ -1,4 +1,4 @@
-import { Label, Surface } from "@heroui/react";
+import { Surface } from "@heroui/react";
 import { useMemo, useReducer, useState } from "react";
 import ArrowDown from "~icons/gravity-ui/arrow-down";
 import ArrowRight from "~icons/gravity-ui/arrow-right";
@@ -23,7 +23,7 @@ import {
 import { maxLevelForXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
-import { CalculatorInput } from "./-calculator-input.tsx";
+import { CalculatorInput, CalculatorLabel } from "./-calculator-input.tsx";
 import { CalculatorResult } from "./-calculator-result.tsx";
 import {
 	APPROXIMATE_MESSAGES_TOOLTIP,
@@ -51,9 +51,9 @@ export function Calculator() {
 	const [xpCurve, setXpCurve] = useState<readonly number[]>(XP_CURVE_PRESETS.lurkr);
 	const { currentLevel, desiredLevel, multiplier, xpGainInterval, xpPerMessageMax, xpPerMessageMin } = state;
 
-	// Both walk the curve's levels, so they run when the curve changes, not on every keystroke elsewhere
+	// The check walks every level of the curve, so it runs when the curve changes, not on every keystroke elsewhere
 	const curveError = useMemo(() => xpCurveError(xpCurve), [xpCurve]);
-	const maxLevel = useMemo(() => (curveError === null ? maxLevelForXpCurve(xpCurve) : null), [curveError, xpCurve]);
+	const maxLevel = curveError === null ? maxLevelForXpCurve(xpCurve) : null;
 
 	const { approxMessages, estimatedTime, expRequired } = calculate(state, xpCurve, maxLevel);
 
@@ -155,20 +155,7 @@ export function Calculator() {
 							inputProps={
 								curveError === null ? undefined : { "aria-describedby": XP_CURVE_ERROR_ID, "aria-invalid": true }
 							}
-							label={
-								<Label className="flex items-center gap-1.5 text-muted" elementType="span">
-									XP Curve
-									<ResponsiveTooltip
-										aria-label="XP Curve help"
-										content={<div className="max-w-xs text-center">{XP_CURVE_TOOLTIP}</div>}
-										delay={100}
-									>
-										<div className="cursor-help transition-colors hover:text-foreground">
-											<CircleQuestionFill className="size-3.5 fill-current" />
-										</div>
-									</ResponsiveTooltip>
-								</Label>
-							}
+							label={<CalculatorLabel elementType="span" label="XP Curve" tooltip={XP_CURVE_TOOLTIP} />}
 							onChange={setXpCurve}
 							value={xpCurve}
 						/>

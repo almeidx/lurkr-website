@@ -142,10 +142,10 @@ function CoefficientInput({ index, initialValue, inputProps, label, onChange }: 
 }
 
 /** What every coefficient input takes: the error to point to, and the form's blur handler. */
-type CoefficientInputProps_ = Pick<ComponentProps<"input">, "aria-describedby" | "aria-invalid" | "onBlur">;
+type CoefficientAttributes = Pick<ComponentProps<"input">, "aria-describedby" | "aria-invalid" | "onBlur">;
 
 interface XpCurvePickerProps {
-	readonly inputProps?: CoefficientInputProps_ | undefined;
+	readonly inputProps?: CoefficientAttributes | undefined;
 	/** Shown above the presets. */
 	readonly label: ReactNode;
 	onChange(curve: number[]): void;
@@ -155,7 +155,7 @@ interface XpCurvePickerProps {
 interface CoefficientInputProps {
 	readonly index: number;
 	readonly initialValue: number | undefined;
-	readonly inputProps: CoefficientInputProps_ | undefined;
+	readonly inputProps: CoefficientAttributes | undefined;
 	readonly label: string;
 	onChange(value: string): void;
 }
