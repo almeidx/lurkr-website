@@ -1,16 +1,11 @@
 import { useState } from "react";
 import { MessagePreview, PreviewSample } from "@/components/dashboard/message-preview/MessagePreview.tsx";
-import {
-	guildSamples,
-	mentionedUser,
-	SignedInUser,
-	userSamples,
-} from "@/components/dashboard/message-preview/samples.tsx";
+import { mentionedUser } from "@/components/dashboard/message-preview/samples.ts";
+import { SignedInUser } from "@/components/dashboard/message-preview/SignedInUser.tsx";
 import type { User } from "@/lib/auth.ts";
 import type { Embed, Guild } from "@/lib/guild.ts";
-import { guildIcon } from "@/utils/discord-cdn.ts";
-import { templateView } from "@/utils/message-template.ts";
-import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
+import { xpForLevel } from "@/lib/xp-curve.ts";
+import { levelUpView } from "./-level-up-message-view.ts";
 import type { RoleRewardValues } from "./-schema.ts";
 
 const EXAMPLE_LEVEL = 5;
@@ -25,6 +20,7 @@ function Preview({
 	guild,
 	roleRewards,
 	user,
+	xpCurve,
 }: LevelUpMessagePreviewProps & { readonly user: User | null }) {
 	// The first level with a role reward, so that the placeholders of the rewards have something to show
 	const rewardLevels = roleRewards.map((reward) => Number.parseInt(reward.level, 10)).filter((level) => level >= 1);
@@ -37,21 +33,9 @@ function Preview({
 		.filter((reward) => Number.parseInt(reward.level, 10) === level)
 		.flatMap((reward) => reward.roleIds)
 		.flatMap((roleId) => guild.roles.find((role) => role.id === roleId) ?? []);
-	const rewardNames = rewards.map((role) => role.name).join(", ");
 
-	const view = templateView(
-		levelUpMessagePlaceholders,
-		{
-			...userSamples(user),
-			...guildSamples(guild),
-			"{guild.icon}": guildIcon(guild.id, guild.icon) ?? "",
-			"{level}": level.toLocaleString("en"),
-			"{roleRewardMentions}": rewards.map((role) => `<@&${role.id}>`).join(", "),
-			"{roleRewardNames}": rewardNames,
-			"{roleRewards}": rewardNames,
-		},
-		{ level },
-	);
+	// The user has just reached the level: the XP it takes
+	const view = levelUpView({ guild, level, roleRewards: rewards, user, xp: xpForLevel(xpCurve, level) || 0 });
 
 	return (
 		<MessagePreview
@@ -72,4 +56,5 @@ interface LevelUpMessagePreviewProps {
 	readonly embed: Embed | null;
 	readonly guild: Guild;
 	readonly roleRewards: readonly RoleRewardValues[];
+	readonly xpCurve: readonly number[];
 }

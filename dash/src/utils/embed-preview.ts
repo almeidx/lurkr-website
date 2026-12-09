@@ -33,35 +33,42 @@ const EMBED_TOTAL_MAX_LENGTH = 6000;
 const FIELDS_PER_ROW = 3;
 const FIELD_COLUMNS = 12;
 
-// As the bot: templates rendered, texts cut to Discord's limits, bad links dropped, no embed when empty or too long
+// As the bot's `truncateAndValidateEmbed`: templates rendered, texts trimmed and cut to Discord's limits, bad links and
+// what is left without its text dropped, no embed when empty or too long
 export function renderEmbed(embed: Embed, view: TemplateView): RenderedEmbed | null {
 	const text = (template: string | undefined, maxLength: number) =>
-		ellipsis(renderTemplate(template ?? "", view), maxLength);
+		ellipsis(renderTemplate(template ?? "", view).trim(), maxLength);
 	const url = (template: string | undefined) => {
 		const rendered = renderTemplate(template ?? "", view);
 		return rendered.length <= EMBED_URL_MAX_LENGTH && isHttpUrl(rendered) ? rendered : "";
 	};
 
+	const authorName = text(embed.author?.name, EMBED_AUTHOR_NAME_MAX_LENGTH);
+	const footerText = text(embed.footer?.text, EMBED_FOOTER_TEXT_MAX_LENGTH);
+
 	const rendered: RenderedEmbed = {
-		authorIcon: url(embed.author?.icon_url),
-		authorName: text(embed.author?.name, EMBED_AUTHOR_NAME_MAX_LENGTH),
-		authorUrl: url(embed.author?.url),
+		authorIcon: authorName ? url(embed.author?.icon_url) : "",
+		authorName,
+		authorUrl: authorName ? url(embed.author?.url) : "",
 		color: embed.color,
 		description: text(embed.description, EMBED_DESCRIPTION_MAX_LENGTH),
-		fields: (embed.fields ?? []).slice(0, MAX_EMBED_FIELDS).map((field) => ({
-			inline: field.inline ?? false,
-			name: text(field.name, EMBED_FIELD_NAME_MAX_LENGTH),
-			value: text(field.value, EMBED_FIELD_VALUE_MAX_LENGTH),
-		})),
-		footerIcon: url(embed.footer?.icon_url),
-		footerText: text(embed.footer?.text, EMBED_FOOTER_TEXT_MAX_LENGTH),
+		fields: (embed.fields ?? [])
+			.map((field) => ({
+				inline: field.inline ?? false,
+				name: text(field.name, EMBED_FIELD_NAME_MAX_LENGTH),
+				value: text(field.value, EMBED_FIELD_VALUE_MAX_LENGTH),
+			}))
+			.filter((field) => field.name && field.value)
+			.slice(0, MAX_EMBED_FIELDS),
+		footerIcon: footerText ? url(embed.footer?.icon_url) : "",
+		footerText,
 		image: url(embed.image?.url),
 		thumbnail: url(embed.thumbnail?.url),
 		title: text(embed.title, EMBED_TITLE_MAX_LENGTH),
 		url: url(embed.url),
 	};
 
-	const { authorName, description, fields, footerText, image, thumbnail, title } = rendered;
+	const { description, fields, image, thumbnail, title } = rendered;
 	const length =
 		title.length +
 		description.length +

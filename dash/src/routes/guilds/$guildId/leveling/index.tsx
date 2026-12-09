@@ -71,14 +71,22 @@ function Leveling() {
 	const preview = (
 		<PreviewButton preload={loadPreview}>
 			<form.Subscribe
-				selector={(state) => [state.values.xpMessage, state.values.xpMessageEmbed, state.values.xpRoleRewards] as const}
+				selector={(state) =>
+					[
+						state.values.xpMessage,
+						state.values.xpMessageEmbed,
+						state.values.xpRoleRewards,
+						state.values.xpCurve,
+					] as const
+				}
 			>
-				{([content, embed, roleRewards]) => (
+				{([content, embed, roleRewards, xpCurve]) => (
 					<LevelUpMessagePreview
 						content={content}
 						embed={embedFromValues(embed)}
 						guild={guild}
 						roleRewards={roleRewards}
+						xpCurve={xpCurve}
 					/>
 				)}
 			</form.Subscribe>
