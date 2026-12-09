@@ -13,6 +13,9 @@ interface ImportMeta {
 	readonly env: ImportMetaEnv;
 }
 
+// core-js ships no types, and its polyfills are imported for their side effect only
+declare module "core-js/actual/*";
+
 declare module "virtual:emoji-data" {
 	// `names` are separated by spaces; `toned` is the emoji with the lightest skin tone, when it has skin tones
 	const categories: readonly (readonly [
