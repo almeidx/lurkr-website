@@ -36,7 +36,7 @@ function CalculatorPage() {
 				</p>
 			</header>
 
-			<main className="flex w-full max-w-3xl flex-col items-center justify-center gap-4">
+			<main className="flex w-full max-w-5xl flex-col items-center justify-center gap-4">
 				<Calculator />
 			</main>
 
@@ -112,9 +112,10 @@ function CalculatorPage() {
 						</Accordion.Heading>
 						<Accordion.Panel>
 							<Accordion.Body>
-								Required XP increases with each level, so higher levels take significantly more XP to reach. This
-								calculator uses the default curve, {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n. Server
-								admins can change the curve in the dashboard.
+								Required XP increases with each level, so higher levels take significantly more XP to reach. The default
+								curve is {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n. Server admins can change the curve in
+								the dashboard, so pick the curve your server uses in the calculator: a preset, or the coefficients of a
+								custom one.
 							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>

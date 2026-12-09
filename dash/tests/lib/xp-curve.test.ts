@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
-import { describeXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
+import { describeXpCurve, maxLevelForXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
 
 describe("xpForLevel", () => {
 	it.each([
@@ -114,6 +114,28 @@ describe("xpCurveError", () => {
 
 	it("rejects a curve whose steps are too shallow to need more XP at every level", () => {
 		expect(xpCurveError([0, 0.6])).toContain("Level 2 requires 1 XP, same as or less than level 1 (1 XP)");
+	});
+});
+
+describe("maxLevelForXpCurve", () => {
+	it("is the last level of the default curve that fits a 32-bit XP total", () => {
+		expect(maxLevelForXpCurve(XP_CURVE_PRESETS.lurkr)).toBe(6554);
+		expect(xpForLevel(XP_CURVE_PRESETS.lurkr, 6554)).toBeLessThanOrEqual(2_147_483_647);
+		expect(xpForLevel(XP_CURVE_PRESETS.lurkr, 6555)).toBeGreaterThan(2_147_483_647);
+	});
+
+	it("stops at the highest level a curve is checked for", () => {
+		expect(maxLevelForXpCurve(XP_CURVE_PRESETS.amari)).toBe(10_000);
+		expect(maxLevelForXpCurve([0, 1])).toBe(10_000);
+	});
+
+	it("is the exact level a steep curve reaches the limit at", () => {
+		expect(maxLevelForXpCurve([0, 2_147_483_647])).toBe(1);
+		expect(maxLevelForXpCurve([0, 0, 0, 0, 1])).toBe(215);
+	});
+
+	it("is 0 for a curve whose first level is already past the limit", () => {
+		expect(maxLevelForXpCurve([0, 3_000_000_000])).toBe(0);
 	});
 });
 
