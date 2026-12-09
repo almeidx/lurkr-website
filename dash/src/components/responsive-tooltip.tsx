@@ -1,70 +1,118 @@
-// From https://github.com/heroui-inc/heroui/issues/2036#issuecomment-3199781880
+import { Popover } from "@heroui/react";
+import { type FocusEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-import { Tooltip, type TooltipProps } from "@heroui/react";
-import { useRef, useState } from "react";
+const CLOSE_DELAY = 150;
 
-// There is a problem with the standard tooltip on mobile, it cannot be opened
-// https://github.com/heroui-inc/heroui/issues/2036
-// https://webawesome.com/docs/components/tooltip
-// Web Awesome handles it nicely, it allows multiple triggers, and by default has `hover focus`
-// This adds focus handling, so that on focus the tooltip is opened, and on blur it is closed - works well on mobile
-// A tap on the trigger also toggles it: the trigger keeps the focus after a tap closed the tooltip, so no focus event
-// would open it again
+/**
+ * A tooltip that also works without a pointer to hover with. HeroUI's `Tooltip` opens on hover and focus only, which a
+ * touch screen has neither of (https://github.com/heroui-inc/heroui/issues/2036), so this is a `Popover`, which a
+ * press opens and closes, taught the rest of a tooltip's manners: a mouse opens it by hovering the trigger and closes
+ * it by leaving, the keyboard opens it by focusing the trigger, and Escape, moving on, scrolling or a press anywhere
+ * else closes it.
+ */
+export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content, delay = 0 }: ResponsiveTooltipProps) {
+	const id = useId();
+	const [open, setOpen] = useState(false);
+	const timer = useRef<number>(undefined);
 
-export function ResponsiveTooltip({
-	"aria-label": ariaLabel,
-	children,
-	content,
-	isOpen,
-	onOpenChange,
-	...props
-}: ResponsiveTooltipProps) {
-	const [localIsOpen, setLocalIsOpen] = useState(false);
-	const open = isOpen ?? localIsOpen;
-	// A press closes the tooltip before its click arrives, so the click reads what the press started from
-	const wasOpenOnPress = useRef(false);
+	function setOpenAfter(next: boolean, ms: number) {
+		clearTimeout(timer.current);
+		timer.current = window.setTimeout(() => setOpen(next), ms);
+	}
+
+	function setOpenNow(next: boolean) {
+		clearTimeout(timer.current);
+		setOpen(next);
+	}
+
+	useEffect(() => () => clearTimeout(timer.current), []);
+
+	// The popover is non-modal, so the page stays usable under it: closing it on a press elsewhere is then up to this.
+	// So is Escape, wherever the focus is: a hover opens the tooltip without moving the focus to the trigger.
+	useEffect(() => {
+		if (!open) return;
+
+		function close() {
+			clearTimeout(timer.current);
+			setOpen(false);
+		}
+
+		function closeOnOutsidePress(event: globalThis.PointerEvent) {
+			if (!(event.target instanceof Element && event.target.closest(`[data-responsive-tooltip="${id}"]`))) close();
+		}
+
+		function closeOnEscape(event: globalThis.KeyboardEvent) {
+			if (event.key === "Escape") close();
+		}
+
+		document.addEventListener("pointerdown", closeOnOutsidePress, true);
+		document.addEventListener("keydown", closeOnEscape, true);
+		return () => {
+			document.removeEventListener("pointerdown", closeOnOutsidePress, true);
+			document.removeEventListener("keydown", closeOnEscape, true);
+		};
+	}, [id, open]);
+
+	// Only a mouse hovers: a touch fires these around its tap too, and the press is what opens it there
+	const hoverProps = {
+		onPointerEnter: (event: PointerEvent) => {
+			if (event.pointerType === "mouse") setOpenAfter(true, open ? 0 : delay);
+		},
+		onPointerLeave: (event: PointerEvent) => {
+			if (event.pointerType === "mouse") setOpenAfter(false, CLOSE_DELAY);
+		},
+	};
 
 	return (
-		<Tooltip
-			isOpen={open}
-			onOpenChange={(nextOpen) => {
-				setLocalIsOpen(nextOpen);
-				onOpenChange?.(nextOpen);
-			}}
-			{...props}
-		>
-			<Tooltip.Trigger<"button">
+		<Popover isOpen={open} onOpenChange={setOpenNow}>
+			<Popover.Trigger<"button">
 				aria-label={ariaLabel}
 				className="rounded-lg"
-				onBlur={() => setLocalIsOpen(false)}
-				onFocus={() => setLocalIsOpen(true)}
-				// A real button: inside a <label>, a tap on the default <div> would move focus to the field and close the tooltip
+				// A real button: inside a <label>, a press on the default <div> would act on the label's field instead
 				render={(domProps) => (
 					<button
 						{...domProps}
-						onClick={(event) => {
-							domProps.onClick?.(event);
-							// `detail` is 0 for a keyboard's click, which had no press: the focus opened the tooltip already
-							if (event.detail > 0) {
-								setLocalIsOpen(!wasOpenOnPress.current);
-							}
+						{...hoverProps}
+						aria-describedby={open ? id : undefined}
+						// What opens is a tooltip, not the dialog a popover usually holds
+						aria-haspopup={undefined}
+						data-responsive-tooltip={id}
+						onBlur={(event: FocusEvent<HTMLButtonElement>) => {
+							domProps.onBlur?.(event);
+							setOpenNow(false);
 						}}
-						onPointerDown={(event) => {
-							wasOpenOnPress.current = open;
-							domProps.onPointerDown?.(event);
+						onFocus={(event: FocusEvent<HTMLButtonElement>) => {
+							domProps.onFocus?.(event);
+							// The keyboard's focus only: a press focuses the trigger as well, and then toggles it
+							if (event.target.matches(":focus-visible")) setOpenNow(true);
 						}}
 						type="button"
 					/>
 				)}
 			>
 				{children}
-			</Tooltip.Trigger>
-			<Tooltip.Content className="max-w-prose break-normal">{content}</Tooltip.Content>
-		</Tooltip>
+			</Popover.Trigger>
+
+			{/* No `Popover.Dialog`: it would take the focus from the trigger whenever the tooltip opens */}
+			<Popover.Content
+				{...hoverProps}
+				className="max-w-prose rounded-xl p-2 text-xs"
+				data-responsive-tooltip={id}
+				isNonModal
+				placement="top"
+			>
+				<div id={id} role="tooltip">
+					{content}
+				</div>
+			</Popover.Content>
+		</Popover>
 	);
 }
 
-interface ResponsiveTooltipProps extends TooltipProps {
-	"aria-label"?: string;
-	content: React.ReactNode;
+interface ResponsiveTooltipProps {
+	readonly "aria-label"?: string;
+	readonly children: ReactNode;
+	readonly content: ReactNode;
+	/** How long a mouse hovers the trigger before the tooltip opens, in milliseconds. */
+	readonly delay?: number;
 }
