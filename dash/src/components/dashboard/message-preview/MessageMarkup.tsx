@@ -202,7 +202,7 @@ interface MessageMarkupProps {
 	readonly text: string;
 }
 
-export interface MessageMentions {
+interface MessageMentions {
 	readonly channels: readonly Channel[];
 	readonly roles: readonly Role[];
 	readonly user: User | null;
