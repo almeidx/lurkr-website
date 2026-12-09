@@ -42,7 +42,6 @@ export function LevelingRoleRewards({ field, premium, roles }: LevelingRoleRewar
 
 			<EntryList
 				addLabel="Add role reward"
-				emptyText="No role rewards yet. Add one to give members a role when they reach a level."
 				max={limitFor("xpRoleRewards", premium)}
 				onAdd={handleAdd}
 				premiumMax={premium ? undefined : PREMIUM_LIMITS.xpRoleRewards.premium}

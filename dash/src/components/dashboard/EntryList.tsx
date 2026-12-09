@@ -8,14 +8,12 @@ import TrashBin from "~icons/gravity-ui/trash-bin";
  * Entries that are each a value and what it applies to, such as a level and its roles: an `EntryRow` each, edited in
  * place, then the button that adds an empty one and how many of `max` there are.
  */
-export function EntryList({ addLabel, children, emptyText, max, onAdd, premiumMax, unit, used }: EntryListProps) {
+export function EntryList({ addLabel, children, max, onAdd, premiumMax, unit, used }: EntryListProps) {
 	return (
 		<div className="flex flex-col gap-3">
 			{children.length ? (
 				<ul className="flex flex-col gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">{children}</ul>
-			) : (
-				<p className="text-sm text-muted">{emptyText}</p>
-			)}
+			) : null}
 
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
 				<Button isDisabled={used >= max} onPress={onAdd} variant="secondary">
@@ -66,7 +64,6 @@ interface EntryListProps {
 	/** An `EntryRow` per entry. */
 	readonly children: readonly ReactElement[];
 	readonly addLabel: string;
-	readonly emptyText: string;
 	/** How many entries there can be. */
 	readonly max: number;
 	onAdd(): void;

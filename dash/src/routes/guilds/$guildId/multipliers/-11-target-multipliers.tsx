@@ -50,7 +50,6 @@ export function TargetMultipliers({ channels, field, premium, roles, type }: Tar
 
 			<EntryList
 				addLabel={`Add ${targetNoun} multiplier`}
-				emptyText={`No ${targetNoun} multipliers yet.`}
 				max={limitFor("xpMultipliers", premium)}
 				onAdd={handleAdd}
 				premiumMax={premium ? undefined : PREMIUM_LIMITS.xpMultipliers.premium}

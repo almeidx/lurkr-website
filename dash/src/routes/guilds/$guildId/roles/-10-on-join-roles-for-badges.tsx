@@ -43,7 +43,6 @@ export function OnJoinRolesForBadges({ field, roles }: OnJoinRolesForBadgesProps
 
 			<EntryList
 				addLabel="Add badge"
-				emptyText="No badges yet. Add one to give its roles to the new members who have it."
 				max={MAX_AUTO_ROLE_FLAGS}
 				onAdd={handleAdd}
 				unit="badges"
