@@ -6,10 +6,7 @@ import {
 	PreviewSample,
 	usePreviewSample,
 } from "@/components/dashboard/message-preview/MessagePreview.tsx";
-import {
-	templateRenderQueryOptions,
-	type TemplateRenderRequest,
-} from "@/components/dashboard/message-preview/render.ts";
+import { prefetchTemplateRender, type TemplateRenderRequest } from "@/components/dashboard/message-preview/render.ts";
 import { MAX_XP_ROLE_REWARD_LEVEL } from "@/lib/guild-config.ts";
 import type { Guild } from "@/lib/guild.ts";
 import type { LevelingValues } from "./-schema.ts";
@@ -44,11 +41,10 @@ function embedIssues({ xpMessageEmbed }: LevelUpTemplates) {
 	});
 }
 
-// Asks for what the dialog opens with, as its button is reached
 export function prefetchLevelUpPreview(queryClient: QueryClient, guild: Guild, values: LevelUpTemplates) {
 	if (embedIssues(values).length > 0) return;
 
-	void queryClient.prefetchQuery(templateRenderQueryOptions(guild.id, levelUpRequest(values, defaultLevel(values))));
+	prefetchTemplateRender(queryClient, guild.id, levelUpRequest(values, defaultLevel(values)));
 }
 
 export function LevelUpMessagePreview({ guild, values }: LevelUpMessagePreviewProps) {

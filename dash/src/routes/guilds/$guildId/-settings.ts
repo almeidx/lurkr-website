@@ -22,16 +22,11 @@ export function assertGuildId(guildId: string) {
 
 const GUILD_UNAVAILABLE_STATUSES = new Set([401, 403, 404]);
 
-// Whether the API refused a request because the guild is unknown to it or not the user's to manage
-export function isGuildUnavailable(error: unknown) {
-	return isHTTPError(error) && GUILD_UNAVAILABLE_STATUSES.has(error.response.status);
-}
-
 export async function orGuildNotFound<Data>(request: Promise<Data>): Promise<Data> {
 	try {
 		return await request;
 	} catch (error) {
-		if (isGuildUnavailable(error)) {
+		if (isHTTPError(error) && GUILD_UNAVAILABLE_STATUSES.has(error.response.status)) {
 			throw notFound();
 		}
 

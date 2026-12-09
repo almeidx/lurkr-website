@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import type { Embed } from "@/lib/guild.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
@@ -24,4 +24,13 @@ export function templateRenderQueryOptions(guildId: Snowflake, request: Template
 		// again: the route is rate limited.
 		staleTime: Infinity,
 	});
+}
+
+// Asks for what a dialog opens with, as its button is reached. A failure is not asked about again: "Try again" does.
+export function prefetchTemplateRender(queryClient: QueryClient, guildId: Snowflake, request: TemplateRenderRequest) {
+	const options = templateRenderQueryOptions(guildId, request);
+
+	if (queryClient.getQueryState(options.queryKey)?.status !== "error") {
+		void queryClient.prefetchQuery(options);
+	}
 }

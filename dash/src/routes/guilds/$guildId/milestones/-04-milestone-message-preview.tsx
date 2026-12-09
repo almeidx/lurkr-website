@@ -4,10 +4,7 @@ import {
 	PreviewSample,
 	usePreviewSample,
 } from "@/components/dashboard/message-preview/MessagePreview.tsx";
-import {
-	templateRenderQueryOptions,
-	type TemplateRenderRequest,
-} from "@/components/dashboard/message-preview/render.ts";
+import { prefetchTemplateRender, type TemplateRenderRequest } from "@/components/dashboard/message-preview/render.ts";
 import { MIN_MILESTONES_INTERVAL } from "@/lib/guild-config.ts";
 import type { Guild } from "@/lib/guild.ts";
 import type { MilestonesValues } from "./-schema.ts";
@@ -24,11 +21,8 @@ function milestoneRequest({ milestonesMessage }: MilestoneTemplates, milestone: 
 	return { kind: "milestone", message: milestonesMessage || null, milestone };
 }
 
-// Asks for what the dialog opens with, as its button is reached
 export function prefetchMilestonePreview(queryClient: QueryClient, guild: Guild, values: MilestoneTemplates) {
-	void queryClient.prefetchQuery(
-		templateRenderQueryOptions(guild.id, milestoneRequest(values, firstMilestone(values))),
-	);
+	prefetchTemplateRender(queryClient, guild.id, milestoneRequest(values, firstMilestone(values)));
 }
 
 export function MilestoneMessagePreview({ guild, values }: MilestoneMessagePreviewProps) {

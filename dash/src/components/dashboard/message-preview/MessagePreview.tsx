@@ -5,7 +5,6 @@ import { isHTTPError } from "ky";
 import { type PropsWithChildren, use, useId, useState } from "react";
 import logoSmallImg from "@/assets/logo-small.webp";
 import type { Channel, Role } from "@/lib/guild.ts";
-import { isGuildUnavailable } from "@/routes/guilds/$guildId/-settings.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
 import { useDebouncedValue } from "@/utils/use-debounced-value.ts";
@@ -28,8 +27,6 @@ export function MessagePreview({ channels, children, guildId, issues, request, r
 		enabled: !issues?.length,
 		// The route is rate limited: a request that failed as the button was reached is asked again by "Try again" only
 		retryOnMount: false,
-		// Being refused the guild is the page's failure, which its route shows as it does for the settings
-		throwOnError: isGuildUnavailable,
 	});
 	// A request that is loading or has failed has no message: the last one stays in its place
 	const [message, setMessage] = useState(data);
@@ -81,11 +78,7 @@ export function MessagePreview({ channels, children, guildId, issues, request, r
 					<Alert.Indicator />
 					<Alert.Content>
 						<Alert.Title>The preview could not be loaded</Alert.Title>
-						<Alert.Description>
-							{isHTTPError(error) && error.response.status === 400
-								? "Lurkr would not save these values: saving shows what to fix."
-								: error.message}
-						</Alert.Description>
+						<Alert.Description>{failureMessage(error)}</Alert.Description>
 						<Button className="mt-2" isPending={isFetching} onPress={() => void refetch()} size="sm" variant="danger">
 							Try again
 						</Button>
@@ -144,6 +137,25 @@ export function MessagePreview({ channels, children, guildId, issues, request, r
 			) : null}
 		</div>
 	);
+}
+
+// Why the API did not render, for the alert: whatever it is, the page and its unsaved edits stay. The rate limit bans
+// with a 403 whose message is "Forbidden", where the guild's own is "Missing access".
+function failureMessage(error: Error) {
+	if (!isHTTPError<{ message?: string } | null>(error)) {
+		return error.message;
+	}
+
+	const { status } = error.response;
+	const isBan = status === 403 && typeof error.data === "object" && error.data?.message === "Forbidden";
+
+	if (status === 429 || isBan) return "Too many previews. Try again in a minute.";
+	if (status === 401 || status === 403 || status === 404) {
+		return "You are signed out, or can no longer manage this server.";
+	}
+	if (status === 400) return "Lurkr would not save these values: saving shows what to fix.";
+
+	return error.message;
 }
 
 // The example value typed in a `PreviewSample`, once it has stayed the same for a moment: `fallback` while it is not one
