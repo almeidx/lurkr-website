@@ -31,7 +31,11 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 				<span
 					className={clsx(
 						"text-xs leading-tight tabular-nums",
-						health === "online" ? "text-muted" : health === "slow" ? "text-warning" : "text-danger",
+						health === "online"
+							? "text-muted"
+							: health === "slow"
+								? "text-warning-soft-foreground"
+								: "text-danger-soft-foreground",
 					)}
 				>
 					{detail}

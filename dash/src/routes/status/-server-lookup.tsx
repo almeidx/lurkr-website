@@ -89,7 +89,7 @@ export function ServerLookup({ guildId, onTermChange, shards, term }: ServerLook
 					</SearchField.Group>
 				</SearchField>
 
-				<p className={clsx("text-sm", isInvalid ? "text-danger" : "text-muted")}>
+				<p className={clsx("text-sm", isInvalid ? "text-danger-soft-foreground" : "text-muted")}>
 					{isInvalid ? "A server ID is 17 to 19 digits. " : null}
 					<ExternalLink className="underline underline-offset-2 hover:text-foreground" href={SERVER_ID_HELP}>
 						Where do I find my server ID?
