@@ -1,6 +1,8 @@
 import { Button, Description, Link } from "@heroui/react";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { useState } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { MessageEditor } from "@/components/dashboard/message-editor/MessageEditor.tsx";
 import { MessagePreview, PreviewSample } from "@/components/dashboard/message-preview/MessagePreview.tsx";
@@ -14,9 +16,9 @@ import type { User } from "@/lib/auth.ts";
 import {
 	DEFAULT_MILESTONES_MESSAGE,
 	MAX_MILESTONES_MESSAGE_LENGTH,
-	MIN_MILESTONES_MESSAGE_LENGTH,
+	MIN_MILESTONES_INTERVAL,
 } from "@/lib/guild-config.ts";
-import type { Guild } from "@/lib/guild.ts";
+import type { Emoji, Guild, Role } from "@/lib/guild.ts";
 import { templateView } from "@/utils/message-template.ts";
 import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
 
@@ -39,72 +41,68 @@ const placeholders = [
 	{ description: "The milestone reached", example: "10,000", name: "{milestone}" },
 ] satisfies MessagePlaceholder[];
 
-export function MilestoneMessage({ defaultValue, guild, interval }: MilestoneMessageProps) {
-	const [value, setValue] = useState(defaultValue ?? "");
-
+export function MilestoneMessage({ emojis, field, roles }: MilestoneMessageProps) {
 	function handleReset() {
-		setValue(DEFAULT_MILESTONES_MESSAGE);
+		field.handleChange(DEFAULT_MILESTONES_MESSAGE);
 	}
 
 	return (
-		// The preview is under the message where the page is narrow, and beside it where there is room
-		<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-6">
-			<div className="flex flex-col gap-2">
-				<div className="flex items-center justify-between gap-2">
-					<Label
-						htmlFor="milestonesMessage"
-						id="milestonesMessage-label"
-						sub={`Max. ${MAX_MILESTONES_MESSAGE_LENGTH} chars`}
-					>
-						Set the milestone message to say something custom…
-					</Label>
+		<div className="flex max-w-3xl flex-col gap-2">
+			<div className="flex items-center justify-between gap-2">
+				<Label
+					htmlFor="milestonesMessage"
+					id="milestonesMessage-label"
+					sub={`Max. ${MAX_MILESTONES_MESSAGE_LENGTH} chars`}
+				>
+					Set the milestone message to say something custom…
+				</Label>
 
-					<Button className="shrink-0" onPress={handleReset} size="sm" variant="tertiary">
-						Reset
-						<RestartAlt />
-					</Button>
-				</div>
-
-				<MessageEditor
-					emojis={guild.emojis}
-					id="milestonesMessage"
-					max={MAX_MILESTONES_MESSAGE_LENGTH}
-					min={MIN_MILESTONES_MESSAGE_LENGTH}
-					placeholder="e.g. {user} is the {milestone}th member!"
-					placeholders={placeholders}
-					roles={guild.roles}
-					setValue={setValue}
-					value={value}
-				/>
-
-				<Description>
-					Wrap text in <code>{"{#milestone.1000}…{/milestone.1000}"}</code> to show it only at 1,000 members.{" "}
-					<Link
-						className="text-xs underline"
-						href="/docs/guides/automatically-controlled-member-milestones#conditional-variables"
-						rel="noopener noreferrer"
-						target="_blank"
-					>
-						Learn more
-					</Link>
-				</Description>
+				<Button className="shrink-0" onPress={handleReset} size="sm" variant="tertiary">
+					Reset
+					<RestartAlt />
+				</Button>
 			</div>
 
-			<SignedInUser>
-				{(user) => (
-					// The bot posts its default message when there is none
-					<Preview content={value || DEFAULT_MILESTONES_MESSAGE} guild={guild} interval={interval} user={user} />
-				)}
-			</SignedInUser>
+			<MessageEditor
+				{...fieldAria(field)}
+				emojis={emojis}
+				id="milestonesMessage"
+				max={MAX_MILESTONES_MESSAGE_LENGTH}
+				onBlur={field.handleBlur}
+				placeholder="e.g. {user} is the {milestone}th member!"
+				placeholders={placeholders}
+				roles={roles}
+				setValue={field.handleChange}
+				value={field.state.value}
+			/>
+
+			<FieldError field={field} />
+
+			<Description>
+				Wrap text in <code>{"{#milestone.1000}…{/milestone.1000}"}</code> to show it only at 1,000 members.{" "}
+				<Link
+					className="text-xs underline"
+					href="/docs/guides/automatically-controlled-member-milestones#conditional-variables"
+					rel="noopener noreferrer"
+					target="_blank"
+				>
+					Learn more
+				</Link>
+			</Description>
 		</div>
 	);
 }
 
-function Preview({ content, guild, interval, user }: PreviewProps) {
+export function MilestoneMessagePreview(props: MilestoneMessagePreviewProps) {
+	return <SignedInUser>{(user) => <Preview {...props} user={user} />}</SignedInUser>;
+}
+
+function Preview({ content, guild, interval, user }: MilestoneMessagePreviewProps & { readonly user: User | null }) {
 	// The first milestone the server reaches
-	const [sample, setSample] = useState(String(interval));
+	const firstMilestone = Number.parseInt(interval, 10) >= 1 ? Number.parseInt(interval, 10) : MIN_MILESTONES_INTERVAL;
+	const [sample, setSample] = useState(String(firstMilestone));
 	const typedMilestone = Number.parseInt(sample, 10);
-	const milestone = typedMilestone >= 1 ? typedMilestone : interval;
+	const milestone = typedMilestone >= 1 ? typedMilestone : firstMilestone;
 
 	const view = templateView(
 		placeholders,
@@ -120,19 +118,27 @@ function Preview({ content, guild, interval, user }: PreviewProps) {
 	);
 
 	return (
-		<MessagePreview content={content} roles={guild.roles} user={mentionedUser(user)} view={view}>
+		// The bot posts its default message when there is none
+		<MessagePreview
+			content={content || DEFAULT_MILESTONES_MESSAGE}
+			roles={guild.roles}
+			user={mentionedUser(user)}
+			view={view}
+		>
 			<PreviewSample label="Milestone" setValue={setSample} value={sample} />
 		</MessagePreview>
 	);
 }
 
-interface MilestoneMessageProps {
-	readonly defaultValue: string | null;
+interface MilestoneMessagePreviewProps {
+	readonly content: string;
 	readonly guild: Guild;
-	readonly interval: number;
+	/** As typed in the form. */
+	readonly interval: string;
 }
 
-interface PreviewProps extends Pick<MilestoneMessageProps, "guild" | "interval"> {
-	readonly content: string;
-	readonly user: User | null;
+interface MilestoneMessageProps {
+	readonly emojis: Emoji[];
+	readonly field: AnyFieldApi;
+	readonly roles: Role[];
 }

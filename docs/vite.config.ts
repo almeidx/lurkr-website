@@ -1,4 +1,3 @@
-import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import press from "fumapress/vite";
@@ -13,14 +12,8 @@ export default defineConfig({
 			// in `yaml`). The site is fully static, so the Node.js adapter is safe.
 			adapter: "waku/adapters/node",
 			basePath: "/docs/",
-			components: "./src/components/mdx.tsx",
 		}),
 		fumadocsMdx(),
 		tailwindcss(),
 	],
-	resolve: {
-		alias: {
-			"@": path.resolve("./src"),
-		},
-	},
 });

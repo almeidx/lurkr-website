@@ -1,30 +1,125 @@
-import { Button, Chip, Table } from "@heroui/react";
+import { Button, Chip, Skeleton, Table } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { ApiKeyPermission } from "@/lib/guild.ts";
 import { pageHead } from "@/lib/head.ts";
+import { prefetch } from "@/lib/query-client.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { getGuildApiKeys, type GuildApiKey } from "./-actions.ts";
+import { type GuildApiKey, guildApiKeysQueryOptions } from "./-actions.ts";
 import { RevokeApiKeyDialog } from "./-revoke-api-key-dialog.tsx";
 
 const linkClasses = linkVariants().base();
+
+const SKELETON_ROWS = [0, 1, 2];
 
 export const Route = createFileRoute("/guilds/$guildId/api-keys/")({
 	component: ApiKeys,
 	errorComponent: GuildError,
 	head: () => pageHead({ description: "Review and revoke the API keys with access to your server", title: "API Keys" }),
-	loader: async ({ params }) => getGuildApiKeys({ data: params.guildId }),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildApiKeysQueryOptions(params.guildId)),
+	pendingComponent: ApiKeysPending,
 });
 
 function ApiKeys() {
 	const { guildId } = Route.useParams();
-	const { keys, userId } = Route.useLoaderData();
+	const {
+		data: { keys, userId },
+	} = useSuspenseQuery(guildApiKeysQueryOptions(guildId));
 	const [revokingKey, setRevokingKey] = useState<GuildApiKey | null>(null);
 
+	return (
+		<>
+			<ApiKeysPage>
+				{keys.length ? (
+					<Table>
+						<Table.ScrollContainer>
+							<Table.Content aria-label="API keys with access to this server">
+								<Table.Header>
+									<Table.Column isRowHeader>Name</Table.Column>
+									<Table.Column>Permission</Table.Column>
+									<Table.Column className="hidden xs:table-cell">Owner</Table.Column>
+									<Table.Column className="hidden md:table-cell">Access Granted</Table.Column>
+									<Table.Column className="hidden sm:table-cell">Last Used</Table.Column>
+									<Table.Column className="text-right">Actions</Table.Column>
+								</Table.Header>
+								<Table.Body>
+									{keys.map((key) => (
+										<Table.Row key={key.id}>
+											<Table.Cell className="font-medium">{key.name}</Table.Cell>
+											<Table.Cell>
+												<Chip
+													color={key.permission === ApiKeyPermission.Read ? "success" : "warning"}
+													size="sm"
+													variant="soft"
+												>
+													{key.permission === ApiKeyPermission.Read ? "Read" : "Read/Write"}
+												</Chip>
+											</Table.Cell>
+											<Table.Cell className="hidden xs:table-cell">
+												{key.userId === userId ? "You" : <span className="font-mono text-sm">{key.userId}</span>}
+											</Table.Cell>
+											<Table.Cell className="hidden md:table-cell">
+												<span suppressHydrationWarning>{new Date(key.accessGrantedAt).toLocaleDateString()}</span>
+											</Table.Cell>
+											<Table.Cell className="hidden sm:table-cell">
+												<span suppressHydrationWarning>
+													{key.lastUsedAt ? new Date(key.lastUsedAt).toLocaleDateString() : "Never"}
+												</span>
+											</Table.Cell>
+											<Table.Cell className="text-right">
+												<Button
+													aria-label={`Revoke access for ${key.name}`}
+													className="-mr-2 size-8 min-w-0 p-0"
+													onPress={() => setRevokingKey(key)}
+													variant="ghost"
+												>
+													<TrashBin className="size-4 text-danger-soft-foreground" />
+												</Button>
+											</Table.Cell>
+										</Table.Row>
+									))}
+								</Table.Body>
+							</Table.Content>
+						</Table.ScrollContainer>
+					</Table>
+				) : (
+					<p className="text-sm">No API keys have access to this server.</p>
+				)}
+			</ApiKeysPage>
+
+			{revokingKey && (
+				<RevokeApiKeyDialog
+					apiKey={revokingKey}
+					guildId={guildId}
+					onOpenChange={(open) => {
+						// A revoke that finishes after its dialog was cancelled must not close another key's dialog
+						if (!open) setRevokingKey((current) => (current === revokingKey ? null : current));
+					}}
+				/>
+			)}
+		</>
+	);
+}
+
+function ApiKeysPending() {
+	return (
+		<ApiKeysPage>
+			<div aria-busy className="flex flex-col gap-3">
+				{SKELETON_ROWS.map((row) => (
+					<Skeleton className="h-10 w-full rounded-xl" key={row} />
+				))}
+			</div>
+		</ApiKeysPage>
+	);
+}
+
+/** The page around the list of keys, which needs no data. */
+function ApiKeysPage({ children }: { readonly children: ReactNode }) {
 	return (
 		<DashboardPage
 			description="API keys that were granted access to this server. Revoking a key's access does not delete the key."
@@ -44,74 +139,9 @@ function ApiKeys() {
 						.
 					</p>
 
-					{keys.length ? (
-						<Table>
-							<Table.ScrollContainer>
-								<Table.Content aria-label="API keys with access to this server">
-									<Table.Header>
-										<Table.Column isRowHeader>Name</Table.Column>
-										<Table.Column>Permission</Table.Column>
-										<Table.Column className="hidden xs:table-cell">Owner</Table.Column>
-										<Table.Column className="hidden md:table-cell">Access Granted</Table.Column>
-										<Table.Column className="hidden sm:table-cell">Last Used</Table.Column>
-										<Table.Column className="text-right">Actions</Table.Column>
-									</Table.Header>
-									<Table.Body>
-										{keys.map((key) => (
-											<Table.Row key={key.id}>
-												<Table.Cell className="font-medium">{key.name}</Table.Cell>
-												<Table.Cell>
-													<Chip
-														color={key.permission === ApiKeyPermission.Read ? "success" : "warning"}
-														size="sm"
-														variant="soft"
-													>
-														{key.permission === ApiKeyPermission.Read ? "Read" : "Read/Write"}
-													</Chip>
-												</Table.Cell>
-												<Table.Cell className="hidden xs:table-cell">
-													{key.userId === userId ? "You" : <span className="font-mono text-sm">{key.userId}</span>}
-												</Table.Cell>
-												<Table.Cell className="hidden md:table-cell">
-													<span suppressHydrationWarning>{new Date(key.accessGrantedAt).toLocaleDateString()}</span>
-												</Table.Cell>
-												<Table.Cell className="hidden sm:table-cell">
-													<span suppressHydrationWarning>
-														{key.lastUsedAt ? new Date(key.lastUsedAt).toLocaleDateString() : "Never"}
-													</span>
-												</Table.Cell>
-												<Table.Cell className="text-right">
-													<Button
-														aria-label={`Revoke access for ${key.name}`}
-														className="-mr-2 size-8 min-w-0 p-0"
-														onPress={() => setRevokingKey(key)}
-														variant="ghost"
-													>
-														<TrashBin className="size-4 text-danger-soft-foreground" />
-													</Button>
-												</Table.Cell>
-											</Table.Row>
-										))}
-									</Table.Body>
-								</Table.Content>
-							</Table.ScrollContainer>
-						</Table>
-					) : (
-						<p className="text-sm">No API keys have access to this server.</p>
-					)}
+					{children}
 				</Section>
 			</div>
-
-			{revokingKey && (
-				<RevokeApiKeyDialog
-					apiKey={revokingKey}
-					guildId={guildId}
-					onOpenChange={(open) => {
-						// A revoke that finishes after its dialog was cancelled must not close another key's dialog
-						if (!open) setRevokingKey((current) => (current === revokingKey ? null : current));
-					}}
-				/>
-			)}
 		</DashboardPage>
 	);
 }

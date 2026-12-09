@@ -1,18 +1,24 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Radio, RadioGroup } from "@/components/dashboard/Radio.tsx";
-import type { SettingField } from "@/lib/setting-field.ts";
 
-export function RoleMultiplierPriority({ defaultValue }: { readonly defaultValue: boolean }) {
+export function RoleMultiplierPriority({ field }: { readonly field: AnyFieldApi }) {
 	return (
-		<RadioGroup
-			aria-label="Role multiplier priority"
-			className="w-fit"
-			defaultValue={defaultValue.toString()}
-			key={defaultValue.toString()}
-			name={"prioritiseMultiplierRoleHierarchy" satisfies SettingField}
-			variant="secondary"
-		>
-			<Radio value="false">Highest multiplier value</Radio>
-			<Radio value="true">Highest role in the hierarchy</Radio>
-		</RadioGroup>
+		<div className="flex flex-col gap-2">
+			<RadioGroup
+				{...fieldAria(field)}
+				aria-label="Role multiplier priority"
+				className="w-fit"
+				onBlur={field.handleBlur}
+				onChange={(value) => field.handleChange(value === "true")}
+				value={String(field.state.value)}
+				variant="secondary"
+			>
+				<Radio value="false">Highest multiplier value</Radio>
+				<Radio value="true">Highest role in the hierarchy</Radio>
+			</RadioGroup>
+
+			<FieldError field={field} />
+		</div>
 	);
 }

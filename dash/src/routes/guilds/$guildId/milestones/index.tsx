@@ -1,16 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Form } from "@/components/dashboard/Form.tsx";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
+import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { getGuildSettings, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { MilestoneInterval } from "./-02-milestone-interval.tsx";
-import { MilestoneMessage } from "./-03-milestone-message.tsx";
-import { milestonesSchema } from "./-schema.ts";
+import { MilestoneMessage, MilestoneMessagePreview } from "./-03-milestone-message.tsx";
+import { milestonesSchema, milestonesValues } from "./-schema.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 	component: Milestones,
@@ -20,19 +22,20 @@ export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 			description: "Configure Lurkr to automatically celebrate a milestone with you!",
 			title: "Milestones Dashboard",
 		}),
-	loader: async ({ params }) => getGuildSettings({ data: params.guildId }),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	pendingComponent: DashboardPageSkeleton,
 });
 
 function Milestones() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = Route.useLoaderData();
+	const { form, guild, lastSave } = useSettingsForm({ guildId, schema: milestonesSchema, values: milestonesValues });
 
 	return (
-		<Form
-			action={async (values) => saveSettings(guildId, milestonesSchema(guild.premium), values)}
-			defaultValue={settings.storeMilestones}
+		<SettingsForm
 			description="Configure Lurkr to automatically celebrate a milestone with you!"
 			settingId="storeMilestones"
+			form={form}
+			lastSave={lastSave}
 			title="Milestones"
 		>
 			<Section
@@ -47,24 +50,28 @@ function Milestones() {
 					Set the channel where milestone announcements will be posted…
 				</Text>
 
-				<SingleChannelSelector
-					channels={guild.channels}
-					defaultValue={settings.milestonesChannel}
-					inputId="milestones-channel"
-					settingId="milestonesChannel"
-				/>
+				<form.Field name="milestonesChannel">
+					{(field) => <SingleChannelSelector channels={guild.channels} field={field} inputId="milestones-channel" />}
+				</form.Field>
 
 				<Separator />
 
-				<MilestoneInterval defaultValue={settings.milestonesInterval} />
+				<form.Field name="milestonesInterval">{(field) => <MilestoneInterval field={field} />}</form.Field>
 
 				<Separator />
 
-				<MilestoneMessage
-					defaultValue={settings.milestonesMessage}
-					guild={guild}
-					interval={settings.milestonesInterval}
-				/>
+				{/* The preview is under the message where the page is narrow, and beside it where there is room */}
+				<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-6">
+					<form.Field name="milestonesMessage">
+						{(field) => <MilestoneMessage emojis={guild.emojis} field={field} roles={guild.roles} />}
+					</form.Field>
+
+					<form.Subscribe
+						selector={(state) => [state.values.milestonesMessage, state.values.milestonesInterval] as const}
+					>
+						{([content, interval]) => <MilestoneMessagePreview content={content} guild={guild} interval={interval} />}
+					</form.Subscribe>
+				</div>
 
 				<Separator />
 
@@ -75,16 +82,20 @@ function Milestones() {
 					Set the milestone reward roles…
 				</Text>
 
-				<LimitedRoleSelector
-					defaultValues={settings.milestonesRoles}
-					inputId="milestone-roles"
-					label="Roles"
-					limit="milestonesRoles"
-					premium={guild.premium}
-					roles={guild.roles}
-					unit="roles"
-				/>
+				<form.Field name="milestonesRoles">
+					{(field) => (
+						<LimitedRoleSelector
+							field={field}
+							inputId="milestone-roles"
+							label="Roles"
+							limit="milestonesRoles"
+							premium={guild.premium}
+							roles={guild.roles}
+							unit="roles"
+						/>
+					)}
+				</form.Field>
 			</Section>
-		</Form>
+		</SettingsForm>
 	);
 }

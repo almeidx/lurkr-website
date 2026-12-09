@@ -1,12 +1,16 @@
 import { Typography } from "@heroui/react";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import type { ReactNode } from "react";
 import ReportProblem from "~icons/material-symbols/warning";
 import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { Time } from "@/utils/time.ts";
 import type { Shard } from "./-shard.tsx";
-import { ShardsContainer } from "./-shards-container.tsx";
+import { ShardsContainer, ShardsSkeleton } from "./-shards-container.tsx";
 
 const STATUS_MAX_AGE_SECONDS = 30;
 
@@ -18,6 +22,15 @@ const getStatus = createServerFn().handler(async () => {
 	}
 });
 
+/** The bot's shards, or `null` when the bot's API is unreachable. As fresh as the public cache keeps it. */
+function statusQueryOptions() {
+	return queryOptions({
+		queryFn: async () => getStatus(),
+		queryKey: queryKeys.status(),
+		staleTime: STATUS_MAX_AGE_SECONDS * Time.Seconds,
+	});
+}
+
 export const Route = createFileRoute("/status/")({
 	component: Status,
 	head: () =>
@@ -25,13 +38,37 @@ export const Route = createFileRoute("/status/")({
 			description: "Check if the bot is online in your server or is currently having issues!",
 			title: "Status",
 		}),
-	loader: async () => getStatus(),
-	staleTime: STATUS_MAX_AGE_SECONDS * Time.Seconds,
+	loader: ({ context }) => prefetch(context.queryClient, statusQueryOptions()),
+	pendingComponent: StatusPending,
 });
 
 function Status() {
-	const data = Route.useLoaderData();
+	const { data } = useSuspenseQuery(statusQueryOptions());
 
+	return (
+		<StatusPage>
+			{data ? (
+				<ShardsContainer shards={data.shards} totalShards={data.totalShards} />
+			) : (
+				<div className="flex flex-col items-center justify-center gap-4 text-center">
+					<ReportProblem className="size-16 animate-pulse text-warning-soft-foreground" />
+					<p className="text-2xl font-bold text-foreground">The bot is unreachable</p>
+					<p>We are having trouble connecting to the bot API.</p>
+				</div>
+			)}
+		</StatusPage>
+	);
+}
+
+function StatusPending() {
+	return (
+		<StatusPage>
+			<ShardsSkeleton />
+		</StatusPage>
+	);
+}
+
+function StatusPage({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-4 text-center">
@@ -48,17 +85,7 @@ function Status() {
 				</p>
 			</header>
 
-			<div className="flex w-full flex-col items-center gap-10">
-				{data ? (
-					<ShardsContainer shards={data.shards} totalShards={data.totalShards} />
-				) : (
-					<div className="flex flex-col items-center justify-center gap-4 text-center">
-						<ReportProblem className="size-16 animate-pulse text-warning-soft-foreground" />
-						<p className="text-2xl font-bold text-foreground">The bot is unreachable</p>
-						<p>We are having trouble connecting to the bot API.</p>
-					</div>
-				)}
-			</div>
+			<div className="flex w-full flex-col items-center gap-10">{children}</div>
 		</div>
 	);
 }

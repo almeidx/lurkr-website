@@ -36,18 +36,8 @@ import {
 	PASTE_COMMAND,
 	SKIP_DOM_SELECTION_TAG,
 } from "lexical";
-import {
-	type ComponentProps,
-	useEffect,
-	useEffectEvent,
-	useId,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-} from "react";
+import { type ComponentProps, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef } from "react";
 import type { Emoji, Role } from "@/lib/guild.ts";
-import type { EmbedBuilderField, SettingField } from "@/lib/setting-field.ts";
 import { MESSAGE_FORMATS, type MessageFormat } from "@/utils/message-format.ts";
 import { type MessagePlaceholder, type MessageToken, normalizeNewlines } from "@/utils/message-tokens.ts";
 import { loadEmojiData } from "./emoji-data.ts";
@@ -64,25 +54,27 @@ const NONE: readonly never[] = [];
 
 const numberFormat = new Intl.NumberFormat("en");
 
+/**
+ * A message box with Discord's formatting, mentions, emojis and placeholders. It checks nothing itself: the form's
+ * schema checks the value and reports its errors under the field, which passes them on in the aria props. The counter
+ * shows how many characters are left near `max`.
+ */
 export function MessageEditor({
+	"aria-describedby": describedBy,
+	"aria-invalid": ariaInvalid,
 	emojis = NONE,
 	id,
 	format = MESSAGE_FORMATS.content,
 	max,
-	min,
+	onBlur,
 	placeholder,
 	placeholders,
-	required = false,
 	roles = NONE,
 	setValue,
 	value,
 }: MessageEditorProps) {
 	const hydrated = useHydrated();
-	const wrapperRef = useRef<HTMLDivElement>(null);
-	const proxyRef = useRef<HTMLTextAreaElement>(null);
 	const editorRef = useRef<LexicalEditor>(null);
-	const [wasReported, setWasReported] = useState(false);
-	const errorId = useId();
 	const counterId = useId();
 
 	const options = useMemo<ProjectionOptions>(
@@ -90,35 +82,23 @@ export function MessageEditor({
 		[format, placeholders],
 	);
 	const remaining = max - value.length;
-	const error =
-		required && value.length === 0
-			? "Fill in this field."
-			: value.length > 0 && value.length < min
-				? `Use at least ${numberFormat.format(min)} characters (currently ${numberFormat.format(value.length)}).`
-				: remaining < 0
-					? `Use ${numberFormat.format(max)} characters or fewer (currently ${numberFormat.format(value.length)}).`
-					: null;
-	const showError = wasReported && error !== null;
 	const showCounter = remaining <= max * COUNTER_THRESHOLD;
-	const isInvalid = showError || remaining < 0;
-
-	useLayoutEffect(() => {
-		proxyRef.current?.setCustomValidity(error ?? "");
-	}, [error]);
+	const isInvalid = ariaInvalid === true || remaining < 0;
 
 	const group = inputGroupVariants({ fullWidth: true, variant: "secondary" });
+	const describedIds = clsx(describedBy, showCounter && counterId);
 	const field = {
-		"aria-describedby": clsx(showError && errorId, showCounter && counterId) || undefined,
+		"aria-describedby": describedIds || undefined,
 		"aria-invalid": isInvalid || undefined,
 		"aria-labelledby": `${id}-label`,
 		"aria-multiline": format.multiline,
-		"aria-required": required || undefined,
 		className: group.input({
 			className: format.multiline
 				? "block max-h-256 min-h-[calc(2lh+1rem)] w-0 min-w-full overflow-y-auto wrap-anywhere whitespace-pre-wrap"
 				: "block h-[calc(1lh+1rem)] w-0 min-w-full overflow-hidden whitespace-pre!",
 		}),
 		"data-slot": "input-group-input",
+		onBlur,
 	};
 
 	function insert(content: MessageToken | string, andFocus: boolean) {
@@ -138,27 +118,15 @@ export function MessageEditor({
 	}
 
 	return (
-		<div className="relative w-full max-w-3xl" ref={wrapperRef}>
-			{/* What the form submits and validates, and what the label points to */}
+		<div className="relative w-full max-w-3xl">
+			{/* What the label points to: it hands the focus to the editor */}
 			<textarea
 				aria-hidden
 				autoComplete="off"
 				className="sr-only"
 				id={id}
-				name={id}
 				onChange={() => {}}
 				onFocus={() => editorRef.current?.focus()}
-				onInvalid={(event) => {
-					// The browser's bubble would point at this hidden element
-					event.preventDefault();
-					setWasReported(true);
-
-					if (event.currentTarget.form?.querySelector(":invalid:not(fieldset)") === event.currentTarget) {
-						editorRef.current?.focus();
-						wrapperRef.current?.scrollIntoView({ block: "center" });
-					}
-				}}
-				ref={proxyRef}
 				tabIndex={-1}
 				value={value}
 			/>
@@ -219,27 +187,19 @@ export function MessageEditor({
 				/>
 			</div>
 
-			{showError || showCounter ? (
+			{showCounter ? (
 				<div className="mt-1 flex gap-2 px-1 text-xs">
-					{showError ? (
-						<span className="text-danger-soft-foreground" id={errorId}>
-							{error}
+					<span
+						className={clsx("ms-auto tabular-nums", remaining < 0 ? "text-danger-soft-foreground" : "text-muted")}
+						id={counterId}
+					>
+						<span aria-hidden>{numberFormat.format(remaining)}</span>
+						<span className="sr-only">
+							{remaining < 0
+								? `${numberFormat.format(-remaining)} characters over the limit`
+								: `${numberFormat.format(remaining)} characters left`}
 						</span>
-					) : null}
-
-					{showCounter ? (
-						<span
-							className={clsx("ms-auto tabular-nums", remaining < 0 ? "text-danger-soft-foreground" : "text-muted")}
-							id={counterId}
-						>
-							<span aria-hidden>{numberFormat.format(remaining)}</span>
-							<span className="sr-only">
-								{remaining < 0
-									? `${numberFormat.format(-remaining)} characters over the limit`
-									: `${numberFormat.format(remaining)} characters left`}
-							</span>
-						</span>
-					) : null}
+					</span>
 				</div>
 			) : null}
 		</div>
@@ -452,14 +412,16 @@ function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
 }
 
 interface MessageEditorProps {
+	readonly "aria-describedby"?: string | undefined;
+	readonly "aria-invalid"?: boolean | undefined;
 	readonly emojis?: readonly Emoji[];
-	readonly id: EmbedBuilderField | SettingField;
+	readonly id: string;
 	readonly format?: MessageFormat;
+	/** Where the counter of the characters left counts down to. The schema enforces it. */
 	readonly max: number;
-	readonly min: number;
+	onBlur?(): void;
 	readonly placeholder: string;
 	readonly placeholders: readonly MessagePlaceholder[];
-	readonly required?: boolean;
 	readonly roles?: readonly Role[];
 	setValue(value: string): void;
 	readonly value: string;

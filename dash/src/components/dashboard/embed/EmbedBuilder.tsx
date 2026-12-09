@@ -1,280 +1,201 @@
 import { Button, toast } from "@heroui/react";
-import { Fragment, use } from "react";
+import { Fragment, useState } from "react";
+import { ColorPicker } from "@/components/dashboard/ColorPicker.tsx";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
+import { Label } from "@/components/dashboard/Label.tsx";
+import { SubField, useNestedForm } from "@/components/dashboard/SubField.tsx";
 import { Separator } from "@/components/Separator.tsx";
-import type { Emoji, Role } from "@/lib/guild.ts";
-import type { SettingField } from "@/lib/setting-field.ts";
+import type { Embed } from "@/lib/guild.ts";
 import {
 	EMBED_AUTHOR_NAME_MAX_LENGTH,
 	EMBED_DESCRIPTION_MAX_LENGTH,
 	EMBED_FOOTER_TEXT_MAX_LENGTH,
 	EMBED_TITLE_MAX_LENGTH,
 	EMBED_URL_MAX_LENGTH,
-	EMBED_URL_MIN_LENGTH,
 } from "@/utils/embed-limits.ts";
 import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
-import type { MessagePlaceholder } from "@/utils/message-tokens.ts";
-import { ColorPicker } from "../ColorPicker.tsx";
-import { Label } from "../Label.tsx";
-import { MessageEditor } from "../message-editor/MessageEditor.tsx";
-import { EmbedStateContext } from "./embed-state.ts";
+import { embedFromValues, type EmbedValues, embedValues } from "./embed-values.ts";
 import { EmbedFieldsBuilder } from "./EmbedFieldsBuilder.tsx";
+import { type EmbedAutocomplete, EmbedMessageInput } from "./EmbedInputs.tsx";
 import { OverwriteJsonDialog } from "./OverwriteJsonDialog.tsx";
 
-export function EmbedBuilder({ emojis, roles, placeholders }: EmbedBuilderProps) {
-	const state = use(EmbedStateContext)!;
-	const { embedState, fields, json: embed, revision, setEmbedState, setFields } = state;
+/**
+ * Edits the embed in the form field `name`, which holds `EmbedValues` (`embedValues(…)`, checked by
+ * `embedValuesSchema`). Each input is a field under it, e.g. `${name}.fields[1].name`, with its errors under it.
+ */
+export function EmbedBuilder({ emojis, name, placeholders, roles }: EmbedBuilderProps) {
+	const form = useNestedForm();
+	const [revision, setRevision] = useState(0);
 
-	function handleChange(key: keyof typeof embedState, value: string) {
-		setEmbedState((prevState) => ({ ...prevState, [key]: value }));
+	function currentJson() {
+		return JSON.stringify(embedFromValues(form.getFieldValue(name) as EmbedValues) ?? {});
 	}
 
 	function handleCopyEmbed() {
-		void navigator.clipboard.writeText(embed);
+		void navigator.clipboard.writeText(currentJson());
 		toast.success("Copied to clipboard");
+	}
+
+	function handleOverwriteJson(embed: Embed) {
+		form.setFieldValue(name, embedValues(embed));
+		setRevision((revision) => revision + 1);
 	}
 
 	return (
 		<div className="flex flex-col gap-4">
-			<input name={"xpMessageEmbed" satisfies SettingField} type="hidden" value={embed} />
-
 			<div className="flex flex-col-reverse items-start justify-between gap-4 xl:flex-row">
-				<div className="flex flex-col gap-2">
-					<Label htmlFor="embed-color">Color</Label>
+				<SubField<string> name={`${name}.color`}>
+					{(field) => (
+						<div className="flex flex-col gap-2">
+							<Label htmlFor={field.name}>Color</Label>
 
-					<ColorPicker
-						aria-label="Color"
-						id="embed-color"
-						name="embed-color"
-						onChange={(color) => handleChange("color", color)}
-						value={embedState.color}
-					/>
-				</div>
+							<ColorPicker
+								{...fieldAria(field)}
+								aria-label="Color"
+								id={field.name}
+								onBlur={field.handleBlur}
+								onChange={field.handleChange}
+								value={field.state.value}
+							/>
+
+							<FieldError field={field} />
+						</div>
+					)}
+				</SubField>
 
 				<div className="flex gap-2">
 					<Button onPress={handleCopyEmbed} size="sm" variant="tertiary">
 						Copy Embed
 					</Button>
 
-					<OverwriteJsonDialog currentJson={embed} onApply={state.overwrite} />
+					<OverwriteJsonDialog currentJson={currentJson} onApply={handleOverwriteJson} />
 				</div>
 			</div>
 
 			{/* An editor keeps its undo history while it is mounted: that of another embed must not come back */}
 			<Fragment key={revision}>
 				<div className="flex flex-col gap-4 md:flex-row">
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label htmlFor="embed-title" id="embed-title-label" sub={`Max. ${EMBED_TITLE_MAX_LENGTH} chars`}>
-							Title
-						</Label>
-
-						<MessageEditor
-							emojis={emojis}
-							format={MESSAGE_FORMATS.title}
-							id="embed-title"
-							max={EMBED_TITLE_MAX_LENGTH}
-							min={1}
-							placeholder="Enter title"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("title", value)}
-							value={embedState.title}
-						/>
-					</div>
-
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label htmlFor="embed-url" id="embed-url-label">
-							URL
-						</Label>
-
-						<MessageEditor
-							format={MESSAGE_FORMATS.url}
-							id="embed-url"
-							max={EMBED_URL_MAX_LENGTH}
-							min={EMBED_URL_MIN_LENGTH}
-							placeholder="Enter URL"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("url", value)}
-							value={embedState.url}
-						/>
-					</div>
-				</div>
-
-				<div className="flex flex-col gap-2">
-					<Label
-						htmlFor="embed-description"
-						id="embed-description-label"
-						sub={`Max. ${EMBED_DESCRIPTION_MAX_LENGTH} chars`}
-					>
-						Description
-					</Label>
-
-					<MessageEditor
+					<EmbedMessageInput
+						className="md:basis-1/2"
 						emojis={emojis}
-						id="embed-description"
-						max={EMBED_DESCRIPTION_MAX_LENGTH}
-						min={1}
-						placeholder="Enter description"
+						format={MESSAGE_FORMATS.title}
+						label="Title"
+						max={EMBED_TITLE_MAX_LENGTH}
+						name={`${name}.title`}
+						placeholder="Enter title"
 						placeholders={placeholders}
-						roles={roles}
-						setValue={(value) => handleChange("description", value)}
-						value={embedState.description}
+					/>
+
+					<EmbedUrlInput
+						className="md:basis-1/2"
+						label="URL"
+						name={`${name}.url`}
+						placeholder="Enter URL"
+						placeholders={placeholders}
 					/>
 				</div>
 
-				<Separator />
-
-				<div className="flex flex-col gap-2">
-					<Label
-						htmlFor="embed-author-name"
-						id="embed-author-name-label"
-						sub={`Max. ${EMBED_AUTHOR_NAME_MAX_LENGTH} chars`}
-					>
-						Author Name
-					</Label>
-
-					<MessageEditor
-						format={MESSAGE_FORMATS.plain}
-						id="embed-author-name"
-						max={EMBED_AUTHOR_NAME_MAX_LENGTH}
-						min={1}
-						placeholder="Enter author name"
-						placeholders={placeholders}
-						setValue={(value) => handleChange("author_name", value)}
-						value={embedState.author_name}
-					/>
-				</div>
-
-				<div className="flex flex-col gap-4 md:flex-row">
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label htmlFor="embed-author-icon" id="embed-author-icon-label">
-							Author Icon
-						</Label>
-
-						<MessageEditor
-							format={MESSAGE_FORMATS.url}
-							id="embed-author-icon"
-							max={EMBED_URL_MAX_LENGTH}
-							min={EMBED_URL_MIN_LENGTH}
-							placeholder="Enter author icon URL"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("author_icon_url", value)}
-							value={embedState.author_icon_url}
-						/>
-					</div>
-
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label htmlFor="embed-author-url" id="embed-author-url-label">
-							Author URL
-						</Label>
-
-						<MessageEditor
-							format={MESSAGE_FORMATS.url}
-							id="embed-author-url"
-							max={EMBED_URL_MAX_LENGTH}
-							min={EMBED_URL_MIN_LENGTH}
-							placeholder="Enter author URL"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("author_url", value)}
-							value={embedState.author_url}
-						/>
-					</div>
-				</div>
-
-				<Separator />
-
-				<div className="flex flex-col gap-4 md:flex-row">
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label
-							htmlFor="embed-footer-text"
-							id="embed-footer-text-label"
-							sub={`Max. ${EMBED_FOOTER_TEXT_MAX_LENGTH} chars`}
-						>
-							Footer Text
-						</Label>
-
-						<MessageEditor
-							format={MESSAGE_FORMATS.plain}
-							id="embed-footer-text"
-							max={EMBED_FOOTER_TEXT_MAX_LENGTH}
-							min={1}
-							placeholder="Enter footer text"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("footer_text", value)}
-							value={embedState.footer_text}
-						/>
-					</div>
-
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label htmlFor="embed-footer-icon" id="embed-footer-icon-label">
-							Footer Icon
-						</Label>
-
-						<MessageEditor
-							format={MESSAGE_FORMATS.url}
-							id="embed-footer-icon"
-							max={EMBED_URL_MAX_LENGTH}
-							min={EMBED_URL_MIN_LENGTH}
-							placeholder="Footer icon URL"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("footer_icon_url", value)}
-							value={embedState.footer_icon_url}
-						/>
-					</div>
-				</div>
-
-				<Separator />
-
-				<div className="flex flex-col gap-4 md:flex-row">
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label htmlFor="embed-image-url" id="embed-image-url-label">
-							Image URL
-						</Label>
-
-						<MessageEditor
-							format={MESSAGE_FORMATS.url}
-							id="embed-image-url"
-							max={EMBED_URL_MAX_LENGTH}
-							min={EMBED_URL_MIN_LENGTH}
-							placeholder="Enter image URL"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("image_url", value)}
-							value={embedState.image_url}
-						/>
-					</div>
-
-					<div className="flex flex-col gap-2 md:basis-1/2">
-						<Label htmlFor="embed-thumbnail-url" id="embed-thumbnail-url-label">
-							Thumbnail URL
-						</Label>
-
-						<MessageEditor
-							format={MESSAGE_FORMATS.url}
-							id="embed-thumbnail-url"
-							max={EMBED_URL_MAX_LENGTH}
-							min={EMBED_URL_MIN_LENGTH}
-							placeholder="Enter thumbnail URL"
-							placeholders={placeholders}
-							setValue={(value) => handleChange("thumbnail_url", value)}
-							value={embedState.thumbnail_url}
-						/>
-					</div>
-				</div>
-
-				<Separator />
-
-				<EmbedFieldsBuilder
+				<EmbedMessageInput
 					emojis={emojis}
-					fields={fields}
+					label="Description"
+					max={EMBED_DESCRIPTION_MAX_LENGTH}
+					name={`${name}.description`}
+					placeholder="Enter description"
 					placeholders={placeholders}
 					roles={roles}
-					setFields={setFields}
 				/>
+
+				<Separator />
+
+				<EmbedMessageInput
+					format={MESSAGE_FORMATS.plain}
+					label="Author Name"
+					max={EMBED_AUTHOR_NAME_MAX_LENGTH}
+					name={`${name}.author.name`}
+					placeholder="Enter author name"
+					placeholders={placeholders}
+				/>
+
+				<div className="flex flex-col gap-4 md:flex-row">
+					<EmbedUrlInput
+						className="md:basis-1/2"
+						label="Author Icon"
+						name={`${name}.author.icon_url`}
+						placeholder="Enter author icon URL"
+						placeholders={placeholders}
+					/>
+
+					<EmbedUrlInput
+						className="md:basis-1/2"
+						label="Author URL"
+						name={`${name}.author.url`}
+						placeholder="Enter author URL"
+						placeholders={placeholders}
+					/>
+				</div>
+
+				<Separator />
+
+				<div className="flex flex-col gap-4 md:flex-row">
+					<EmbedMessageInput
+						className="md:basis-1/2"
+						format={MESSAGE_FORMATS.plain}
+						label="Footer Text"
+						max={EMBED_FOOTER_TEXT_MAX_LENGTH}
+						name={`${name}.footer.text`}
+						placeholder="Enter footer text"
+						placeholders={placeholders}
+					/>
+
+					<EmbedUrlInput
+						className="md:basis-1/2"
+						label="Footer Icon"
+						name={`${name}.footer.icon_url`}
+						placeholder="Footer icon URL"
+						placeholders={placeholders}
+					/>
+				</div>
+
+				<Separator />
+
+				<div className="flex flex-col gap-4 md:flex-row">
+					<EmbedUrlInput
+						className="md:basis-1/2"
+						label="Image URL"
+						name={`${name}.image.url`}
+						placeholder="Enter image URL"
+						placeholders={placeholders}
+					/>
+
+					<EmbedUrlInput
+						className="md:basis-1/2"
+						label="Thumbnail URL"
+						name={`${name}.thumbnail.url`}
+						placeholder="Enter thumbnail URL"
+						placeholders={placeholders}
+					/>
+				</div>
+
+				<Separator />
+
+				<EmbedFieldsBuilder emojis={emojis} name={`${name}.fields`} placeholders={placeholders} roles={roles} />
 			</Fragment>
 		</div>
 	);
 }
 
-interface EmbedBuilderProps {
-	readonly emojis: Emoji[];
-	readonly roles: Role[];
-	readonly placeholders: MessagePlaceholder[];
+function EmbedUrlInput(props: Pick<EmbedAutocomplete, "placeholders"> & EmbedUrlInputProps) {
+	return <EmbedMessageInput {...props} format={MESSAGE_FORMATS.url} max={EMBED_URL_MAX_LENGTH} showMax={false} />;
+}
+
+interface EmbedUrlInputProps {
+	readonly className?: string;
+	readonly label: string;
+	readonly name: string;
+	readonly placeholder: string;
+}
+
+interface EmbedBuilderProps extends EmbedAutocomplete {
+	/** The form field of the embed, e.g. `xpMessageEmbed`. */
+	readonly name: string;
 }

@@ -1,7 +1,11 @@
+import { Skeleton } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { createIsomorphicFn, createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
+import Cookies from "js-cookie";
+import { type ReactNode, Suspense } from "react";
 import AttachMoney from "~icons/material-symbols/attach-money";
 import Brush from "~icons/material-symbols/brush";
 import CloudDownload from "~icons/material-symbols/cloud-download";
@@ -20,6 +24,8 @@ import { ExternalLink } from "@/components/ExternalLink.tsx";
 import { Showcase } from "@/components/Showcase.tsx";
 import { WrappedNotice } from "@/components/wrapped-notice.tsx";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { type FeaturedGuild, FeaturedGuilds } from "@/routes/-featured-guilds.tsx";
 import { LoginFailureNotice } from "@/routes/-login-failure-notice.tsx";
 import { BOT_INVITE } from "@/shared-links.ts";
@@ -29,10 +35,15 @@ import { getActiveWrappedYear, WRAPPED_NOTICE_COOKIE } from "@/utils/wrapped.ts"
 
 const FALLBACK_STATS = { guildCount: 31_000, memberCount: 14_000_000, messageCount: 580_000_000, uptime: 99.9 };
 
+// The loader runs on the server for the first page and in the browser after it: both can read the cookie where they are
+const getWrappedNoticeCookie = createIsomorphicFn()
+	.server(() => getCookie(WRAPPED_NOTICE_COOKIE))
+	.client(() => Cookies.get(WRAPPED_NOTICE_COOKIE));
+
 function getWrappedNoticeYear() {
 	const year = getActiveWrappedYear(new Date());
 
-	return year === null || getCookie(WRAPPED_NOTICE_COOKIE) === String(year) ? null : year;
+	return year === null || getWrappedNoticeCookie() === String(year) ? null : year;
 }
 
 const getHomepage = createServerFn().handler(async () => {
@@ -44,26 +55,30 @@ const getHomepage = createServerFn().handler(async () => {
 	return {
 		featured: featured.status === "fulfilled" ? featured.value : [],
 		stats: stats.status === "fulfilled" ? stats.value : FALLBACK_STATS,
-		wrappedNoticeYear: getWrappedNoticeYear(),
 	};
 });
 
+/** The bot's numbers and the featured servers, from the public cache, with fallbacks for when it fails. */
+function homepageQueryOptions() {
+	return queryOptions({
+		queryFn: async () => getHomepage(),
+		queryKey: queryKeys.homepage(),
+		staleTime: Time.Hours,
+	});
+}
+
 export const Route = createFileRoute("/")({
 	component: Homepage,
-	loader: async () => getHomepage(),
-	staleTime: Time.Hours,
+	loader: ({ context }) => {
+		prefetch(context.queryClient, homepageQueryOptions());
+
+		// Known before the page renders, so the notice doesn't push the page down by appearing later
+		return { wrappedNoticeYear: getWrappedNoticeYear() };
+	},
 });
 
 function Homepage() {
-	const {
-		stats: { guildCount, memberCount, messageCount, uptime },
-		featured,
-		wrappedNoticeYear,
-	} = Route.useLoaderData();
-
-	const half = Math.ceil(featured.length / 2);
-	const featured1 = featured.slice(0, half);
-	const featured2 = featured.slice(half);
+	const { wrappedNoticeYear } = Route.useLoaderData();
 
 	return (
 		<div className="mb-8 flex flex-col items-center gap-10 py-4 text-foreground">
@@ -106,49 +121,15 @@ function Homepage() {
 
 			<div className="flex w-full items-center justify-center border-t border-b border-border-tertiary">
 				<div className="grid w-full max-w-xl grid-cols-4 place-items-center px-4 py-2 md:px-8 xl:max-w-7xl xl:py-6">
-					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
-							{formatNumber(guildCount, false)}
-						</span>
-						<p className="text-xs text-muted xl:place-self-end xl:text-base">servers</p>
-					</div>
-					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
-							{formatNumber(memberCount, false)}
-						</span>
-						<p className="text-xs text-muted xl:place-self-end xl:text-base">members</p>
-					</div>
-					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">{formatNumber(uptime)}%</span>
-						<p className="text-xs text-muted xl:place-self-end xl:text-base">uptime</p>
-					</div>
-					<div className="flex flex-col xl:flex-row xl:gap-5">
-						<span className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">
-							{formatNumber(messageCount, false)}
-						</span>
-						<p className="text-xs text-muted xl:place-self-end xl:text-base">messages</p>
-					</div>
+					<Suspense fallback={<StatsSkeleton />}>
+						<Stats />
+					</Suspense>
 				</div>
 			</div>
 
-			{featured.length ? (
-				<>
-					<p className="mx-4 text-center text-3xl font-bold text-shadow-regular md:mx-0 xl:text-4xl xl:whitespace-nowrap">
-						Trusted by Discord Servers <span className="italic">you</span> know!
-					</p>
-
-					<div className="container flex flex-col gap-y-4">
-						{featured.length > 8 ? (
-							<>
-								<FeaturedGuilds guilds={featured1} speed={40} />
-								<FeaturedGuilds direction="right" guilds={featured2} speed={30} />
-							</>
-						) : (
-							<FeaturedGuilds guilds={featured} speed={40} />
-						)}
-					</div>
-				</>
-			) : null}
+			<Suspense fallback={<FeaturedGuildsSkeleton />}>
+				<Featured />
+			</Suspense>
 
 			<div className="flex max-w-full flex-col items-center gap-2 px-6 text-center text-balance">
 				<Showcase
@@ -220,6 +201,98 @@ function Homepage() {
 				<StartLevelingButton />
 			</div>
 		</div>
+	);
+}
+
+const STAT_LABELS = ["servers", "members", "uptime", "messages"] as const;
+
+function Stats() {
+	const {
+		data: {
+			stats: { guildCount, memberCount, messageCount, uptime },
+		},
+	} = useSuspenseQuery(homepageQueryOptions());
+
+	return (
+		<>
+			<Stat label="servers">{formatNumber(guildCount, false)}</Stat>
+			<Stat label="members">{formatNumber(memberCount, false)}</Stat>
+			<Stat label="uptime">{formatNumber(uptime)}%</Stat>
+			<Stat label="messages">{formatNumber(messageCount, false)}</Stat>
+		</>
+	);
+}
+
+function StatsSkeleton() {
+	return STAT_LABELS.map((label) => (
+		<Stat key={label} label={label}>
+			<Skeleton className="h-8 w-16 rounded-lg xl:h-15 xl:w-40" />
+		</Stat>
+	));
+}
+
+function Stat({ children, label }: { readonly children: ReactNode; readonly label: (typeof STAT_LABELS)[number] }) {
+	return (
+		<div className="flex flex-col xl:flex-row xl:gap-5">
+			<div className="text-2xl font-extrabold text-shadow-regular xl:text-6xl">{children}</div>
+			<p className="text-xs text-muted xl:place-self-end xl:text-base">{label}</p>
+		</div>
+	);
+}
+
+function Featured() {
+	const {
+		data: { featured },
+	} = useSuspenseQuery(homepageQueryOptions());
+
+	if (!featured.length) {
+		return null;
+	}
+
+	const half = Math.ceil(featured.length / 2);
+
+	return (
+		<FeaturedSection>
+			{featured.length > 8 ? (
+				<>
+					<FeaturedGuilds guilds={featured.slice(0, half)} speed={40} />
+					<FeaturedGuilds direction="right" guilds={featured.slice(half)} speed={30} />
+				</>
+			) : (
+				<FeaturedGuilds guilds={featured} speed={40} />
+			)}
+		</FeaturedSection>
+	);
+}
+
+const SKELETON_FEATURED_ROWS = 2;
+const SKELETON_FEATURED_GUILDS = 6;
+
+function FeaturedGuildsSkeleton() {
+	return (
+		<FeaturedSection>
+			{Array.from({ length: SKELETON_FEATURED_ROWS }, (_, row) => (
+				// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
+				<div className="flex justify-center gap-4 overflow-hidden" key={row}>
+					{Array.from({ length: SKELETON_FEATURED_GUILDS }, (_, guild) => (
+						// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
+						<Skeleton className="h-18 w-64 shrink-0 rounded-lg md:h-20 md:w-80" key={guild} />
+					))}
+				</div>
+			))}
+		</FeaturedSection>
+	);
+}
+
+function FeaturedSection({ children }: { readonly children: ReactNode }) {
+	return (
+		<>
+			<p className="mx-4 text-center text-3xl font-bold text-shadow-regular md:mx-0 xl:text-4xl xl:whitespace-nowrap">
+				Trusted by Discord Servers <span className="italic">you</span> know!
+			</p>
+
+			<div className="container flex flex-col gap-y-4">{children}</div>
+		</>
 	);
 }
 

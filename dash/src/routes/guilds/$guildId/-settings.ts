@@ -1,9 +1,11 @@
+import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
-import { type BaseIssue, type GenericSchema, getDotPath, parse, safeParse } from "valibot";
+import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import type { Guild, GuildSettings, SaveResult } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { isSnowflake } from "@/utils/is-snowflake.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
@@ -40,7 +42,7 @@ export const getGuildSettings = createServerFn()
 		return orGuildNotFound(api.get(`guilds/${guildId}`).json<{ guild: Guild; settings: GuildSettings }>());
 	});
 
-const patchGuildSettings = createServerFn({ method: "POST" })
+export const patchGuildSettings = createServerFn({ method: "POST" })
 	.validator((data: { guildId: string; settings: Partial<GuildSettings> }) => ({
 		guildId: parse(requiredSnowflake, data.guildId),
 		settings: data.settings,
@@ -62,28 +64,10 @@ const patchGuildSettings = createServerFn({ method: "POST" })
 		}
 	});
 
-/**
- * Checks the values of a settings form against `schema` and saves the result. The check is for immediate feedback:
- * the API is what enforces the limits.
- */
-export async function saveSettings(
-	guildId: string,
-	schema: GenericSchema<unknown, Partial<GuildSettings>>,
-	values: Record<string, string>,
-): Promise<SaveResult> {
-	const result = safeParse(schema, values);
-	if (!result.success) {
-		return { error: describeIssues(result.issues), ok: false };
-	}
-
-	return patchGuildSettings({ data: { guildId, settings: result.output } });
-}
-
-function describeIssues(issues: readonly BaseIssue<unknown>[]) {
-	return issues
-		.map((issue) => {
-			const path = getDotPath(issue);
-			return path ? `${path}: ${issue.message}` : issue.message;
-		})
-		.join("\n");
+/** A guild with its settings. Every page of a guild's dashboard reads the same query, and a save refetches it. */
+export function guildSettingsQueryOptions(guildId: string) {
+	return queryOptions({
+		queryFn: async () => getGuildSettings({ data: guildId }),
+		queryKey: queryKeys.guildSettings(guildId),
+	});
 }

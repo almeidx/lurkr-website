@@ -1,21 +1,18 @@
 import {
 	array,
-	finite,
+	check,
 	literal,
 	maxLength,
 	maxValue,
 	minLength,
-	minValue,
+	nullable,
 	number,
-	optional,
-	picklist,
 	pipe,
 	regex,
 	safeInteger,
 	string,
 	transform,
 	trim,
-	union,
 } from "valibot";
 import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH, VANITY_REGEX_SOURCE } from "@/lib/guild-config.ts";
 import { SNOWFLAKE_REGEX } from "@/utils/is-snowflake.ts";
@@ -35,62 +32,37 @@ export const emptyStringToNull = pipe(
 
 const NOT_AN_INTEGER = "Expected a whole number";
 
+/** A whole number typed in a text box, as the box holds it. */
 export const coerceToInt = pipe(
-	// The regex runs first because `Number()` reads `""` as 0 and accepts hex and exponent forms
-	union([number(), pipe(string(), trim(), regex(/^[+-]?\d+$/, NOT_AN_INTEGER))]),
+	string(),
+	trim(),
+	// Before `Number()`, which reads `""` as 0 and accepts hex and exponent forms
+	regex(/^[+-]?\d+$/, NOT_AN_INTEGER),
 	transform(Number),
 	safeInteger(NOT_AN_INTEGER),
 );
 
-const NOT_A_NUMBER = "Expected a number";
-
-export const coerceToFloat = pipe(
-	// The decimal and exponent forms a `type="number"` input submits; `parseFloat` would stop at trailing junk
-	union([number(), pipe(string(), trim(), regex(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i, NOT_A_NUMBER))]),
-	transform(Number),
-	finite(NOT_A_NUMBER),
-);
-
 export const requiredSnowflake = pipe(string(), regex(SNOWFLAKE_REGEX));
-export const snowflake = union([emptyStringToNull, requiredSnowflake]);
+/** A single picked channel or role, `null` when none is. */
+export const snowflake = nullable(requiredSnowflake);
 
-/**
- * A checkbox submits `"on"` when checked and is left out of the form otherwise. `object()` drops a missing key unless
- * its schema has a default, so the `"off"` default is what makes an unchecked box save `false`.
- */
-export const toggle = pipe(
-	optional(picklist(["on", "off"]), "off"),
-	transform((value) => value === "on"),
-);
-
-export const booleanFlag = pipe(
-	union([literal("true"), literal("false")]),
-	transform((value) => value === "true"),
-);
-
-/** Minutes, where `"0"` turns the setting off. Outputs milliseconds. */
+/** Whole minutes, where 0 turns the setting off (`null`). Outputs milliseconds. */
 export function minuteInterval(min: number, max: number) {
-	return union([
-		pipe(
-			literal("0"),
-			transform(() => null),
-		),
-		pipe(
-			coerceToInt,
-			transform((value) => value * Time.Minutes),
-			minValue(min * Time.Minutes),
-			maxValue(max * Time.Minutes),
-		),
-	]);
+	// One pipe rather than a union with the off value: a union reports a value out of range as of neither type
+	return pipe(
+		number(),
+		safeInteger(NOT_AN_INTEGER),
+		check((minutes) => minutes === 0 || minutes >= min, `Expected at least ${minutesText(min)}`),
+		maxValue(max, `Expected at most ${minutesText(max)}`),
+		transform((minutes) => (minutes === 0 ? null : minutes * Time.Minutes)),
+	);
 }
 
-/** Comma-separated snowflakes, as submitted by the channel and role selectors. */
+function minutesText(minutes: number) {
+	return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+}
+
+/** The ids picked in a channel or role selector. */
 export function snowflakeList(max: number) {
-	return pipe(
-		string(),
-		// `"".split(",")` is `[""]`
-		transform((value) => (value ? value.split(",") : [])),
-		array(requiredSnowflake),
-		maxLength(max),
-	);
+	return pipe(array(requiredSnowflake), maxLength(max));
 }

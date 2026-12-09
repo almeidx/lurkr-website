@@ -1,26 +1,32 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { ChannelSelector } from "@/components/dashboard/ChannelSelector.tsx";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
-import type { Channel, GuildSettings } from "@/lib/guild.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
-import { mapChannelIdsToChannels } from "@/utils/map-channel-ids-to-channels.ts";
+import type { Channel } from "@/lib/guild.ts";
 
-export function SingleChannelSelector({ channels, defaultValue, inputId, settingId }: SingleChannelSelectorProps) {
+/** The channel of `field` (`Snowflake | null`), with its label and errors. */
+export function SingleChannelSelector({ channels, field, inputId }: SingleChannelSelectorProps) {
 	return (
-		<ChannelSelector
-			channels={channels}
-			defaultValues={mapChannelIdsToChannels(defaultValue, channels)}
-			inputId={inputId}
-			max={1}
-			settingId={settingId}
-		>
-			<Label sub="Max. 1">Channel</Label>
-		</ChannelSelector>
+		<div className="flex flex-col gap-2">
+			<ChannelSelector
+				{...fieldAria(field)}
+				channels={channels}
+				inputId={inputId}
+				max={1}
+				onBlur={field.handleBlur}
+				onChange={(ids) => field.handleChange(ids[0] ?? null)}
+				value={field.state.value === null ? [] : [field.state.value]}
+			>
+				<Label sub="Max. 1">Channel</Label>
+			</ChannelSelector>
+
+			<FieldError field={field} />
+		</div>
 	);
 }
 
 interface SingleChannelSelectorProps {
 	readonly channels: Channel[];
-	readonly defaultValue: Snowflake | null;
+	readonly field: AnyFieldApi;
 	readonly inputId: string;
-	readonly settingId: keyof Pick<GuildSettings, "emojiListChannel" | "milestonesChannel">;
 }

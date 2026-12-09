@@ -94,6 +94,9 @@ const OVERVIEW_ITEMS: OverviewItems = {
 	xpRoleRewards: { name: "Leveling Role Rewards", problems: { DISABLED } },
 };
 
+/** How many items the overview lists, for its skeleton. */
+export const OVERVIEW_ITEM_COUNT = Object.keys(OVERVIEW_ITEMS).length;
+
 export function resolveOverviewStatuses(overview: GuildOverview): ItemStatusProps[] {
 	return Object.entries(OVERVIEW_ITEMS).map(([key, { name, problems }]) => {
 		const problem = (problems as Partial<Record<string, Problem>>)[overview[key as keyof GuildOverview]];

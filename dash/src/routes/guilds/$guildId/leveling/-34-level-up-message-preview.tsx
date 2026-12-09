@@ -7,10 +7,11 @@ import {
 	userSamples,
 } from "@/components/dashboard/message-preview/samples.tsx";
 import type { User } from "@/lib/auth.ts";
-import type { Embed, Guild, XpRoleReward } from "@/lib/guild.ts";
+import type { Embed, Guild } from "@/lib/guild.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 import { templateView } from "@/utils/message-template.ts";
 import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
+import type { RoleRewardValues } from "./-schema.ts";
 
 const EXAMPLE_LEVEL = 5;
 
@@ -26,13 +27,14 @@ function Preview({
 	user,
 }: LevelUpMessagePreviewProps & { readonly user: User | null }) {
 	// The first level with a role reward, so that the placeholders of the rewards have something to show
-	const defaultLevel = roleRewards.length > 0 ? Math.min(...roleRewards.map((reward) => reward.level)) : EXAMPLE_LEVEL;
+	const rewardLevels = roleRewards.map((reward) => Number.parseInt(reward.level, 10)).filter((level) => level >= 1);
+	const defaultLevel = rewardLevels.length > 0 ? Math.min(...rewardLevels) : EXAMPLE_LEVEL;
 	const [sample, setSample] = useState(String(defaultLevel));
 	const typedLevel = Number.parseInt(sample, 10);
 	const level = typedLevel >= 1 ? typedLevel : defaultLevel;
 
 	const rewards = roleRewards
-		.filter((reward) => reward.level === level)
+		.filter((reward) => Number.parseInt(reward.level, 10) === level)
 		.flatMap((reward) => reward.roleIds)
 		.flatMap((roleId) => guild.roles.find((role) => role.id === roleId) ?? []);
 	const rewardNames = rewards.map((role) => role.name).join(", ");
@@ -67,7 +69,7 @@ function Preview({
 
 interface LevelUpMessagePreviewProps {
 	readonly content: string;
-	readonly embed: Embed;
+	readonly embed: Embed | null;
 	readonly guild: Guild;
-	readonly roleRewards: XpRoleReward[];
+	readonly roleRewards: readonly RoleRewardValues[];
 }

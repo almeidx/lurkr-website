@@ -61,8 +61,13 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 				editor.registerUpdateListener(({ editorState }) => {
 					const next = editorState.read(() => $findQuery());
 
+					// Either being null gives `next`, which is `previous` when both are
 					setActive((previous) =>
-						previous?.start === next?.start && previous?.trigger === next?.trigger && previous?.query === next?.query
+						previous &&
+						next &&
+						previous.start === next.start &&
+						previous.trigger === next.trigger &&
+						previous.query === next.query
 							? previous
 							: next,
 					);

@@ -1,6 +1,9 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
-import { Form } from "@/components/dashboard/Form.tsx";
+import { embedFromValues } from "@/components/dashboard/embed/embed-values.ts";
+import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
 import { LimitedChannelSelector } from "@/components/dashboard/LimitedChannelSelector.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
@@ -9,7 +12,8 @@ import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH } from "@/lib/guild-config.ts";
 import { pageHead } from "@/lib/head.ts";
-import { getGuildSettings, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { LevelingChannelMode } from "./-01-leveling-channel-mode.tsx";
 import { LevelingInThreads } from "./-03-leveling-in-threads.tsx";
@@ -21,32 +25,49 @@ import { DisallowedLevelingPrefixes } from "./-11-disallowed-leveling-prefixes.t
 import { TopLevelingRole } from "./-20-top-leveling-role.tsx";
 import { LevelUpMessageChannel } from "./-30-level-up-message-channel.tsx";
 import { LevelUpMessage } from "./-31-level-up-message.tsx";
-import { LevelUpMessageConditions } from "./-33-level-up-message-conditions.tsx";
+import { LevelUpMessageEmbed } from "./-32-level-up-message-embed.tsx";
+import {
+	AnnounceLevels,
+	AnnounceMinimumLevel,
+	AnnounceMultipleOf,
+	AnnounceOnlyXpRoles,
+} from "./-33-level-up-message-conditions.tsx";
+import { LevelUpMessagePreview } from "./-34-level-up-message-preview.tsx";
 import { LevelingRoleRewards } from "./-40-leveling-role-rewards.tsx";
 import { SyncRoleRewardsOnJoin } from "./-42-sync-role-rewards-on-join.tsx";
 import { AutomaticallyResetLevels } from "./-50-automatically-reset-levels.tsx";
 import { DefaultRankCardColor } from "./-60-default-rank-card-color.tsx";
 import { LeaderboardVanity } from "./-70-leaderboard-vanity.tsx";
 import { EditLeaderboardVisibility } from "./-71-leaderboard-visibility.tsx";
-import { levelingSchema } from "./-schema.ts";
+import { levelingSchema, levelingValues } from "./-schema.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 	component: Leveling,
 	errorComponent: GuildError,
 	head: () =>
 		pageHead({ description: "Configure your server's leveling system with Lurkr!", title: "Leveling Dashboard" }),
-	loader: async ({ params }) => getGuildSettings({ data: params.guildId }),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	pendingComponent: DashboardPageSkeleton,
 });
 
 function Leveling() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = Route.useLoaderData();
+	// The values depend on the guild being age-restricted, which is on the guild, not in the settings they're made from
+	const { data: nsfw } = useSuspenseQuery({
+		...guildSettingsQueryOptions(guildId),
+		select: (data) => data.guild.nsfw,
+	});
+	const { form, guild, lastSave, settings } = useSettingsForm({
+		guildId,
+		schema: levelingSchema,
+		values: (saved) => levelingValues(saved, nsfw),
+	});
 
 	return (
-		<Form
-			action={async (values) => saveSettings(guildId, levelingSchema(guild.premium), values)}
-			defaultValue={settings.levels}
+		<SettingsForm
 			description="Reward your member's activity with levels, role rewards and more!"
+			form={form}
+			lastSave={lastSave}
 			settingId="levels"
 			title="Leveling"
 		>
@@ -55,37 +76,47 @@ function Leveling() {
 				name="Leveling Channels"
 				tooltip="Choose in which channels your members can gain experience."
 			>
-				<LevelingChannelMode defaultValue={settings.xpChannelMode} />
+				<form.Field name="xpChannelMode">{(field) => <LevelingChannelMode field={field} />}</form.Field>
 
-				<LimitedChannelSelector
-					channels={guild.channels}
-					defaultValues={settings.xpChannels}
-					inputId="leveling-channels"
-					label="Channels"
-					limit="xpChannels"
-					premium={guild.premium}
-				/>
+				<form.Field name="xpChannels">
+					{(field) => (
+						<LimitedChannelSelector
+							channels={guild.channels}
+							field={field}
+							inputId="leveling-channels"
+							label="Channels"
+							limit="xpChannels"
+							premium={guild.premium}
+						/>
+					)}
+				</form.Field>
 
 				<Separator />
 
-				<LevelingInThreads defaultValue={settings.xpInThreads} />
+				<form.Field name="xpInThreads">{(field) => <LevelingInThreads field={field} />}</form.Field>
 			</Section>
 
 			<Section name="System Settings" tooltip="Configure how experience points are gained and calculated.">
-				<XpGainInterval defaultValue={settings.xpGainInterval} />
+				<form.Field name="xpGainInterval">{(field) => <XpGainInterval field={field} />}</form.Field>
 
-				<XpPerMessageRange defaultMax={settings.xpPerMessageMax} defaultMin={settings.xpPerMessageMin} />
+				<form.Field name="xpPerMessageMin">
+					{(minField) => (
+						<form.Field name="xpPerMessageMax">
+							{(maxField) => <XpPerMessageRange maxField={maxField} minField={minField} />}
+						</form.Field>
+					)}
+				</form.Field>
 
 				<Separator />
 
-				<XpFromCommands defaultValue={settings.xpFromCommands} />
+				<form.Field name="xpFromCommands">{(field) => <XpFromCommands field={field} />}</form.Field>
 			</Section>
 
 			<Section
 				name="XP Curve"
 				tooltip="Control how much XP is required to level up. This determines the difficulty curve for your server's leveling system."
 			>
-				<XpCurve defaultValue={settings.xpCurve} />
+				<form.Field name="xpCurve">{(field) => <XpCurve field={field} />}</form.Field>
 			</Section>
 
 			<Section name="Leveling Blacklists">
@@ -96,14 +127,18 @@ function Leveling() {
 					Set roles that won't be able to gain any levels…
 				</Text>
 
-				<LimitedRoleSelector
-					defaultValues={settings.noXpRoles}
-					inputId="no-leveling-roles"
-					label="Roles"
-					limit="noXpRoles"
-					premium={guild.premium}
-					roles={guild.roles}
-				/>
+				<form.Field name="noXpRoles">
+					{(field) => (
+						<LimitedRoleSelector
+							field={field}
+							inputId="no-leveling-roles"
+							label="Roles"
+							limit="noXpRoles"
+							premium={guild.premium}
+							roles={guild.roles}
+						/>
+					)}
+				</form.Field>
 
 				<Separator />
 
@@ -114,7 +149,9 @@ function Leveling() {
 					Set bot prefixes to be ignored if the message starts with them…
 				</Text>
 
-				<DisallowedLevelingPrefixes defaultValues={settings.xpDisallowedPrefixes} premium={guild.premium} />
+				<form.Field name="xpDisallowedPrefixes">
+					{(field) => <DisallowedLevelingPrefixes field={field} premium={guild.premium} />}
+				</form.Field>
 			</Section>
 
 			<Section
@@ -124,20 +161,24 @@ function Leveling() {
 			>
 				<Text>Award the member with the highest level in your server (updated daily)…</Text>
 
-				<TopLevelingRole defaultValue={settings.topXpRole} roles={guild.roles} />
+				<form.Field name="topXpRole">{(field) => <TopLevelingRole field={field} roles={guild.roles} />}</form.Field>
 
 				<Separator />
 
 				<Text>Set roles that won't be able to get the top leveling role…</Text>
 
-				<LimitedRoleSelector
-					defaultValues={settings.noTopXpRoles}
-					inputId="no-top-leveling-roles"
-					label="Roles"
-					limit="noTopXpRoles"
-					premium={guild.premium}
-					roles={guild.roles}
-				/>
+				<form.Field name="noTopXpRoles">
+					{(field) => (
+						<LimitedRoleSelector
+							field={field}
+							inputId="no-top-leveling-roles"
+							label="Roles"
+							limit="noTopXpRoles"
+							premium={guild.premium}
+							roles={guild.roles}
+						/>
+					)}
+				</form.Field>
 			</Section>
 
 			<Section
@@ -145,20 +186,47 @@ function Leveling() {
 				name="Level Up Message"
 				tooltip="Choose where the congratulatory level up message is sent to, if at all."
 			>
-				<LevelUpMessageChannel
-					channels={guild.channels}
-					defaultCustomChannel={settings.xpAnnounceChannel}
-					defaultValue={settings.xpAnnounceChannelType}
-				/>
+				<form.Field name="xpAnnounceChannelType">
+					{(typeField) => (
+						<form.Field name="xpAnnounceChannel">
+							{(channelField) => (
+								<LevelUpMessageChannel channelField={channelField} channels={guild.channels} typeField={typeField} />
+							)}
+						</form.Field>
+					)}
+				</form.Field>
 
-				<LevelUpMessage
-					defaultEmbed={settings.xpMessageEmbed}
-					defaultValue={settings.xpMessage}
-					guild={guild}
-					roleRewards={settings.xpRoleRewards}
-				/>
+				{/* The preview is under the message where the page is narrow, and beside both editors where there is room */}
+				<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_1fr] xl:gap-x-6">
+					<form.Field name="xpMessage">
+						{(field) => <LevelUpMessage emojis={guild.emojis} field={field} roles={guild.roles} />}
+					</form.Field>
 
-				<LevelUpMessageConditions settings={settings} />
+					<form.Subscribe
+						selector={(state) =>
+							[state.values.xpMessage, state.values.xpMessageEmbed, state.values.xpRoleRewards] as const
+						}
+					>
+						{([content, embed, roleRewards]) => (
+							<LevelUpMessagePreview
+								content={content}
+								embed={embedFromValues(embed)}
+								guild={guild}
+								roleRewards={roleRewards}
+							/>
+						)}
+					</form.Subscribe>
+
+					<LevelUpMessageEmbed emojis={guild.emojis} roles={guild.roles} />
+				</div>
+
+				<form.Field name="xpAnnounceLevels">{(field) => <AnnounceLevels field={field} />}</form.Field>
+
+				<form.Field name="xpAnnounceMinimumLevel">{(field) => <AnnounceMinimumLevel field={field} />}</form.Field>
+
+				<form.Field name="xpAnnounceMultipleOf">{(field) => <AnnounceMultipleOf field={field} />}</form.Field>
+
+				<form.Field name="xpAnnounceOnlyXpRoles">{(field) => <AnnounceOnlyXpRoles field={field} />}</form.Field>
 			</Section>
 
 			<Section
@@ -167,28 +235,34 @@ function Leveling() {
 				name="Role Rewards"
 				tooltip="Select different roles to reward your members with at different levels. You can reward multiple roles at the same level."
 			>
-				<LevelingRoleRewards defaultRoleRewards={settings.xpRoleRewards} premium={guild.premium} roles={guild.roles} />
+				<form.Field mode="array" name="xpRoleRewards">
+					{(field) => <LevelingRoleRewards field={field} premium={guild.premium} roles={guild.roles} />}
+				</form.Field>
 
 				<Separator />
 
-				<LimitedRoleSelector
-					defaultValues={settings.noRoleRewardRoles}
-					docsPath="/guides/leveling-role-rewards#adding-the-no-role-reward-roles"
-					inputId="no-role-rewards-roles"
-					label={
-						<>
-							Add roles that will <span className="font-semibold">prevent</span> users getting any role rewards…
-						</>
-					}
-					limit="noRoleRewardRoles"
-					premium={guild.premium}
-					roles={guild.roles}
-					tooltip="Select roles that, irrespective of other roles a member holds, will prevent them from receiving role rewards."
-				/>
+				<form.Field name="noRoleRewardRoles">
+					{(field) => (
+						<LimitedRoleSelector
+							docsPath="/guides/leveling-role-rewards#adding-the-no-role-reward-roles"
+							field={field}
+							inputId="no-role-rewards-roles"
+							label={
+								<>
+									Add roles that will <span className="font-semibold">prevent</span> users getting any role rewards…
+								</>
+							}
+							limit="noRoleRewardRoles"
+							premium={guild.premium}
+							roles={guild.roles}
+							tooltip="Select roles that, irrespective of other roles a member holds, will prevent them from receiving role rewards."
+						/>
+					)}
+				</form.Field>
 
 				<Separator />
 
-				<SyncRoleRewardsOnJoin defaultValue={settings.syncRoleRewardsOnJoin} />
+				<form.Field name="syncRoleRewardsOnJoin">{(field) => <SyncRoleRewardsOnJoin field={field} />}</form.Field>
 			</Section>
 
 			<Section
@@ -198,7 +272,13 @@ function Leveling() {
 			>
 				<Text>When do you want to automatically delete a users levels…</Text>
 
-				<AutomaticallyResetLevels defaultValue={settings.autoResetLevels} />
+				<form.Field name="autoResetLevelsLeave">
+					{(leaveField) => (
+						<form.Field name="autoResetLevelsBan">
+							{(banField) => <AutomaticallyResetLevels banField={banField} leaveField={leaveField} />}
+						</form.Field>
+					)}
+				</form.Field>
 			</Section>
 
 			<Section
@@ -208,7 +288,7 @@ function Leveling() {
 			>
 				<Text>Set which colour the rank progress bar should be for your server members…</Text>
 
-				<DefaultRankCardColor defaultAccentColour={settings.accentColour} />
+				<form.Field name="accentColour">{(field) => <DefaultRankCardColor field={field} />}</form.Field>
 			</Section>
 
 			<Section name="Web Leaderboard">
@@ -223,12 +303,16 @@ function Leveling() {
 					/>
 				</div>
 
-				<LeaderboardVanity defaultValue={settings.vanity} />
+				<form.Field name="vanity">
+					{(field) => <LeaderboardVanity field={field} savedVanity={settings.vanity} />}
+				</form.Field>
 
 				<Separator />
 
-				<EditLeaderboardVisibility defaultValue={settings.leaderboardVisibility} guildId={guildId} nsfw={guild.nsfw} />
+				<form.Field name="leaderboardVisibility">
+					{(field) => <EditLeaderboardVisibility field={field} guildId={guildId} nsfw={nsfw} />}
+				</form.Field>
 			</Section>
-		</Form>
+		</SettingsForm>
 	);
 }

@@ -1,8 +1,10 @@
+import type { AnyFieldApi } from "@tanstack/react-form";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Input } from "@/components/dashboard/Input.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { MAX_IMPORT_MIN_LEVEL, MIN_IMPORT_MIN_LEVEL } from "./-schema.ts";
 
-export function ImportMinLevel() {
+export function ImportMinLevel({ field }: { readonly field: AnyFieldApi }) {
 	return (
 		<div className="flex w-fit flex-col gap-2">
 			<Text
@@ -14,14 +16,18 @@ export function ImportMinLevel() {
 			</Text>
 
 			<Input
-				defaultValue={5}
+				{...fieldAria(field)}
 				id="minLevel"
 				max={MAX_IMPORT_MIN_LEVEL}
 				min={MIN_IMPORT_MIN_LEVEL}
+				onBlur={field.handleBlur}
+				onChange={field.handleChange}
 				placeholder="Level"
-				required
 				type="number"
+				value={field.state.value}
 			/>
+
+			<FieldError field={field} />
 		</div>
 	);
 }

@@ -1,11 +1,13 @@
 import { Button, Surface } from "@heroui/react";
 import { buttonVariants, typographyVariants } from "@heroui/styles";
-import { Link, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import Cookies from "js-cookie";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { NSFW_CONSENT_ACK, NSFW_CONSENT_COOKIE, NSFW_CONSENT_DAYS } from "@/utils/constants.ts";
 
 export function NsfwConsentGate({ guildName }: NsfwConsentGateProps) {
-	const router = useRouter();
+	const queryClient = useQueryClient();
 
 	function confirmAdult() {
 		Cookies.set(NSFW_CONSENT_COOKIE, NSFW_CONSENT_ACK, {
@@ -14,7 +16,8 @@ export function NsfwConsentGate({ guildName }: NsfwConsentGateProps) {
 			secure: true,
 		});
 
-		void router.invalidate();
+		// The consent is for every age-restricted leaderboard, and each cached one was loaded without it
+		void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
 	}
 
 	return (
@@ -42,5 +45,6 @@ export function NsfwConsentGate({ guildName }: NsfwConsentGateProps) {
 }
 
 interface NsfwConsentGateProps {
+	/** The leaderboard's route param, which its queries are keyed by. */
 	readonly guildName: string;
 }

@@ -1,44 +1,47 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { importBotDataSchema } from "@/routes/guilds/$guildId/import/-schema.ts";
+import { importBotDataSchema, type ImportValues } from "@/routes/guilds/$guildId/import/-schema.ts";
 
-const form = {
+const values: ImportValues = {
 	bot: "Mee6",
 	minLevel: "5",
-	withRoleRewards: "on",
+	withRoleRewards: true,
 };
 
-function parse(overrides: Record<string, string>) {
-	return safeParse(importBotDataSchema, { ...form, ...overrides });
+function parse(overrides: Partial<ImportValues>) {
+	return safeParse(importBotDataSchema, { ...values, ...overrides });
 }
 
 describe("import schema", () => {
-	it("parses a submitted form", () => {
-		expect(safeParse(importBotDataSchema, form).output).toEqual({
+	it("parses the form's values", () => {
+		expect(parse({}).output).toEqual({
 			bot: "Mee6",
 			minLevel: 5,
 			withRoleRewards: true,
 		});
 	});
 
-	it("parses a form with the role rewards left unchecked", () => {
-		expect(safeParse(importBotDataSchema, { bot: "Amari", minLevel: "3" }).output).toEqual({
+	it("parses the values with the role rewards switched off", () => {
+		expect(parse({ bot: "Amari", minLevel: "3", withRoleRewards: false }).output).toEqual({
 			bot: "Amari",
 			minLevel: 3,
 			withRoleRewards: false,
 		});
 	});
 
-	it.each(["Amari", "Mee6", "Polaris"])("accepts an import from %s", (bot) => {
+	it.each(["Amari", "Mee6", "Polaris"] as const)("accepts an import from %s", (bot) => {
 		expect(parse({ bot }).output).toHaveProperty("bot", bot);
 	});
 
 	it.each(["Lurkr", "mee6", ""])("rejects an import from the unknown bot %j", (bot) => {
-		expect(parse({ bot }).success).toBe(false);
+		expect(safeParse(importBotDataSchema, { ...values, bot }).success).toBe(false);
 	});
 
-	it("rejects a form without a bot", () => {
-		expect(safeParse(importBotDataSchema, { minLevel: "5" }).success).toBe(false);
+	it("rejects the values while no bot is picked", () => {
+		const result = parse({ bot: null });
+
+		expect(result.success).toBe(false);
+		expect(result.issues?.[0].message).toBe("Select your current bot");
 	});
 
 	it("accepts a minimum level of 3 to 20", () => {

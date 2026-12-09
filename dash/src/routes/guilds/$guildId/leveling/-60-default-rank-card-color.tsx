@@ -1,21 +1,20 @@
-import { useState } from "react";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { ColorPicker } from "@/components/dashboard/ColorPicker.tsx";
-import { DEFAULT_ACCENT_COLOR } from "@/utils/constants.ts";
+import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 
-export function DefaultRankCardColor({ defaultAccentColour }: DefaultRankCardColorProps) {
-	const [color, setColor] = useState(defaultAccentColour ?? DEFAULT_ACCENT_COLOR);
-
+export function DefaultRankCardColor({ field }: { readonly field: AnyFieldApi }) {
 	return (
-		<ColorPicker
-			aria-label="Rank card colour"
-			id="accentColour"
-			name="accentColour"
-			onChange={setColor}
-			value={color}
-		/>
-	);
-}
+		<div className="flex flex-col gap-2">
+			<ColorPicker
+				{...fieldAria(field)}
+				aria-label="Rank card colour"
+				id="accentColour"
+				onBlur={field.handleBlur}
+				onChange={field.handleChange}
+				value={field.state.value}
+			/>
 
-interface DefaultRankCardColorProps {
-	readonly defaultAccentColour: string | null;
+			<FieldError field={field} />
+		</div>
+	);
 }

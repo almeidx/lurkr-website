@@ -118,8 +118,7 @@ export function PreviewSample({ label, setValue, value }: PreviewSampleProps) {
 				form=""
 				id={id}
 				min={1}
-				name={null}
-				onChange={(event) => setValue(event.target.value)}
+				onChange={setValue}
 				placeholder="1"
 				type="number"
 				value={value}

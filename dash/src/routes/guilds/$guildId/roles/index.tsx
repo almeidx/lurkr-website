@@ -1,19 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Form } from "@/components/dashboard/Form.tsx";
+import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
+import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { getGuildSettings, saveSettings } from "@/routes/guilds/$guildId/-settings.ts";
+import { prefetch } from "@/lib/query-client.ts";
+import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { OnJoinRolesDelay } from "./-02-on-join-roles-delay.tsx";
 import { OnJoinRolesForBadges } from "./-10-on-join-roles-for-badges.tsx";
 import { MentionCooldownRoles } from "./-20-mention-cooldown-roles.tsx";
 import { MentionCooldown } from "./-21-mention-cooldown.tsx";
 import { MentionCooldownWarnings } from "./-22-mention-cooldown-warnings.tsx";
-import { MentionCooldownEditsProvider } from "./-mention-cooldown-context.tsx";
-import { rolesSchema } from "./-schema.ts";
+import { rolesSchema, rolesValues } from "./-schema.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/roles/")({
 	component: Roles,
@@ -23,17 +24,19 @@ export const Route = createFileRoute("/guilds/$guildId/roles/")({
 			description: "Automatically assign roles to users and avoid role mentions spam!",
 			title: "Roles Dashboard",
 		}),
-	loader: async ({ params }) => getGuildSettings({ data: params.guildId }),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	pendingComponent: DashboardPageSkeleton,
 });
 
 function Roles() {
 	const { guildId } = Route.useParams();
-	const { guild, settings } = Route.useLoaderData();
+	const { form, guild, lastSave, settings } = useSettingsForm({ guildId, schema: rolesSchema, values: rolesValues });
 
 	return (
-		<Form
-			action={async (values) => saveSettings(guildId, rolesSchema(guild.premium), values)}
+		<SettingsForm
 			description="Automatically assign roles to users and avoid role mentions spam!"
+			form={form}
+			lastSave={lastSave}
 			title="Role Management"
 		>
 			<Section
@@ -45,14 +48,18 @@ function Roles() {
 					Automatically assign <span className="font-semibold text-foreground">every</span> user who joins a role(s)…
 				</Text>
 
-				<LimitedRoleSelector
-					defaultValues={settings.autoRole}
-					inputId="on-join-roles"
-					label="Roles"
-					limit="autoRole"
-					premium={guild.premium}
-					roles={guild.roles}
-				/>
+				<form.Field name="autoRole">
+					{(field) => (
+						<LimitedRoleSelector
+							field={field}
+							inputId="on-join-roles"
+							label="Roles"
+							limit="autoRole"
+							premium={guild.premium}
+							roles={guild.roles}
+						/>
+					)}
+				</form.Field>
 
 				<Separator />
 
@@ -64,7 +71,7 @@ function Roles() {
 					Set the time between joining and getting the role(s)…
 				</Text>
 
-				<OnJoinRolesDelay defaultValue={settings.autoRoleTimeout} />
+				<form.Field name="autoRoleTimeout">{(field) => <OnJoinRolesDelay field={field} />}</form.Field>
 			</Section>
 
 			<Section name="On Join Roles for Badges">
@@ -76,7 +83,9 @@ function Roles() {
 					Set roles to be Discord badge-specific…
 				</Text>
 
-				<OnJoinRolesForBadges defaultValues={settings.autoRoleFlags} roles={guild.roles} />
+				<form.Field mode="array" name="autoRoleFlags">
+					{(field) => <OnJoinRolesForBadges field={field} roles={guild.roles} />}
+				</form.Field>
 			</Section>
 
 			<Section
@@ -84,30 +93,41 @@ function Roles() {
 				name="Role Mention Cooldown"
 				tooltip="Choose if certain roles should be mentionable by regular members, and for how long they should not be mentionable, after having been mentioned once. This is to avoid spam pings for Moderators or Admins."
 			>
-				<MentionCooldownEditsProvider>
-					<Text>Set which role(s) should get a cooldown when mentioned…</Text>
+				<Text>Set which role(s) should get a cooldown when mentioned…</Text>
 
-					<MentionCooldownRoles defaultValues={settings.mentionCooldownRoles} roles={guild.roles} />
+				<form.Field name="mentionCooldownRoles">
+					{(field) => <MentionCooldownRoles field={field} roles={guild.roles} />}
+				</form.Field>
 
-					<Separator />
+				<Separator />
 
-					<Text
-						docsPath="/guides/automatic-role-mention-cooldown#setting-up-the-cooldown-time"
-						htmlFor="mentionCooldown"
-						tooltip="Choose the time it takes to mention the role(s) again after they were first mentioned."
-					>
-						Set how long the roles will be unmentionable for…
-					</Text>
+				<Text
+					docsPath="/guides/automatic-role-mention-cooldown#setting-up-the-cooldown-time"
+					htmlFor="mentionCooldown"
+					tooltip="Choose the time it takes to mention the role(s) again after they were first mentioned."
+				>
+					Set how long the roles will be unmentionable for…
+				</Text>
 
-					<MentionCooldown defaultValue={settings.mentionCooldown} premium={guild.premium} />
+				<form.Field name="mentionCooldown">
+					{(field) => <MentionCooldown field={field} premium={guild.premium} />}
+				</form.Field>
 
-					<MentionCooldownWarnings
-						mentionedRoleIds={guild.mentionedRoleIds}
-						roles={guild.roles}
-						savedRoleIds={settings.mentionCooldownRoles}
-					/>
-				</MentionCooldownEditsProvider>
+				<form.Subscribe
+					selector={(state) => [state.values.mentionCooldown, state.values.mentionCooldownRoles] as const}
+				>
+					{([mentionCooldown, mentionCooldownRoles]) => (
+						<MentionCooldownWarnings
+							cooldown={mentionCooldown}
+							mentionedRoleIds={guild.mentionedRoleIds}
+							roleIds={mentionCooldownRoles}
+							roles={guild.roles}
+							savedCooldown={settings.mentionCooldown}
+							savedRoleIds={settings.mentionCooldownRoles}
+						/>
+					)}
+				</form.Subscribe>
 			</Section>
-		</Form>
+		</SettingsForm>
 	);
 }

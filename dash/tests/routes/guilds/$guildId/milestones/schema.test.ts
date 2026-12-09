@@ -1,17 +1,17 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { milestonesSchema } from "@/routes/guilds/$guildId/milestones/-schema.ts";
+import { milestonesSchema, type MilestonesValues } from "@/routes/guilds/$guildId/milestones/-schema.ts";
 import { snowflakes } from "../../../../helpers/snowflakes.ts";
 
-const form = {
+const form: MilestonesValues = {
 	milestonesChannel: "123456789012345678",
 	milestonesInterval: "500",
 	milestonesMessage: "Welcome {user}, you are member {milestone}!",
-	milestonesRoles: "223456789012345678,323456789012345678",
-	storeMilestones: "on",
+	milestonesRoles: ["223456789012345678", "323456789012345678"],
+	storeMilestones: true,
 };
 
-function parse(overrides: Record<string, string>, premium = false) {
+function parse(overrides: Partial<MilestonesValues>, premium = false) {
 	return safeParse(milestonesSchema(premium), { ...form, ...overrides });
 }
 
@@ -28,10 +28,11 @@ describe("milestones schema", () => {
 
 	it("parses a form with the optional settings left empty", () => {
 		const result = safeParse(milestonesSchema(false), {
-			milestonesChannel: "",
+			milestonesChannel: null,
 			milestonesInterval: "100",
 			milestonesMessage: "",
-			milestonesRoles: "",
+			milestonesRoles: [],
+			storeMilestones: false,
 		});
 
 		expect(result.output).toEqual({
@@ -68,12 +69,12 @@ describe("milestones schema", () => {
 	});
 
 	it("limits a regular server to 5 milestone roles", () => {
-		expect(parse({ milestonesRoles: snowflakes(5).join(",") }).success).toBe(true);
-		expect(parse({ milestonesRoles: snowflakes(6).join(",") }).success).toBe(false);
+		expect(parse({ milestonesRoles: snowflakes(5) }).success).toBe(true);
+		expect(parse({ milestonesRoles: snowflakes(6) }).success).toBe(false);
 	});
 
 	it("limits a premium server to 10 milestone roles", () => {
-		expect(parse({ milestonesRoles: snowflakes(10).join(",") }, true).success).toBe(true);
-		expect(parse({ milestonesRoles: snowflakes(11).join(",") }, true).success).toBe(false);
+		expect(parse({ milestonesRoles: snowflakes(10) }, true).success).toBe(true);
+		expect(parse({ milestonesRoles: snowflakes(11) }, true).success).toBe(false);
 	});
 });

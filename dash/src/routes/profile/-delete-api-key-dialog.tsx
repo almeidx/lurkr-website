@@ -1,23 +1,19 @@
 import { Button, Modal, toast } from "@heroui/react";
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import { userApiKeysQueryOptions } from "./-queries.ts";
 
-export function DeleteApiKeyDialog({ keyId, keyName, open, onOpenChange, onDeleted }: DeleteApiKeyDialogProps) {
-	const [isDeleting, setIsDeleting] = useState(false);
-
-	async function handleDelete() {
-		setIsDeleting(true);
-
-		try {
-			await api.delete(`users/@me/keys/${keyId}`);
-			onDeleted();
+export function DeleteApiKeyDialog({ keyId, keyName, open, onOpenChange }: DeleteApiKeyDialogProps) {
+	const queryClient = useQueryClient();
+	const deletion = useMutation({
+		mutationFn: async () => api.delete(`users/@me/keys/${keyId}`),
+		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete API key.")),
+		onSuccess: () => {
 			onOpenChange(false);
-		} catch (error) {
-			toast.danger(extractErrorMessage(error, "Failed to delete API key."));
-			setIsDeleting(false);
-		}
-	}
+			void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
+		},
+	});
 
 	return (
 		<Modal.Backdrop isOpen={open} onOpenChange={onOpenChange}>
@@ -34,8 +30,8 @@ export function DeleteApiKeyDialog({ keyId, keyName, open, onOpenChange, onDelet
 						<Button onPress={() => onOpenChange(false)} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={isDeleting} onPress={handleDelete} variant="danger">
-							{isDeleting ? "Deleting..." : "Delete"}
+						<Button isDisabled={deletion.isPending} onPress={() => deletion.mutate()} variant="danger">
+							{deletion.isPending ? "Deleting..." : "Delete"}
 						</Button>
 					</Modal.Footer>
 				</Modal.Dialog>
@@ -49,5 +45,4 @@ interface DeleteApiKeyDialogProps {
 	keyName: string;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onDeleted: () => void;
 }

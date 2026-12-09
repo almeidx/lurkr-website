@@ -16,3 +16,6 @@ shared.
   routing
 - [UI guidelines](.agents/rules/ui-guidelines.md) — shared component choices
 - [Documentation](.agents/rules/documentation.md) — MDX formatting and links
+- [Data fetching](.agents/rules/data-fetching.md) — TanStack Query, loaders,
+  streaming and search params
+- [Forms](.agents/rules/forms.md) — TanStack Form and schemas

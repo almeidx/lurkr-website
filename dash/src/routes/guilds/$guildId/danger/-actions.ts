@@ -1,8 +1,11 @@
+import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import type { ActionResult } from "@/lib/guild.ts";
+import { queryKeys } from "@/lib/query-keys.ts";
+import { assertGuildId } from "@/routes/guilds/$guildId/-settings.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 
 export const resetGuildData = createServerFn({ method: "POST" })
@@ -22,13 +25,11 @@ export const resetGuildData = createServerFn({ method: "POST" })
 		}
 	});
 
-/**
- * The guild's leveling data export, or `null` if there is none or it can't be loaded: either way the page offers to
- * create one.
- */
-export const getLevelingExport = createServerFn()
-	.validator((guildId: string) => parse(requiredSnowflake, guildId))
+const getLevelingExport = createServerFn()
+	.validator((guildId: string) => guildId)
 	.handler(async ({ data: guildId }) => {
+		assertGuildId(guildId);
+
 		try {
 			return await api.get(`levels/${guildId}/export`).json<LevelingExport>();
 		} catch (error) {
@@ -39,6 +40,17 @@ export const getLevelingExport = createServerFn()
 			return null;
 		}
 	});
+
+/**
+ * The guild's leveling data export, or `null` if there is none or it can't be loaded: either way the page offers to
+ * create one.
+ */
+export function levelingExportQueryOptions(guildId: string) {
+	return queryOptions({
+		queryFn: async () => getLevelingExport({ data: guildId }),
+		queryKey: queryKeys.guildLevelingExport(guildId),
+	});
+}
 
 export interface LevelingExport {
 	url: string;

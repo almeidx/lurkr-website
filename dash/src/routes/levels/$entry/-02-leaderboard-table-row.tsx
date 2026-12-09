@@ -1,10 +1,11 @@
 import { Disclosure, Surface, toast } from "@heroui/react";
-import { useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { type CSSProperties, lazy, Suspense } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { RadialProgressBar } from "@/components/RadialProgressBar.tsx";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { resetUserLevel } from "@/routes/levels/$entry/-actions.ts";
 import type { GetLevelsResponse } from "@/routes/levels/$entry/-leaderboard-types.ts";
 import { type Snowflake, userAvatar } from "@/utils/discord-cdn.ts";
@@ -17,14 +18,15 @@ const Confirmation = lazy(async () =>
 );
 
 export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTableRowProps) {
-	const router = useRouter();
+	const queryClient = useQueryClient();
 
 	async function handleResetLevelConfirm() {
 		try {
 			const result = await resetUserLevel({ data: { guildId, userId: row.userId } });
 
 			if (result.ok) {
-				await router.invalidate();
+				// The leaderboard is keyed by its vanity or by its id: every leaderboard on screen loads again
+				await queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
 				toast.success(`Reset ${row.user.username}'s level`);
 			} else {
 				toast.danger("Failed to reset level", { description: result.error });

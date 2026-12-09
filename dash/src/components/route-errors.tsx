@@ -1,5 +1,6 @@
 import { Button } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
+import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { type ErrorComponentProps, Link, useRouter } from "@tanstack/react-router";
 import { ErrorState } from "@/components/error-state.tsx";
 import { ServerError } from "@/lib/server-error.ts";
@@ -26,10 +27,13 @@ export function RouteError({ error }: ErrorComponentProps) {
 
 export function RootError({ error, reset }: ErrorComponentProps) {
 	const router = useRouter();
+	const queryErrors = useQueryErrorResetBoundary();
 
 	console.error(error);
 
 	async function retry() {
+		// A query that failed is fetched again only once its error is reset
+		queryErrors.reset();
 		await router.invalidate();
 		reset();
 	}

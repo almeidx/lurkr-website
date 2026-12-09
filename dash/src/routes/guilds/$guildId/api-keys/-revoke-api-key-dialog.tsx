@@ -1,29 +1,23 @@
 import { Button, Modal, toast } from "@heroui/react";
-import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
-import type { GuildApiKey } from "./-actions.ts";
+import { type GuildApiKey, guildApiKeysQueryOptions } from "./-actions.ts";
 
 export function RevokeApiKeyDialog({ apiKey, guildId, onOpenChange }: RevokeApiKeyDialogProps) {
-	const router = useRouter();
-	const [isRevoking, setIsRevoking] = useState(false);
-
-	async function handleRevoke() {
-		setIsRevoking(true);
-
-		try {
-			await api.delete(`guilds/${guildId}/keys/${apiKey.id}`);
-			onOpenChange(false);
-		} catch (error) {
-			toast.danger(extractErrorMessage(error, "Failed to revoke the API key's access."));
-			setIsRevoking(false);
-		}
-
-		// Also after a failure: the key may have been revoked or deleted in the meantime
-		await router.invalidate();
-	}
+	const queryClient = useQueryClient();
+	const revoke = useMutation({
+		mutationFn: async () => api.delete(`guilds/${guildId}/keys/${apiKey.id}`),
+		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to revoke the API key's access.")),
+		onSettled: () => {
+			// Also after a failure: the key may have been revoked or deleted in the meantime
+			void queryClient.invalidateQueries({ queryKey: guildApiKeysQueryOptions(guildId).queryKey });
+		},
+		onSuccess: () => onOpenChange(false),
+	});
+	// The dialog stays pending once revoked, until it has closed
+	const isRevoking = revoke.isPending || revoke.isSuccess;
 
 	return (
 		<Modal.Backdrop isOpen onOpenChange={onOpenChange}>
@@ -42,7 +36,7 @@ export function RevokeApiKeyDialog({ apiKey, guildId, onOpenChange }: RevokeApiK
 						<Button onPress={() => onOpenChange(false)} variant="secondary">
 							Cancel
 						</Button>
-						<Button isPending={isRevoking} onPress={handleRevoke} variant="danger">
+						<Button isPending={isRevoking} onPress={() => revoke.mutate()} variant="danger">
 							{isRevoking ? "Revoking…" : "Revoke"}
 						</Button>
 					</Modal.Footer>
