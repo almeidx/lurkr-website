@@ -103,10 +103,19 @@ describe("roles schema", () => {
 	});
 
 	it("limits the on join roles for badges to 5 entries", () => {
+		const flags = Object.values(UserFlags);
 		const entries = (count: number) =>
-			Array.from({ length: count }, (_, index) => ({ ...badgeRole, id: `id-${index}` }));
+			Array.from({ length: count }, (_, index) => ({ ...badgeRole, flagId: flags[index]!, id: `id-${index}` }));
 
 		expect(parse({ autoRoleFlags: entries(5) }).success).toBe(true);
 		expect(parse({ autoRoleFlags: entries(6) }).success).toBe(false);
+	});
+
+	it("rejects a repeated badge, under the later entry's badge", () => {
+		expect(
+			parse({ autoRoleFlags: [badgeRole, { ...badgeRole, id: "a2" }] }).issues?.map((issue) =>
+				issue.path?.map(({ key }) => key),
+			),
+		).toEqual([["autoRoleFlags", 1, "flagId"]]);
 	});
 });

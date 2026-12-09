@@ -10,7 +10,7 @@ import {
 } from "@/lib/guild-config.ts";
 import type { AutoRoleFlag, GuildSettings } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
-import { minuteInterval, snowflakeList } from "@/utils/schemas.ts";
+import { minuteInterval, snowflakeList, uniqueBy } from "@/utils/schemas.ts";
 import { Time } from "@/utils/time.ts";
 import { UserFlags } from "@/utils/user-flags.ts";
 
@@ -53,6 +53,7 @@ export function rolesSchema(premium: boolean) {
 				}),
 			),
 			maxLength(MAX_AUTO_ROLE_FLAGS),
+			uniqueBy("flagId", "Another entry is for this badge"),
 		),
 		autoRoleTimeout: minuteInterval(MIN_AUTO_ROLE_TIMEOUT, MAX_AUTO_ROLE_TIMEOUT),
 		mentionCooldown: minuteInterval(MIN_MENTION_COOLDOWN, limitFor("mentionCooldown", premium)),

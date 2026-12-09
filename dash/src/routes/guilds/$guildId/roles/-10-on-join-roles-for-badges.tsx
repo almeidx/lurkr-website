@@ -57,7 +57,12 @@ export function OnJoinRolesForBadges({ field, roles }: OnJoinRolesForBadgesProps
 
 									return (
 										<EntryRow
-											errors={<FieldError field={roleIds} />}
+											errors={
+												<>
+													<FieldError field={flagId} />
+													<FieldError field={roleIds} />
+												</>
+											}
 											onRemove={() => field.removeValue(index)}
 											removeLabel={`Remove the ${badgeName} badge roles`}
 											value={
