@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import Picture from "~icons/gravity-ui/picture";
 import { ExternalLink } from "@/components/ExternalLink.tsx";
 import { reportEarlierFailure } from "@/components/ImageWithFallback.tsx";
@@ -58,8 +58,13 @@ export function EmbedPreview({ embed }: { readonly embed: Embed }) {
 			{fields.length > 0 ? (
 				<div className="col-start-1 mt-2 grid grid-cols-12 gap-2">
 					{fields.map((field, index) => (
-						// oxlint-disable-next-line react/no-array-index-key -- the fields have no identity but their place
-						<div className={clsx(TEXT, "min-w-0")} key={index} style={{ gridColumn: columns[index] }}>
+						// Discord's phone apps ignore `inline` and give every field a row
+						<div
+							className={clsx(TEXT, "col-span-full min-w-0 sm:col-(--column)")}
+							// oxlint-disable-next-line react/no-array-index-key -- the fields have no identity but their place
+							key={index}
+							style={{ "--column": columns[index] } as CSSProperties}
+						>
 							<div className="mb-0.5 font-semibold text-(--discord-strong)">
 								<MessageMarkup format={MESSAGE_FORMATS.title} text={field.name} />
 							</div>
