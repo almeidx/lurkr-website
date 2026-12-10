@@ -17,6 +17,19 @@ const envIsPipe = statSync(new URL(".env", import.meta.url), { throwIfNoEntry: f
 const DASHBOARD_ROUTE_ID = /^\/(?:guilds|profile)\//;
 
 export default defineConfig(({ command }) => ({
+	environments: {
+		client: {
+			build: {
+				rolldownOptions: {
+					output: {
+						// What makes `src/polyfills.ts`, the entry's first import, run before every other module: without it,
+						// modules in the chunks the entry imports would run first.
+						strictExecutionOrder: true,
+					},
+				},
+			},
+		},
+	},
 	plugins: [
 		tailwindcss(),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),

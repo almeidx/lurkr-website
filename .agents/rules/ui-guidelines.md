@@ -38,6 +38,7 @@ misses in the container's padding, not with a margin on one item.
   edge (`placement="bottom end"`) or matches its width.
 - **Value lists:** a value followed by its targets keeps the values one width,
   so the targets start on one line (leaderboard role rewards and multipliers
-  share a grid; the dashboard's remove buttons share a minimum width).
+  share a grid; the rows of a dashboard `EntryList` give their value one
+  width).
 - **Disclosures:** the panel a full-width button opens shares the button's
   edges (`-mx-2` on `Disclosure.Body`).
