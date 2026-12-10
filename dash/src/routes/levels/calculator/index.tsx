@@ -113,10 +113,11 @@ function CalculatorPage() {
 						</Accordion.Heading>
 						<Accordion.Panel>
 							<Accordion.Body>
-								Required XP increases with each level, so higher levels take significantly more XP to reach. The default
-								curve is {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n. Server admins can change the curve in
-								the dashboard, so pick the curve your server uses in the calculator: a preset, or the coefficients of a
-								custom one.
+								Every level requires more total XP than the one before it. How much more depends on the server's XP
+								curve: on the default one, {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n, each level takes
+								more XP than the last, so higher levels take significantly longer to reach. Server admins can change the
+								curve in the dashboard, so pick the curve your server uses in the calculator: a preset, or the
+								coefficients of a custom one.
 							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>

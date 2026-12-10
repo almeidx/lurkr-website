@@ -74,6 +74,7 @@ export function Calculator() {
 	const paceInfo = parsePace(pace, state.customPace, settings.xpGainInterval);
 	const result = calculate(state, settings, paceInfo?.perDay ?? null, xpCurve, maxLevel);
 
+	const paceDescription = describePace(pace, paceInfo, settings.xpGainInterval);
 	const curvePreset = detectPreset(xpCurve);
 
 	function getUpdaterForField(field: keyof CalculatorState) {
@@ -151,7 +152,7 @@ export function Calculator() {
 						/>
 					)}
 
-					<Description>{describePace(pace, paceInfo, settings.xpGainInterval)}</Description>
+					{paceDescription && <Description>{paceDescription}</Description>}
 				</Surface>
 
 				<Surface className="rounded-3xl">
