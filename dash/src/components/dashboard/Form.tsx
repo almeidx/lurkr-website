@@ -55,6 +55,11 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				return;
 			}
 
+			// The previews of the messages are rendered with the saved XP curve and role rewards. One still being asked for
+			// may have been rendered with the ones this save replaced: its answer is not kept.
+			void queryClient.cancelQueries({ queryKey: queryKeys.guildTemplates(guildId) });
+			void queryClient.invalidateQueries({ queryKey: queryKeys.guildTemplates(guildId) });
+
 			const saved = await queryClient.query({ ...guildSettingsQueryOptions(guildId), staleTime: 0 }).catch(() => null);
 			if (saved) {
 				formApi.reset(values(saved.settings));
@@ -64,10 +69,9 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				void queryClient.invalidateQueries({ queryKey: queryKeys.guildSettings(guildId) });
 			}
 
-			// Also derived from the settings: the overview's statuses, the previews of the messages, which are rendered with
-			// the saved XP curve and role rewards, and the leaderboard, which is keyed by the guild's id or its vanity
+			// Also derived from the settings: the overview's statuses and the leaderboard, which is keyed by the guild's id
+			// or its vanity
 			void queryClient.invalidateQueries({ queryKey: queryKeys.guildOverview(guildId) });
-			void queryClient.invalidateQueries({ queryKey: queryKeys.guildTemplates(guildId) });
 			void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
 		},
 		onSubmitInvalid: scrollToFirstError,
