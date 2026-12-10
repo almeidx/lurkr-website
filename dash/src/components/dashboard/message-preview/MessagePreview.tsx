@@ -24,9 +24,9 @@ export function MessagePreview({ channels, children, guildId, issues, request, r
 	const hasMarkdown = use(markdownReady);
 	const { data, error, isFetching, refetch } = useQuery({
 		...templateRenderQueryOptions(guildId, request),
-		enabled: !issues?.length,
-		// The route is rate limited: a request that failed as the button was reached is asked again by "Try again" only
-		retryOnMount: false,
+		// The route is rate limited: a request that failed is asked again by "Try again" only, not by opening the dialog,
+		// coming back to its example value or to the window, or reconnecting
+		enabled: (query) => !issues?.length && query.state.status !== "error",
 	});
 	// A request that is loading or has failed has no message: the last one stays in its place
 	const [message, setMessage] = useState(data);
