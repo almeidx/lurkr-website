@@ -76,14 +76,19 @@ const RENDERERS: Renderers = {
 	strikethrough: ({ children }) => <s>{children}</s>,
 	subtext: ({ children }) => <small className="block text-[0.8125em] text-(--discord-muted)">{children}</small>,
 	text: ({ children }): ReactNode => children,
-	timestamp: ({ style = "f", value }) => {
+	timestamp: ({ style, value }) => {
 		const date = new Date(Number(value) * 1000);
+
+		// A time further than a date can hold is left as written
+		if (Number.isNaN(date.getTime())) {
+			return `<t:${value}${style ? `:${style}` : ""}>`;
+		}
 
 		return (
 			<span className="rounded-[3px] bg-(--discord-code) px-0.5">
 				{style === "R"
 					? dateToRelativeTimeAgo(date, "en")
-					: date.toLocaleString("en", TIMESTAMP_STYLES[style] ?? TIMESTAMP_STYLES.f)}
+					: date.toLocaleString("en", TIMESTAMP_STYLES[style ?? "f"] ?? TIMESTAMP_STYLES.f)}
 			</span>
 		);
 	},
