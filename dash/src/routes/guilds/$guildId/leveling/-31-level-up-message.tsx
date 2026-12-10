@@ -1,5 +1,6 @@
 import { Button, Description, Link } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
+import type { ReactNode } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
 import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
@@ -8,10 +9,11 @@ import { DEFAULT_XP_MESSAGE, MAX_XP_MESSAGE_LENGTH } from "@/lib/guild-config.ts
 import type { Emoji, Role } from "@/lib/guild.ts";
 import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
 
-export function LevelUpMessage({ emojis, field, roles }: LevelUpMessageProps) {
+export function LevelUpMessage({ actions, emojis, field, roles }: LevelUpMessageProps) {
 	return (
 		<div className="flex max-w-3xl flex-col gap-2">
-			<div className="flex items-center justify-between gap-2">
+			{/* On a phone the buttons are under the label, which would otherwise be a few words wide */}
+			<div className="flex flex-wrap items-center justify-between gap-2">
 				<Label
 					htmlFor="xpMessage"
 					id="xpMessage-label"
@@ -20,15 +22,19 @@ export function LevelUpMessage({ emojis, field, roles }: LevelUpMessageProps) {
 					Set the level up message to say something custom…
 				</Label>
 
-				<Button
-					className="shrink-0"
-					onPress={() => field.handleChange(DEFAULT_XP_MESSAGE)}
-					size="sm"
-					variant="tertiary"
-				>
-					Reset
-					<RestartAlt />
-				</Button>
+				<div className="ms-auto flex shrink-0 gap-2">
+					{actions}
+
+					<Button
+						className="shrink-0"
+						onPress={() => field.handleChange(DEFAULT_XP_MESSAGE)}
+						size="sm"
+						variant="tertiary"
+					>
+						Reset
+						<RestartAlt />
+					</Button>
+				</div>
 			</div>
 
 			<MessageEditor
@@ -62,6 +68,7 @@ export function LevelUpMessage({ emojis, field, roles }: LevelUpMessageProps) {
 }
 
 interface LevelUpMessageProps {
+	readonly actions: ReactNode;
 	readonly emojis: Emoji[];
 	readonly field: AnyFieldApi;
 	readonly roles: Role[];

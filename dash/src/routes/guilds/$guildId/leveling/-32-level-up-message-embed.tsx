@@ -1,6 +1,6 @@
 import { Button, Disclosure, Surface } from "@heroui/react";
 import { useSelector } from "@tanstack/react-form";
-import { lazy, Suspense, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useNestedForm } from "@/components/dashboard/SubField.tsx";
 import type { Emoji, Role } from "@/lib/guild.ts";
 import { levelUpMessagePlaceholders } from "./-level-up-message-placeholders.ts";
@@ -11,7 +11,7 @@ const EmbedBuilder = lazy(async () =>
 
 const NAME = "xpMessageEmbed";
 
-export function LevelUpMessageEmbed({ emojis, roles }: LevelUpMessageEmbedProps) {
+export function LevelUpMessageEmbed({ actions, emojis, roles }: LevelUpMessageEmbedProps) {
 	const form = useNestedForm();
 	const [isExpanded, setIsExpanded] = useState(false);
 	// An error in the embed is shown under its input, so the editor stays open while there is one
@@ -41,7 +41,13 @@ export function LevelUpMessageEmbed({ emojis, roles }: LevelUpMessageEmbedProps)
 				<Disclosure.Body className="-mx-2">
 					<Surface className="rounded-2xl border border-border p-4" variant="transparent">
 						<Suspense>
-							<EmbedBuilder emojis={emojis} name={NAME} placeholders={levelUpMessagePlaceholders} roles={roles} />
+							<EmbedBuilder
+								actions={actions}
+								emojis={emojis}
+								name={NAME}
+								placeholders={levelUpMessagePlaceholders}
+								roles={roles}
+							/>
 						</Suspense>
 					</Surface>
 				</Disclosure.Body>
@@ -51,6 +57,7 @@ export function LevelUpMessageEmbed({ emojis, roles }: LevelUpMessageEmbedProps)
 }
 
 interface LevelUpMessageEmbedProps {
+	readonly actions: ReactNode;
 	readonly emojis: Emoji[];
 	readonly roles: Role[];
 }

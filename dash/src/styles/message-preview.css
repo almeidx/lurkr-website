@@ -1,0 +1,34 @@
+/* The preview of a message is in Discord's colours, close to its light and dark themes, and not in the site's */
+.message-preview {
+	--discord-background: #ffffff;
+	--discord-embed: #f2f3f5;
+	--discord-text: #313338;
+	--discord-strong: #060607;
+	--discord-muted: #5c5e66;
+	--discord-link: #0060d1;
+	--discord-code: #e3e5e8;
+	--discord-rule: #c4c9ce;
+	--discord-spoiler: #b5bac1;
+	--discord-mention: #4752c4;
+	--discord-mention-background: rgb(88 101 242 / 15%);
+	/* The lightness, in Oklab, a role's colour is kept within: about that of the yellow of Discord's role colours */
+	--discord-role-darkest: 0;
+	--discord-role-lightest: 0.8;
+}
+
+.dark .message-preview {
+	--discord-background: #313338;
+	--discord-embed: #2b2d31;
+	--discord-text: #dbdee1;
+	--discord-strong: #f2f3f5;
+	--discord-muted: #9da3ab;
+	--discord-link: #00a8fc;
+	--discord-code: #1e1f22;
+	--discord-rule: #4e5058;
+	--discord-spoiler: #1e1f22;
+	--discord-mention: #c9cdfb;
+	--discord-mention-background: rgb(88 101 242 / 30%);
+	/* About the lightness of the darkest of Discord's role colours */
+	--discord-role-darkest: 0.48;
+	--discord-role-lightest: 1;
+}

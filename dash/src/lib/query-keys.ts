@@ -14,6 +14,9 @@ export const queryKeys = {
 	guildMetadata: (guildId: Snowflake) => ["guilds", guildId, "metadata"] as const,
 	guildOverview: (guildId: Snowflake) => ["guilds", guildId, "overview"] as const,
 	guildSettings: (guildId: Snowflake) => ["guilds", guildId, "settings"] as const,
+	/** What the bot posts for `request`, the body of the route that renders a guild's templates. */
+	guildTemplateRender: (guildId: Snowflake, request: object) => ["guilds", guildId, "templates", request] as const,
+	guildTemplates: (guildId: Snowflake) => ["guilds", guildId, "templates"] as const,
 	homepage: () => ["homepage"] as const,
 	/** A page of the leaderboard of `entry`, a guild's id or its vanity. */
 	leaderboard: (entry: string, page: number) => ["levels", entry, page] as const,

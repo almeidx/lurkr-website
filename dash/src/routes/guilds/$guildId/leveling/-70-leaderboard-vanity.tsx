@@ -1,7 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { isHTTPError } from "ky";
-import { useEffect, useState } from "react";
 import { is } from "valibot";
 import Check from "~icons/material-symbols/check";
 import Close from "~icons/material-symbols/close";
@@ -10,6 +9,7 @@ import { Input } from "@/components/dashboard/Input.tsx";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { vanitySchema } from "@/utils/schemas.ts";
+import { useDebouncedValue } from "@/utils/use-debounced-value.ts";
 
 const CHECK_DELAY = 500;
 
@@ -32,18 +32,6 @@ function vanityAvailabilityQueryOptions(vanity: string) {
 		},
 		queryKey: queryKeys.vanityAvailability(vanity),
 	});
-}
-
-/** `value`, once it has stayed the same for `delay` milliseconds. */
-function useDebouncedValue<Value>(value: Value, delay: number) {
-	const [debounced, setDebounced] = useState(value);
-
-	useEffect(() => {
-		const timeout = setTimeout(() => setDebounced(value), delay);
-		return () => clearTimeout(timeout);
-	}, [value, delay]);
-
-	return debounced;
 }
 
 export function LeaderboardVanity({ field, savedVanity }: LeaderboardVanityProps) {

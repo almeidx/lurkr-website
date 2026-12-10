@@ -1,0 +1,209 @@
+import { Alert, Button } from "@heroui/react";
+import { useQuery } from "@tanstack/react-query";
+import clsx from "clsx";
+import { isHTTPError } from "ky";
+import { type PropsWithChildren, use, useId, useState } from "react";
+import logoSmallImg from "@/assets/logo-small.webp";
+import type { Channel, Role } from "@/lib/guild.ts";
+import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { MESSAGE_FORMATS } from "@/utils/message-format.ts";
+import { useDebouncedValue } from "@/utils/use-debounced-value.ts";
+import { Input } from "../Input.tsx";
+import { Label } from "../Label.tsx";
+import { EmbedPreview } from "./EmbedPreview.tsx";
+import { markdownReady, MessageMarkup, MessagePreviewContext } from "./MessageMarkup.tsx";
+import { PreviewSpinner } from "./PreviewButton.tsx";
+import { templateRenderQueryOptions, type TemplateRenderRequest } from "./render.ts";
+import { SignedInUser } from "./SignedInUser.tsx";
+
+const SAMPLE_DELAY = 300;
+
+// What the bot posts for `request`, as the API renders it, with the control of its example value as children. The API is
+// not asked about templates the form has `issues` with: it would refuse them.
+export function MessagePreview({ channels, children, guildId, issues, request, roles }: MessagePreviewProps) {
+	const hasMarkdown = use(markdownReady);
+	const { data, error, isFetching, refetch } = useQuery({
+		...templateRenderQueryOptions(guildId, request),
+		// The route is rate limited: a request that failed is asked again by "Try again" only, not by opening the dialog,
+		// coming back to its example value or to the window, or reconnecting
+		enabled: (query) => !issues?.length && query.state.status !== "error",
+	});
+	// A request that is loading or has failed has no message: the last one stays in its place
+	const [message, setMessage] = useState(data);
+
+	if (data && data !== message) {
+		setMessage(data);
+	}
+
+	if (issues?.length) {
+		return (
+			<Alert role="alert" status="warning">
+				<Alert.Indicator />
+				<Alert.Content>
+					<Alert.Title>Fix these to see the preview</Alert.Title>
+					<Alert.Description>
+						<ul>
+							{issues.map((issue) => (
+								<li className="first-letter:uppercase" key={issue}>
+									{issue}
+								</li>
+							))}
+						</ul>
+					</Alert.Description>
+				</Alert.Content>
+			</Alert>
+		);
+	}
+
+	if (!message && !error) {
+		return <PreviewSpinner />;
+	}
+
+	// Discord trims the content of a message
+	const content = message?.content?.trim();
+	const embed = message?.embed;
+
+	return (
+		<div className="flex flex-col gap-4">
+			{children}
+
+			{hasMarkdown ? null : (
+				<p className="text-sm text-warning" role="alert">
+					Discord's formatting could not be loaded: the text is shown as it is written.
+				</p>
+			)}
+
+			{error ? (
+				<Alert role="alert" status="danger">
+					<Alert.Indicator />
+					<Alert.Content>
+						<Alert.Title>The preview could not be loaded</Alert.Title>
+						<Alert.Description>{failureMessage(error)}</Alert.Description>
+						<Button className="mt-2" isPending={isFetching} onPress={() => void refetch()} size="sm" variant="danger">
+							Try again
+						</Button>
+					</Alert.Content>
+				</Alert>
+			) : null}
+
+			{message ? (
+				<div
+					aria-busy={isFetching}
+					className={clsx(
+						"message-preview @container rounded-2xl border border-border bg-(--discord-background) p-3 text-(--discord-text) transition-opacity sm:p-4",
+						message !== data && "opacity-60",
+					)}
+				>
+					{content || embed ? (
+						// Narrow, the avatar is small and beside the name, so that the message has the whole width
+						<div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 @sm:items-start @sm:gap-x-4">
+							<img
+								alt="Lurkr's avatar"
+								className="size-6 rounded-full @sm:row-span-2 @sm:size-10"
+								height={40}
+								src={logoSmallImg}
+								width={40}
+							/>
+
+							<div className="flex items-center gap-1.5 leading-[1.375rem]">
+								<span className="font-medium text-(--discord-strong)">Lurkr</span>
+								<span className="rounded-sm bg-blurple px-1 text-[0.625rem] leading-[0.9375rem] font-semibold text-white">
+									APP
+								</span>
+							</div>
+
+							<div className="col-span-2 @sm:col-span-1 @sm:col-start-2">
+								<SignedInUser>
+									{(user) => (
+										<MessagePreviewContext value={{ channels, roles, user }}>
+											{content ? (
+												<div className="leading-[1.375rem] [overflow-wrap:anywhere] whitespace-pre-wrap">
+													<MessageMarkup format={MESSAGE_FORMATS.content} jumbo text={content} />
+												</div>
+											) : null}
+
+											{embed ? <EmbedPreview embed={embed} /> : null}
+										</MessagePreviewContext>
+									)}
+								</SignedInUser>
+							</div>
+						</div>
+					) : (
+						<p className="text-sm text-(--discord-muted)">
+							Nothing is posted: there is no message{request.kind === "xp" ? " or embed" : ""} for these example values.
+						</p>
+					)}
+				</div>
+			) : null}
+		</div>
+	);
+}
+
+// Why the API did not render, for the alert: whatever it is, the page and its unsaved edits stay. The rate limit bans
+// with a 403 whose message is "Forbidden", where the guild's own is "Missing access".
+function failureMessage(error: Error) {
+	if (!isHTTPError<{ message?: string } | null>(error)) {
+		return error.message;
+	}
+
+	const { status } = error.response;
+	const isBan = status === 403 && typeof error.data === "object" && error.data?.message === "Forbidden";
+
+	if (status === 429 || isBan) return "Too many previews. Try again in a minute.";
+	if (status === 401 || status === 403 || status === 404) {
+		return "You are signed out, or can no longer manage this server.";
+	}
+	if (status === 400) return "Lurkr would not save these values: saving shows what to fix.";
+
+	return error.message;
+}
+
+// The example value typed in a `PreviewSample`, once it has stayed the same for a moment: `fallback` while it is not one
+export function usePreviewSample(fallback: number, max = Number.MAX_SAFE_INTEGER) {
+	const [typed, setTyped] = useState(String(fallback));
+	// The whole of it, as the number input reads it: `1e3` is 1000
+	const number = Number(typed);
+	const value = useDebouncedValue(
+		Number.isSafeInteger(number) && number >= 1 && number <= max ? number : fallback,
+		SAMPLE_DELAY,
+	);
+
+	return [value, typed, setTyped] as const;
+}
+
+export function PreviewSample({ label, max, setValue, value }: PreviewSampleProps) {
+	const id = useId();
+
+	return (
+		<div className="flex items-center gap-2">
+			<Label htmlFor={id}>{label}</Label>
+
+			<Input
+				className="w-24 min-w-0"
+				id={id}
+				max={max}
+				min={1}
+				onChange={setValue}
+				placeholder="1"
+				type="number"
+				value={value}
+			/>
+		</div>
+	);
+}
+
+interface MessagePreviewProps extends PropsWithChildren {
+	readonly channels: readonly Channel[];
+	readonly guildId: Snowflake;
+	// What the form's schema says of the templates, when it would not save them
+	readonly issues?: readonly string[];
+	readonly request: TemplateRenderRequest;
+	readonly roles: readonly Role[];
+}
+
+interface PreviewSampleProps {
+	readonly label: string;
+	readonly max?: number;
+	readonly setValue: (value: string) => void;
+	readonly value: string;
+}

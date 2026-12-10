@@ -1,5 +1,5 @@
 import { Button, toast } from "@heroui/react";
-import { Fragment, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { ColorPicker } from "@/components/dashboard/ColorPicker.tsx";
 import { fieldAria, FieldError } from "@/components/dashboard/FieldError.tsx";
 import { Label } from "@/components/dashboard/Label.tsx";
@@ -23,7 +23,7 @@ import { OverwriteJsonDialog } from "./OverwriteJsonDialog.tsx";
  * Edits the embed in the form field `name`, which holds `EmbedValues` (`embedValues(…)`, checked by
  * `embedValuesSchema`). Each input is a field under it, e.g. `${name}.fields[1].name`, with its errors under it.
  */
-export function EmbedBuilder({ emojis, name, placeholders, roles }: EmbedBuilderProps) {
+export function EmbedBuilder({ actions, emojis, name, placeholders, roles }: EmbedBuilderProps) {
 	const form = useNestedForm();
 	const [revision, setRevision] = useState(0);
 
@@ -63,7 +63,9 @@ export function EmbedBuilder({ emojis, name, placeholders, roles }: EmbedBuilder
 					)}
 				</SubField>
 
-				<div className="flex gap-2">
+				<div className="flex flex-wrap gap-2">
+					{actions}
+
 					<Button onPress={handleCopyEmbed} size="sm" variant="tertiary">
 						Copy Embed
 					</Button>
@@ -196,6 +198,8 @@ interface EmbedUrlInputProps {
 }
 
 interface EmbedBuilderProps extends EmbedAutocomplete {
+	/** Buttons shown before the builder's own. */
+	readonly actions?: ReactNode;
 	/** The form field of the embed, e.g. `xpMessageEmbed`. */
 	readonly name: string;
 }

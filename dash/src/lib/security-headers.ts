@@ -1,3 +1,5 @@
+import { IMAGE_ORIGINS } from "@/utils/constants.ts";
+
 export const SECURITY_HEADERS = {
 	"Cross-Origin-Opener-Policy": "same-origin-allow-popups",
 	"Cross-Origin-Resource-Policy": "same-origin",
@@ -23,9 +25,10 @@ export function contentSecurityPolicy(nonce: string) {
 
 	return [
 		"default-src 'self'",
-		`script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com`,
+		// `wasm-unsafe-eval` lets the message preview compile Discord's markdown parser, and nothing be evaluated from text
+		`script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval' https://static.cloudflareinsights.com`,
 		"style-src 'self' 'unsafe-inline'",
-		`img-src 'self' https://cdn.discordapp.com https://cdn.jsdelivr.net ${bucketDomain ? `https://${bucketDomain} ` : ""}blob: data:`,
+		`img-src 'self' ${IMAGE_ORIGINS.join(" ")} ${bucketDomain ? `https://${bucketDomain} ` : ""}blob: data:`,
 		"font-src 'self'",
 		"object-src 'none'",
 		"base-uri 'self'",
