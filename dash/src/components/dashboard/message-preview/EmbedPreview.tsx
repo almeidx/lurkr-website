@@ -110,8 +110,10 @@ function EmbedImage({ alt, className, isLabelled = false, src }: EmbedImageProps
 
 	if (!src || failed === src) return null;
 
-	if (!IMAGE_ORIGINS.some((origin) => src.startsWith(`${origin}/`))) {
-		const { host } = new URL(src);
+	// Parsed, as the browser checks it against the policy: the host in any case, with or without its default port
+	const { host, origin } = new URL(src);
+
+	if (!IMAGE_ORIGINS.includes(origin)) {
 		const label = `${alt} from ${host}, not loaded in the preview`;
 
 		return (
