@@ -375,6 +375,29 @@ describe("leveling schema", () => {
 			]);
 		});
 
+		it("rejects a reward without roles, under them", () => {
+			expect(withRoleReward({ roleIds: [] }).issues?.map((issue) => getDotPath(issue))).toEqual([
+				"xpRoleRewards.0.roleIds",
+			]);
+		});
+
+		it("rejects a level that another reward is for, under the later one", () => {
+			expect(
+				parse({ xpRoleRewards: [roleReward, { ...roleReward, id: "a2", level: "05" }] }).issues?.map((issue) =>
+					getDotPath(issue),
+				),
+			).toEqual(["xpRoleRewards.1.level"]);
+		});
+
+		it("saves the rewards in order of level", () => {
+			const result = parse({ xpRoleRewards: [{ ...roleReward, id: "a2", level: "10" }, roleReward] });
+
+			expect(result.output).toHaveProperty("xpRoleRewards", [
+				{ ...roleReward, level: 5 },
+				{ ...roleReward, id: "a2", level: 10 },
+			]);
+		});
+
 		it("limits a premium server to 10 roles per reward", () => {
 			expect(withRoleReward({ roleIds: snowflakes(10) }, true).success).toBe(true);
 			expect(withRoleReward({ roleIds: snowflakes(11) }, true).success).toBe(false);
@@ -385,7 +408,7 @@ describe("leveling schema", () => {
 			[true, 100],
 		])("limits a server with premium %j to %i rewards", (premium, limit) => {
 			const rewards = (count: number) =>
-				Array.from({ length: count }, (_, index) => ({ ...roleReward, id: `id-${index}` }));
+				Array.from({ length: count }, (_, index) => ({ ...roleReward, id: `id-${index}`, level: String(index + 1) }));
 
 			expect(parse({ xpRoleRewards: rewards(limit) }, premium).success).toBe(true);
 			expect(parse({ xpRoleRewards: rewards(limit + 1) }, premium).success).toBe(false);

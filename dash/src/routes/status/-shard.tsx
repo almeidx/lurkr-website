@@ -1,70 +1,85 @@
-import { Card, Chip } from "@heroui/react";
+import { Chip } from "@heroui/react";
 import clsx from "clsx";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
+import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
+import { formatPing, type Shard, SHARD_HEALTH, shardHealth } from "./-shard-status.ts";
 
-export function ShardDisplay({ guilds, members, ping, shardId, uptime, highlight }: ShardDisplayProps) {
-	const isHighPing = ping > 200;
+export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
+	const health = shardHealth(shard);
+	const { dot, label } = SHARD_HEALTH[health];
+	const ping = formatPing(shard);
+	// The state is in words too, never in the dot's colour alone
+	const detail = health === "offline" ? label : (ping ?? "—");
 
 	return (
 		<ResponsiveTooltip
-			aria-label={`Shard ${shardId} details`}
-			content={
-				<div className="p-1">
-					<div className="flex items-center gap-2 font-bold">
-						<div className={clsx("size-2 rounded-full", isHighPing ? "bg-warning" : "bg-success")} />
-						Shard {shardId}
-					</div>
-					<div className="mt-2 grid grid-cols-2 items-center gap-x-4 gap-y-1">
-						<span>Guilds:</span>
-						<span className="text-right text-foreground">{guilds.toLocaleString()}</span>
-						<span>Members:</span>
-						<span className="text-right text-foreground">{members.toLocaleString()}</span>
-						<span>Ping:</span>
-						<Chip className="justify-self-end" color={isHighPing ? "warning" : "success"} size="sm" variant="soft">
-							{ping}ms
-						</Chip>
-						<span>Uptime:</span>
-						<span className="text-right text-foreground">{prettySeconds(Math.trunc(uptime / 1_000))}</span>
-					</div>
-				</div>
-			}
+			aria-label={`Shard ${shard.shardId}: ${health === "offline" ? label : `${label}, ${ping ?? "no ping yet"}`}`}
+			content={<ShardDetails shard={shard} />}
 			delay={100}
 		>
-			<Card
+			<span
 				className={clsx(
-					"size-14 cursor-default items-center justify-center rounded-2xl p-0 transition-all duration-300",
-					highlight
-						? "scale-105 border-2 border-accent shadow-lg shadow-accent/20"
-						: "hover:-translate-y-1 hover:bg-surface-secondary hover:shadow-lg hover:shadow-black/50",
+					"flex h-14 w-full flex-col items-center justify-center rounded-lg border bg-surface transition-colors",
+					highlight ? "border-accent ring-2 ring-accent" : "border-border hover:bg-surface-secondary",
 				)}
 			>
-				<div
-					className={clsx("absolute inset-0 rounded-2xl opacity-20 blur-md", isHighPing ? "bg-warning" : "bg-success")}
-				/>
-
-				<div
+				<span className={clsx("flex items-center gap-1.5 leading-tight font-bold", highlight && "text-accent")}>
+					<span className={clsx("size-2 shrink-0 rounded-full", dot)} />
+					{shard.shardId}
+				</span>
+				<span
 					className={clsx(
-						"absolute top-1.5 right-1.5 size-2 rounded-full shadow-sm",
-						isHighPing ? "bg-warning shadow-warning/50" : "bg-success shadow-success/50",
-						highlight && "animate-pulse",
+						"text-xs leading-tight tabular-nums",
+						health === "online"
+							? "text-muted"
+							: health === "slow"
+								? "text-warning-soft-foreground"
+								: "text-danger-soft-foreground",
 					)}
-				/>
-
-				<span className={clsx("text-xl font-bold", highlight && "text-accent")}>{shardId}</span>
-			</Card>
+				>
+					{detail}
+				</span>
+			</span>
 		</ResponsiveTooltip>
 	);
 }
 
-type ShardDisplayProps = Shard & {
-	readonly highlight: boolean;
-};
+function ShardDetails({ shard }: { readonly shard: Shard }) {
+	const health = shardHealth(shard);
+	const { color, label } = SHARD_HEALTH[health];
 
-export interface Shard {
-	readonly guilds: number;
-	readonly members: number;
-	readonly ping: number;
-	readonly shardId: number;
-	readonly uptime: number;
+	return (
+		<div className="flex min-w-40 flex-col gap-2 p-1">
+			<div className="flex items-center justify-between gap-4 font-bold">
+				Shard {shard.shardId}
+				<Chip color={color} size="sm" variant="soft">
+					{label}
+				</Chip>
+			</div>
+
+			{shard.online ? (
+				<dl className="grid grid-cols-2 gap-x-4 gap-y-1 *:even:text-right *:even:text-foreground *:even:tabular-nums">
+					<dt>Servers</dt>
+					<dd>{shard.guilds.toLocaleString("en")}</dd>
+					<dt>Members</dt>
+					<dd>{shard.members.toLocaleString("en")}</dd>
+					<dt>Ping</dt>
+					<dd>{formatPing(shard) ?? "—"}</dd>
+					<dt>Uptime</dt>
+					<dd>{prettySeconds(Math.trunc(shard.uptime / 1_000))}</dd>
+				</dl>
+			) : (
+				// Only on screen once opened, in the browser: its clock is the one to count from
+				<p>
+					{shard.updatedAt ? `Last seen ${dateToRelativeTimeAgo(new Date(shard.updatedAt), "en")}` : "Not seen yet"}
+				</p>
+			)}
+		</div>
+	);
+}
+
+interface ShardDisplayProps {
+	readonly highlight: boolean;
+	readonly shard: Shard;
 }

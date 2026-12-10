@@ -1,13 +1,33 @@
-import { array, boolean, enum as enum_, maxLength, maxValue, minValue, number, object, pipe, string } from "valibot";
+import {
+	array,
+	boolean,
+	enum as enum_,
+	maxLength,
+	maxValue,
+	minLength,
+	minValue,
+	number,
+	object,
+	pipe,
+	regex,
+	string,
+	transform,
+	trim,
+} from "valibot";
 import { limitFor, MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/lib/guild-config.ts";
 import { type GuildSettings, type XpMultiplier, XpMultiplierType } from "@/lib/guild.ts";
-import { snowflakeList } from "@/utils/schemas.ts";
+import { snowflakeList, uniqueBy } from "@/utils/schemas.ts";
 
 export interface MultipliersValues {
 	prioritiseMultiplierRoleHierarchy: boolean;
 	voteBoostedXp: boolean;
 	xpGlobalMultiplier: number;
-	xpMultipliers: XpMultiplier[];
+	xpMultipliers: MultiplierValues[];
+}
+
+export interface MultiplierValues extends Omit<XpMultiplier, "multiplier"> {
+	/** As typed, `""` until it is. */
+	multiplier: string;
 }
 
 export function multipliersValues(settings: GuildSettings): MultipliersValues {
@@ -15,7 +35,10 @@ export function multipliersValues(settings: GuildSettings): MultipliersValues {
 		prioritiseMultiplierRoleHierarchy: settings.prioritiseMultiplierRoleHierarchy,
 		voteBoostedXp: settings.voteBoostedXp,
 		xpGlobalMultiplier: settings.xpGlobalMultiplier,
-		xpMultipliers: settings.xpMultipliers,
+		xpMultipliers: settings.xpMultipliers.map((multiplier) => ({
+			...multiplier,
+			multiplier: String(multiplier.multiplier),
+		})),
 	};
 }
 
@@ -25,6 +48,16 @@ const multiplierValue = pipe(
 	number(),
 	minValue(MIN_XP_MULTIPLIER_VALUE, OUT_OF_RANGE),
 	maxValue(MAX_XP_MULTIPLIER_VALUE, OUT_OF_RANGE),
+);
+
+/** A multiplier typed in a text box, as the box holds it. */
+const typedMultiplierValue = pipe(
+	string(),
+	trim(),
+	// Before `Number()`, which reads `""` as 0 and accepts hex and exponent forms
+	regex(/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/, "Expected a number with at most 2 decimals"),
+	transform(Number),
+	multiplierValue,
 );
 
 export function multipliersSchema(premium: boolean) {
@@ -38,12 +71,21 @@ export function multipliersSchema(premium: boolean) {
 			array(
 				object({
 					id: string(),
-					multiplier: multiplierValue,
-					targets: snowflakeList(limitFor("xpMultiplierTargets", premium)),
+					multiplier: typedMultiplierValue,
+					targets: pipe(
+						snowflakeList(limitFor("xpMultiplierTargets", premium)),
+						minLength(1, "Pick what this multiplier applies to"),
+					),
 					type: enum_(XpMultiplierType),
 				}),
 			),
 			maxLength(maxMultipliers, `Expected at most ${maxMultipliers} multipliers`),
+			uniqueBy(
+				"multiplier",
+				"Another multiplier of this kind has this value",
+				({ multiplier, type }) => `${type} ${multiplier}`,
+			),
+			transform((multipliers) => multipliers.toSorted((a, b) => a.multiplier - b.multiplier)),
 		),
 	});
 }

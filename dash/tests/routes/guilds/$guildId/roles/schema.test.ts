@@ -85,6 +85,14 @@ describe("roles schema", () => {
 		expect(parse({ autoRoleFlags: [{ ...badgeRole, flagId: 3 as AutoRoleFlag["flagId"] }] }).success).toBe(false);
 	});
 
+	it("rejects a badge without roles, under them", () => {
+		expect(
+			parse({ autoRoleFlags: [{ ...badgeRole, roleIds: [] }] }).issues?.map((issue) =>
+				issue.path?.map(({ key }) => key),
+			),
+		).toEqual([["autoRoleFlags", 0, "roleIds"]]);
+	});
+
 	it("limits a badge to 5 roles, reported under its row", () => {
 		const withRoles = (count: number) => [{ ...badgeRole, roleIds: snowflakes(count) }];
 
@@ -95,10 +103,19 @@ describe("roles schema", () => {
 	});
 
 	it("limits the on join roles for badges to 5 entries", () => {
+		const flags = Object.values(UserFlags);
 		const entries = (count: number) =>
-			Array.from({ length: count }, (_, index) => ({ ...badgeRole, id: `id-${index}` }));
+			Array.from({ length: count }, (_, index) => ({ ...badgeRole, flagId: flags[index]!, id: `id-${index}` }));
 
 		expect(parse({ autoRoleFlags: entries(5) }).success).toBe(true);
 		expect(parse({ autoRoleFlags: entries(6) }).success).toBe(false);
+	});
+
+	it("rejects a repeated badge, under the later entry's badge", () => {
+		expect(
+			parse({ autoRoleFlags: [badgeRole, { ...badgeRole, id: "a2" }] }).issues?.map((issue) =>
+				issue.path?.map(({ key }) => key),
+			),
+		).toEqual([["autoRoleFlags", 1, "flagId"]]);
 	});
 });

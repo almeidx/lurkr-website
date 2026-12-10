@@ -1,4 +1,4 @@
-import { array, maxLength, object, picklist, pipe, string } from "valibot";
+import { array, maxLength, minLength, object, picklist, pipe, string } from "valibot";
 import {
 	limitFor,
 	MAX_AUTO_ROLE_FLAG_ROLES,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/guild-config.ts";
 import type { AutoRoleFlag, GuildSettings } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
-import { minuteInterval, snowflakeList } from "@/utils/schemas.ts";
+import { minuteInterval, snowflakeList, uniqueBy } from "@/utils/schemas.ts";
 import { Time } from "@/utils/time.ts";
 import { UserFlags } from "@/utils/user-flags.ts";
 
@@ -49,10 +49,11 @@ export function rolesSchema(premium: boolean) {
 				object({
 					flagId: picklist(userFlags),
 					id: string(),
-					roleIds: snowflakeList(MAX_AUTO_ROLE_FLAG_ROLES),
+					roleIds: pipe(snowflakeList(MAX_AUTO_ROLE_FLAG_ROLES), minLength(1, "Pick at least one role")),
 				}),
 			),
 			maxLength(MAX_AUTO_ROLE_FLAGS),
+			uniqueBy("flagId", "Another entry is for this badge"),
 		),
 		autoRoleTimeout: minuteInterval(MIN_AUTO_ROLE_TIMEOUT, MAX_AUTO_ROLE_TIMEOUT),
 		mentionCooldown: minuteInterval(MIN_MENTION_COOLDOWN, limitFor("mentionCooldown", premium)),
