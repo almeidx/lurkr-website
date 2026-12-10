@@ -1,7 +1,7 @@
 import { Alert, Button, Modal, Spinner } from "@heroui/react";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { CatchBoundary } from "@tanstack/react-router";
-import { type ReactNode, Suspense, use, useId, useRef, useState } from "react";
+import { type ReactNode, Suspense, use, useRef, useState } from "react";
 import Eye from "~icons/gravity-ui/eye";
 
 // As the button is reached, `load` loads the preview's code and `prefetch` asks for what it opens with. `children`
@@ -12,7 +12,6 @@ export function PreviewButton<Preview>({ children, load, prefetch }: PreviewButt
 	const [isOpen, setIsOpen] = useState(false);
 	const [loading, setLoading] = useState<Promise<Preview>>();
 	const triggerRef = useRef<HTMLButtonElement>(null);
-	const descriptionId = useId();
 
 	function start(promise: Promise<Preview>) {
 		setLoading(promise);
@@ -54,17 +53,11 @@ export function PreviewButton<Preview>({ children, load, prefetch }: PreviewButt
 				{/* On a phone the dialog is a sheet as tall and wide as the screen. On a wider one it hangs from the top, so
 				    that nothing in it moves as a message of another height arrives. */}
 				<Modal.Container className="max-sm:p-0">
-					<Modal.Dialog
-						aria-describedby={descriptionId}
-						className="max-sm:h-full max-sm:rounded-none sm:mt-0 sm:max-w-2xl"
-					>
+					<Modal.Dialog className="max-sm:h-full max-sm:rounded-none sm:mt-0 sm:max-w-2xl">
 						<Modal.CloseTrigger />
 
 						<Modal.Header>
 							<Modal.Heading>Preview</Modal.Heading>
-							<p className="text-sm text-muted" id={descriptionId}>
-								What Lurkr posts, with example values.
-							</p>
 						</Modal.Header>
 
 						<Modal.Body className="pt-4">
