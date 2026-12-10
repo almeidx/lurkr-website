@@ -60,7 +60,8 @@ function CalculatorPage() {
 							<Accordion.Body>
 								XP is awarded per message based on a random value between your Min and Max XP settings (default 15 and
 								40, respectively). This calculation happens only once per interval (default 60 seconds) to ensure fair
-								progression and prevent spam.
+								progression and prevent spam. The calculator estimates the time from how many of your messages a day
+								earn XP, and also shows the fastest possible time: a message the moment each cooldown ends.
 							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>

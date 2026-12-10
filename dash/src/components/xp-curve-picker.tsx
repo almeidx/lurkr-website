@@ -29,7 +29,8 @@ const PRESET_OPTIONS: readonly { description: string; label: string; value: XpCu
 	{ description: "Define your own polynomial curve", label: "Custom", value: "custom" },
 ];
 
-function detectPreset(coefficients: readonly number[]): XpCurvePresetName | "custom" {
+/** The preset `coefficients` are, or `"custom"` for any other curve. */
+export function detectPreset(coefficients: readonly number[]): XpCurvePresetName | "custom" {
 	for (const [name, preset] of Object.entries(XP_CURVE_PRESETS)) {
 		if (coefficients.length !== preset.length) continue;
 		if (coefficients.every((coeff, i) => Math.abs(coeff - preset[i]!) < 0.0001)) {
