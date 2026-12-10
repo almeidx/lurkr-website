@@ -161,8 +161,12 @@ function failureMessage(error: Error) {
 // The example value typed in a `PreviewSample`, once it has stayed the same for a moment: `fallback` while it is not one
 export function usePreviewSample(fallback: number, max = Number.MAX_SAFE_INTEGER) {
 	const [typed, setTyped] = useState(String(fallback));
-	const number = Number.parseInt(typed, 10);
-	const value = useDebouncedValue(number >= 1 && number <= max ? number : fallback, SAMPLE_DELAY);
+	// The whole of it, as the number input reads it: `1e3` is 1000
+	const number = Number(typed);
+	const value = useDebouncedValue(
+		Number.isSafeInteger(number) && number >= 1 && number <= max ? number : fallback,
+		SAMPLE_DELAY,
+	);
 
 	return [value, typed, setTyped] as const;
 }
