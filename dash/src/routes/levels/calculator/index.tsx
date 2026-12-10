@@ -36,7 +36,7 @@ function CalculatorPage() {
 				</p>
 			</header>
 
-			<main className="flex w-full max-w-3xl flex-col items-center justify-center gap-4">
+			<main className="flex w-full max-w-5xl flex-col items-center justify-center gap-4">
 				<Calculator />
 			</main>
 
@@ -60,7 +60,8 @@ function CalculatorPage() {
 							<Accordion.Body>
 								XP is awarded per message based on a random value between your Min and Max XP settings (default 15 and
 								40, respectively). This calculation happens only once per interval (default 60 seconds) to ensure fair
-								progression and prevent spam.
+								progression and prevent spam. The calculator estimates the time from how many of your messages a day
+								earn XP, and also shows the fastest possible time: a message the moment each cooldown ends.
 							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
@@ -112,9 +113,11 @@ function CalculatorPage() {
 						</Accordion.Heading>
 						<Accordion.Panel>
 							<Accordion.Body>
-								Required XP increases with each level, so higher levels take significantly more XP to reach. This
-								calculator uses the default curve, {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n. Server
-								admins can change the curve in the dashboard.
+								Every level requires more total XP than the one before it. How much more depends on the server's XP
+								curve: on the default one, {describeXpCurve(XP_CURVE_PRESETS.lurkr)} XP for level n, each level takes
+								more XP than the last, so higher levels take significantly longer to reach. Server admins can change the
+								curve in the dashboard, so pick the curve your server uses in the calculator: a preset, or the
+								coefficients of a custom one.
 							</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>

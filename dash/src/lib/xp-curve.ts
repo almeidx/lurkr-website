@@ -49,6 +49,31 @@ export function xpCurveError(curve: XpCurve): string | null {
 	return null;
 }
 
+/** The most XP the calculator counts up to: the largest signed 32-bit integer. */
+const MAX_XP = 2_147_483_647;
+
+/**
+ * The highest level whose XP total stays within `MAX_XP`, up to the highest level `xpCurveError` checks. The curve must
+ * be valid, so XP rises with every level.
+ */
+export function maxLevelForXpCurve(curve: XpCurve): number {
+	// `low` is within the limit; `high` is past it, or one above the last level, which is never looked at
+	let low = 0;
+	let high = MAX_XP_ROLE_REWARD_LEVEL + 1;
+
+	while (high - low > 1) {
+		const middle = Math.floor((low + high) / 2);
+
+		if (xpForLevel(curve, middle) <= MAX_XP) {
+			low = middle;
+		} else {
+			high = middle;
+		}
+	}
+
+	return low;
+}
+
 const POWERS = ["", "n", "n²", "n³", "n⁴"];
 
 /**

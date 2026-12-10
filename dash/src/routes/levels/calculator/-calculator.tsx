@@ -1,193 +1,300 @@
-import { Surface } from "@heroui/react";
-import { useReducer } from "react";
+import { Description, Disclosure, Surface, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { useMemo, useReducer, useState } from "react";
 import ArrowDown from "~icons/gravity-ui/arrow-down";
 import ArrowRight from "~icons/gravity-ui/arrow-right";
 import ArrowUp from "~icons/gravity-ui/arrow-up";
 import CircleQuestionFill from "~icons/gravity-ui/circle-question-fill";
+import Comment from "~icons/gravity-ui/comment";
 import Flag from "~icons/gravity-ui/flag";
 import SquareChartColumn from "~icons/gravity-ui/square-chart-column";
 import Stopwatch from "~icons/gravity-ui/stopwatch";
 import Thunderbolt from "~icons/gravity-ui/thunderbolt";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
+import { detectPreset, PRESET_LABELS, XpCurvePicker } from "@/components/xp-curve-picker.tsx";
 import {
 	MAX_XP_GAIN_INTERVAL,
 	MAX_XP_MULTIPLIER_VALUE,
 	MAX_XP_PER_MESSAGE,
+	MAX_XP_ROLE_REWARD_LEVEL,
 	MIN_XP_GAIN_INTERVAL,
 	MIN_XP_MULTIPLIER_VALUE,
 	MIN_XP_PER_MESSAGE,
 	XP_CURVE_PRESETS,
 } from "@/lib/guild-config.ts";
-import { xpForLevel } from "@/lib/xp-curve.ts";
+import { maxLevelForXpCurve, xpCurveError } from "@/lib/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
-import { CalculatorInput } from "./-calculator-input.tsx";
+import {
+	calculate,
+	type CalculatorState,
+	initialCalculatorState,
+	type Pace,
+	PACE_PRESETS,
+	type PaceInfo,
+	parsePace,
+	parseSettings,
+	prettyDays,
+} from "./-calculate.ts";
+import { CalculatorInput, CalculatorLabel } from "./-calculator-input.tsx";
 import { CalculatorResult } from "./-calculator-result.tsx";
 import {
 	APPROXIMATE_MESSAGES_TOOLTIP,
 	ESTIMATED_TIME_TOOLTIP,
 	EXPERIENCE_REQUIRED_TOOLTIP,
 	LEVELING_MULTIPLIER_TOOLTIP,
+	PACE_TOOLTIP,
+	XP_CURVE_TOOLTIP,
 	XP_GAIN_INTERVAL_TOOLTIP,
 	XP_RANGE_TOOLTIP,
 } from "./-tooltips.ts";
 
-const MAX_LEVEL = 6_554;
+const XP_CURVE_ERROR_ID = "xpCurveError";
 
-const initialCalculatorState = {
-	currentLevel: "0",
-	desiredLevel: "",
-	multiplier: "1",
-	xpGainInterval: "60",
-	xpPerMessageMax: "40",
-	xpPerMessageMin: "15",
-};
+const PACE_OPTIONS: readonly { label: string; value: Pace }[] = [
+	{ label: "Casual", value: "casual" },
+	{ label: "Regular", value: "regular" },
+	{ label: "Very active", value: "active" },
+	{ label: "Custom", value: "custom" },
+];
+
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+/** Past this many days, the day it lands on says nothing. */
+const MAX_DATED_DAYS = 100 * 365;
 
 export function Calculator() {
 	const [state, dispatch] = useReducer(calculatorReducer, initialCalculatorState);
-	const { currentLevel, desiredLevel, multiplier, xpGainInterval, xpPerMessageMax, xpPerMessageMin } = state;
+	const [pace, setPace] = useState<Pace>("regular");
+	const [xpCurve, setXpCurve] = useState<readonly number[]>(XP_CURVE_PRESETS.lurkr);
 
-	const { approxMessages, estimatedTime, expRequired } = calculate(
-		desiredLevel,
-		currentLevel,
-		multiplier,
-		xpGainInterval,
-		xpPerMessageMin,
-		xpPerMessageMax,
-	);
+	// The check walks every level of the curve, so it runs when the curve changes, not on every keystroke elsewhere
+	const curveError = useMemo(() => xpCurveError(xpCurve), [xpCurve]);
+	const maxLevel = curveError === null ? maxLevelForXpCurve(xpCurve) : null;
 
-	const formattedEstimatedTime = prettySeconds(estimatedTime);
+	const settings = parseSettings(state);
+	const paceInfo = parsePace(pace, state.customPace, settings.xpGainInterval);
+	const result = calculate(state, settings, paceInfo?.perDay ?? null, xpCurve, maxLevel);
+
+	const paceDescription = describePace(pace, paceInfo, settings.xpGainInterval);
+	const curvePreset = detectPreset(xpCurve);
 
 	function getUpdaterForField(field: keyof CalculatorState) {
 		return (value: string) => dispatch({ field, value });
 	}
 
 	return (
-		<div className="flex w-full flex-col gap-8">
-			<div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
-				<div className="flex min-w-0 flex-1 flex-col gap-4">
-					<Surface className="rounded-3xl p-6 sm:p-8">
-						<div className="flex flex-col gap-6 sm:flex-row">
-							<CalculatorInput
-								className="min-w-0 flex-1"
-								id="currentLevel"
-								label="Current Level"
-								max={MAX_LEVEL}
-								min={0}
-								onValueChange={getUpdaterForField("currentLevel")}
-								placeholder="e.g. 5"
-								startContent={<SquareChartColumn />}
-								value={currentLevel}
-							/>
-
-							<ArrowRight className="mb-2.5 hidden shrink-0 self-end text-muted md:flex" />
-
-							<CalculatorInput
-								// oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional initial focus on the calculator primary input
-								autoFocus
-								className="min-w-0 flex-1"
-								id="desiredLevel"
-								label="Desired Level"
-								max={MAX_LEVEL}
-								min={1}
-								onValueChange={getUpdaterForField("desiredLevel")}
-								placeholder="e.g. 100"
-								startContent={<Flag />}
-								value={desiredLevel}
-							/>
-						</div>
-					</Surface>
-
-					<Surface className="grid grid-cols-1 gap-6 rounded-3xl p-6 sm:grid-cols-2 sm:p-8">
+		<div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+			<div className="flex min-w-0 flex-1 flex-col gap-4">
+				<Surface className="rounded-3xl p-6 sm:p-8">
+					<div className="flex flex-col gap-6 sm:flex-row">
 						<CalculatorInput
-							id="xpGainInterval"
-							label="Cooldown (sec)"
-							max={MAX_XP_GAIN_INTERVAL / 1000}
-							min={MIN_XP_GAIN_INTERVAL / 1000}
-							onValueChange={getUpdaterForField("xpGainInterval")}
-							placeholder="e.g. 60"
-							startContent={<Stopwatch />}
-							tooltip={XP_GAIN_INTERVAL_TOOLTIP}
-							value={xpGainInterval}
+							className="min-w-0 flex-1"
+							id="currentLevel"
+							label="Current Level"
+							max={maxLevel ?? MAX_XP_ROLE_REWARD_LEVEL}
+							min={0}
+							onValueChange={getUpdaterForField("currentLevel")}
+							placeholder="e.g. 5"
+							startContent={<SquareChartColumn />}
+							value={state.currentLevel}
 						/>
+
+						<ArrowRight className="mb-2.5 hidden shrink-0 self-end text-muted md:flex" />
 
 						<CalculatorInput
-							id="multiplier"
-							label="Multiplier (x)"
-							max={MAX_XP_MULTIPLIER_VALUE}
-							min={MIN_XP_MULTIPLIER_VALUE}
-							onValueChange={getUpdaterForField("multiplier")}
-							placeholder="e.g. 1"
-							startContent={<Thunderbolt />}
-							step={MIN_XP_MULTIPLIER_VALUE}
-							tooltip={LEVELING_MULTIPLIER_TOOLTIP}
-							value={multiplier}
-						/>
-
-						<CalculatorInput
-							id="xpPerMessageMin"
-							label="Min XP per msg."
-							max={MAX_XP_PER_MESSAGE}
-							min={MIN_XP_PER_MESSAGE}
-							onValueChange={getUpdaterForField("xpPerMessageMin")}
-							placeholder="e.g. 15"
-							startContent={<ArrowDown />}
-							tooltip={XP_RANGE_TOOLTIP}
-							value={xpPerMessageMin}
-						/>
-
-						<CalculatorInput
-							id="xpPerMessageMax"
-							label="Max XP per msg."
-							max={MAX_XP_PER_MESSAGE}
-							min={MIN_XP_PER_MESSAGE}
-							onValueChange={getUpdaterForField("xpPerMessageMax")}
-							placeholder="e.g. 40"
-							startContent={<ArrowUp />}
-							tooltip={XP_RANGE_TOOLTIP}
-							value={xpPerMessageMax}
-						/>
-					</Surface>
-				</div>
-
-				<div className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-8 lg:w-96">
-					<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-6 backdrop-blur-md">
-						<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
-							Approximate Messages
-							<ResponsiveTooltip
-								aria-label="Approximate Messages help"
-								content={<div className="max-w-xs text-center">{APPROXIMATE_MESSAGES_TOOLTIP}</div>}
-								delay={100}
-							>
-								<div className="cursor-help transition-colors hover:text-foreground">
-									<CircleQuestionFill className="size-4 fill-current" />
-								</div>
-							</ResponsiveTooltip>
-						</div>
-						<div
-							className="bg-linear-to-br from-foreground to-foreground/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
-							title={approxMessages.toString()}
-						>
-							{formatNumber(approxMessages)}
-						</div>
-					</Surface>
-
-					<div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
-						<CalculatorResult
-							label="Time"
-							title={formattedEstimatedTime}
-							tooltip={ESTIMATED_TIME_TOOLTIP}
-							value={formattedEstimatedTime}
-						/>
-
-						<CalculatorResult
-							label="XP Needed"
-							title={expRequired.toString()}
-							tooltip={EXPERIENCE_REQUIRED_TOOLTIP}
-							value={formatNumber(expRequired)}
+							// oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional initial focus on the calculator primary input
+							autoFocus
+							className="min-w-0 flex-1"
+							id="desiredLevel"
+							label="Desired Level"
+							max={maxLevel ?? MAX_XP_ROLE_REWARD_LEVEL}
+							min={1}
+							onValueChange={getUpdaterForField("desiredLevel")}
+							placeholder="e.g. 100"
+							startContent={<Flag />}
+							value={state.desiredLevel}
 						/>
 					</div>
+				</Surface>
+
+				<Surface className="flex flex-col gap-3 rounded-3xl p-6 sm:p-8">
+					<CalculatorLabel elementType="span" label="How much do you chat?" tooltip={PACE_TOOLTIP} />
+
+					<ToggleButtonGroup
+						aria-label="How much you chat"
+						className="flex-wrap justify-start"
+						disallowEmptySelection
+						isDetached
+						onSelectionChange={(keys) => {
+							const [picked] = keys;
+							if (picked) setPace(picked as Pace);
+						}}
+						selectedKeys={[pace]}
+						selectionMode="single"
+					>
+						{PACE_OPTIONS.map((option) => (
+							<ToggleButton id={option.value} key={option.value}>
+								{option.label}
+							</ToggleButton>
+						))}
+					</ToggleButtonGroup>
+
+					{pace === "custom" && (
+						<CalculatorInput
+							className="mt-3 sm:max-w-64"
+							id="customPace"
+							label="Messages a day"
+							max={(24 * 60 * 60 * 1000) / MIN_XP_GAIN_INTERVAL}
+							min={1}
+							onValueChange={getUpdaterForField("customPace")}
+							placeholder="e.g. 50"
+							startContent={<Comment />}
+							value={state.customPace}
+						/>
+					)}
+
+					{paceDescription && <Description>{paceDescription}</Description>}
+				</Surface>
+
+				<Surface className="rounded-3xl">
+					<Disclosure>
+						<Disclosure.Heading>
+							<Disclosure.Trigger className="flex w-full items-center justify-between gap-4 rounded-3xl p-6 text-left sm:p-8">
+								<span className="flex min-w-0 flex-col gap-1">
+									<span>Server settings</span>
+									<span className="text-sm text-muted">
+										{curvePreset === "custom" ? "Custom" : PRESET_LABELS[curvePreset]} curve ·{" "}
+										{settings.xpPerMessageMin}–{settings.xpPerMessageMax} XP · {settings.xpGainInterval}s cooldown ·{" "}
+										{settings.multiplier}x
+									</span>
+								</span>
+
+								<Disclosure.Indicator className="shrink-0" />
+							</Disclosure.Trigger>
+						</Disclosure.Heading>
+
+						<Disclosure.Content>
+							<div className="flex flex-col gap-8 px-6 pb-6 sm:px-8 sm:pb-8">
+								<div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+									<CalculatorInput
+										id="xpGainInterval"
+										label="Cooldown (sec)"
+										max={MAX_XP_GAIN_INTERVAL / 1000}
+										min={MIN_XP_GAIN_INTERVAL / 1000}
+										onValueChange={getUpdaterForField("xpGainInterval")}
+										placeholder="e.g. 60"
+										startContent={<Stopwatch />}
+										tooltip={XP_GAIN_INTERVAL_TOOLTIP}
+										value={state.xpGainInterval}
+									/>
+
+									<CalculatorInput
+										id="multiplier"
+										label="Multiplier (x)"
+										max={MAX_XP_MULTIPLIER_VALUE}
+										min={MIN_XP_MULTIPLIER_VALUE}
+										onValueChange={getUpdaterForField("multiplier")}
+										placeholder="e.g. 1"
+										startContent={<Thunderbolt />}
+										step={MIN_XP_MULTIPLIER_VALUE}
+										tooltip={LEVELING_MULTIPLIER_TOOLTIP}
+										value={state.multiplier}
+									/>
+
+									<CalculatorInput
+										id="xpPerMessageMin"
+										label="Min XP per msg."
+										max={MAX_XP_PER_MESSAGE}
+										min={MIN_XP_PER_MESSAGE}
+										onValueChange={getUpdaterForField("xpPerMessageMin")}
+										placeholder="e.g. 15"
+										startContent={<ArrowDown />}
+										tooltip={XP_RANGE_TOOLTIP}
+										value={state.xpPerMessageMin}
+									/>
+
+									<CalculatorInput
+										id="xpPerMessageMax"
+										label="Max XP per msg."
+										max={MAX_XP_PER_MESSAGE}
+										min={MIN_XP_PER_MESSAGE}
+										onValueChange={getUpdaterForField("xpPerMessageMax")}
+										placeholder="e.g. 40"
+										startContent={<ArrowUp />}
+										tooltip={XP_RANGE_TOOLTIP}
+										value={state.xpPerMessageMax}
+									/>
+								</div>
+
+								<XpCurvePicker
+									inputProps={
+										curveError === null ? undefined : { "aria-describedby": XP_CURVE_ERROR_ID, "aria-invalid": true }
+									}
+									label={<CalculatorLabel elementType="span" label="XP Curve" tooltip={XP_CURVE_TOOLTIP} />}
+									onChange={setXpCurve}
+									value={xpCurve}
+								/>
+
+								{curveError !== null && (
+									<p className="text-sm text-danger" id={XP_CURVE_ERROR_ID}>
+										{curveError}
+									</p>
+								)}
+							</div>
+						</Disclosure.Content>
+					</Disclosure>
+				</Surface>
+			</div>
+
+			<div className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-8 lg:w-96">
+				<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-6 backdrop-blur-md">
+					<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
+						{result ? `You'd reach level ${result.desiredLevel} in` : "Time to reach your level"}
+						<ResponsiveTooltip
+							aria-label="Time help"
+							content={<div className="max-w-xs text-center">{ESTIMATED_TIME_TOOLTIP}</div>}
+							delay={100}
+						>
+							<div className="cursor-help transition-colors hover:text-foreground">
+								<CircleQuestionFill className="size-4 fill-current" />
+							</div>
+						</ResponsiveTooltip>
+					</div>
+					<div
+						className="bg-linear-to-br from-foreground to-foreground/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
+						title={result ? `${result.days.toLocaleString("en")} days` : undefined}
+					>
+						{result ? prettyDays(result.days) : "–"}
+					</div>
+					<p className="mt-2 text-muted">
+						{result
+							? describeArrival(result.days)
+							: state.desiredLevel === ""
+								? "Enter the level you want to reach"
+								: "These numbers don't add up to a result"}
+					</p>
+				</Surface>
+
+				<div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
+					<CalculatorResult
+						label="Messages"
+						title={(result?.approxMessages ?? 0).toString()}
+						tooltip={APPROXIMATE_MESSAGES_TOOLTIP}
+						value={formatNumber(result?.approxMessages ?? 0)}
+					/>
+
+					<CalculatorResult
+						label="XP Needed"
+						title={(result?.expRequired ?? 0).toString()}
+						tooltip={EXPERIENCE_REQUIRED_TOOLTIP}
+						value={formatNumber(result?.expRequired ?? 0)}
+					/>
 				</div>
+
+				{result && (
+					<p className="px-6 text-sm text-muted">
+						Fastest possible: {prettySeconds(result.fastestTime)} of nonstop chatting
+					</p>
+				)}
 			</div>
 		</div>
 	);
@@ -197,52 +304,30 @@ function calculatorReducer(state: CalculatorState, action: CalculatorAction): Ca
 	return { ...state, [action.field]: action.value };
 }
 
-type CalculatorState = typeof initialCalculatorState;
-
 interface CalculatorAction {
 	readonly field: keyof CalculatorState;
 	readonly value: string;
 }
 
-function calculate(
-	desiredLevel: string,
-	currentLevel: string,
-	multiplier: string,
-	xpGainInterval: string,
-	xpPerMessageMin: string,
-	xpPerMessageMax: string,
-) {
-	const desiredLevel_ = Number.parseInt(desiredLevel, 10);
-	const currentLevel_ = Number.parseInt(currentLevel, 10) || 0;
-	const multiplier_ = Number.parseFloat(multiplier) || 1;
-	const xpGainInterval_ = Number.parseInt(xpGainInterval, 10) || 60;
-	const xpPerMessageMin_ = Number.parseInt(xpPerMessageMin, 10) || 15;
-	const xpPerMessageMax_ = Number.parseInt(xpPerMessageMax, 10) || 40;
-
-	function isBetween(value: number, min: number, max: number) {
-		return value >= min && value <= max;
+function describePace(pace: Pace, paceInfo: PaceInfo | null, xpGainInterval: number) {
+	if (!paceInfo) {
+		return "Enter how many of your messages a day earn XP";
 	}
 
-	if (
-		Number.isNaN(desiredLevel_) ||
-		!isBetween(desiredLevel_, 1, MAX_LEVEL) ||
-		!isBetween(currentLevel_, 0, MAX_LEVEL) ||
-		desiredLevel_ <= currentLevel_ ||
-		!isBetween(multiplier_, MIN_XP_MULTIPLIER_VALUE, MAX_XP_MULTIPLIER_VALUE) ||
-		!isBetween(xpGainInterval_, MIN_XP_GAIN_INTERVAL / 1000, MAX_XP_GAIN_INTERVAL / 1000) ||
-		!isBetween(xpPerMessageMin_, MIN_XP_PER_MESSAGE, MAX_XP_PER_MESSAGE) ||
-		!isBetween(xpPerMessageMax_, MIN_XP_PER_MESSAGE, MAX_XP_PER_MESSAGE) ||
-		xpPerMessageMin_ > xpPerMessageMax_
-	) {
-		return { approxMessages: 0, estimatedTime: 0, expRequired: 0 };
+	if (paceInfo.isCapped) {
+		return `With a ${xpGainInterval}s cooldown, at most ${paceInfo.max.toLocaleString("en")} messages a day can earn XP`;
 	}
 
-	const expRequired =
-		xpForLevel(XP_CURVE_PRESETS.lurkr, desiredLevel_) - xpForLevel(XP_CURVE_PRESETS.lurkr, currentLevel_);
-	const avgXpPerMessage = (xpPerMessageMin_ + xpPerMessageMax_) / 2;
+	return pace === "custom" ? null : `About ${PACE_PRESETS[pace]} messages a day that earn XP`;
+}
 
-	const approxMessages = Math.ceil(expRequired / avgXpPerMessage / multiplier_);
-	const estimatedTime = approxMessages * xpGainInterval_;
+/** The day `days` from now, which is only worked out once there is a result, so never on the server. */
+function describeArrival(days: number) {
+	if (days > MAX_DATED_DAYS) {
+		return "a very long time from now";
+	}
 
-	return { approxMessages, estimatedTime, expRequired };
+	const date = new Date(Date.now() + days * MILLISECONDS_PER_DAY);
+
+	return `around ${date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`;
 }

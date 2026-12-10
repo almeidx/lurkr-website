@@ -13,20 +13,7 @@ export function CalculatorInput({
 }: CalculatorInputProps) {
 	return (
 		<TextField className={className} type="number" variant="secondary">
-			<Label className="flex items-center gap-1.5 text-muted">
-				{label}
-				{tooltip && (
-					<ResponsiveTooltip
-						aria-label={`${label} help`}
-						content={<div className="max-w-xs text-center">{tooltip}</div>}
-						delay={100}
-					>
-						<div className="cursor-help transition-colors hover:text-foreground">
-							<CircleQuestionFill className="size-3.5 fill-current" />
-						</div>
-					</ResponsiveTooltip>
-				)}
-			</Label>
+			<CalculatorLabel label={label} tooltip={tooltip} />
 
 			<InputGroup>
 				<InputGroup.Prefix>{startContent}</InputGroup.Prefix>
@@ -34,6 +21,32 @@ export function CalculatorInput({
 			</InputGroup>
 		</TextField>
 	);
+}
+
+/** A calculator label and its help icon. Outside a field it is a `span`, which labels nothing by itself. */
+export function CalculatorLabel({ elementType = "label", label, tooltip }: CalculatorLabelProps) {
+	return (
+		<Label className="flex items-center gap-1.5 text-muted" elementType={elementType}>
+			{label}
+			{tooltip && (
+				<ResponsiveTooltip
+					aria-label={`${label} help`}
+					content={<div className="max-w-xs text-center">{tooltip}</div>}
+					delay={100}
+				>
+					<div className="cursor-help transition-colors hover:text-foreground">
+						<CircleQuestionFill className="size-3.5 fill-current" />
+					</div>
+				</ResponsiveTooltip>
+			)}
+		</Label>
+	);
+}
+
+interface CalculatorLabelProps {
+	elementType?: "label" | "span";
+	label: string;
+	tooltip?: string | undefined;
 }
 
 interface CalculatorInputProps extends Omit<ComponentProps<typeof Input>, "className" | "onChange"> {
