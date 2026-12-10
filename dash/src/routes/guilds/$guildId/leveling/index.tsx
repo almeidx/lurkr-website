@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy } from "react";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
 import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
@@ -42,7 +41,6 @@ import { EditLeaderboardVisibility } from "./-71-leaderboard-visibility.tsx";
 import { levelingSchema, levelingValues } from "./-schema.ts";
 
 const loadPreview = async () => import("./-34-level-up-message-preview.tsx");
-const LevelUpMessagePreview = lazy(async () => ({ default: (await loadPreview()).LevelUpMessagePreview }));
 
 export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 	component: Leveling,
@@ -69,13 +67,14 @@ function Leveling() {
 	// Beside the message and in the embed builder: each is a button with a dialog of its own
 	const preview = (
 		<PreviewButton
-			preload={async (queryClient) =>
-				(await loadPreview()).prefetchLevelUpPreview(queryClient, guild, form.state.values)
-			}
+			load={loadPreview}
+			prefetch={(module, queryClient) => module.prefetchLevelUpPreview(queryClient, guild, form.state.values)}
 		>
-			<form.Subscribe selector={(state) => state.values}>
-				{(values) => <LevelUpMessagePreview guild={guild} values={values} />}
-			</form.Subscribe>
+			{({ LevelUpMessagePreview }) => (
+				<form.Subscribe selector={(state) => state.values}>
+					{(values) => <LevelUpMessagePreview guild={guild} values={values} />}
+				</form.Subscribe>
+			)}
 		</PreviewButton>
 	);
 

@@ -1,18 +1,31 @@
-import { Button, Modal, Spinner } from "@heroui/react";
+import { Alert, Button, Modal, Spinner } from "@heroui/react";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, Suspense, useId, useRef, useState } from "react";
+import { CatchBoundary } from "@tanstack/react-router";
+import { type ReactNode, Suspense, use, useId, useRef, useState } from "react";
 import Eye from "~icons/gravity-ui/eye";
 
-// The preview is `children`, rendered only while the dialog is open. As the button is reached, `preload` loads its code
-// and asks for what it opens with.
-export function PreviewButton({ children, preload }: PreviewButtonProps) {
+// As the button is reached, `load` loads the preview's code and `prefetch` asks for what it opens with. `children`
+// render it, only while the dialog is open. Whatever fails in it stays in the dialog: the page behind holds unsaved
+// edits.
+export function PreviewButton<Preview>({ children, load, prefetch }: PreviewButtonProps<Preview>) {
 	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState(false);
+	const [loading, setLoading] = useState<Promise<Preview>>();
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const descriptionId = useId();
 
+	function start(promise: Promise<Preview>) {
+		setLoading(promise);
+		// Code that does not load is the dialog's to show
+		promise.then(
+			(preview) => prefetch(preview, queryClient),
+			() => {},
+		);
+	}
+
+	// Code that did not load is asked for again by "Try again" only
 	function handlePreload() {
-		void preload(queryClient);
+		start(loading ?? load());
 	}
 
 	function handleOpen() {
@@ -55,7 +68,23 @@ export function PreviewButton({ children, preload }: PreviewButtonProps) {
 						</Modal.Header>
 
 						<Modal.Body className="pt-4">
-							<Suspense fallback={<PreviewSpinner />}>{children}</Suspense>
+							<CatchBoundary
+								// oxlint-disable-next-line react/no-unstable-nested-components -- it holds nothing that being made anew could lose
+								errorComponent={({ reset }) => (
+									<PreviewFailed
+										onRetry={() => {
+											start(load());
+											reset();
+										}}
+									/>
+								)}
+								getResetKey={() => "preview"}
+								onCatch={(error) => console.error("Failed to show the preview", error)}
+							>
+								<Suspense fallback={<PreviewSpinner />}>
+									{loading ? <Loaded loading={loading}>{children}</Loaded> : null}
+								</Suspense>
+							</CatchBoundary>
 						</Modal.Body>
 					</Modal.Dialog>
 				</Modal.Container>
@@ -69,7 +98,31 @@ export function PreviewSpinner() {
 	return <Spinner aria-label="Loading the preview" className="mx-auto my-8 block" />;
 }
 
-interface PreviewButtonProps {
-	readonly children: ReactNode;
-	preload(queryClient: QueryClient): unknown;
+function Loaded<Preview>({ children, loading }: LoadedProps<Preview>): ReactNode {
+	return children(use(loading));
+}
+
+function PreviewFailed({ onRetry }: { onRetry(): void }) {
+	return (
+		<Alert role="alert" status="danger">
+			<Alert.Indicator />
+			<Alert.Content>
+				<Alert.Title>The preview could not be loaded</Alert.Title>
+				<Alert.Description>Your edits are still on the page. Check your connection, then try again.</Alert.Description>
+				<Button className="mt-2" onPress={onRetry} size="sm" variant="danger">
+					Try again
+				</Button>
+			</Alert.Content>
+		</Alert>
+	);
+}
+
+interface LoadedProps<Preview> {
+	children(preview: Preview): ReactNode;
+	readonly loading: Promise<Preview>;
+}
+
+interface PreviewButtonProps<Preview> extends Pick<LoadedProps<Preview>, "children"> {
+	load(): Promise<Preview>;
+	prefetch(preview: Preview, queryClient: QueryClient): void;
 }

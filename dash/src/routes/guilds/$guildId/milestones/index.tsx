@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy } from "react";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
@@ -17,7 +16,6 @@ import { MilestoneMessage } from "./-03-milestone-message.tsx";
 import { milestonesSchema, milestonesValues } from "./-schema.ts";
 
 const loadPreview = async () => import("./-04-milestone-message-preview.tsx");
-const MilestoneMessagePreview = lazy(async () => ({ default: (await loadPreview()).MilestoneMessagePreview }));
 
 export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 	component: Milestones,
@@ -70,13 +68,16 @@ function Milestones() {
 						<MilestoneMessage
 							actions={
 								<PreviewButton
-									preload={async (queryClient) =>
-										(await loadPreview()).prefetchMilestonePreview(queryClient, guild, form.state.values)
+									load={loadPreview}
+									prefetch={(module, queryClient) =>
+										module.prefetchMilestonePreview(queryClient, guild, form.state.values)
 									}
 								>
-									<form.Subscribe selector={(state) => state.values}>
-										{(values) => <MilestoneMessagePreview guild={guild} values={values} />}
-									</form.Subscribe>
+									{({ MilestoneMessagePreview }) => (
+										<form.Subscribe selector={(state) => state.values}>
+											{(values) => <MilestoneMessagePreview guild={guild} values={values} />}
+										</form.Subscribe>
+									)}
 								</PreviewButton>
 							}
 							emojis={guild.emojis}
