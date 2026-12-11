@@ -8,13 +8,12 @@
 		"build": "fumapress build && node scripts/postbuild.mjs",
 		"build:cf": "pnpm run build",
 		"build:typecheck": "tsc --noEmit",
-		"deploy:cf": "pnpm run build && cf deploy",
+		"deploy:cf": "pnpm run build && cf deploy dist/public",
 		"dev": "fumapress dev",
 		"fmt": "oxlint --fix && oxfmt",
 		"fmt:content": "oxfmt --write content",
 		"format": "pnpm run fmt",
 		"lint": "oxlint && oxfmt --check",
-		"preview:cf": "pnpm run build && cf dev",
 		"start": "fumapress start"
 	},
 	"dependencies": {
@@ -39,8 +38,7 @@
 		"oxlint": "catalog:",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",
-		"vite": "catalog:",
-		"wrangler": "catalog:"
+		"vite": "catalog:"
 	},
 	"engines": {
 		"node": ">=26.13.1"

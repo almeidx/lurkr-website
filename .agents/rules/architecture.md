@@ -9,7 +9,9 @@
 
 The docs deployment serves its static export under `/docs`. Waku's `basePath`
 prefixes every exported URL, and `docs/scripts/postbuild.mjs` moves the files
-into `dist/public/docs/` to match that mount point.
+into `dist/public/docs/` to match that mount point. Deploys upload the built
+`dist/public` (`cf deploy dist/public`): without the directory, `cf` runs
+`vite build`, which Fumapress rejects.
 
 The dashboard is a TanStack Start app running on Cloudflare Workers. Its
 routes are the files under `dash/src/routes/`; files prefixed with `-` are
