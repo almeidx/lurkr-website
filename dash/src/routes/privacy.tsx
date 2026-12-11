@@ -14,7 +14,7 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPolicy() {
-	const lastModified = new Date(2_025, 1, 15).toLocaleDateString("en-GB", {
+	const lastModified = new Date(2_026, 11, 11).toLocaleDateString("en-GB", {
 		day: "numeric",
 		month: "long",
 		year: "numeric",
@@ -50,7 +50,10 @@ function PrivacyPolicy() {
 						<strong>User:</strong> id, avatar, discriminator, global name, locale, username:
 						<ul>
 							<li>Primarily used for the web dashboard and leveling leaderboard;</li>
-							<li>Automatically collected via the leveling system and web dashboard authentication.</li>
+							<li>
+								Automatically collected via the leveling system, the automated member milestones system, and web
+								dashboard authentication.
+							</li>
 						</ul>
 					</li>
 
@@ -91,7 +94,8 @@ function PrivacyPolicy() {
 					<li>
 						<strong>Automated Member Milestones System:</strong> (disabled by default)
 						<ul>
-							<li>User id and member count upon hitting milestones.</li>
+							<li>User id, avatar, discriminator, username, and member count upon hitting milestones;</li>
+							<li>Shown to the server's managers in the web dashboard's list of reached milestones.</li>
 						</ul>
 					</li>
 
