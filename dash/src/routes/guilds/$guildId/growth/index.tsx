@@ -29,7 +29,9 @@ import {
 	utcDay,
 } from "./-growth.ts";
 import { type GuildMemberCounts, guildMemberCountsQueryOptions } from "./-member-counts.ts";
+import { PredictionSection } from "./-prediction-section.tsx";
 import { RangeFilter } from "./-range-filter.tsx";
+import { Stat } from "./-stat.tsx";
 
 const MemberCountChart = lazy(async () =>
 	import("./-growth-charts.tsx").then((mod) => ({ default: mod.MemberCountChart })),
@@ -62,7 +64,8 @@ function Growth() {
 	const { data, dataUpdatedAt } = useSuspenseQuery(guildMemberCountsQueryOptions(guildId));
 
 	// The server and the hydrating browser share `dataUpdatedAt`, so they agree on which day is today
-	const days = buildGrowthDays(data.counts, data.memberCount, utcDay(dataUpdatedAt));
+	const today = utcDay(dataUpdatedAt);
+	const days = buildGrowthDays(data.counts, data.memberCount, today);
 
 	function selectRange(next: GrowthRange) {
 		void navigate({ replace: true, resetScroll: false, search: growthSearch(next), to: "." });
@@ -97,6 +100,8 @@ function Growth() {
 					</p>
 				</Section>
 			)}
+
+			<PredictionSection memberCounts={data} today={today} />
 		</GrowthPage>
 	);
 }
@@ -227,16 +232,6 @@ function ChangeStat({ change, detail, label, unknownDetail }: ChangeStatProps) {
 	);
 }
 
-function Stat({ className, detail, label, value }: StatProps) {
-	return (
-		<div className="flex min-w-0 flex-col gap-1">
-			<dt className="text-sm text-muted">{label}</dt>
-			<dd className={clsx("text-2xl font-semibold tabular-nums", className)}>{value}</dd>
-			{detail && <dd className="text-sm text-muted">{detail}</dd>}
-		</div>
-	);
-}
-
 function ChartFrame({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="h-72 min-w-0">
@@ -288,11 +283,4 @@ interface ChangeStatProps {
 	readonly detail: string | null;
 	readonly label: string;
 	readonly unknownDetail?: string;
-}
-
-interface StatProps {
-	readonly className?: string | undefined;
-	readonly detail?: string | null | undefined;
-	readonly label: string;
-	readonly value: string;
 }
