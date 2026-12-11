@@ -1,6 +1,7 @@
 import type { LinkProps } from "@tanstack/react-router";
 import type { ComponentType, SVGProps } from "react";
 import FormatListBulleted from "~icons/material-symbols/format-list-bulleted";
+import GroupAdd from "~icons/material-symbols/group-add";
 import Key from "~icons/material-symbols/key";
 import MiscellaneousServices from "~icons/material-symbols/manufacturing";
 import EmojiEmotions from "~icons/material-symbols/mood";
@@ -25,6 +26,7 @@ export const DASHBOARD_SECTIONS: readonly DashboardSection[] = [
 	{ icon: RocketLaunch, label: "Multipliers", to: "/guilds/$guildId/multipliers" },
 	{ icon: FormatListBulleted, label: "Role Management", to: "/guilds/$guildId/roles" },
 	{ icon: Signpost, label: "Milestones", to: "/guilds/$guildId/milestones" },
+	{ icon: GroupAdd, label: "Member Growth", to: "/guilds/$guildId/growth" },
 	{ icon: EmojiEmotions, label: "Emoji List", to: "/guilds/$guildId/emojis" },
 	{ icon: MiscellaneousServices, label: "Miscellaneous", to: "/guilds/$guildId/miscellaneous" },
 	{ icon: Key, label: "API Keys", to: "/guilds/$guildId/api-keys" },
