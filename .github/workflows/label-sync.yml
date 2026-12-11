@@ -9,15 +9,13 @@ on:
     paths:
       - .github/labels.yml
 permissions:
-  contents: write
+  contents: read
   issues: write
 jobs:
   label-sync:
     name: Label sync
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-
       - name: Label sync
         uses: crazy-max/ghaction-github-labeler@v7
         with:
