@@ -1,4 +1,5 @@
 .claude/
+.cloudflare/
 .gridlines/
 .playwright-mcp/
 .tanstack/
