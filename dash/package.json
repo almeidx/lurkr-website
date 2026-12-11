@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "vite build",
 		"build:typecheck": "tsc --noEmit",
-		"deploy:cf": "pnpm run build && wrangler deploy",
+		"deploy:cf": "cf deploy",
 		"dev": "vite dev",
 		"fmt": "oxlint --fix && oxfmt",
 		"format": "pnpm run fmt",
@@ -59,6 +59,7 @@
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
 		"@vitejs/plugin-react": "catalog:",
+		"cf": "catalog:",
 		"emojibase-data": "catalog:",
 		"oxc-transform-react": "catalog:",
 		"oxfmt": "catalog:",
@@ -67,8 +68,7 @@
 		"typescript": "catalog:",
 		"unplugin-icons": "catalog:",
 		"vite": "catalog:",
-		"vitest": "catalog:",
-		"wrangler": "catalog:"
+		"vitest": "catalog:"
 	},
 	"engines": {
 		"node": ">=26.13.1"

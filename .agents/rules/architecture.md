@@ -20,7 +20,9 @@ All dashboard code is bundled for both the server and the browser. Code that
 must stay on the server (reading cookies, secrets, forwarding the user's
 token) goes in a `createServerFn` handler or a server route, and loaders call
 those. `VITE_*` variables are public and inlined at build time; read runtime
-secrets through `process.env` inside a request, never at module scope.
+secrets through `process.env` inside a request, never at module scope. Declare
+each one under `worker.env` in `dash/cloudflare.config.ts`, or the Worker does
+not receive it.
 
 Every response the Worker produces passes through the request middleware in
 `dash/src/start.ts`, which adds the security headers and a per-response CSP

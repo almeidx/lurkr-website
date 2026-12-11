@@ -32,7 +32,8 @@ export default defineConfig(({ command }) => ({
 	},
 	plugins: [
 		tailwindcss(),
-		cloudflare({ viteEnvironment: { name: "ssr" } }),
+		// The Worker reads its bindings through `process.env`, so nothing uses the generated `Env` types.
+		cloudflare({ types: { generate: false } }),
 		tanstackStart({
 			router: {
 				codeSplittingOptions: {
