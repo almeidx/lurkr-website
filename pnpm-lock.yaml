@@ -294,9 +294,6 @@ catalogs:
     fumapress:
       specifier: ^2.1.0
       version: 2.1.0
-    hono:
-      specifier: ^4.13.23
-      version: 4.13.23
     husky:
       specifier: ^9.1.7
       version: 9.1.7
@@ -585,9 +582,6 @@ importers:
       fumapress:
         specifier: 'catalog:'
         version: 2.1.0(9afe42aadb9ebe9410fc7a631d05496c)
-      hono:
-        specifier: 'catalog:'
-        version: 4.13.23
       react:
         specifier: 'catalog:'
         version: 19.3.1
