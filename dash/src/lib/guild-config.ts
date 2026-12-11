@@ -51,6 +51,9 @@ export const DEFAULT_MILESTONES_MESSAGE =
 export const MIN_MILESTONES_MESSAGE_LENGTH = 10;
 export const MAX_MILESTONES_MESSAGE_LENGTH = 1_800;
 
+/** The highest member count a milestone can be. */
+export const MAX_MILESTONE = 25_000_000;
+
 export const MIN_VANITY_LENGTH = 2;
 export const MAX_VANITY_LENGTH = 32;
 /** @remarks This pattern does not validate the length of the input. */
