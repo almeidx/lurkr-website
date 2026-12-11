@@ -3,7 +3,7 @@ import { linkVariants } from "@heroui/styles";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import clsx from "clsx";
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { Separator } from "@/components/Separator.tsx";
@@ -12,14 +12,18 @@ import { prefetch } from "@/lib/query-client.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { averageFormat, changeFormat, countFormat, formatDay, formatPercent } from "./-format.ts";
 import {
+	bucketChanges,
 	buildGrowthDays,
 	filterDays,
+	type Granularity,
+	granularityFor,
 	type GrowthDay,
 	type GrowthRange,
 	growthRange,
 	growthSearch,
 	growthSearchSchema,
 	type GrowthSummary,
+	lastRecordedDay,
 	resolveRange,
 	summarize,
 	utcDay,
@@ -27,7 +31,20 @@ import {
 import { type GuildMemberCounts, guildMemberCountsQueryOptions } from "./-member-counts.ts";
 import { RangeFilter } from "./-range-filter.tsx";
 
+const MemberCountChart = lazy(async () =>
+	import("./-growth-charts.tsx").then((mod) => ({ default: mod.MemberCountChart })),
+);
+const GrowthChangeChart = lazy(async () =>
+	import("./-growth-charts.tsx").then((mod) => ({ default: mod.GrowthChangeChart })),
+);
+
 const linkClasses = linkVariants().base();
+
+const CHANGE_TITLES: Record<Granularity, string> = {
+	day: "Daily Change",
+	month: "Monthly Change",
+	week: "Weekly Change",
+};
 
 export const Route = createFileRoute("/guilds/$guildId/growth/")({
 	component: Growth,
@@ -125,19 +142,42 @@ function GrowthHistory({ days, onRangeChange, range }: GrowthHistoryProps) {
 	const span = resolveRange(range, days);
 	const daysInRange = filterDays(days, span);
 	const summary = summarize(daysInRange);
+	const lastRecorded = summary ? null : lastRecordedDay(days);
+	const granularity = granularityFor(daysInRange.length);
 
 	return (
-		<Section name="Range">
-			<RangeFilter bounds={bounds} onChange={onRangeChange} range={range} span={span} />
+		<>
+			<Section name="Range">
+				<RangeFilter bounds={bounds} onChange={onRangeChange} range={range} span={span} />
 
-			<Separator />
+				<Separator />
 
-			{summary ? (
-				<RangeSummary summary={summary} />
-			) : (
-				<p className="text-sm text-muted">No member counts were recorded in this range.</p>
+				{summary ? (
+					<RangeSummary summary={summary} />
+				) : (
+					<p className="text-sm text-muted">
+						No member counts were recorded in this range.
+						{lastRecorded && ` The most recent one is from ${formatDay(lastRecorded)}.`}
+					</p>
+				)}
+			</Section>
+
+			{summary && (
+				<>
+					<Section name="Members">
+						<ChartFrame>
+							<MemberCountChart days={daysInRange} granularity={granularity} />
+						</ChartFrame>
+					</Section>
+
+					<Section name={CHANGE_TITLES[granularity]}>
+						<ChartFrame>
+							<GrowthChangeChart buckets={bucketChanges(daysInRange, granularity)} granularity={granularity} />
+						</ChartFrame>
+					</Section>
+				</>
 			)}
-		</Section>
+		</>
 	);
 }
 
@@ -193,6 +233,14 @@ function Stat({ className, detail, label, value }: StatProps) {
 			<dt className="text-sm text-muted">{label}</dt>
 			<dd className={clsx("text-2xl font-semibold tabular-nums", className)}>{value}</dd>
 			{detail && <dd className="text-sm text-muted">{detail}</dd>}
+		</div>
+	);
+}
+
+function ChartFrame({ children }: { readonly children: ReactNode }) {
+	return (
+		<div className="h-72 min-w-0">
+			<Suspense fallback={<div className="size-full rounded-2xl bg-surface-secondary" />}>{children}</Suspense>
 		</div>
 	);
 }
