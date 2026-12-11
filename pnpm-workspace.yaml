@@ -43,7 +43,7 @@ catalog:
   fumadocs-openapi: 12.6.12
   fumadocs-ui: "npm:@fumadocs/base-ui@^16.20.0"
   fumapress: ^2.1.0
-  hono: ^4.13.23
+  hono: ^5.0.1
   husky: ^9.1.7
   isbot: ^5.2.5
   js-cookie: ^3.0.8
