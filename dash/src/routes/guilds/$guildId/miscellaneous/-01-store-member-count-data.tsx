@@ -10,7 +10,7 @@ export function StoreMemberCountData({ field }: { readonly field: AnyFieldApi })
 				<Text
 					docsPath="/utility-commands/member-graph#description"
 					htmlFor="storeCounts"
-					tooltip="Toggles whether Lurkr will track how many members join and leave your server. This powers the Member Growth page and commands like /membergraph and /growthchange."
+					tooltip="Toggles whether Lurkr will track how many members join and leave your server. This powers the Member Growth page and commands like /membergraph, /growthchange and /predict."
 				>
 					Enable member join/leave tracking for insight commands…
 				</Text>
