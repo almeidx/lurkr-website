@@ -11,6 +11,7 @@ export const queryKeys = {
 	guildApiKeys: (guildId: Snowflake) => ["guilds", guildId, "api-keys"] as const,
 	guildLevelingExport: (guildId: Snowflake) => ["guilds", guildId, "leveling-export"] as const,
 	guildLevelingImport: (guildId: Snowflake) => ["guilds", guildId, "leveling-import"] as const,
+	guildMemberCounts: (guildId: Snowflake) => ["guilds", guildId, "member-counts"] as const,
 	guildMetadata: (guildId: Snowflake) => ["guilds", guildId, "metadata"] as const,
 	guildOverview: (guildId: Snowflake) => ["guilds", guildId, "overview"] as const,
 	guildSettings: (guildId: Snowflake) => ["guilds", guildId, "settings"] as const,
