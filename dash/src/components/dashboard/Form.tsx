@@ -88,20 +88,31 @@ interface SettingsFormOptions<Values> {
 	values(settings: GuildSettings): Values;
 }
 
-/** The page of a settings form, with its save button and, given `settingId`, the switch that turns the system on. */
-export function SettingsForm({ children, description, form, lastSave, settingId, title }: SettingsFormProps) {
+/**
+ * The page of a settings form, with its save button and, given `settingId`, the switch that turns the system on.
+ * `after` goes under the form, outside it: for what must not submit the settings, such as a search box.
+ */
+export function SettingsForm({ after, children, description, form, lastSave, settingId, title }: SettingsFormProps) {
 	return (
 		<form.AppForm>
 			<DashboardPage description={description} title={title}>
-				<FormElement lastSave={lastSave} settingId={settingId}>
-					{children}
-				</FormElement>
+				<div className="mb-12 flex flex-col gap-4">
+					<FormElement lastSave={lastSave} settingId={settingId}>
+						{children}
+					</FormElement>
+
+					{after}
+				</div>
 			</DashboardPage>
 		</form.AppForm>
 	);
 }
 
-function FormElement({ children, lastSave, settingId }: Omit<SettingsFormProps, "description" | "form" | "title">) {
+function FormElement({
+	children,
+	lastSave,
+	settingId,
+}: Pick<SettingsFormProps, "children" | "lastSave" | "settingId">) {
 	const form = useFormContext();
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -113,7 +124,7 @@ function FormElement({ children, lastSave, settingId }: Omit<SettingsFormProps, 
 	return (
 		// `noValidate`: the schema is the only validator, and reports its errors under the fields. The browser's own checks
 		// would cancel the submit before it runs.
-		<form className="mb-12 flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+		<form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
 			<div className="flex flex-col gap-3 md:flex-row md:items-center">
 				{settingId ? (
 					<Surface className="flex w-fit items-center gap-4 rounded-2xl px-4 py-2">
@@ -142,6 +153,7 @@ function FormElement({ children, lastSave, settingId }: Omit<SettingsFormProps, 
 }
 
 interface SettingsFormProps {
+	readonly after?: ReactNode;
 	readonly children: ReactNode;
 	readonly description?: string;
 	readonly form: { readonly AppForm: ComponentType<PropsWithChildren> };

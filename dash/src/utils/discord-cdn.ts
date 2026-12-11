@@ -12,6 +12,13 @@ export function userAvatar(userId: Snowflake, hash: string | null, { format = "p
 	return `https://cdn.discordapp.com/avatars/${userId}/${hash}.${format}?size=${size}`;
 }
 
+/** The avatar Discord shows for a user who has not set one. */
+export function defaultUserAvatar(userId: Snowflake, discriminator = "0") {
+	// Discord picks it by the discriminator of a user who still has one, and by the ID of everyone else
+	const index = discriminator === "0" ? Number((BigInt(userId) >> 22n) % 6n) : Number(discriminator) % 5;
+	return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+}
+
 export type Snowflake = string;
 
 interface ImageOptions {

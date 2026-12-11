@@ -12,6 +12,8 @@ export const queryKeys = {
 	guildLevelingExport: (guildId: Snowflake) => ["guilds", guildId, "leveling-export"] as const,
 	guildLevelingImport: (guildId: Snowflake) => ["guilds", guildId, "leveling-import"] as const,
 	guildMetadata: (guildId: Snowflake) => ["guilds", guildId, "metadata"] as const,
+	/** A page of the milestones a guild reached: `request` is the query of the route that lists them. */
+	guildMilestones: (guildId: Snowflake, request: object) => ["guilds", guildId, "milestones", request] as const,
 	guildOverview: (guildId: Snowflake) => ["guilds", guildId, "overview"] as const,
 	guildSettings: (guildId: Snowflake) => ["guilds", guildId, "settings"] as const,
 	/** What the bot posts for `request`, the body of the route that renders a guild's templates. */
