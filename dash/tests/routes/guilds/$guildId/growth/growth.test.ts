@@ -340,6 +340,7 @@ describe("memberCountPoints and summarize", () => {
 			baseline: { count: 104, date: "2026-03-02" },
 			bestDay: { change: 6, date: "2026-03-02" },
 			end: { count: 107, date: "2026-03-04" },
+			kind: "measured",
 			netChange: 3,
 			percentChange: 300 / 104,
 			worstDay: { change: -3, date: "2026-03-03" },
@@ -352,6 +353,7 @@ describe("memberCountPoints and summarize", () => {
 			baseline: { count: 107, date: "2026-03-04" },
 			bestDay: { change: 3, date: today },
 			end: { count: 112, date: "now" },
+			kind: "measured",
 			netChange: 5,
 			percentChange: 500 / 107,
 			worstDay: { change: 2, date: "2026-03-04" },
@@ -374,6 +376,7 @@ describe("memberCountPoints and summarize", () => {
 			baseline: { count: 200, date: "2026-03-03" },
 			bestDay: null,
 			end: { count: 190, date: "2026-03-05" },
+			kind: "measured",
 			netChange: -10,
 			percentChange: -5,
 			worstDay: null,
@@ -383,14 +386,43 @@ describe("memberCountPoints and summarize", () => {
 	it("has no percent change from zero members", () => {
 		const fromZero = buildGrowthDays([{ count: 0, date: "2026-03-01" }], 3, "2026-03-01");
 
-		expect(summarize(fromZero, { from: "2026-03-01", to: "2026-03-01" }, 3)?.percentChange).toBeNull();
+		expect(summarize(fromZero, { from: "2026-03-01", to: "2026-03-01" }, 3)).toMatchObject({
+			kind: "measured",
+			percentChange: null,
+		});
 	});
 
-	it("has nothing to say about a range without two known counts", () => {
+	it("finds no counts in a range without a recorded day", () => {
 		const sparse = buildGrowthDays([{ count: 5, date: "2026-03-01" }], 9, "2026-03-04");
 
-		expect(summarize([], { from: "2026-03-01", to: "2026-03-04" }, 9)).toBeNull();
-		expect(summarize(sparse, { from: "2026-03-02", to: "2026-03-03" }, 9)).toBeNull();
-		expect(summarize(sparse, { from: "2026-03-01", to: "2026-03-01" }, 9)).toBeNull();
+		expect(summarize([], { from: "2026-03-01", to: "2026-03-04" }, 9)).toEqual({ kind: "no-counts" });
+		expect(summarize(sparse, { from: "2026-03-02", to: "2026-03-03" }, 9)).toEqual({ kind: "no-counts" });
+		expect(summarize(sparse, { from: "2026-03-02", to: "2026-03-04" }, 9)).toEqual({ kind: "no-counts" });
+	});
+
+	it("names a recorded day with no later count in or right after the range to measure against", () => {
+		const beforeGap = buildGrowthDays(
+			[
+				{ count: 100, date: "2026-03-01" },
+				{ count: 104, date: "2026-03-02" },
+				{ count: 110, date: "2026-03-05" },
+			],
+			112,
+			"2026-03-06",
+		);
+		const recorded = { count: 104, date: "2026-03-02" };
+
+		expect(summarize(beforeGap, { from: "2026-03-02", to: "2026-03-02" }, 112)).toEqual({
+			kind: "no-later-count",
+			recorded,
+		});
+		expect(summarize(beforeGap, { from: "2026-03-02", to: "2026-03-03" }, 112)).toEqual({
+			kind: "no-later-count",
+			recorded,
+		});
+		expect(summarize(beforeGap, { from: "2026-03-01", to: "2026-03-01" }, 112)).toMatchObject({
+			kind: "measured",
+			netChange: 4,
+		});
 	});
 });

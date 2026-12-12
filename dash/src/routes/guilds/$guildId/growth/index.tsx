@@ -14,6 +14,7 @@ import { averageFormat, changeFormat, countFormat, formatDay, formatPercent } fr
 import {
 	bucketChanges,
 	buildGrowthDays,
+	type DatedCount,
 	type DateSpan,
 	filterDays,
 	type Granularity,
@@ -174,7 +175,8 @@ function TrackingNotice({ guildId, memberCounts: { minMemberCount, tracking } }:
 function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, range, status }: GrowthHistoryProps) {
 	const span = resolveRange(range, bounds);
 	const granularity = granularityFor(spanLength(span));
-	const summary = status === "ready" ? summarize(days, span, memberCount) : null;
+	const outcome = status === "ready" ? summarize(days, span, memberCount) : null;
+	const summary = outcome?.kind === "measured" ? outcome : null;
 	const daysInRange = summary ? filterDays(days, span) : [];
 
 	return (
@@ -186,7 +188,9 @@ function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, rang
 
 				{status === "failed" && <PagesError onRetry={onRetry} />}
 				{status === "loading" && <RangeSummarySkeleton />}
-				{status === "ready" && (summary ? <RangeSummary summary={summary} /> : <NoCountsInRange days={days} />)}
+				{summary && <RangeSummary summary={summary} />}
+				{outcome?.kind === "no-counts" && <NoCountsInRange days={days} />}
+				{outcome?.kind === "no-later-count" && <NoLaterCount recorded={outcome.recorded} />}
 			</Section>
 
 			{status === "loading" && (
@@ -220,6 +224,15 @@ function NoCountsInRange({ days }: { readonly days: readonly GrowthDay[] }) {
 		<p className="text-sm text-muted">
 			No member counts were recorded in this range.
 			{lastRecorded && ` The most recent one is from ${formatDay(lastRecorded)}.`}
+		</p>
+	);
+}
+
+function NoLaterCount({ recorded }: { readonly recorded: DatedCount }) {
+	return (
+		<p className="text-sm text-muted">
+			Lurkr recorded {countFormat.format(recorded.count)} members on {formatDay(recorded.date)}, but no later count in
+			or right after this range to compare it with.
 		</p>
 	);
 }

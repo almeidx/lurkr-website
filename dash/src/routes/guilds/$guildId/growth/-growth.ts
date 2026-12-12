@@ -66,6 +66,7 @@ export interface DatedChange {
 }
 
 export interface GrowthSummary {
+	kind: "measured";
 	/** The count at 00:00 UTC of the range's first day, or of its first recorded day when that one is not. */
 	baseline: DatedCount;
 	/**
@@ -80,6 +81,12 @@ export interface GrowthSummary {
 	bestDay: DatedChange | null;
 	worstDay: DatedChange | null;
 }
+
+/**
+ * What `summarize` finds in a range: its change, no recorded day at all (`no-counts`), or one recorded day with no
+ * later count in or right after the range to measure a change against (`no-later-count`).
+ */
+export type RangeOutcome = GrowthSummary | { kind: "no-counts" } | { kind: "no-later-count"; recorded: DatedCount };
 
 export function utcDay(timestamp: number): IsoDate {
 	return new Date(timestamp).toISOString().slice(0, 10) as IsoDate;
@@ -264,14 +271,9 @@ export function memberCountPoints(
 
 /**
  * What changed over the days of `span`, from the count at 00:00 UTC of its first day to the count after its last day.
- * `days` is the whole history through today, as `buildGrowthDays` returns it. `null` when the span holds no change to
- * measure.
+ * `days` is the whole history through today, as `buildGrowthDays` returns it.
  */
-export function summarize(
-	days: readonly GrowthDay[],
-	{ from, to }: DateSpan,
-	memberCount: number,
-): GrowthSummary | null {
+export function summarize(days: readonly GrowthDay[], { from, to }: DateSpan, memberCount: number): RangeOutcome {
 	const dayAfter = addDays(to, 1);
 	let baseline: DatedCount | undefined;
 	let end: GrowthSummary["end"] | undefined;
@@ -295,11 +297,11 @@ export function summarize(
 
 	const today = days.at(-1)?.date;
 	if (to === today) end = { count: memberCount, date: "now" };
-	if (!baseline || !end || !today) return null;
+	if (!baseline || !end || !today) return { kind: "no-counts" };
 
 	const endDay = end.date === "now" ? dayAfter : end.date;
 	const elapsedDays = Math.round((Date.parse(endDay) - Date.parse(baseline.date)) / Time.Days);
-	if (elapsedDays === 0) return null;
+	if (elapsedDays === 0) return { kind: "no-later-count", recorded: baseline };
 
 	const netChange = end.count - baseline.count;
 
@@ -308,6 +310,7 @@ export function summarize(
 		baseline,
 		bestDay,
 		end,
+		kind: "measured",
 		netChange,
 		percentChange: baseline.count === 0 ? null : (netChange * 100) / baseline.count,
 		worstDay,
