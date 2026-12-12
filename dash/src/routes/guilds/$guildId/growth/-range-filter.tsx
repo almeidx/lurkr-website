@@ -1,8 +1,19 @@
-import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import {
+	DateField,
+	type DateRange,
+	DateRangePicker,
+	I18nProvider,
+	Label,
+	RangeCalendar,
+	ToggleButton,
+	ToggleButtonGroup,
+} from "@heroui/react";
+import { parseDate, toCalendarDate } from "@internationalized/date";
 import { useState } from "react";
-import { Input } from "@/components/dashboard/Input.tsx";
-import { Label } from "@/components/dashboard/Label.tsx";
 import { type DateSpan, GROWTH_PRESETS, type GrowthPreset, type GrowthRange, type IsoDate } from "./-growth.ts";
+
+// The page renders days in `en-US`, and one fixed locale renders the same field on the server and in the browser
+const PICKER_LOCALE = "en-US";
 
 const PRESET_LABELS: Record<GrowthPreset, string> = {
 	"1y": "1 year",
@@ -35,75 +46,106 @@ export function RangeFilter({ bounds, onChange, range, span }: RangeFilterProps)
 				))}
 			</ToggleButtonGroup>
 
-			<div className="grid gap-3 xs:max-w-md xs:grid-cols-2">
-				<DateInput
-					id="growth-from"
-					label="From"
-					max={span.to}
-					min={bounds.from}
-					onCommit={(from) => onChange({ from, kind: "custom", to: span.to })}
-					value={span.from}
-				/>
-				<DateInput
-					id="growth-to"
-					label="To"
-					max={bounds.to}
-					min={span.from}
-					onCommit={(to) => onChange({ from: span.from, kind: "custom", to })}
-					value={span.to}
-				/>
-			</div>
+			<CustomRangePicker bounds={bounds} onChange={onChange} span={span} />
 		</div>
 	);
 }
 
 /**
- * A day picker that applies a day once it is complete and between `min` and `max`. While a year is typed, the input
- * holds days such as `0002-12-01`, which stay in the box until the year is done.
+ * Shows the applied days and applies a range once both of its days are complete and within `bounds`. While a year is
+ * typed, the field holds days such as `0002-12-01`, which stay in it until the year is done.
  */
-function DateInput({ id, label, max, min, onCommit, value }: DateInputProps) {
-	const [draft, setDraft] = useState<string>(value);
-	const [syncedValue, setSyncedValue] = useState(value);
+function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
+	const minValue = parseDate(bounds.from);
+	const maxValue = parseDate(bounds.to);
+	const [draft, setDraft] = useState<DateRange | null>(() => spanValue(span));
+	const [syncedSpan, setSyncedSpan] = useState(span);
 
-	if (value !== syncedValue) {
-		setSyncedValue(value);
-		setDraft(value);
+	if (span.from !== syncedSpan.from || span.to !== syncedSpan.to) {
+		setSyncedSpan(span);
+		setDraft(spanValue(span));
+	}
+
+	function changeDraft(next: DateRange | null) {
+		setDraft(next);
+		if (
+			!next ||
+			next.start.compare(minValue) < 0 ||
+			next.end.compare(maxValue) > 0 ||
+			next.start.compare(next.end) > 0
+		) {
+			return;
+		}
+
+		const from = toCalendarDate(next.start).toString() as IsoDate;
+		const to = toCalendarDate(next.end).toString() as IsoDate;
+		if (from !== span.from || to !== span.to) onChange({ from, kind: "custom", to });
 	}
 
 	return (
-		<div className="flex flex-col gap-2">
-			<Label htmlFor={id}>{label}</Label>
-			<Input
-				className="min-w-0"
-				id={id}
-				max={max}
-				min={min}
-				onChange={(next) => {
-					setDraft(next);
-					// The input's value is a full `YYYY-MM-DD` or empty, and days in that form sort as text
-					if (next && next >= min && next <= max && next !== value) onCommit(next as IsoDate);
-				}}
-				placeholder="YYYY-MM-DD"
-				type="date"
+		<I18nProvider locale={PICKER_LOCALE}>
+			<DateRangePicker
+				className="w-full max-w-80"
+				maxValue={maxValue}
+				minValue={minValue}
+				onChange={changeDraft}
 				value={draft}
-			/>
-		</div>
+			>
+				<Label>Custom range</Label>
+				<DateField.Group fullWidth variant="secondary">
+					<DateField.Input slot="start">{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
+					<DateRangePicker.RangeSeparator />
+					<DateField.Input slot="end">{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
+					<DateField.Suffix>
+						<DateRangePicker.Trigger>
+							<DateRangePicker.TriggerIndicator />
+						</DateRangePicker.Trigger>
+					</DateField.Suffix>
+				</DateField.Group>
+				<DateRangePicker.Popover>
+					{/* HeroUI's calendar sets bounds of its own, which win over the ones the picker passes it */}
+					<RangeCalendar aria-label="Custom range" maxValue={maxValue} minValue={minValue}>
+						<RangeCalendar.Header>
+							<RangeCalendar.YearPickerTrigger>
+								<RangeCalendar.YearPickerTriggerHeading />
+								<RangeCalendar.YearPickerTriggerIndicator />
+							</RangeCalendar.YearPickerTrigger>
+							<RangeCalendar.NavButton slot="previous" />
+							<RangeCalendar.NavButton slot="next" />
+						</RangeCalendar.Header>
+						<RangeCalendar.Grid>
+							<RangeCalendar.GridHeader>
+								{(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}
+							</RangeCalendar.GridHeader>
+							<RangeCalendar.GridBody>{(date) => <RangeCalendar.Cell date={date} />}</RangeCalendar.GridBody>
+						</RangeCalendar.Grid>
+						<RangeCalendar.YearPickerGrid>
+							<RangeCalendar.YearPickerGridBody>
+								{({ year }) => <RangeCalendar.YearPickerCell year={year} />}
+							</RangeCalendar.YearPickerGridBody>
+						</RangeCalendar.YearPickerGrid>
+					</RangeCalendar>
+				</DateRangePicker.Popover>
+			</DateRangePicker>
+		</I18nProvider>
 	);
 }
 
+/** The picker's value for `span`, or none for a custom range wholly outside the history. */
+function spanValue({ from, to }: DateSpan): DateRange | null {
+	return from <= to ? { end: parseDate(to), start: parseDate(from) } : null;
+}
+
 interface RangeFilterProps {
-	/** The first and last day with data, which a custom range stays within. */
+	/** The first recorded day and today, which a custom range stays within. */
 	readonly bounds: DateSpan;
 	onChange(range: GrowthRange): void;
 	readonly range: GrowthRange;
 	readonly span: DateSpan;
 }
 
-interface DateInputProps {
-	readonly id: string;
-	readonly label: string;
-	readonly max: IsoDate;
-	readonly min: IsoDate;
-	onCommit(date: IsoDate): void;
-	readonly value: IsoDate;
+interface CustomRangePickerProps {
+	readonly bounds: DateSpan;
+	onChange(range: GrowthRange): void;
+	readonly span: DateSpan;
 }

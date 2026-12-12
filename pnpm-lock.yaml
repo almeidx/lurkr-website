@@ -222,6 +222,9 @@ catalogs:
     '@iconify-json/simple-icons':
       specifier: ^1.2.106
       version: 1.2.106
+    '@internationalized/date':
+      specifier: ^3.12.4
+      version: 3.12.4
     '@lexical/react':
       specifier: ^0.54.0
       version: 0.54.0
@@ -422,6 +425,9 @@ importers:
       '@heroui/styles':
         specifier: 'catalog:'
         version: 3.2.9(tailwindcss@4.3.5)
+      '@internationalized/date':
+        specifier: 'catalog:'
+        version: 3.12.4
       '@lexical/react':
         specifier: 'catalog:'
         version: 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
