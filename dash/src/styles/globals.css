@@ -124,11 +124,6 @@
 		border-color: var(--field-border);
 	}
 
-	/* hero ui: the button that opens an autocomplete has no width, and its trigger shows the focus ring for it */
-	.autocomplete__trigger > button {
-		@apply outline-none;
-	}
-
 	/* hero ui: unlike a button, these triggers keep the browser's outline, which shows instead of the focus ring when the
 	   browser counts a key press as keyboard use and React Aria does not (Shift on its own) */
 	.accordion__trigger,
