@@ -39,6 +39,7 @@ export const logout = createServerFn({ method: "POST" }).handler(() => {
 export interface User {
 	avatar: string | null;
 	accentColour: string | null;
+	backgroundBlacklistedUntil: string | null;
 	discriminator: string;
 	hasBackground: boolean;
 	globalName: string | null;

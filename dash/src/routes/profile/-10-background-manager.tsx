@@ -20,7 +20,11 @@ const DeleteBackgroundDialog = lazy(async () =>
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export function BackgroundManager() {
+export function BackgroundManager({ blacklistedUntil }: { readonly blacklistedUntil: string | null }) {
+	if (blacklistedUntil) {
+		return <BackgroundBlacklistNotice until={blacklistedUntil} />;
+	}
+
 	return (
 		<Suspense fallback={<BackgroundManagerSkeleton />}>
 			<UserBackgroundSection />
@@ -40,30 +44,34 @@ function UserBackgroundSection() {
 	const { data: background } = useSuspenseQuery(userBackgroundQueryOptions());
 
 	if (background.status === "blacklisted") {
-		return (
-			<BackgroundLayout actions={null}>
-				<Alert status="warning">
-					<Alert.Indicator />
-					<Alert.Content>
-						<Alert.Title>Custom backgrounds are disabled for your account</Alert.Title>
-						<Alert.Description>
-							Your access to custom rank card backgrounds was revoked due to past offenses. It will be restored on{" "}
-							<time dateTime={background.until} suppressHydrationWarning>
-								{new Date(background.until).toLocaleDateString(undefined, {
-									day: "numeric",
-									month: "long",
-									year: "numeric",
-								})}
-							</time>
-							.
-						</Alert.Description>
-					</Alert.Content>
-				</Alert>
-			</BackgroundLayout>
-		);
+		return <BackgroundBlacklistNotice until={background.until} />;
 	}
 
 	return <BackgroundEditor backgroundUrl={background.status === "set" ? background.url : null} />;
+}
+
+function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
+	return (
+		<BackgroundLayout actions={null}>
+			<Alert status="warning">
+				<Alert.Indicator />
+				<Alert.Content>
+					<Alert.Title>Custom backgrounds are disabled for your account</Alert.Title>
+					<Alert.Description>
+						Your access to custom rank card backgrounds was revoked due to past offenses. It will be restored on{" "}
+						<time dateTime={until} suppressHydrationWarning>
+							{new Date(until).toLocaleDateString(undefined, {
+								day: "numeric",
+								month: "long",
+								year: "numeric",
+							})}
+						</time>
+						.
+					</Alert.Description>
+				</Alert.Content>
+			</Alert>
+		</BackgroundLayout>
+	);
 }
 
 function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | null }) {

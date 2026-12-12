@@ -30,7 +30,11 @@ export const Route = createFileRoute("/profile/")({
 		}),
 	loader: ({ context }) => {
 		prefetch(context.queryClient, currentUserQueryOptions());
-		prefetch(context.queryClient, userBackgroundQueryOptions());
+		// A user already known to be blacklisted sees the notice from the user object, and the API would only refuse
+		// the background request
+		if (!context.queryClient.getQueryData(currentUserQueryOptions().queryKey)?.backgroundBlacklistedUntil) {
+			prefetch(context.queryClient, userBackgroundQueryOptions());
+		}
 		prefetch(context.queryClient, userAdminGuildsQueryOptions());
 		prefetch(context.queryClient, userApiKeysQueryOptions());
 	},
@@ -50,7 +54,7 @@ function ProfilePage() {
 		<ProfileLayout
 			accentColor={<AccentColorPicker avatarUrl={avatarUrl} savedColor={user.accentColour} />}
 			apiKeys={<ApiKeys />}
-			background={<BackgroundManager />}
+			background={<BackgroundManager blacklistedUntil={user.backgroundBlacklistedUntil} />}
 			header={<ProfileHeader avatarUrl={avatarUrl} user={user} />}
 			premiumGuild={<PremiumGuildManager premium={user.premium} premiumGuild={user.premiumGuild} />}
 		/>
