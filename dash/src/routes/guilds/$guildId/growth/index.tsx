@@ -64,6 +64,8 @@ function Growth() {
 
 	// The server and the hydrating browser share `dataUpdatedAt`, so they agree on which day is today
 	const days = buildGrowthDays(data.counts, data.memberCount, utcDay(dataUpdatedAt));
+	// `null` when the daily job stored no count at 00:00 UTC today
+	const todayChange = days.at(-1)?.change ?? null;
 
 	function selectRange(next: GrowthRange) {
 		void navigate({ replace: true, resetScroll: false, search: growthSearch(next), to: "." });
@@ -76,14 +78,7 @@ function Growth() {
 			<Section>
 				<dl className="grid grid-cols-2 gap-6 sm:max-w-md">
 					<Stat label="Members" value={countFormat.format(data.memberCount)} />
-					{days.length > 0 && (
-						<ChangeStat
-							change={days.at(-1)!.change}
-							detail="Since 00:00 UTC"
-							label="Today"
-							unknownDetail="No count was recorded at 00:00 UTC"
-						/>
-					)}
+					{todayChange !== null && <ChangeStat change={todayChange} detail="Since 00:00 UTC" label="Today" />}
 				</dl>
 			</Section>
 
