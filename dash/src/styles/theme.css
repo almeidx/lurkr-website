@@ -95,6 +95,9 @@
 	--field-placeholder: var(--muted);
 	--field-border: oklch(55% 0 0);
 	--field-border-focus: var(--focus);
+	/* The field border is the edge of a field: the ring of HeroUI's shadow would be a second one around it. Not `none`,
+	   which would void the list of shadows that the focus ring is part of */
+	--field-shadow: 0 0 0 0 transparent inset;
 
 	--lurkr-text-shadow: oklch(24.62% 0.0732 251.76 / 95%);
 	--lurkr-pastel-shade: 0%;
