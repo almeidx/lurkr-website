@@ -4,6 +4,7 @@ import {
 	Bar,
 	BarChart,
 	CartesianGrid,
+	type DotItemDotProps,
 	ReferenceLine,
 	ResponsiveContainer,
 	Tooltip,
@@ -54,10 +55,23 @@ export function MemberCountChart({ granularity, points }: MemberCountChartProps)
 
 				<Tooltip content={MemberCountTooltip} cursor={{ stroke: "var(--muted)" }} />
 
-				<Area dataKey="count" fill="url(#memberCountGradient)" stroke="var(--accent)" strokeWidth={2} type="linear" />
+				<Area
+					dataKey="count"
+					dot={NowDot}
+					fill="url(#memberCountGradient)"
+					stroke="var(--accent)"
+					strokeWidth={2}
+					type="linear"
+				/>
 			</AreaChart>
 		</ResponsiveContainer>
 	);
+}
+
+// With no count stored at 00:00 UTC today, the current count follows a gap, where the line alone would not draw it
+function NowDot({ cx, cy, payload }: DotItemDotProps) {
+	const { date }: MemberCountPoint = payload;
+	return date === "now" ? <circle cx={cx} cy={cy} fill="var(--accent)" r={3} /> : null;
 }
 
 function MemberCountTooltip({ active, payload }: TooltipContentProps) {
