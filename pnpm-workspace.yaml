@@ -70,7 +70,7 @@ catalog:
   vite: ^8.4.2
   vitest: ^5.1.2
 minimumReleaseAgeExclude:
-  - "@discord/markdown-wasm@0.17.1"
+  - "@takumi-rs/core@2.23.0"
 overrides:
   react-is: ^19.3.1
 permissions:
