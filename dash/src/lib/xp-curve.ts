@@ -49,8 +49,8 @@ export function xpCurveError(curve: XpCurve): string | null {
 	return null;
 }
 
-/** The most XP the calculator counts up to: the largest signed 32-bit integer. */
-const MAX_XP = 2_147_483_647;
+/** The most XP a member can have, which is also as far as the calculator counts: the largest signed 32-bit integer. */
+export const MAX_XP = 2_147_483_647;
 
 /**
  * The highest level whose XP total stays within `MAX_XP`, up to the highest level `xpCurveError` checks. The curve must

@@ -16,6 +16,9 @@ import { isSnowflake } from "@/utils/is-snowflake.ts";
 const Confirmation = lazy(async () =>
 	import("@/components/Confirmation.tsx").then((mod) => ({ default: mod.Confirmation })),
 );
+const EditMemberDialog = lazy(async () =>
+	import("@/routes/levels/$entry/-edit-member-dialog.tsx").then((mod) => ({ default: mod.EditMemberDialog })),
+);
 
 export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTableRowProps) {
 	const queryClient = useQueryClient();
@@ -99,11 +102,22 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 							<div>
 								<p className="mb-2">Admin actions:</p>
 
-								<Suspense>
-									<Confirmation buttonText="Reset level" onConfirm={handleResetLevelConfirm} size="sm" variant="danger">
-										Are you sure you want to reset {row.user.username}'s level?
-									</Confirmation>
-								</Suspense>
+								<div className="flex flex-wrap gap-2">
+									<Suspense>
+										<EditMemberDialog guildId={guildId} row={row} />
+									</Suspense>
+
+									<Suspense>
+										<Confirmation
+											buttonText="Reset level"
+											onConfirm={handleResetLevelConfirm}
+											size="sm"
+											variant="danger"
+										>
+											Are you sure you want to reset {row.user.username}'s level?
+										</Confirmation>
+									</Suspense>
+								</div>
 							</div>
 						)}
 					</Surface>
