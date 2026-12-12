@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
-import { describeXpCurve, maxLevelForXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
+import { describeXpCurve, levelForXp, maxLevelForXpCurve, xpCurveError, xpForLevel } from "@/lib/xp-curve.ts";
 
 describe("xpForLevel", () => {
 	it.each([
@@ -136,6 +136,30 @@ describe("maxLevelForXpCurve", () => {
 
 	it("is 0 for a curve whose first level is already past the limit", () => {
 		expect(maxLevelForXpCurve([0, 3_000_000_000])).toBe(0);
+	});
+});
+
+describe("levelForXp", () => {
+	it.each([
+		[0, 0],
+		[99, 0],
+		[100, 1],
+		[149, 1],
+		[150, 2],
+		[4150, 10],
+		[2_147_483_646, 6554],
+	])("with %i XP on the default curve is level %i", (xp, level) => {
+		expect(levelForXp(XP_CURVE_PRESETS.lurkr, xp)).toBe(level);
+	});
+
+	it("is the highest level there is with the most XP there is, as the API counts it", () => {
+		expect(levelForXp(XP_CURVE_PRESETS.lurkr, 2_147_483_647)).toBe(10_000);
+	});
+
+	it("reaches the last level of a curve that stays under the most XP there is", () => {
+		expect(levelForXp([0, 1], 9_999)).toBe(9_999);
+		expect(levelForXp([0, 1], 10_000)).toBe(10_000);
+		expect(levelForXp([0, 1], 50_000)).toBe(10_000);
 	});
 });
 

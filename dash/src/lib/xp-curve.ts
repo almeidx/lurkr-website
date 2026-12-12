@@ -53,10 +53,10 @@ export function xpCurveError(curve: XpCurve): string | null {
 export const MAX_XP = 2_147_483_647;
 
 /**
- * The highest level whose XP total stays within `MAX_XP`, up to the highest level `xpCurveError` checks. The curve must
- * be valid, so XP rises with every level.
+ * The highest level whose XP total stays within `xp`, up to the highest level `xpCurveError` checks. The curve must be
+ * valid, so XP rises with every level.
  */
-export function maxLevelForXpCurve(curve: XpCurve): number {
+function highestLevelWithin(curve: XpCurve, xp: number): number {
 	// `low` is within the limit; `high` is past it, or one above the last level, which is never looked at
 	let low = 0;
 	let high = MAX_XP_ROLE_REWARD_LEVEL + 1;
@@ -64,7 +64,7 @@ export function maxLevelForXpCurve(curve: XpCurve): number {
 	while (high - low > 1) {
 		const middle = Math.floor((low + high) / 2);
 
-		if (xpForLevel(curve, middle) <= MAX_XP) {
+		if (xpForLevel(curve, middle) <= xp) {
 			low = middle;
 		} else {
 			high = middle;
@@ -72,6 +72,19 @@ export function maxLevelForXpCurve(curve: XpCurve): number {
 	}
 
 	return low;
+}
+
+/** The highest level whose XP total a member can have. */
+export function maxLevelForXpCurve(curve: XpCurve): number {
+	return highestLevelWithin(curve, MAX_XP);
+}
+
+/**
+ * The level the API gives a member with `xp`. The API takes a level past `maxLevelForXpCurve` as one that needs
+ * `MAX_XP`, so a member with exactly `MAX_XP` is at `MAX_XP_ROLE_REWARD_LEVEL`.
+ */
+export function levelForXp(curve: XpCurve, xp: number): number {
+	return xp >= MAX_XP ? MAX_XP_ROLE_REWARD_LEVEL : highestLevelWithin(curve, xp);
 }
 
 const POWERS = ["", "n", "n²", "n³", "n⁴"];

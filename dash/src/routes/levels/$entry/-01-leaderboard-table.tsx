@@ -6,14 +6,14 @@ import type { Snowflake } from "@/utils/discord-cdn.ts";
 const GRID_CLASS_NAME =
 	"grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] gap-x-2 gap-y-4 xs:grid-cols-[3.5rem_minmax(0,1fr)_4rem_3.5rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_4rem_4rem_3.5rem]";
 
-export function LeaderboardTable({ data, guildId, isManager }: LeaderboardTableProps) {
+export function LeaderboardTable({ data, guildId, isManager, xpCurve }: LeaderboardTableProps) {
 	return (
 		// The rows are one group: opening a member's details closes the ones that were open
 		<DisclosureGroup className={GRID_CLASS_NAME}>
 			<ColumnHeadings />
 
 			{data.map((row) => (
-				<LeaderboardTableRow guildId={guildId} isManager={isManager} key={row.userId} row={row} />
+				<LeaderboardTableRow guildId={guildId} isManager={isManager} key={row.userId} row={row} xpCurve={xpCurve} />
 			))}
 		</DisclosureGroup>
 	);
@@ -51,4 +51,5 @@ interface LeaderboardTableProps {
 	readonly data: GetLevelsResponse["levels"];
 	readonly guildId: Snowflake;
 	readonly isManager: boolean;
+	readonly xpCurve: GetLevelsResponse["xpCurve"];
 }
