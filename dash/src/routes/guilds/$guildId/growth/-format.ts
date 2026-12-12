@@ -1,7 +1,7 @@
 import type { Granularity, IsoDate } from "./-growth.ts";
 
 // One locale and UTC days, so that the server and the browser render the same text
-const LOCALE = "en-US";
+export const LOCALE = "en-US";
 
 export const countFormat = new Intl.NumberFormat(LOCALE);
 export const changeFormat = new Intl.NumberFormat(LOCALE, { signDisplay: "exceptZero" });

@@ -68,7 +68,10 @@ export interface DatedChange {
 export interface GrowthSummary {
 	/** The count at 00:00 UTC of the range's first day, or of its first recorded day when that one is not. */
 	baseline: DatedCount;
-	/** The count at 00:00 UTC of the day after the range, or the current count when the range ends today. */
+	/**
+	 * The count at 00:00 UTC of the day after the range, or of the range's last recorded day when that one is not, or
+	 * the current count when the range ends today.
+	 */
 	end: { count: number; date: IsoDate | "now" };
 	netChange: number;
 	/** `null` when the range starts from 0 members. */
@@ -308,7 +311,7 @@ export function summarize(
 	if (to === today) end = { count: memberCount, date: "now" };
 	if (!baseline || !end || !today) return null;
 
-	const endDay = end.date === "now" ? addDays(today, 1) : end.date;
+	const endDay = end.date === "now" ? dayAfter : end.date;
 	const elapsedDays = Math.round((Date.parse(endDay) - Date.parse(baseline.date)) / Time.Days);
 	if (elapsedDays === 0) return null;
 

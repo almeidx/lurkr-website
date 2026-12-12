@@ -10,10 +10,8 @@ import {
 } from "@heroui/react";
 import { parseDate, toCalendarDate } from "@internationalized/date";
 import { useState } from "react";
+import { LOCALE } from "./-format.ts";
 import { type DateSpan, GROWTH_PRESETS, type GrowthPreset, type GrowthRange, type IsoDate } from "./-growth.ts";
-
-// The page renders days in `en-US`, and one fixed locale renders the same field on the server and in the browser
-const PICKER_LOCALE = "en-US";
 
 const PRESET_LABELS: Record<GrowthPreset, string> = {
 	"1y": "1 year",
@@ -82,8 +80,9 @@ function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
 		if (from !== span.from || to !== span.to) onChange({ from, kind: "custom", to });
 	}
 
+	// React Aria renders `en-US` on the server and the browser's language after hydration: one locale keeps the field
 	return (
-		<I18nProvider locale={PICKER_LOCALE}>
+		<I18nProvider locale={LOCALE}>
 			<DateRangePicker
 				className="w-full max-w-80"
 				maxValue={maxValue}
