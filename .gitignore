@@ -1,9 +1,9 @@
 .claude/
+.cloudflare/
 .gridlines/
 .playwright-mcp/
 .tanstack/
 .vscode/
-.wrangler/
 dist/
 node_modules/
 .DS_Store

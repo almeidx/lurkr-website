@@ -8,13 +8,12 @@
 		"build": "fumapress build && node scripts/postbuild.mjs",
 		"build:cf": "pnpm run build",
 		"build:typecheck": "tsc --noEmit",
-		"deploy:cf": "pnpm run build && wrangler deploy",
+		"deploy:cf": "pnpm run build && cf deploy dist/public",
 		"dev": "fumapress dev",
 		"fmt": "oxlint --fix && oxfmt",
 		"fmt:content": "oxfmt --write content",
 		"format": "pnpm run fmt",
 		"lint": "oxlint && oxfmt --check",
-		"preview:cf": "pnpm run build && wrangler dev",
 		"start": "fumapress start"
 	},
 	"dependencies": {
@@ -24,7 +23,6 @@
 		"fumadocs-openapi": "catalog:",
 		"fumadocs-ui": "catalog:",
 		"fumapress": "catalog:",
-		"hono": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
 		"shiki": "catalog:"
@@ -35,12 +33,12 @@
 		"@types/node": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
+		"cf": "catalog:",
 		"oxfmt": "catalog:",
 		"oxlint": "catalog:",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",
-		"vite": "catalog:",
-		"wrangler": "catalog:"
+		"vite": "catalog:"
 	},
 	"engines": {
 		"node": ">=26.13.1"

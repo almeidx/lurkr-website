@@ -9,7 +9,9 @@
 
 The docs deployment serves its static export under `/docs`. Waku's `basePath`
 prefixes every exported URL, and `docs/scripts/postbuild.mjs` moves the files
-into `dist/public/docs/` to match that mount point.
+into `dist/public/docs/` to match that mount point. Deploys upload the built
+`dist/public` (`cf deploy dist/public`): without the directory, `cf` runs
+`vite build`, which Fumapress rejects.
 
 The dashboard is a TanStack Start app running on Cloudflare Workers. Its
 routes are the files under `dash/src/routes/`; files prefixed with `-` are
@@ -20,7 +22,9 @@ All dashboard code is bundled for both the server and the browser. Code that
 must stay on the server (reading cookies, secrets, forwarding the user's
 token) goes in a `createServerFn` handler or a server route, and loaders call
 those. `VITE_*` variables are public and inlined at build time; read runtime
-secrets through `process.env` inside a request, never at module scope.
+secrets through `process.env` inside a request, never at module scope. Declare
+each one under `worker.env` in `dash/cloudflare.config.ts`, or the Worker does
+not receive it.
 
 Every response the Worker produces passes through the request middleware in
 `dash/src/start.ts`, which adds the security headers and a per-response CSP
