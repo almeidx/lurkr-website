@@ -21,7 +21,7 @@ import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 const DEFAULT_VALUES: MemberEditValues = { amount: "", kind: "add-xp" };
 
-export function EditMemberDialog({ guildId, row }: EditMemberDialogProps) {
+export function EditMemberDialog({ guildId, row, xpCurve }: EditMemberDialogProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -34,7 +34,7 @@ export function EditMemberDialog({ guildId, row }: EditMemberDialogProps) {
 	return (
 		<>
 			<Button onPress={handleOpen} ref={triggerRef} size="sm" variant="secondary">
-				Edit XP
+				Edit XP or level
 			</Button>
 
 			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
@@ -42,11 +42,11 @@ export function EditMemberDialog({ guildId, row }: EditMemberDialogProps) {
 					<Modal.Dialog className="sm:max-w-md">
 						<Modal.CloseTrigger />
 						<Modal.Header>
-							<Modal.Heading className="wrap-anywhere">Edit {row.user.username}'s XP</Modal.Heading>
+							<Modal.Heading className="wrap-anywhere">Edit {row.user.username}'s XP or level</Modal.Heading>
 						</Modal.Header>
 
 						{/* The form lives while the dialog is open: opening it again starts from an empty one */}
-						<EditMemberForm guildId={guildId} onSaved={() => setIsOpen(false)} row={row} />
+						<EditMemberForm guildId={guildId} onSaved={() => setIsOpen(false)} row={row} xpCurve={xpCurve} />
 					</Modal.Dialog>
 				</Modal.Container>
 			</Modal.Backdrop>
@@ -54,13 +54,13 @@ export function EditMemberDialog({ guildId, row }: EditMemberDialogProps) {
 	);
 }
 
-function EditMemberForm({ guildId, onSaved, row }: EditMemberFormProps) {
+function EditMemberForm({ guildId, onSaved, row, xpCurve }: EditMemberFormProps) {
 	const queryClient = useQueryClient();
 
 	const form = useAppForm({
 		defaultValues: DEFAULT_VALUES,
 		onSubmit: async ({ value }) => {
-			const { request } = planMemberEdit(parse(memberEditSchema, value), row);
+			const { request } = planMemberEdit(parse(memberEditSchema, value), row, xpCurve);
 
 			try {
 				const result = await updateUserXp({ data: { guildId, userId: row.userId, xp: request } });
@@ -154,7 +154,7 @@ function EditMemberForm({ guildId, onSaved, row }: EditMemberFormProps) {
 					</form.Field>
 
 					<form.Subscribe selector={(state) => state.values}>
-						{(values) => <MemberEditPreview row={row} values={values} />}
+						{(values) => <MemberEditPreview row={row} values={values} xpCurve={xpCurve} />}
 					</form.Subscribe>
 
 					<p className="text-sm text-muted">
@@ -188,14 +188,15 @@ function EditMemberForm({ guildId, onSaved, row }: EditMemberFormProps) {
 	);
 }
 
-function MemberEditPreview({ row, values }: MemberEditPreviewProps) {
+function MemberEditPreview({ row, values, xpCurve }: MemberEditPreviewProps) {
 	const edit = safeParse(memberEditSchema, values);
-	const result = edit.success ? planMemberEdit(edit.output, row).result : null;
+	const result = edit.success ? planMemberEdit(edit.output, row, xpCurve).result : null;
 
 	return (
 		<div aria-live="polite" className="text-sm">
 			<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
 				<PreviewRow from={row.xp} label="XP" to={result?.xp} />
+				<PreviewRow from={row.level} label="Level" to={result?.level} />
 			</dl>
 
 			{result?.clamped && (
@@ -223,6 +224,7 @@ function PreviewRow({ from, label, to }: PreviewRowProps) {
 interface EditMemberDialogProps {
 	readonly guildId: Snowflake;
 	readonly row: GetLevelsResponse["levels"][number];
+	readonly xpCurve: GetLevelsResponse["xpCurve"];
 }
 
 interface EditMemberFormProps extends EditMemberDialogProps {
@@ -232,6 +234,7 @@ interface EditMemberFormProps extends EditMemberDialogProps {
 interface MemberEditPreviewProps {
 	readonly row: EditMemberDialogProps["row"];
 	readonly values: MemberEditValues;
+	readonly xpCurve: EditMemberDialogProps["xpCurve"];
 }
 
 interface PreviewRowProps {

@@ -20,7 +20,7 @@ const EditMemberDialog = lazy(async () =>
 	import("@/routes/levels/$entry/-edit-member-dialog.tsx").then((mod) => ({ default: mod.EditMemberDialog })),
 );
 
-export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTableRowProps) {
+export function LeaderboardTableRow({ guildId, row, isManager, xpCurve }: LeaderboardTableRowProps) {
 	const queryClient = useQueryClient();
 
 	async function handleResetLevelConfirm() {
@@ -104,7 +104,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 
 								<div className="flex flex-wrap gap-2">
 									<Suspense>
-										<EditMemberDialog guildId={guildId} row={row} />
+										<EditMemberDialog guildId={guildId} row={row} xpCurve={xpCurve} />
 									</Suspense>
 
 									<Suspense>
@@ -140,4 +140,5 @@ interface LeaderboardTableRowProps {
 	readonly guildId: Snowflake;
 	readonly row: GetLevelsResponse["levels"][number];
 	readonly isManager: boolean;
+	readonly xpCurve: GetLevelsResponse["xpCurve"];
 }

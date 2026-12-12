@@ -269,6 +269,7 @@ function Leaderboard() {
 		levels,
 		multipliers,
 		roleRewards,
+		xpCurve,
 		xpGainInterval,
 		xpGlobalMultiplier,
 		xpPerMessageMax,
@@ -319,7 +320,7 @@ function Leaderboard() {
 				aria-busy={isPlaceholderData}
 				className={clsx("space-y-4 transition-opacity", isPlaceholderData && "opacity-60")}
 			>
-				<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} />
+				<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} xpCurve={xpCurve} />
 
 				{levels.length === 0 ? (
 					page > 2 ? (
