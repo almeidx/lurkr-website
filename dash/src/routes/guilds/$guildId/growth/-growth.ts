@@ -159,21 +159,66 @@ export function growthSearch(range: GrowthRange): GrowthSearch {
 		: { from: undefined, range: range.preset === DEFAULT_GROWTH_PRESET ? undefined : range.preset, to: undefined };
 }
 
-/** The days `range` covers, within the days that exist. `days` must not be empty. */
-export function resolveRange(range: GrowthRange, days: readonly GrowthDay[]): DateSpan {
-	const first = days[0]!.date;
-	const last = days.at(-1)!.date;
-
+/** The days `range` covers, within `bounds`. */
+export function resolveRange(range: GrowthRange, bounds: DateSpan): DateSpan {
 	const span: DateSpan =
 		range.kind === "custom"
 			? range
-			: { from: range.preset === "all" ? first : addDays(last, 1 - PRESET_DAYS[range.preset]), to: last };
+			: {
+					from: range.preset === "all" ? bounds.from : addDays(bounds.to, 1 - PRESET_DAYS[range.preset]),
+					to: bounds.to,
+				};
 
-	return { from: span.from < first ? first : span.from, to: span.to > last ? last : span.to };
+	return { from: span.from < bounds.from ? bounds.from : span.from, to: span.to > bounds.to ? bounds.to : span.to };
+}
+
+/** How many days `span` covers, both ends included. */
+export function spanLength({ from, to }: DateSpan) {
+	return Math.round((Date.parse(to) - Date.parse(from)) / Time.Days) + 1;
 }
 
 export function filterDays(days: readonly GrowthDay[], { from, to }: DateSpan) {
 	return days.filter(({ date }) => from <= date && date <= to);
+}
+
+/** How many stored days a page of the member counts route holds. */
+export const MEMBER_COUNTS_PER_PAGE = 100;
+
+/**
+ * How many pages of member counts `range` needs, page 1 included. Pages run newest first, so they must reach back to the
+ * range's first day: at most one stored day per day from it through today, and never more than `totalDays`.
+ */
+export function pagesNeeded(
+	range: GrowthRange,
+	{ firstDate, totalDays }: { firstDate: IsoDate | null; totalDays: number },
+	today: IsoDate,
+): number {
+	if (!firstDate) return 1;
+
+	const { from, to } = resolveRange(range, { from: firstDate, to: today });
+	if (from > to) return 1;
+
+	const storedDays = Math.min(totalDays, spanLength({ from, to: today }));
+	return Math.max(1, Math.ceil(storedDays / MEMBER_COUNTS_PER_PAGE));
+}
+
+/**
+ * The counts of `pages`, given in page order, oldest first. A day stored at 00:00 UTC between two page requests shifts
+ * the later page by one, which repeats a day across them, so each day is kept once.
+ */
+export function mergeCountPages(pages: readonly (readonly DatedCount[])[]): DatedCount[] {
+	const merged: DatedCount[] = [];
+
+	for (let page = pages.length - 1; page >= 0; page--) {
+		const counts = pages[page]!;
+
+		for (let index = counts.length - 1; index >= 0; index--) {
+			const count = counts[index]!;
+			if (!merged.length || count.date > merged.at(-1)!.date) merged.push(count);
+		}
+	}
+
+	return merged;
 }
 
 const LONGEST_RANGE_BY_DAY = 92;

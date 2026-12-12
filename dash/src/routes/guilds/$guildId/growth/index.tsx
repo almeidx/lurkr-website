@@ -1,6 +1,6 @@
-import { Alert, Skeleton } from "@heroui/react";
+import { Alert, Button, Skeleton } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import clsx from "clsx";
 import { lazy, type ReactNode, Suspense } from "react";
@@ -14,6 +14,7 @@ import { averageFormat, changeFormat, countFormat, formatDay, formatPercent } fr
 import {
 	bucketChanges,
 	buildGrowthDays,
+	type DateSpan,
 	filterDays,
 	type Granularity,
 	granularityFor,
@@ -25,11 +26,14 @@ import {
 	type GrowthSummary,
 	lastRecordedDay,
 	memberCountPoints,
+	mergeCountPages,
+	pagesNeeded,
 	resolveRange,
+	spanLength,
 	summarize,
 	utcDay,
 } from "./-growth.ts";
-import { type GuildMemberCounts, guildMemberCountsQueryOptions } from "./-member-counts.ts";
+import { type GuildMemberCountsPage, guildMemberCountsQueryOptions } from "./-member-counts.ts";
 import { RangeFilter } from "./-range-filter.tsx";
 
 const MemberCountChart = lazy(async () =>
@@ -51,7 +55,7 @@ export const Route = createFileRoute("/guilds/$guildId/growth/")({
 	component: Growth,
 	errorComponent: GuildError,
 	head: () => pageHead({ description: "See how your server's member count changes over time", title: "Member Growth" }),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildMemberCountsQueryOptions(params.guildId)),
+	loader: ({ context, params }) => prefetch(context.queryClient, guildMemberCountsQueryOptions(params.guildId, 1)),
 	pendingComponent: GrowthPending,
 	validateSearch: growthSearchSchema,
 });
@@ -60,10 +64,28 @@ function Growth() {
 	const { guildId } = Route.useParams();
 	const range = growthRange(Route.useSearch());
 	const navigate = Route.useNavigate();
-	const { data, dataUpdatedAt } = useSuspenseQuery(guildMemberCountsQueryOptions(guildId));
-
+	const { data: firstPage, dataUpdatedAt } = useSuspenseQuery(guildMemberCountsQueryOptions(guildId, 1));
 	// The server and the hydrating browser share `dataUpdatedAt`, so they agree on which day is today
-	const days = buildGrowthDays(data.counts, data.memberCount, utcDay(dataUpdatedAt));
+	const today = utcDay(dataUpdatedAt);
+
+	const olderPages = useQueries({
+		queries: Array.from({ length: pagesNeeded(range, firstPage, today) - 1 }, (_, index) =>
+			guildMemberCountsQueryOptions(guildId, index + 2),
+		),
+	});
+	const missingPages = olderPages.filter(({ data }) => !data);
+	const status: HistoryStatus =
+		missingPages.length === 0
+			? "ready"
+			: missingPages.some(({ isError, isFetching }) => isError && !isFetching)
+				? "failed"
+				: "loading";
+
+	const days = buildGrowthDays(
+		mergeCountPages([firstPage.counts, ...olderPages.map(({ data }) => data?.counts ?? [])]),
+		firstPage.memberCount,
+		today,
+	);
 	// `null` when the daily job stored no count at 00:00 UTC today
 	const todayChange = days.at(-1)?.change ?? null;
 
@@ -71,23 +93,37 @@ function Growth() {
 		void navigate({ replace: true, resetScroll: false, search: growthSearch(next), to: "." });
 	}
 
+	function retryPages() {
+		for (const page of missingPages) {
+			if (page.isError) void page.refetch();
+		}
+	}
+
 	return (
 		<GrowthPage>
-			<TrackingNotice guildId={guildId} memberCounts={data} />
+			<TrackingNotice guildId={guildId} memberCounts={firstPage} />
 
 			<Section>
 				<dl className="grid grid-cols-2 gap-6 sm:max-w-md">
-					<Stat label="Members" value={countFormat.format(data.memberCount)} />
+					<Stat label="Members" value={countFormat.format(firstPage.memberCount)} />
 					{todayChange !== null && <ChangeStat change={todayChange} detail="Since 00:00 UTC" label="Today" />}
 				</dl>
 			</Section>
 
-			{data.counts.length > 1 ? (
-				<GrowthHistory days={days} memberCount={data.memberCount} onRangeChange={selectRange} range={range} />
+			{firstPage.firstDate && firstPage.totalDays > 1 ? (
+				<GrowthHistory
+					bounds={{ from: firstPage.firstDate, to: today }}
+					days={days}
+					memberCount={firstPage.memberCount}
+					onRangeChange={selectRange}
+					onRetry={retryPages}
+					range={range}
+					status={status}
+				/>
 			) : (
 				<Section>
 					<p className="text-sm text-muted">
-						{data.counts.length
+						{firstPage.totalDays
 							? "Lurkr has recorded one day so far. The graphs start after the next count, at 00:00 UTC."
 							: "Lurkr has not recorded this server's member count yet. It records it every day at 00:00 UTC while tracking is on."}
 					</p>
@@ -133,14 +169,12 @@ function TrackingNotice({ guildId, memberCounts: { minMemberCount, tracking } }:
 	}
 }
 
-function GrowthHistory({ days, memberCount, onRangeChange, range }: GrowthHistoryProps) {
-	const today = days.at(-1)!.date;
-	const bounds = { from: days[0]!.date, to: today };
-	const span = resolveRange(range, days);
-	const daysInRange = filterDays(days, span);
-	const summary = summarize(days, span, memberCount);
-	const lastRecorded = summary ? null : lastRecordedDay(days);
-	const granularity = granularityFor(daysInRange.length);
+function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, range, status }: GrowthHistoryProps) {
+	const span = resolveRange(range, bounds);
+	const granularity = granularityFor(spanLength(span));
+	// Measured only once every page the range needs is in, so a missing page never shows as missing days
+	const summary = status === "ready" ? summarize(days, span, memberCount) : null;
+	const daysInRange = summary ? filterDays(days, span) : [];
 
 	return (
 		<>
@@ -149,31 +183,92 @@ function GrowthHistory({ days, memberCount, onRangeChange, range }: GrowthHistor
 
 				<Separator />
 
-				{summary ? (
-					<RangeSummary summary={summary} />
-				) : (
-					<p className="text-sm text-muted">
-						No member counts were recorded in this range.
-						{lastRecorded && ` The most recent one is from ${formatDay(lastRecorded)}.`}
-					</p>
-				)}
+				{status === "failed" && <PagesError onRetry={onRetry} />}
+				{status === "loading" && <RangeSummarySkeleton />}
+				{status === "ready" && (summary ? <RangeSummary summary={summary} /> : <NoCountsInRange days={days} />)}
 			</Section>
 
-			{summary && (
-				<>
-					<Section name="Members">
-						<ChartFrame>
-							<MemberCountChart granularity={granularity} points={memberCountPoints(daysInRange, memberCount, today)} />
-						</ChartFrame>
-					</Section>
-
-					<Section name={CHANGE_TITLES[granularity]}>
-						<ChartFrame>
-							<GrowthChangeChart buckets={bucketChanges(daysInRange, granularity)} granularity={granularity} />
-						</ChartFrame>
-					</Section>
-				</>
+			{status === "loading" && (
+				<ChartSections
+					changes={<Skeleton className="size-full rounded-2xl" />}
+					granularity={granularity}
+					members={<Skeleton className="size-full rounded-2xl" />}
+				/>
 			)}
+
+			{summary && (
+				<ChartSections
+					changes={<GrowthChangeChart buckets={bucketChanges(daysInRange, granularity)} granularity={granularity} />}
+					granularity={granularity}
+					members={
+						<MemberCountChart
+							granularity={granularity}
+							points={memberCountPoints(daysInRange, memberCount, bounds.to)}
+						/>
+					}
+				/>
+			)}
+		</>
+	);
+}
+
+function NoCountsInRange({ days }: { readonly days: readonly GrowthDay[] }) {
+	const lastRecorded = lastRecordedDay(days);
+
+	return (
+		<p className="text-sm text-muted">
+			No member counts were recorded in this range.
+			{lastRecorded && ` The most recent one is from ${formatDay(lastRecorded)}.`}
+		</p>
+	);
+}
+
+function PagesError({ onRetry }: { onRetry(): void }) {
+	return (
+		<Alert status="danger">
+			<Alert.Indicator />
+			<Alert.Content>
+				<Alert.Title>Some of this range's member counts could not be loaded</Alert.Title>
+				<Alert.Description>The summary and the graphs need every day of the range.</Alert.Description>
+				<Button className="mt-2 self-start" onPress={onRetry} size="sm" variant="danger">
+					Try again
+				</Button>
+			</Alert.Content>
+		</Alert>
+	);
+}
+
+const SUMMARY_LABELS = ["Net Change", "Average per Day", "Best Day", "Worst Day"] as const;
+
+/** `RangeSummary`'s grid, as tall as it, while the range's pages load. */
+function RangeSummarySkeleton() {
+	return (
+		<dl aria-busy className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+			{SUMMARY_LABELS.map((label) => (
+				<div className="flex min-w-0 flex-col gap-1" key={label}>
+					<dt className="text-sm text-muted">{label}</dt>
+					<dd>
+						<Skeleton className="h-8 w-24 max-w-full rounded-lg" />
+					</dd>
+					<dd>
+						<Skeleton className="h-5 w-36 max-w-full rounded-lg" />
+					</dd>
+				</div>
+			))}
+		</dl>
+	);
+}
+
+function ChartSections({ changes, granularity, members }: ChartSectionsProps) {
+	return (
+		<>
+			<Section name="Members">
+				<ChartFrame>{members}</ChartFrame>
+			</Section>
+
+			<Section name={CHANGE_TITLES[granularity]}>
+				<ChartFrame>{changes}</ChartFrame>
+			</Section>
 		</>
 	);
 }
@@ -265,16 +360,29 @@ function GrowthPage({ children }: { readonly children: ReactNode }) {
 	);
 }
 
+/** Whether every page the range needs has loaded. */
+type HistoryStatus = "failed" | "loading" | "ready";
+
 interface TrackingNoticeProps {
 	readonly guildId: string;
-	readonly memberCounts: GuildMemberCounts;
+	readonly memberCounts: GuildMemberCountsPage;
 }
 
 interface GrowthHistoryProps {
+	/** The first recorded day and today, which a range stays within. */
+	readonly bounds: DateSpan;
 	readonly days: readonly GrowthDay[];
 	readonly memberCount: number;
 	onRangeChange(range: GrowthRange): void;
+	onRetry(): void;
 	readonly range: GrowthRange;
+	readonly status: HistoryStatus;
+}
+
+interface ChartSectionsProps {
+	readonly changes: ReactNode;
+	readonly granularity: Granularity;
+	readonly members: ReactNode;
 }
 
 interface RangeSummaryProps {

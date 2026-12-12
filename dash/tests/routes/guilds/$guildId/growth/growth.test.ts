@@ -14,6 +14,8 @@ import {
 	type IsoDate,
 	lastRecordedDay,
 	memberCountPoints,
+	mergeCountPages,
+	pagesNeeded,
 	resolveRange,
 	summarize,
 } from "@/routes/guilds/$guildId/growth/-growth.ts";
@@ -143,9 +145,10 @@ describe("resolveRange and filterDays", () => {
 		counts.push({ count: 1_000 + counts.length, date });
 	}
 	const days = buildGrowthDays(counts, 2_000, lastDay);
+	const bounds = { from: firstDay, to: lastDay } as const;
 
 	it("ends a preset today and counts today among its days", () => {
-		const span = resolveRange({ kind: "preset", preset: "7d" }, days);
+		const span = resolveRange({ kind: "preset", preset: "7d" }, bounds);
 		const inRange = filterDays(days, span);
 
 		expect(span).toEqual({ from: "2026-03-25", to: lastDay });
@@ -155,27 +158,90 @@ describe("resolveRange and filterDays", () => {
 	});
 
 	it("starts a preset longer than the history at the first day", () => {
-		expect(resolveRange({ kind: "preset", preset: "1y" }, days)).toEqual({ from: firstDay, to: lastDay });
-		expect(resolveRange({ kind: "preset", preset: "all" }, days)).toEqual({ from: firstDay, to: lastDay });
+		expect(resolveRange({ kind: "preset", preset: "1y" }, bounds)).toEqual({ from: firstDay, to: lastDay });
+		expect(resolveRange({ kind: "preset", preset: "all" }, bounds)).toEqual({ from: firstDay, to: lastDay });
 	});
 
 	it("keeps both edges of a custom range", () => {
-		const inRange = filterDays(days, resolveRange({ from: "2026-02-10", kind: "custom", to: "2026-02-12" }, days));
+		const inRange = filterDays(days, resolveRange({ from: "2026-02-10", kind: "custom", to: "2026-02-12" }, bounds));
 
 		expect(inRange.map(({ date }) => date)).toEqual(["2026-02-10", "2026-02-11", "2026-02-12"]);
 	});
 
 	it("bounds a custom range to the days that exist", () => {
-		expect(resolveRange({ from: "2025-06-01", kind: "custom", to: "2027-01-01" }, days)).toEqual({
+		expect(resolveRange({ from: "2025-06-01", kind: "custom", to: "2027-01-01" }, bounds)).toEqual({
 			from: firstDay,
 			to: lastDay,
 		});
 	});
 
 	it("finds no days in a custom range outside the history", () => {
-		const span = resolveRange({ from: "2025-06-01", kind: "custom", to: "2025-07-01" }, days);
+		const span = resolveRange({ from: "2025-06-01", kind: "custom", to: "2025-07-01" }, bounds);
 
 		expect(filterDays(days, span)).toEqual([]);
+	});
+});
+
+describe("pagesNeeded", () => {
+	const today = "2026-12-12";
+	const longHistory = { firstDate: "2024-01-01", totalDays: 901 } as const;
+
+	it("needs only page 1 for the presets up to 90 days", () => {
+		expect(pagesNeeded({ kind: "preset", preset: "7d" }, longHistory, today)).toBe(1);
+		expect(pagesNeeded({ kind: "preset", preset: "30d" }, longHistory, today)).toBe(1);
+		expect(pagesNeeded({ kind: "preset", preset: "90d" }, longHistory, today)).toBe(1);
+	});
+
+	it("needs a page per 100 days from the range's first day through today", () => {
+		expect(pagesNeeded({ kind: "preset", preset: "1y" }, longHistory, today)).toBe(4);
+		expect(pagesNeeded({ from: addDays(today, -99), kind: "custom", to: today }, longHistory, today)).toBe(1);
+		expect(pagesNeeded({ from: addDays(today, -100), kind: "custom", to: today }, longHistory, today)).toBe(2);
+	});
+
+	it("reaches back to the first day of a custom range that ended long ago", () => {
+		expect(pagesNeeded({ from: "2026-01-01", kind: "custom", to: "2026-01-31" }, longHistory, today)).toBe(4);
+	});
+
+	it("needs every page for all time", () => {
+		expect(pagesNeeded({ kind: "preset", preset: "all" }, longHistory, today)).toBe(10);
+	});
+
+	it("needs no more pages than the stored days fill", () => {
+		const shortHistory = { firstDate: addDays(today, -49), totalDays: 50 };
+		const gappyHistory = { firstDate: "2024-01-01", totalDays: 120 } as const;
+
+		expect(pagesNeeded({ kind: "preset", preset: "1y" }, shortHistory, today)).toBe(1);
+		expect(pagesNeeded({ kind: "preset", preset: "all" }, shortHistory, today)).toBe(1);
+		expect(pagesNeeded({ kind: "preset", preset: "1y" }, gappyHistory, today)).toBe(2);
+		expect(pagesNeeded({ kind: "preset", preset: "all" }, gappyHistory, today)).toBe(2);
+	});
+
+	it("needs only page 1 without history, or for a range before it", () => {
+		expect(pagesNeeded({ kind: "preset", preset: "all" }, { firstDate: null, totalDays: 0 }, today)).toBe(1);
+		expect(pagesNeeded({ from: "2023-01-01", kind: "custom", to: "2023-02-01" }, longHistory, today)).toBe(1);
+	});
+});
+
+describe("mergeCountPages", () => {
+	const count = (date: IsoDate, value: number): DatedCount => ({ count: value, date });
+
+	it("puts the days of newest-first pages oldest first", () => {
+		expect(
+			mergeCountPages([
+				[count("2026-12-12", 50), count("2026-12-11", 48)],
+				[count("2026-12-10", 47), count("2026-12-09", 45)],
+				[],
+			]),
+		).toEqual([count("2026-12-09", 45), count("2026-12-10", 47), count("2026-12-11", 48), count("2026-12-12", 50)]);
+	});
+
+	it("keeps a day repeated across two pages once", () => {
+		expect(
+			mergeCountPages([
+				[count("2026-12-12", 50), count("2026-12-11", 48)],
+				[count("2026-12-11", 48), count("2026-12-10", 47)],
+			]),
+		).toEqual([count("2026-12-10", 47), count("2026-12-11", 48), count("2026-12-12", 50)]);
 	});
 });
 
