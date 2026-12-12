@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { parse } from "valibot";
 import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
 import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
@@ -13,6 +14,9 @@ import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { MilestoneInterval } from "./-02-milestone-interval.tsx";
 import { MilestoneMessage } from "./-03-milestone-message.tsx";
+import { ReachedMilestones } from "./-05-reached-milestones.tsx";
+import { guildMilestonesQueryOptions } from "./-actions.ts";
+import { milestonesRequest, milestonesSearchSchema, parseMilestoneSearch } from "./-reached-milestones.ts";
 import { milestonesSchema, milestonesValues } from "./-schema.ts";
 
 const loadPreview = async () => import("./-04-milestone-message-preview.tsx");
@@ -25,8 +29,19 @@ export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 			description: "Configure Lurkr to automatically celebrate a milestone with you!",
 			title: "Milestones Dashboard",
 		}),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	// Neither query is waited for: the settings form shows as soon as the settings arrive, and the list in its card once
+	// it does. Without `loaderDeps`, another page of the list is not another page of the route, which keeps the form.
+	loader: ({ context, location, params }) => {
+		prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId));
+
+		const search = parse(milestonesSearchSchema, location.search);
+		const filter = parseMilestoneSearch(search.q);
+		if (filter.kind !== "invalid") {
+			prefetch(context.queryClient, guildMilestonesQueryOptions(params.guildId, milestonesRequest(search, filter)));
+		}
+	},
 	pendingComponent: DashboardPageSkeleton,
+	validateSearch: milestonesSearchSchema,
 });
 
 function Milestones() {
@@ -35,6 +50,7 @@ function Milestones() {
 
 	return (
 		<SettingsForm
+			after={<ReachedMilestones guildId={guildId} />}
 			description="Configure Lurkr to automatically celebrate a milestone with you!"
 			settingId="storeMilestones"
 			form={form}
