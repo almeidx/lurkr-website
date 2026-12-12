@@ -1,4 +1,4 @@
-import { Button, Skeleton, toast } from "@heroui/react";
+import { Alert, Button, Skeleton, toast } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { type ChangeEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";
@@ -20,10 +20,14 @@ const DeleteBackgroundDialog = lazy(async () =>
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export function BackgroundManager() {
+export function BackgroundManager({ blacklistedUntil }: { readonly blacklistedUntil: string | null }) {
+	if (blacklistedUntil) {
+		return <BackgroundBlacklistNotice until={blacklistedUntil} />;
+	}
+
 	return (
 		<Suspense fallback={<BackgroundManagerSkeleton />}>
-			<BackgroundEditor />
+			<UserBackgroundSection />
 		</Suspense>
 	);
 }
@@ -36,10 +40,43 @@ export function BackgroundManagerSkeleton() {
 	);
 }
 
-function BackgroundEditor() {
+function UserBackgroundSection() {
+	const { data: background } = useSuspenseQuery(userBackgroundQueryOptions());
+
+	if (background.status === "blacklisted") {
+		return <BackgroundBlacklistNotice until={background.until} />;
+	}
+
+	return <BackgroundEditor backgroundUrl={background.status === "set" ? background.url : null} />;
+}
+
+function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
+	return (
+		<BackgroundLayout actions={null}>
+			<Alert status="warning">
+				<Alert.Indicator />
+				<Alert.Content>
+					<Alert.Title>Custom backgrounds are disabled for your account</Alert.Title>
+					<Alert.Description>
+						Your access to custom rank card backgrounds was revoked due to past offenses. It will be restored on{" "}
+						<time dateTime={until} suppressHydrationWarning>
+							{new Date(until).toLocaleDateString(undefined, {
+								day: "numeric",
+								month: "long",
+								year: "numeric",
+							})}
+						</time>
+						.
+					</Alert.Description>
+				</Alert.Content>
+			</Alert>
+		</BackgroundLayout>
+	);
+}
+
+function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | null }) {
 	const queryClient = useQueryClient();
 	const { queryKey } = userBackgroundQueryOptions();
-	const { data: backgroundUrl } = useSuspenseQuery(userBackgroundQueryOptions());
 	const [error, setError] = useState<string | null>(null);
 	const [pendingFile, setPendingFile] = useState<File | null>(null);
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -60,7 +97,7 @@ function BackgroundEditor() {
 		mutationFn: async () => api.delete("users/@me/background"),
 		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete background.")),
 		onSuccess: () => {
-			queryClient.setQueryData(queryKey, null);
+			queryClient.setQueryData(queryKey, { status: "none" });
 			setDeleteModalOpen(false);
 		},
 	});
