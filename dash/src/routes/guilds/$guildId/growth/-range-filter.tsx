@@ -131,7 +131,6 @@ function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
 	);
 }
 
-/** The picker's value for `span`, or none for a custom range wholly outside the history. */
 function spanValue({ from, to }: DateSpan): DateRange | null {
 	return from <= to ? { end: parseDate(to), start: parseDate(from) } : null;
 }

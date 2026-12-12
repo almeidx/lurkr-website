@@ -15,7 +15,6 @@ import { Time } from "@/utils/time.ts";
 /** A UTC calendar day, `YYYY-MM-DD`. */
 export type IsoDate = `${number}-${number}-${number}`;
 
-/** One UTC day of a guild's history. */
 export interface GrowthDay {
 	date: IsoDate;
 	/** Members at 00:00 UTC on this day. `null` when nothing was recorded. */
@@ -111,7 +110,6 @@ export function buildGrowthDays(counts: readonly DatedCount[], memberCount: numb
 	return days;
 }
 
-/** The last day with a stored count. */
 export function lastRecordedDay(days: readonly GrowthDay[]): IsoDate | null {
 	return days.findLast(({ count }) => count !== null)?.date ?? null;
 }
@@ -310,7 +308,6 @@ export function summarize(
 	if (to === today) end = { count: memberCount, date: "now" };
 	if (!baseline || !end || !today) return null;
 
-	// The current count closes today, as it does for the day's change
 	const endDay = end.date === "now" ? addDays(today, 1) : end.date;
 	const elapsedDays = Math.round((Date.parse(endDay) - Date.parse(baseline.date)) / Time.Days);
 	if (elapsedDays === 0) return null;

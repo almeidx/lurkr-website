@@ -86,7 +86,6 @@ function Growth() {
 		firstPage.memberCount,
 		today,
 	);
-	// `null` when the daily job stored no count at 00:00 UTC today
 	const todayChange = days.at(-1)?.change ?? null;
 
 	function selectRange(next: GrowthRange) {
@@ -172,7 +171,6 @@ function TrackingNotice({ guildId, memberCounts: { minMemberCount, tracking } }:
 function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, range, status }: GrowthHistoryProps) {
 	const span = resolveRange(range, bounds);
 	const granularity = granularityFor(spanLength(span));
-	// Measured only once every page the range needs is in, so a missing page never shows as missing days
 	const summary = status === "ready" ? summarize(days, span, memberCount) : null;
 	const daysInRange = summary ? filterDays(days, span) : [];
 
@@ -240,7 +238,6 @@ function PagesError({ onRetry }: { onRetry(): void }) {
 
 const SUMMARY_LABELS = ["Net Change", "Average per Day", "Best Day", "Worst Day"] as const;
 
-/** `RangeSummary`'s grid, as tall as it, while the range's pages load. */
 function RangeSummarySkeleton() {
 	return (
 		<dl aria-busy className="grid grid-cols-2 gap-6 lg:grid-cols-4">
@@ -360,7 +357,6 @@ function GrowthPage({ children }: { readonly children: ReactNode }) {
 	);
 }
 
-/** Whether every page the range needs has loaded. */
 type HistoryStatus = "failed" | "loading" | "ready";
 
 interface TrackingNoticeProps {
@@ -369,7 +365,6 @@ interface TrackingNoticeProps {
 }
 
 interface GrowthHistoryProps {
-	/** The first recorded day and today, which a range stays within. */
 	readonly bounds: DateSpan;
 	readonly days: readonly GrowthDay[];
 	readonly memberCount: number;
