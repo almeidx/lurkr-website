@@ -235,13 +235,14 @@ describe("mergeCountPages", () => {
 		).toEqual([count("2026-12-09", 45), count("2026-12-10", 47), count("2026-12-11", 48), count("2026-12-12", 50)]);
 	});
 
-	it("keeps a day repeated across two pages once", () => {
-		expect(
-			mergeCountPages([
-				[count("2026-12-12", 50), count("2026-12-11", 48)],
-				[count("2026-12-11", 48), count("2026-12-10", 47)],
-			]),
-		).toEqual([count("2026-12-10", 47), count("2026-12-11", 48), count("2026-12-12", 50)]);
+	it("measures the change across a page boundary", () => {
+		const counts = mergeCountPages([[count("2026-12-12", 50), count("2026-12-11", 48)], [count("2026-12-10", 47)]]);
+
+		expect(buildGrowthDays(counts, 51, "2026-12-12")).toEqual([
+			day("2026-12-10", 47, 1),
+			day("2026-12-11", 48, 2),
+			day("2026-12-12", 50, 1),
+		]);
 	});
 });
 

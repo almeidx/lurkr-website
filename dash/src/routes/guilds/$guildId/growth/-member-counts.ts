@@ -1,31 +1,36 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { integer, minValue, number, parse, pipe } from "valibot";
+import { integer, minValue, number, optional, parse, pipe } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId, orGuildNotFound } from "@/routes/guilds/$guildId/-settings.ts";
-import type { DatedCount, IsoDate } from "./-growth.ts";
+import { type DatedCount, type IsoDate, isoDateSchema } from "./-growth.ts";
 
 const pageSchema = pipe(number(), integer(), minValue(1));
 
 const getGuildMemberCounts = createServerFn()
-	.validator((data: { guildId: string; page: number }) => ({
+	.validator((data: { guildId: string; page: number; until?: IsoDate | undefined }) => ({
 		guildId: data.guildId,
 		page: parse(pageSchema, data.page),
+		until: parse(optional(isoDateSchema), data.until),
 	}))
-	.handler(async ({ data: { guildId, page } }) => {
+	.handler(async ({ data: { guildId, page, until } }) => {
 		assertGuildId(guildId);
 
 		return orGuildNotFound(
-			api.get(`guilds/${guildId}/member-counts`, { searchParams: { page } }).json<GuildMemberCountsPage>(),
+			api.get(`guilds/${guildId}/member-counts`, { searchParams: { page, until } }).json<GuildMemberCountsPage>(),
 		);
 	});
 
-/** A page of the guild's stored member counts, page 1 holding the newest, with the guild's live count on every page. */
-export function guildMemberCountsQueryOptions(guildId: string, page: number) {
+/**
+ * A page of the guild's stored member counts, page 1 holding the newest, with the guild's live count on every page.
+ * `until` cuts the pages from the days stored on or before it, so a day stored between two page requests cannot shift
+ * one page against another.
+ */
+export function guildMemberCountsQueryOptions(guildId: string, page: number, until?: IsoDate) {
 	return queryOptions({
-		queryFn: async () => getGuildMemberCounts({ data: { guildId, page } }),
-		queryKey: queryKeys.guildMemberCounts(guildId, page),
+		queryFn: async () => getGuildMemberCounts({ data: { guildId, page, until } }),
+		queryKey: queryKeys.guildMemberCounts(guildId, page, until),
 	});
 }
 

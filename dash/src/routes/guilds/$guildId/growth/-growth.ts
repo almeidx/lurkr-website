@@ -118,7 +118,7 @@ export function lastRecordedDay(days: readonly GrowthDay[]): IsoDate | null {
 }
 
 // `isoDate` accepts days such as February 31st
-const isoDateSchema = pipe(
+export const isoDateSchema = pipe(
 	string(),
 	isoDate(),
 	check((date) => !Number.isNaN(Date.parse(date)) && utcDay(Date.parse(date)) === date),
@@ -203,23 +203,9 @@ export function pagesNeeded(
 	return Math.max(1, Math.ceil(storedDays / MEMBER_COUNTS_PER_PAGE));
 }
 
-/**
- * The counts of `pages`, given in page order, oldest first. A day stored at 00:00 UTC between two page requests shifts
- * the later page by one, which repeats a day across them, so each day is kept once.
- */
+/** The counts of `pages`, each newest first and given in page order, merged oldest first. */
 export function mergeCountPages(pages: readonly (readonly DatedCount[])[]): DatedCount[] {
-	const merged: DatedCount[] = [];
-
-	for (let page = pages.length - 1; page >= 0; page--) {
-		const counts = pages[page]!;
-
-		for (let index = counts.length - 1; index >= 0; index--) {
-			const count = counts[index]!;
-			if (!merged.length || count.date > merged.at(-1)!.date) merged.push(count);
-		}
-	}
-
-	return merged;
+	return pages.flat().toReversed();
 }
 
 const LONGEST_RANGE_BY_DAY = 92;

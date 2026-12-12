@@ -68,10 +68,13 @@ function Growth() {
 	// The server and the hydrating browser share `dataUpdatedAt`, so they agree on which day is today
 	const today = utcDay(dataUpdatedAt);
 
+	const newestDay = firstPage.counts[0]?.date;
 	const olderPages = useQueries({
-		queries: Array.from({ length: pagesNeeded(range, firstPage, today) - 1 }, (_, index) =>
-			guildMemberCountsQueryOptions(guildId, index + 2),
-		),
+		queries: newestDay
+			? Array.from({ length: pagesNeeded(range, firstPage, today) - 1 }, (_, index) =>
+					guildMemberCountsQueryOptions(guildId, index + 2, newestDay),
+				)
+			: [],
 	});
 	const missingPages = olderPages.filter(({ data }) => !data);
 	const status: HistoryStatus =
