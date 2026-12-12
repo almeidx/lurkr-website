@@ -121,7 +121,7 @@ function TokenTooltip({ children, content, description }: TokenTooltipProps) {
 				{children}
 			</Tooltip.Trigger>
 
-			<Tooltip.Content className="max-w-prose break-normal">{content}</Tooltip.Content>
+			<Tooltip.Content className="max-w-prose">{content}</Tooltip.Content>
 		</Tooltip>
 	);
 }

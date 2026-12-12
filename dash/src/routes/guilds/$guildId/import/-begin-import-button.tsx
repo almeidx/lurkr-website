@@ -47,7 +47,7 @@ export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportB
 					{btn}
 				</Tooltip.Trigger>
 
-				<Tooltip.Content className="max-w-xs break-normal md:max-w-prose">
+				<Tooltip.Content className="max-w-xs md:max-w-prose">
 					{importOngoing ? "An import is already in progress." : "Importing is rate limited to once per hour."}
 				</Tooltip.Content>
 			</Tooltip>
