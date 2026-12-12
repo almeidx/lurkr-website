@@ -12,17 +12,17 @@ import {
 	YAxis,
 } from "recharts";
 import { changeFormat, countFormat, formatDay, formatSpan, formatTick } from "./-format.ts";
-import type { Granularity, GrowthBucket, GrowthDay } from "./-growth.ts";
+import type { Granularity, GrowthBucket, MemberCountPoint } from "./-growth.ts";
 
 const CHART_MARGIN = { bottom: 12, left: 8, right: 20, top: 20 };
 const AXIS_LINE = { stroke: "var(--border-tertiary)" };
 const AXIS_TICK = { fill: "var(--muted)", fontSize: 12 };
 const AUTO_DOMAIN = ["auto", "auto"];
 
-export function MemberCountChart({ days, granularity }: MemberCountChartProps) {
+export function MemberCountChart({ granularity, points }: MemberCountChartProps) {
 	return (
 		<ResponsiveContainer className="rounded-2xl bg-surface-secondary" height="100%" width="100%">
-			<AreaChart data={days} margin={CHART_MARGIN}>
+			<AreaChart data={points} margin={CHART_MARGIN}>
 				<defs>
 					<linearGradient id="memberCountGradient" x1="0" x2="0" y1="0" y2="1">
 						<stop offset="0%" stopColor="var(--accent)" stopOpacity={0.3} />
@@ -38,7 +38,7 @@ export function MemberCountChart({ days, granularity }: MemberCountChartProps) {
 					minTickGap={16}
 					stroke="var(--border-tertiary)"
 					tick={AXIS_TICK}
-					tickFormatter={(date) => formatTick(date, granularity)}
+					tickFormatter={(date: MemberCountPoint["date"]) => (date === "now" ? "Now" : formatTick(date, granularity))}
 					tickLine={AXIS_LINE}
 				/>
 				<YAxis
@@ -62,13 +62,26 @@ export function MemberCountChart({ days, granularity }: MemberCountChartProps) {
 
 function MemberCountTooltip({ active, payload }: TooltipContentProps) {
 	if (!active || !payload?.length) return null;
-	const { change, count, date }: GrowthDay = payload[0]!.payload;
+	const point: MemberCountPoint = payload[0]!.payload;
+
+	if (point.date === "now") {
+		return (
+			<div className="rounded-xl bg-overlay p-2 text-sm text-overlay-foreground shadow-overlay">
+				<p className="text-xs text-muted">Now</p>
+				<p>{countFormat.format(point.count)} members</p>
+			</div>
+		);
+	}
 
 	return (
 		<div className="rounded-xl bg-overlay p-2 text-sm text-overlay-foreground shadow-overlay">
-			<p className="text-xs text-muted">{formatDay(date)}</p>
-			<p>{count === null ? "Not recorded" : `${countFormat.format(count)} members`}</p>
-			{change !== null && <p className="text-xs text-muted">{changeFormat.format(change)} from the day before</p>}
+			<p className="text-xs text-muted">{formatDay(point.date)}</p>
+			<p>
+				{point.count === null ? "Not recorded at 00:00 UTC" : `${countFormat.format(point.count)} members at 00:00 UTC`}
+			</p>
+			{point.change !== null && (
+				<p className="text-xs text-muted">{changeFormat.format(point.change)} during the day</p>
+			)}
 		</div>
 	);
 }
@@ -125,8 +138,8 @@ function GrowthChangeTooltip({ active, payload }: TooltipContentProps) {
 }
 
 interface MemberCountChartProps {
-	readonly days: readonly GrowthDay[];
 	readonly granularity: Granularity;
+	readonly points: readonly MemberCountPoint[];
 }
 
 interface GrowthChangeChartProps {

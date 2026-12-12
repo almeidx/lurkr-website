@@ -27,7 +27,7 @@ export interface GuildMemberCounts {
 	/** How many members a guild needs for its counts to be recorded. */
 	minMemberCount: number;
 	memberCount: number;
-	/** Every stored count, oldest first, at most one per UTC day. A row stored on day D is day D-1's closing count. */
+	/** Every stored count, oldest first, at most one per UTC day, dated the day it was stored at 00:00 UTC. */
 	counts: DatedCount[];
 	/** The average daily change `/predict` projects with. `null` with fewer than 3 changes. */
 	averageDailyChange: number | null;

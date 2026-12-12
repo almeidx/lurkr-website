@@ -13,6 +13,7 @@ import {
 	growthSearchSchema,
 	type IsoDate,
 	lastRecordedDay,
+	memberCountPoints,
 	resolveRange,
 	summarize,
 } from "@/routes/guilds/$guildId/growth/-growth.ts";
@@ -22,39 +23,40 @@ function day(date: IsoDate, count: number | null, change: number | null): Growth
 }
 
 describe("buildGrowthDays", () => {
-	it("puts each stored row on the day before it was stored, and today on the live count", () => {
+	it("puts each stored count on the day it was stored, with the change to the next count or to now", () => {
 		const counts = [
-			{ count: 100, date: "2026-03-02" as const },
-			{ count: 104, date: "2026-03-03" as const },
+			{ count: 100, date: "2026-03-01" as const },
+			{ count: 104, date: "2026-03-02" as const },
+			{ count: 110, date: "2026-03-03" as const },
 		];
 
-		expect(buildGrowthDays(counts, 110, "2026-03-03")).toEqual([
-			day("2026-03-01", 100, null),
-			day("2026-03-02", 104, 4),
-			day("2026-03-03", 110, 6),
+		expect(buildGrowthDays(counts, 113, "2026-03-03")).toEqual([
+			day("2026-03-01", 100, 4),
+			day("2026-03-02", 104, 6),
+			day("2026-03-03", 110, 3),
 		]);
 	});
 
 	it("keeps unrecorded days empty, and never measures a change across them", () => {
 		const counts = [
-			{ count: 100, date: "2026-03-02" as const },
-			{ count: 90, date: "2026-03-05" as const },
+			{ count: 100, date: "2026-03-01" as const },
+			{ count: 90, date: "2026-03-04" as const },
+			{ count: 93, date: "2026-03-05" as const },
 		];
 
 		expect(buildGrowthDays(counts, 95, "2026-03-05")).toEqual([
 			day("2026-03-01", 100, null),
 			day("2026-03-02", null, null),
 			day("2026-03-03", null, null),
-			day("2026-03-04", 90, null),
-			day("2026-03-05", 95, 5),
+			day("2026-03-04", 90, 3),
+			day("2026-03-05", 93, 2),
 		]);
 	});
 
-	it("runs through today when the last row is older", () => {
+	it("runs through today, which has no change when nothing was stored at its 00:00 UTC", () => {
 		const days = buildGrowthDays([{ count: 50, date: "2026-03-02" }], 52, "2026-03-04");
 
-		expect(days.map(({ date }) => date)).toEqual(["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-04"]);
-		expect(days.at(-1)).toEqual(day("2026-03-04", 52, null));
+		expect(days).toEqual([day("2026-03-02", 50, null), day("2026-03-03", null, null), day("2026-03-04", null, null)]);
 	});
 
 	it("has no days without a stored row", () => {
@@ -63,22 +65,22 @@ describe("buildGrowthDays", () => {
 });
 
 describe("lastRecordedDay", () => {
-	it("is the day the last stored row closed, however long ago", () => {
+	it("is the day of the last stored count, however long ago", () => {
 		const counts = [
 			{ count: 100, date: "2026-03-02" as const },
 			{ count: 104, date: "2026-03-03" as const },
 		];
 
-		expect(lastRecordedDay(buildGrowthDays(counts, 110, "2026-04-20"))).toBe("2026-03-02");
+		expect(lastRecordedDay(buildGrowthDays(counts, 110, "2026-04-20"))).toBe("2026-03-03");
 	});
 
-	it("never is today, whose count is the live one", () => {
+	it("is today when a count was stored at 00:00 UTC today", () => {
 		const counts = [
 			{ count: 100, date: "2026-03-02" as const },
 			{ count: 104, date: "2026-03-03" as const },
 		];
 
-		expect(lastRecordedDay(buildGrowthDays(counts, 110, "2026-03-03"))).toBe("2026-03-02");
+		expect(lastRecordedDay(buildGrowthDays(counts, 110, "2026-03-03"))).toBe("2026-03-03");
 	});
 
 	it("is unknown without days", () => {
@@ -137,7 +139,7 @@ describe("resolveRange and filterDays", () => {
 	const firstDay = "2026-01-01";
 	const lastDay = "2026-03-31";
 	const counts: DatedCount[] = [];
-	for (let date = addDays(firstDay, 1); date <= lastDay; date = addDays(date, 1)) {
+	for (let date: IsoDate = firstDay; date <= lastDay; date = addDays(date, 1)) {
 		counts.push({ count: 1_000 + counts.length, date });
 	}
 	const days = buildGrowthDays(counts, 2_000, lastDay);
@@ -237,32 +239,74 @@ describe("bucketChanges", () => {
 	});
 });
 
-describe("summarize", () => {
-	it("measures the range from the count before its first change", () => {
-		const summary = summarize([day("2026-03-02", 104, 4), day("2026-03-03", 110, 6), day("2026-03-04", 107, -3)]);
+describe("memberCountPoints and summarize", () => {
+	const today = "2026-03-05";
+	const days = buildGrowthDays(
+		[
+			{ count: 100, date: "2026-03-01" },
+			{ count: 104, date: "2026-03-02" },
+			{ count: 110, date: "2026-03-03" },
+			{ count: 107, date: "2026-03-04" },
+			{ count: 109, date: today },
+		],
+		112,
+		today,
+	);
 
-		expect(summary).toEqual({
-			averagePerDay: 7 / 3,
-			baseline: { count: 100, date: "2026-03-01" },
-			bestDay: { change: 6, date: "2026-03-03" },
+	it("ends the member chart on the current count when the range ends today", () => {
+		const span = { from: "2026-03-04", to: today } as const;
+
+		expect(memberCountPoints(filterDays(days, span), 112, today)).toEqual([
+			day("2026-03-04", 107, 2),
+			day(today, 109, 3),
+			{ count: 112, date: "now" },
+		]);
+		expect(memberCountPoints(filterDays(days, { from: "2026-03-02", to: "2026-03-03" }), 112, today)).toEqual([
+			day("2026-03-02", 104, 6),
+			day("2026-03-03", 110, -3),
+		]);
+	});
+
+	it("measures a past range from 00:00 UTC of its first day to 00:00 UTC of the day after it", () => {
+		expect(summarize(days, { from: "2026-03-02", to: "2026-03-03" }, 112)).toEqual({
+			averagePerDay: 1.5,
+			baseline: { count: 104, date: "2026-03-02" },
+			bestDay: { change: 6, date: "2026-03-02" },
 			end: { count: 107, date: "2026-03-04" },
-			netChange: 7,
-			percentChange: 7,
-			worstDay: { change: -3, date: "2026-03-04" },
+			netChange: 3,
+			percentChange: 300 / 104,
+			worstDay: { change: -3, date: "2026-03-03" },
 		});
 	});
 
-	it("starts at the first known count when the range opens on a gap", () => {
-		const summary = summarize([
-			day("2026-03-01", null, null),
-			day("2026-03-02", 200, null),
-			day("2026-03-04", 190, null),
-		]);
+	it("ends a range that runs through today on the current count", () => {
+		expect(summarize(days, { from: "2026-03-04", to: today }, 112)).toEqual({
+			averagePerDay: 2.5,
+			baseline: { count: 107, date: "2026-03-04" },
+			bestDay: { change: 3, date: today },
+			end: { count: 112, date: "now" },
+			netChange: 5,
+			percentChange: 500 / 107,
+			worstDay: { change: 2, date: "2026-03-04" },
+		});
+	});
 
-		expect(summary).toMatchObject({
+	it("starts at the first known count when the range opens on a gap, and ends at the last one", () => {
+		const gappy = buildGrowthDays(
+			[
+				{ count: 100, date: "2026-03-01" },
+				{ count: 200, date: "2026-03-03" },
+				{ count: 190, date: "2026-03-05" },
+			],
+			195,
+			"2026-03-06",
+		);
+
+		expect(summarize(gappy, { from: "2026-03-02", to: "2026-03-05" }, 195)).toEqual({
 			averagePerDay: -5,
-			baseline: { count: 200, date: "2026-03-02" },
+			baseline: { count: 200, date: "2026-03-03" },
 			bestDay: null,
+			end: { count: 190, date: "2026-03-05" },
 			netChange: -10,
 			percentChange: -5,
 			worstDay: null,
@@ -270,12 +314,16 @@ describe("summarize", () => {
 	});
 
 	it("has no percent change from zero members", () => {
-		expect(summarize([day("2026-03-01", 0, null), day("2026-03-02", 3, 3)])?.percentChange).toBeNull();
+		const fromZero = buildGrowthDays([{ count: 0, date: "2026-03-01" }], 3, "2026-03-01");
+
+		expect(summarize(fromZero, { from: "2026-03-01", to: "2026-03-01" }, 3)?.percentChange).toBeNull();
 	});
 
 	it("has nothing to say about a range without two known counts", () => {
-		expect(summarize([])).toBeNull();
-		expect(summarize([day("2026-03-01", null, null), day("2026-03-02", null, null)])).toBeNull();
-		expect(summarize([day("2026-03-02", 200, null)])).toBeNull();
+		const sparse = buildGrowthDays([{ count: 5, date: "2026-03-01" }], 9, "2026-03-04");
+
+		expect(summarize([], { from: "2026-03-01", to: "2026-03-04" }, 9)).toBeNull();
+		expect(summarize(sparse, { from: "2026-03-02", to: "2026-03-03" }, 9)).toBeNull();
+		expect(summarize(sparse, { from: "2026-03-01", to: "2026-03-01" }, 9)).toBeNull();
 	});
 });

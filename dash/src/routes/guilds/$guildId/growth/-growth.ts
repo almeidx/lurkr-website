@@ -15,13 +15,17 @@ import { Time } from "@/utils/time.ts";
 /** A UTC calendar day, `YYYY-MM-DD`. */
 export type IsoDate = `${number}-${number}-${number}`;
 
+/** One UTC day of a guild's history. */
 export interface GrowthDay {
 	date: IsoDate;
-	/** Members at the end of the day, or right now for today. `null` when nothing was recorded. */
+	/** Members at 00:00 UTC on this day. `null` when nothing was recorded. */
 	count: number | null;
-	/** `count` minus the previous day's. `null` when either is unknown. */
+	/** How the count changed during this day: the next day's count, or the current count for today, minus `count`. */
 	change: number | null;
 }
+
+/** A point of the member chart: a day's count at 00:00 UTC, or the current count. */
+export type MemberCountPoint = GrowthDay | { count: number; date: "now" };
 
 export const GROWTH_PRESETS = ["7d", "30d", "90d", "1y", "all"] as const;
 export type GrowthPreset = (typeof GROWTH_PRESETS)[number];
@@ -63,9 +67,10 @@ export interface DatedChange {
 }
 
 export interface GrowthSummary {
-	/** The count the range starts from: the close of the day before its first change. */
+	/** The count at 00:00 UTC of the range's first day, or of its first recorded day when that one is not. */
 	baseline: DatedCount;
-	end: DatedCount;
+	/** The count at 00:00 UTC of the day after the range, or the current count when the range ends today. */
+	end: { count: number; date: IsoDate | "now" };
 	netChange: number;
 	/** `null` when the range starts from 0 members. */
 	percentChange: number | null;
@@ -83,29 +88,32 @@ export function addDays(date: IsoDate, days: number): IsoDate {
 }
 
 /**
- * Every day from the first recorded one through `today`. The daily job stores a row at 00:00 UTC, so a row dated D is
- * the count day D-1 closed with. Today's count is the live one.
+ * Every day from the first recorded one through `today`, each holding the count stored at its 00:00 UTC. A day's change
+ * runs to the next day's count, or to the current count for today.
  */
 export function buildGrowthDays(counts: readonly DatedCount[], memberCount: number, today: IsoDate): GrowthDay[] {
 	const [first] = counts;
 	if (!first) return [];
 
-	const closingCounts = new Map(counts.map(({ count, date }) => [addDays(date, -1), count]));
+	const storedCounts = new Map(counts.map(({ count, date }) => [date, count]));
 	const days: GrowthDay[] = [];
-	let previous: number | null = null;
+	let previous: GrowthDay | undefined;
 
-	for (let date = addDays(first.date, -1); date <= today; date = addDays(date, 1)) {
-		const count = date === today ? memberCount : (closingCounts.get(date) ?? null);
-		days.push({ change: count === null || previous === null ? null : count - previous, count, date });
-		previous = count;
+	for (let date = first.date; date <= today; date = addDays(date, 1)) {
+		const day: GrowthDay = { change: null, count: storedCounts.get(date) ?? null, date };
+		if (previous?.count != null && day.count !== null) previous.change = day.count - previous.count;
+		days.push(day);
+		previous = day;
 	}
+
+	if (previous?.count != null) previous.change = memberCount - previous.count;
 
 	return days;
 }
 
-/** The last day the daily job recorded, so never today, whose count is the live one. */
+/** The last day with a stored count. */
 export function lastRecordedDay(days: readonly GrowthDay[]): IsoDate | null {
-	return days.findLast(({ count }, index) => count !== null && index < days.length - 1)?.date ?? null;
+	return days.findLast(({ count }) => count !== null)?.date ?? null;
 }
 
 // `isoDate` accepts days such as February 31st
@@ -210,34 +218,56 @@ export function bucketChanges(days: readonly GrowthDay[], granularity: Granulari
 	return buckets;
 }
 
-/** What changed over `days`. `null` when they hold no change to measure. */
-export function summarize(days: readonly GrowthDay[]): GrowthSummary | null {
-	let first: GrowthDay | undefined;
-	let last: GrowthDay | undefined;
+/**
+ * The member chart's points: each day's count at 00:00 UTC, then the current count when the days run through `today`,
+ * as `/membergraph` draws it.
+ */
+export function memberCountPoints(
+	daysInRange: readonly GrowthDay[],
+	memberCount: number,
+	today: IsoDate,
+): readonly MemberCountPoint[] {
+	return daysInRange.at(-1)?.date === today ? [...daysInRange, { count: memberCount, date: "now" }] : daysInRange;
+}
+
+/**
+ * What changed over the days of `span`, from the count at 00:00 UTC of its first day to the count after its last day.
+ * `days` is the whole history through today, as `buildGrowthDays` returns it. `null` when the span holds no change to
+ * measure.
+ */
+export function summarize(
+	days: readonly GrowthDay[],
+	{ from, to }: DateSpan,
+	memberCount: number,
+): GrowthSummary | null {
+	const dayAfter = addDays(to, 1);
+	let baseline: DatedCount | undefined;
+	let end: GrowthSummary["end"] | undefined;
 	let bestDay: DatedChange | null = null;
 	let worstDay: DatedChange | null = null;
 
-	for (const day of days) {
-		if (day.count !== null) {
-			first ??= day;
-			last = day;
+	for (const { change, count, date } of days) {
+		if (date < from) continue;
+		if (date > dayAfter) break;
+
+		if (count !== null) {
+			if (date <= to) baseline ??= { count, date };
+			end = { count, date };
 		}
 
-		if (day.change !== null) {
-			if (!bestDay || day.change > bestDay.change) bestDay = { change: day.change, date: day.date };
-			if (!worstDay || day.change < worstDay.change) worstDay = { change: day.change, date: day.date };
+		if (date <= to && change !== null) {
+			if (!bestDay || change > bestDay.change) bestDay = { change, date };
+			if (!worstDay || change < worstDay.change) worstDay = { change, date };
 		}
 	}
 
-	if (first?.count == null || last?.count == null) return null;
+	const today = days.at(-1)?.date;
+	if (to === today) end = { count: memberCount, date: "now" };
+	if (!baseline || !end || !today) return null;
 
-	const baseline: DatedCount =
-		first.change === null
-			? { count: first.count, date: first.date }
-			: { count: first.count - first.change, date: addDays(first.date, -1) };
-	const end: DatedCount = { count: last.count, date: last.date };
-
-	const elapsedDays = Math.round((Date.parse(end.date) - Date.parse(baseline.date)) / Time.Days);
+	// The current count closes today, as it does for the day's change
+	const endDay = end.date === "now" ? addDays(today, 1) : end.date;
+	const elapsedDays = Math.round((Date.parse(endDay) - Date.parse(baseline.date)) / Time.Days);
 	if (elapsedDays === 0) return null;
 
 	const netChange = end.count - baseline.count;

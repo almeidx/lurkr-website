@@ -24,6 +24,7 @@ import {
 	growthSearchSchema,
 	type GrowthSummary,
 	lastRecordedDay,
+	memberCountPoints,
 	resolveRange,
 	summarize,
 	utcDay,
@@ -87,7 +88,7 @@ function Growth() {
 			</Section>
 
 			{data.counts.length > 1 ? (
-				<GrowthHistory days={days} onRangeChange={selectRange} range={range} />
+				<GrowthHistory days={days} memberCount={data.memberCount} onRangeChange={selectRange} range={range} />
 			) : (
 				<Section>
 					<p className="text-sm text-muted">
@@ -137,11 +138,12 @@ function TrackingNotice({ guildId, memberCounts: { minMemberCount, tracking } }:
 	}
 }
 
-function GrowthHistory({ days, onRangeChange, range }: GrowthHistoryProps) {
-	const bounds = { from: days[0]!.date, to: days.at(-1)!.date };
+function GrowthHistory({ days, memberCount, onRangeChange, range }: GrowthHistoryProps) {
+	const today = days.at(-1)!.date;
+	const bounds = { from: days[0]!.date, to: today };
 	const span = resolveRange(range, days);
 	const daysInRange = filterDays(days, span);
-	const summary = summarize(daysInRange);
+	const summary = summarize(days, span, memberCount);
 	const lastRecorded = summary ? null : lastRecordedDay(days);
 	const granularity = granularityFor(daysInRange.length);
 
@@ -166,7 +168,7 @@ function GrowthHistory({ days, onRangeChange, range }: GrowthHistoryProps) {
 				<>
 					<Section name="Members">
 						<ChartFrame>
-							<MemberCountChart days={daysInRange} granularity={granularity} />
+							<MemberCountChart granularity={granularity} points={memberCountPoints(daysInRange, memberCount, today)} />
 						</ChartFrame>
 					</Section>
 
@@ -192,7 +194,7 @@ function RangeSummary({
 				label="Net Change"
 			/>
 			<Stat
-				detail={`${formatDay(baseline.date)} to ${formatDay(end.date)}`}
+				detail={`${formatDay(baseline.date)} to ${end.date === "now" ? "now" : formatDay(end.date)}`}
 				label="Average per Day"
 				value={averageFormat.format(averagePerDay)}
 			/>
@@ -260,7 +262,7 @@ function GrowthPending() {
 function GrowthPage({ children }: { readonly children: ReactNode }) {
 	return (
 		<DashboardPage
-			description="How your server's member count changes over time. Lurkr records it every day at 00:00 UTC."
+			description="How your server's member count changes over time. Lurkr records it every day at 00:00 UTC and shows each count on the day it was recorded."
 			title="Member Growth"
 		>
 			<div className="mb-12 flex flex-col gap-4">{children}</div>
@@ -275,6 +277,7 @@ interface TrackingNoticeProps {
 
 interface GrowthHistoryProps {
 	readonly days: readonly GrowthDay[];
+	readonly memberCount: number;
 	onRangeChange(range: GrowthRange): void;
 	readonly range: GrowthRange;
 }
