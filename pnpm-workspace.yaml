@@ -9,52 +9,52 @@ catalog:
   "@almeidx/version-check-react": ^1.1.0
   "@almeidx/version-check-vite": ^1.1.0
   "@base-ui/react": ^1.9.0
-  "@cloudflare/vite-plugin": ^2.0.1
+  "@cloudflare/vite-plugin": ^2.0.3
   "@discord/markdown-react": ^0.13.0
   "@discord/markdown-wasm": ^0.17.1
-  "@fontsource-variable/open-sans": ^5.3.0
-  "@heroui/react": 3.2.8
-  "@heroui/styles": 3.2.8
+  "@fontsource-variable/open-sans": ^5.3.1
+  "@heroui/react": 3.2.9
+  "@heroui/styles": 3.2.9
   "@iconify-json/fa-brands": ^1.2.2
   "@iconify-json/gravity-ui": ^1.2.16
   "@iconify-json/material-symbols": ^1.2.102
-  "@iconify-json/simple-icons": ^1.2.105
+  "@iconify-json/simple-icons": ^1.2.106
   "@lexical/react": ^0.54.0
   "@svgr/core": ^8.1.0
   "@svgr/plugin-jsx": ^8.1.0
   "@tailwindcss/typography": ^0.5.20
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-form": ^1.33.6
-  "@tanstack/react-query": ^5.108.6
-  "@tanstack/react-router": ^1.170.46
+  "@tanstack/react-query": ^5.108.7
+  "@tanstack/react-router": ^1.171.0
   "@tanstack/react-router-ssr-query": ^1.167.3
-  "@tanstack/react-start": ^1.170.0
+  "@tanstack/react-start": ^1.170.1
   "@types/js-cookie": ^3.0.6
   "@types/mdx": ^2.0.14
-  "@types/node": ^26.6.11
+  "@types/node": ^26.6.12
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
   "@vitejs/plugin-react": ^6.3.1
-  cf: ^1.0.0
+  cf: ^1.1.0
   clsx: ^2.1.1
   core-js: ^3.51.0
   emojibase-data: ^18.0.0
-  fumadocs-core: ^16.20.0
-  fumadocs-mdx: ^16.0.0
-  fumadocs-openapi: 12.6.12
-  fumadocs-ui: "npm:@fumadocs/base-ui@^16.20.0"
+  fumadocs-core: ^16.20.4
+  fumadocs-mdx: ^16.1.1
+  fumadocs-openapi: 12.6.14
+  fumadocs-ui: "npm:@fumadocs/base-ui@^16.20.4"
   fumapress: ^2.1.0
   husky: ^9.1.7
   isbot: ^5.2.5
   js-cookie: ^3.0.8
-  ky: ^2.2.0
+  ky: ^2.3.0
   lexical: ^0.54.0
   match-sorter: ^8.3.2
   nano-staged: ^1.0.2
   oxc-transform-react: ^0.158.0
-  oxfmt: ^0.81.0
+  oxfmt: ^0.82.0
   oxlint-tsgolint: ^7.0.2009
-  oxlint: ^1.96.0
+  oxlint: ^1.97.0
   parse-duration: ^2.1.11
   pretty-ms: ^10.0.0
   react-dom: ^19.3.1
@@ -62,12 +62,12 @@ catalog:
   react-image-crop: ^11.1.2
   react: ^19.3.1
   recharts: ^3.11.3
-  shiki: ^4.6.0
+  shiki: ^4.6.1
   tailwindcss: ^4.3.5
   typescript: ~7.0.2
   unplugin-icons: ^24.0.0
   valibot: ^1.6.0
-  vite: ^8.4.1
+  vite: ^8.4.2
   vitest: ^5.1.2
 minimumReleaseAgeExclude:
   - "@discord/markdown-wasm@0.17.1"
