@@ -43,13 +43,13 @@ export function LeaderboardTableRow({ guildId, row, isManager, showDetails }: Le
 					<div className="flex justify-center">
 						<div
 							className={clsx(
-								"flex size-8 items-center justify-center rounded-full font-bold",
+								"flex h-8 items-center justify-center rounded-full font-bold",
 								row.rank > 3 && "text-shadow-regular",
+								row.rank > 999 ? "px-1 text-sm" : "w-8",
 							)}
 							style={getRankStyle(row.rank)}
-							title={row.rank.toString()}
 						>
-							{row.rank > 999 ? ":D" : row.rank}
+							{row.rank}
 						</div>
 					</div>
 
