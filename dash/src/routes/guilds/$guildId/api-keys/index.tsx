@@ -10,6 +10,7 @@ import { ApiKeyPermission } from "@/lib/guild.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
+import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
 import { type GuildApiKey, guildApiKeysQueryOptions } from "./-actions.ts";
 import { RevokeApiKeyDialog } from "./-revoke-api-key-dialog.tsx";
 
@@ -21,14 +22,18 @@ export const Route = createFileRoute("/guilds/$guildId/api-keys/")({
 	component: ApiKeys,
 	errorComponent: GuildError,
 	head: () => pageHead({ description: "Review and revoke the API keys with access to your server", title: "API Keys" }),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildApiKeysQueryOptions(params.guildId)),
+	loader: ({ context, params }) => {
+		prefetch(context.queryClient, currentUserQueryOptions());
+		prefetch(context.queryClient, guildApiKeysQueryOptions(params.guildId));
+	},
 	pendingComponent: ApiKeysPending,
 });
 
 function ApiKeys() {
 	const { guildId } = Route.useParams();
+	const { data: user } = useSuspenseQuery(currentUserQueryOptions());
 	const {
-		data: { keys, userId },
+		data: { keys },
 	} = useSuspenseQuery(guildApiKeysQueryOptions(guildId));
 	const [revokingKey, setRevokingKey] = useState<GuildApiKey | null>(null);
 
@@ -61,7 +66,7 @@ function ApiKeys() {
 												</Chip>
 											</Table.Cell>
 											<Table.Cell className="hidden xs:table-cell">
-												{key.userId === userId ? "You" : <span className="font-mono text-sm">{key.userId}</span>}
+												{key.userId === user?.id ? "You" : <span className="font-mono text-sm">{key.userId}</span>}
 											</Table.Cell>
 											<Table.Cell className="hidden md:table-cell">
 												<span suppressHydrationWarning>{new Date(key.accessGrantedAt).toLocaleDateString()}</span>

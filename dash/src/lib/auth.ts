@@ -1,16 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
-import { deleteCookie, getRequest } from "@tanstack/react-start/server";
+import { deleteCookie } from "@tanstack/react-start/server";
 import { isHTTPError } from "ky";
 import type { UserGuildInfo } from "@/lib/guild.ts";
 import { TOKEN_COOKIE, TOKEN_COOKIE_SCOPE } from "@/utils/constants.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { api } from "./api.ts";
 
-// Rendering one page asks for the user several times: the navbar, the page and other server functions. They share one
-// answer, and so one request to the API.
-const requestUsers = new WeakMap<Request, Promise<User | null>>();
-
-async function fetchCurrentUser() {
+export const getCurrentUser = createServerFn().handler(async () => {
 	try {
 		return await api.get("users/@me").json<User>();
 	} catch (error) {
@@ -20,18 +16,6 @@ async function fetchCurrentUser() {
 
 		throw error;
 	}
-}
-
-export const getCurrentUser = createServerFn().handler(async () => {
-	const request = getRequest();
-	let user = requestUsers.get(request);
-
-	if (!user) {
-		user = fetchCurrentUser();
-		requestUsers.set(request, user);
-	}
-
-	return user;
 });
 
 export const getUserGuilds = createServerFn()
