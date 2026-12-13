@@ -1,7 +1,7 @@
 import { Disclosure, Surface, toast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { type CSSProperties, lazy, Suspense, useState } from "react";
+import { type CSSProperties, lazy, Suspense } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { RadialProgressBar } from "@/components/RadialProgressBar.tsx";
@@ -17,9 +17,8 @@ const Confirmation = lazy(async () =>
 	import("@/components/Confirmation.tsx").then((mod) => ({ default: mod.Confirmation })),
 );
 
-export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTableRowProps) {
+export function LeaderboardTableRow({ guildId, row, isManager, showDetails }: LeaderboardTableRowProps) {
 	const queryClient = useQueryClient();
-	const [hasOpened, setHasOpened] = useState(false);
 
 	async function handleResetLevelConfirm() {
 		try {
@@ -38,11 +37,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 	}
 
 	return (
-		<Disclosure
-			className="col-span-full grid grid-cols-subgrid"
-			id={row.userId}
-			onExpandedChange={(isExpanded) => isExpanded && setHasOpened(true)}
-		>
+		<Disclosure className="col-span-full grid grid-cols-subgrid" id={row.userId}>
 			<Disclosure.Heading className="col-span-full grid grid-cols-subgrid">
 				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1 text-left transition-colors hover:bg-default">
 					<div className="flex justify-center">
@@ -82,7 +77,7 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 			</Disclosure.Heading>
 
 			<Disclosure.Content className="col-span-full">
-				{hasOpened && (
+				{showDetails && (
 					<div className="pt-2">
 						<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
 							<div>
@@ -138,4 +133,6 @@ interface LeaderboardTableRowProps {
 	readonly guildId: Snowflake;
 	readonly row: GetLevelsResponse["levels"][number];
 	readonly isManager: boolean;
+	/** Whether to render the collapsed details. The server does not: see `LeaderboardTable`. */
+	readonly showDetails: boolean;
 }

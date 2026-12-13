@@ -1,4 +1,6 @@
 import { DisclosureGroup, Skeleton } from "@heroui/react";
+import { useHydrated } from "@tanstack/react-router";
+import { useDeferredValue } from "react";
 import { LeaderboardTableRow } from "@/routes/levels/$entry/-02-leaderboard-table-row.tsx";
 import type { GetLevelsResponse } from "@/routes/levels/$entry/-leaderboard-types.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
@@ -7,13 +9,23 @@ const GRID_CLASS_NAME =
 	"grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] gap-x-2 gap-y-4 xs:grid-cols-[3.5rem_minmax(0,1fr)_4rem_3.5rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_4rem_4rem_3.5rem]";
 
 export function LeaderboardTable({ data, guildId, isManager }: LeaderboardTableProps) {
+	// The rows' details are collapsed until asked for, so the server leaves them out: a hundred of them are most of what
+	// a page costs it to render. The browser adds them once the page is interactive, without holding that up.
+	const showDetails = useDeferredValue(useHydrated());
+
 	return (
 		// The rows are one group: opening a member's details closes the ones that were open
 		<DisclosureGroup className={GRID_CLASS_NAME}>
 			<ColumnHeadings />
 
 			{data.map((row) => (
-				<LeaderboardTableRow guildId={guildId} isManager={isManager} key={row.userId} row={row} />
+				<LeaderboardTableRow
+					guildId={guildId}
+					isManager={isManager}
+					key={row.userId}
+					row={row}
+					showDetails={showDetails}
+				/>
 			))}
 		</DisclosureGroup>
 	);
