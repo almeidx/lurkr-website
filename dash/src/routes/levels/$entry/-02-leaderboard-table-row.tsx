@@ -1,7 +1,7 @@
 import { Disclosure, Surface, toast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { type CSSProperties, lazy, Suspense } from "react";
+import { type CSSProperties, lazy, Suspense, useState } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
 import { RadialProgressBar } from "@/components/RadialProgressBar.tsx";
@@ -19,6 +19,7 @@ const Confirmation = lazy(async () =>
 
 export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTableRowProps) {
 	const queryClient = useQueryClient();
+	const [hasOpened, setHasOpened] = useState(false);
 
 	async function handleResetLevelConfirm() {
 		try {
@@ -37,7 +38,11 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 	}
 
 	return (
-		<Disclosure className="col-span-full grid grid-cols-subgrid" id={row.userId}>
+		<Disclosure
+			className="col-span-full grid grid-cols-subgrid"
+			id={row.userId}
+			onExpandedChange={(isExpanded) => isExpanded && setHasOpened(true)}
+		>
 			<Disclosure.Heading className="col-span-full grid grid-cols-subgrid">
 				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1 text-left transition-colors hover:bg-default">
 					<div className="flex justify-center">
@@ -77,37 +82,45 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 			</Disclosure.Heading>
 
 			<Disclosure.Content className="col-span-full">
-				<div className="pt-2">
-					<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
-						<div>
-							<p>
-								Experience: <span className="text-muted">{row.xp.toLocaleString("en")}</span>
-							</p>
-							<p>
-								Experience until next level:{" "}
-								<span className="text-muted">{(row.nextLevelXp - row.xp).toLocaleString("en")}</span>
-							</p>
-							<p>
-								Progress: <span className="text-muted">{row.progress.toFixed(1)}%</span>
-							</p>
-							<p>
-								Messages: <span className="text-muted">{row.messageCount.toLocaleString("en")}</span>
-							</p>
-						</div>
-
-						{isManager && isSnowflake(row.userId) && (
+				{/* Mounted on first open: the server would otherwise render the details of a hundred members nobody asked for */}
+				{hasOpened && (
+					<div className="pt-2">
+						<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
 							<div>
-								<p className="mb-2">Admin actions:</p>
-
-								<Suspense>
-									<Confirmation buttonText="Reset level" onConfirm={handleResetLevelConfirm} size="sm" variant="danger">
-										Are you sure you want to reset {row.user.username}'s level?
-									</Confirmation>
-								</Suspense>
+								<p>
+									Experience: <span className="text-muted">{row.xp.toLocaleString("en")}</span>
+								</p>
+								<p>
+									Experience until next level:{" "}
+									<span className="text-muted">{(row.nextLevelXp - row.xp).toLocaleString("en")}</span>
+								</p>
+								<p>
+									Progress: <span className="text-muted">{row.progress.toFixed(1)}%</span>
+								</p>
+								<p>
+									Messages: <span className="text-muted">{row.messageCount.toLocaleString("en")}</span>
+								</p>
 							</div>
-						)}
-					</Surface>
-				</div>
+
+							{isManager && isSnowflake(row.userId) && (
+								<div>
+									<p className="mb-2">Admin actions:</p>
+
+									<Suspense>
+										<Confirmation
+											buttonText="Reset level"
+											onConfirm={handleResetLevelConfirm}
+											size="sm"
+											variant="danger"
+										>
+											Are you sure you want to reset {row.user.username}'s level?
+										</Confirmation>
+									</Suspense>
+								</div>
+							)}
+						</Surface>
+					</div>
+				)}
 			</Disclosure.Content>
 		</Disclosure>
 	);
