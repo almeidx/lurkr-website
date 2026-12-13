@@ -8,7 +8,7 @@ import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelec
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { MilestoneInterval } from "./-02-milestone-interval.tsx";
@@ -25,8 +25,11 @@ export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 			description: "Configure Lurkr to automatically celebrate a milestone with you!",
 			title: "Milestones Dashboard",
 		}),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
+	// The browser renders the form: see "Loading a page" in .agents/rules/data-fetching.md
+	ssr: "data-only",
 });
 
 function Milestones() {

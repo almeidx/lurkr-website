@@ -5,7 +5,7 @@ import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { StoreMemberCountData } from "./-01-store-member-count-data.tsx";
@@ -16,8 +16,11 @@ export const Route = createFileRoute("/guilds/$guildId/miscellaneous/")({
 	component: Miscellaneous,
 	errorComponent: GuildError,
 	head: () => pageHead({ description: "Configure miscellaneous Lurkr settings", title: "Miscellaneous Dashboard" }),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
+	// The browser renders the form: see "Loading a page" in .agents/rules/data-fetching.md
+	ssr: "data-only",
 });
 
 function Miscellaneous() {
