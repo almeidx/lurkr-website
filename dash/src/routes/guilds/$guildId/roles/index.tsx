@@ -6,7 +6,7 @@ import { Section } from "@/components/dashboard/Section.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { OnJoinRolesDelay } from "./-02-on-join-roles-delay.tsx";
@@ -24,8 +24,10 @@ export const Route = createFileRoute("/guilds/$guildId/roles/")({
 			description: "Automatically assign roles to users and avoid role mentions spam!",
 			title: "Roles Dashboard",
 		}),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
+	ssr: "data-only",
 });
 
 function Roles() {

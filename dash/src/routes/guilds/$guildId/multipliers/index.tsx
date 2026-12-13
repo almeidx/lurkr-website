@@ -7,7 +7,7 @@ import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { XpMultiplierType } from "@/lib/guild.ts";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { GlobalMultipliers } from "./-01-global-multipliers.tsx";
@@ -24,8 +24,10 @@ export const Route = createFileRoute("/guilds/$guildId/multipliers/")({
 			description: "Configure how much experience each member gains in your server!",
 			title: "Multipliers Dashboard",
 		}),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
+	ssr: "data-only",
 });
 
 function Multipliers() {
