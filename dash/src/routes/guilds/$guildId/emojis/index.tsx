@@ -5,7 +5,7 @@ import { Section } from "@/components/dashboard/Section.tsx";
 import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelector.tsx";
 import { Text } from "@/components/dashboard/Text.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { emojisSchema, emojisValues } from "./-schema.ts";
@@ -18,8 +18,10 @@ export const Route = createFileRoute("/guilds/$guildId/emojis/")({
 			description: "Configure Lurkr to automatically update a list of all of your server emojis!",
 			title: "Emojis Dashboard",
 		}),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
+	ssr: "data-only",
 });
 
 function Emojis() {
