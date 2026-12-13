@@ -1,7 +1,7 @@
 import { Dropdown, Label, RouterProvider, Skeleton } from "@heroui/react";
 import { selectVariants } from "@heroui/styles";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
+import { useHydrated, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import ChevronDown from "~icons/gravity-ui/chevron-down";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
@@ -29,8 +29,11 @@ export function GuildPicker({ className, guild }: GuildPickerProps) {
 		...userGuildsQueryOptions(),
 		select: (userGuilds) => userGuilds?.filter((userGuild) => userGuild.botIn),
 	});
+	// The list is streamed: it can reach the browser before the page hydrates, after the server rendered without it. The
+	// menu waits for hydration, so the first render is the server's whichever came first.
+	const hydrated = useHydrated();
 
-	return guilds ? (
+	return guilds && hydrated ? (
 		<GuildMenu className={className} guild={guild} guilds={guilds} />
 	) : (
 		<CurrentGuild className={className} guild={guild} />
