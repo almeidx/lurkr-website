@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { api } from "@/lib/api.ts";
-import { getCurrentUser } from "@/lib/auth.ts";
 import type { ApiKeyPermission } from "@/lib/guild.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId, orGuildNotFound } from "@/routes/guilds/$guildId/-settings.ts";
@@ -12,15 +11,10 @@ const getGuildApiKeys = createServerFn()
 	.handler(async ({ data: guildId }) => {
 		assertGuildId(guildId);
 
-		const [{ keys }, user] = await Promise.all([
-			orGuildNotFound(api.get(`guilds/${guildId}/keys`).json<{ keys: GuildApiKey[] }>()),
-			getCurrentUser(),
-		]);
-
-		return { keys, userId: user?.id ?? null };
+		return orGuildNotFound(api.get(`guilds/${guildId}/keys`).json<{ keys: GuildApiKey[] }>());
 	});
 
-/** The API keys granted access to the guild, and the signed-in user's ID to tell their own keys apart. */
+/** The API keys granted access to the guild. */
 export function guildApiKeysQueryOptions(guildId: string) {
 	return queryOptions({
 		queryFn: async () => getGuildApiKeys({ data: guildId }),

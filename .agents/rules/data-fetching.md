@@ -43,8 +43,8 @@ Every navigation shows the next page's pending component at once
   first and the data when it resolves.
 
   ```ts
-  loader: ({ context, params }) => prefetch(context.queryClient, guildApiKeysQueryOptions(params.guildId)),
-  pendingComponent: ApiKeysPending,
+  loader: ({ context, params }) => prefetch(context.queryClient, importStatusQueryOptions(params.guildId)),
+  pendingComponent: DashboardPageSkeleton,
   ```
 
 - **A page the browser renders** has `ssr: "data-only"` on its route: the

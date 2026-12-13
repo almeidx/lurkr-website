@@ -14,7 +14,6 @@ import { PreviewWarning } from "@/components/preview-warning.tsx";
 import { NotFound, RootError } from "@/components/route-errors.tsx";
 import { SvgGradients } from "@/components/svg-gradients.tsx";
 import { VersionChecker } from "@/components/version-checker.tsx";
-import { getCurrentUser } from "@/lib/auth.ts";
 import {
 	COLOR_SCHEME_SCRIPT,
 	ColorSchemeContext,
@@ -23,6 +22,7 @@ import {
 	useColorSchemePreference,
 	useResolvedColorScheme,
 } from "@/lib/color-scheme.ts";
+import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
 import { BUILD_ID } from "@/utils/build-id.ts";
 import {
 	BRAND_COLOR,
@@ -41,17 +41,6 @@ const getDocumentState = createServerFn().handler(() => ({
 	colorScheme: parseColorSchemePreference(getCookie(COLOR_SCHEME_COOKIE)),
 	hasAcceptedCookies: getCookie(COOKIE_NOTICE_COOKIE) === COOKIE_NOTICE_ACK,
 }));
-
-// The navbar is on every page, where a failure could only be caught by the root route and would replace the whole
-// site with it. An API failure falls back to the signed-out button instead.
-const getNavbarUser = createServerFn().handler(async () => {
-	try {
-		return await getCurrentUser();
-	} catch (error) {
-		console.error("Failed to fetch the current user", error);
-		return null;
-	}
-});
 
 export interface RouterContext {
 	readonly queryClient: QueryClient;
@@ -90,7 +79,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				: []),
 		],
 	}),
-	loader: async () => ({ ...(await getDocumentState()), user: getNavbarUser() }),
+	loader: async ({ context }) => ({
+		...(await getDocumentState()),
+		// The navbar is on every page, where a failure could only be caught by the root route and would replace the whole
+		// site with it. An API failure falls back to the signed-out button instead. The query is the one the pages read:
+		// a request asks the API for the user once.
+		user: context.queryClient.query(currentUserQueryOptions()).catch((error: unknown) => {
+			console.error("Failed to fetch the current user", error);
+			return null;
+		}),
+	}),
 	notFoundComponent: NotFound,
 	shellComponent: RootDocument,
 	staleTime: Number.POSITIVE_INFINITY,
