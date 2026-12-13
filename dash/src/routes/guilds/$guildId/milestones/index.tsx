@@ -28,7 +28,6 @@ export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 	loader: async ({ context, params }) =>
 		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
-	// The browser renders the form: see "Loading a page" in .agents/rules/data-fetching.md
 	ssr: "data-only",
 });
 

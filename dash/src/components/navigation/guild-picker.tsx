@@ -29,8 +29,7 @@ export function GuildPicker({ className, guild }: GuildPickerProps) {
 		...userGuildsQueryOptions(),
 		select: (userGuilds) => userGuilds?.filter((userGuild) => userGuild.botIn),
 	});
-	// The list is streamed: it can reach the browser before the page hydrates, after the server rendered without it. The
-	// menu waits for hydration, so the first render is the server's whichever came first.
+	// The streamed list can reach the browser before hydration, after the server rendered without it
 	const hydrated = useHydrated();
 
 	return guilds && hydrated ? (

@@ -42,11 +42,7 @@ export function prefetch<Data, Key extends QueryKey>(
 	queryClient.query(options).catch(() => {});
 }
 
-/**
- * Loads `options` and waits for it to settle, for the `loader` of a page the browser renders (`ssr: "data-only"`). The
- * server then sends the result with the page: sent any later, it would find the browser already asking for it. As with
- * `prefetch`, the page is the one to throw a failure.
- */
+/** `prefetch` that waits for the query to settle, for the `loader` of a page the browser renders (`ssr: "data-only"`). */
 export async function prefetchSettled<Data, Key extends QueryKey>(
 	queryClient: QueryClient,
 	options: QueryExecuteOptions<Data, Error, Data, Data, Key>,
