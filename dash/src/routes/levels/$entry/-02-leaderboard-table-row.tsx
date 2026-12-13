@@ -82,7 +82,6 @@ export function LeaderboardTableRow({ guildId, row, isManager }: LeaderboardTabl
 			</Disclosure.Heading>
 
 			<Disclosure.Content className="col-span-full">
-				{/* Mounted on first open: the server would otherwise render the details of a hundred members nobody asked for */}
 				{hasOpened && (
 					<div className="pt-2">
 						<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
