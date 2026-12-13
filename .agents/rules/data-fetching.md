@@ -43,8 +43,24 @@ Every navigation shows the next page's pending component at once
   first and the data when it resolves.
 
   ```ts
-  loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+  loader: ({ context, params }) => prefetch(context.queryClient, importStatusQueryOptions(params.guildId)),
   pendingComponent: DashboardPageSkeleton,
+  ```
+
+- **A page the browser renders** has `ssr: "data-only"` on its route: the
+  server loads the data and sends it with the page's pending component, and the
+  browser renders the page from it. Its `loader` waits for the query with
+  `prefetchSettled`, so the data is in the browser before the page renders
+  there and asks for it. The guild settings forms are: each renders a control
+  for every role, channel and reward of the guild, which costs the Worker more
+  CPU time than a request is given. Only for pages behind sign-in, which
+  nothing indexes.
+
+  ```ts
+  loader: async ({ context, params }) =>
+  	prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+  pendingComponent: DashboardPageSkeleton,
+  ssr: "data-only",
   ```
 
 - **A page that waits** for its data in the `loader`

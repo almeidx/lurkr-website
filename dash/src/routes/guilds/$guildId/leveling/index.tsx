@@ -12,7 +12,7 @@ import { Text } from "@/components/dashboard/Text.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH } from "@/lib/guild-config.ts";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { LevelingChannelMode } from "./-01-leveling-channel-mode.tsx";
@@ -47,8 +47,10 @@ export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 	errorComponent: GuildError,
 	head: () =>
 		pageHead({ description: "Configure your server's leveling system with Lurkr!", title: "Leveling Dashboard" }),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
+	ssr: "data-only",
 });
 
 function Leveling() {

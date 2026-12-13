@@ -20,7 +20,7 @@ const EditMemberDialog = lazy(async () =>
 	import("@/routes/levels/$entry/-edit-member-dialog.tsx").then((mod) => ({ default: mod.EditMemberDialog })),
 );
 
-export function LeaderboardTableRow({ guildId, row, isManager, xpCurve }: LeaderboardTableRowProps) {
+export function LeaderboardTableRow({ guildId, row, isManager, showDetails, xpCurve }: LeaderboardTableRowProps) {
 	const queryClient = useQueryClient();
 
 	async function handleResetLevelConfirm() {
@@ -46,13 +46,13 @@ export function LeaderboardTableRow({ guildId, row, isManager, xpCurve }: Leader
 					<div className="flex justify-center">
 						<div
 							className={clsx(
-								"flex size-8 items-center justify-center rounded-full font-bold",
+								"flex h-8 items-center justify-center rounded-full font-bold",
 								row.rank > 3 && "text-shadow-regular",
+								row.rank > 999 ? "px-1 text-sm" : "w-8",
 							)}
 							style={getRankStyle(row.rank)}
-							title={row.rank.toString()}
 						>
-							{row.rank > 999 ? ":D" : row.rank}
+							{row.rank}
 						</div>
 					</div>
 
@@ -80,48 +80,50 @@ export function LeaderboardTableRow({ guildId, row, isManager, xpCurve }: Leader
 			</Disclosure.Heading>
 
 			<Disclosure.Content className="col-span-full">
-				<div className="pt-2">
-					<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
-						<div>
-							<p>
-								Experience: <span className="text-muted">{row.xp.toLocaleString("en")}</span>
-							</p>
-							<p>
-								Experience until next level:{" "}
-								<span className="text-muted">{(row.nextLevelXp - row.xp).toLocaleString("en")}</span>
-							</p>
-							<p>
-								Progress: <span className="text-muted">{row.progress.toFixed(1)}%</span>
-							</p>
-							<p>
-								Messages: <span className="text-muted">{row.messageCount.toLocaleString("en")}</span>
-							</p>
-						</div>
-
-						{isManager && isSnowflake(row.userId) && (
+				{showDetails && (
+					<div className="pt-2">
+						<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
 							<div>
-								<p className="mb-2">Admin actions:</p>
-
-								<div className="flex flex-wrap gap-2">
-									<Suspense>
-										<EditMemberDialog guildId={guildId} row={row} xpCurve={xpCurve} />
-									</Suspense>
-
-									<Suspense>
-										<Confirmation
-											buttonText="Reset level"
-											onConfirm={handleResetLevelConfirm}
-											size="sm"
-											variant="danger"
-										>
-											Are you sure you want to reset {row.user.username}'s level?
-										</Confirmation>
-									</Suspense>
-								</div>
+								<p>
+									Experience: <span className="text-muted">{row.xp.toLocaleString("en")}</span>
+								</p>
+								<p>
+									Experience until next level:{" "}
+									<span className="text-muted">{(row.nextLevelXp - row.xp).toLocaleString("en")}</span>
+								</p>
+								<p>
+									Progress: <span className="text-muted">{row.progress.toFixed(1)}%</span>
+								</p>
+								<p>
+									Messages: <span className="text-muted">{row.messageCount.toLocaleString("en")}</span>
+								</p>
 							</div>
-						)}
-					</Surface>
-				</div>
+
+							{isManager && isSnowflake(row.userId) && (
+								<div>
+									<p className="mb-2">Admin actions:</p>
+
+									<div className="flex flex-wrap gap-2">
+										<Suspense>
+											<EditMemberDialog guildId={guildId} row={row} xpCurve={xpCurve} />
+										</Suspense>
+
+										<Suspense>
+											<Confirmation
+												buttonText="Reset level"
+												onConfirm={handleResetLevelConfirm}
+												size="sm"
+												variant="danger"
+											>
+												Are you sure you want to reset {row.user.username}'s level?
+											</Confirmation>
+										</Suspense>
+									</div>
+								</div>
+							)}
+						</Surface>
+					</div>
+				)}
 			</Disclosure.Content>
 		</Disclosure>
 	);
@@ -140,5 +142,7 @@ interface LeaderboardTableRowProps {
 	readonly guildId: Snowflake;
 	readonly row: GetLevelsResponse["levels"][number];
 	readonly isManager: boolean;
+	/** Whether to render the collapsed details. The server does not: see `LeaderboardTable`. */
+	readonly showDetails: boolean;
 	readonly xpCurve: GetLevelsResponse["xpCurve"];
 }

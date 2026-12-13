@@ -41,3 +41,11 @@ export function prefetch<Data, Key extends QueryKey>(
 ) {
 	queryClient.query(options).catch(() => {});
 }
+
+/** `prefetch` that waits for the query to settle, for the `loader` of a page the browser renders (`ssr: "data-only"`). */
+export async function prefetchSettled<Data, Key extends QueryKey>(
+	queryClient: QueryClient,
+	options: QueryExecuteOptions<Data, Error, Data, Data, Key>,
+) {
+	await queryClient.query(options).catch(() => {});
+}
