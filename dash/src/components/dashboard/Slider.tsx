@@ -1,5 +1,6 @@
 import { Slider as HeroSlider } from "@heroui/react";
 import { inputVariants } from "@heroui/styles";
+import clsx from "clsx";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 /**
@@ -91,7 +92,8 @@ export function Slider({
 	};
 
 	return (
-		<div className="mb-3 flex max-w-lg items-center gap-4">
+		// The margin is where the scale under the track is drawn
+		<div className={clsx("flex max-w-lg items-center gap-4", steps.length > 0 && "mb-3")}>
 			<HeroSlider
 				aria-labelledby={labelId}
 				className="flex-1"

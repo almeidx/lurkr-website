@@ -1,21 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
-import { type InferOutput, integer, maxValue, minValue, number, object, parse, pipe, union } from "valibot";
+import { integer, maxValue, minValue, number, parse, pipe } from "valibot";
 import { api } from "@/lib/api.ts";
 import type { ActionResult } from "@/lib/guild.ts";
 import { MAX_XP } from "@/lib/xp-curve.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 
-const xpAmount = pipe(number(), integer(), minValue(1), maxValue(MAX_XP));
-
-const xpUpdateSchema = union([
-	pipe(number(), integer(), minValue(0), maxValue(MAX_XP)),
-	object({ increment: xpAmount }),
-	object({ decrement: xpAmount }),
-]);
-
-/** A member's new XP: the number itself, or an amount the API adds or removes, keeping the result within 0 and `MAX_XP`. */
-export type XpUpdate = InferOutput<typeof xpUpdateSchema>;
+const xpSchema = pipe(number(), integer(), minValue(0), maxValue(MAX_XP));
 
 interface UpdatedLevel {
 	readonly level: number;
@@ -28,10 +19,10 @@ export type UpdateUserXpResult =
 	| { readonly error: string; readonly ok: false };
 
 export const updateUserXp = createServerFn({ method: "POST" })
-	.validator((data: { guildId: string; userId: string; xp: XpUpdate }) => ({
+	.validator((data: { guildId: string; userId: string; xp: number }) => ({
 		guildId: parse(requiredSnowflake, data.guildId),
 		userId: parse(requiredSnowflake, data.userId),
-		xp: parse(xpUpdateSchema, data.xp),
+		xp: parse(xpSchema, data.xp),
 	}))
 	.handler(async ({ data: { guildId, userId, xp } }): Promise<UpdateUserXpResult> => {
 		try {
