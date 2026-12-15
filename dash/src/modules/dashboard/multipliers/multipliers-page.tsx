@@ -7,13 +7,14 @@ import { TOPGG_URL } from "@/lib/shared-links.ts";
 import { GlobalMultipliers } from "@/modules/dashboard/multipliers/global-multipliers.tsx";
 import { RoleMultiplierPriority } from "@/modules/dashboard/multipliers/role-multiplier-priority.tsx";
 import { multipliersSchema, multipliersValues } from "@/modules/dashboard/multipliers/schema.ts";
-import { TargetMultipliers } from "@/modules/dashboard/multipliers/target-multipliers.tsx";
+import { InactiveMultipliersWarning, TargetMultipliers } from "@/modules/dashboard/multipliers/target-multipliers.tsx";
 import { Section } from "@/modules/dashboard/section.tsx";
 import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
 
 export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 	const settingsForm = useSettingsForm({ guildId, schema: multipliersSchema, values: multipliersValues });
-	const { form, guild } = settingsForm;
+	const { form, guild, settings } = settingsForm;
+	const savedIds = settings.xpMultipliers.map(({ id }) => id);
 
 	return (
 		<SettingsForm
@@ -60,9 +61,11 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 								Setup role multipliers that only apply to members in those roles…
 							</Text>
 
-							<TargetMultipliers field={field} premium={guild.premium} roles={guild.roles} />
+							<TargetMultipliers field={field} premium={guild.premium} roles={guild.roles} savedIds={savedIds} />
 
 							<FieldError field={field} />
+
+							<InactiveMultipliersWarning field={field} savedIds={savedIds} />
 
 							<Separator />
 
@@ -86,7 +89,7 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 								Setup channel multipliers that only apply to members chatting in those channels…
 							</Text>
 
-							<TargetMultipliers channels={guild.channels} field={field} premium={guild.premium} />
+							<TargetMultipliers channels={guild.channels} field={field} premium={guild.premium} savedIds={savedIds} />
 						</Section>
 					</>
 				)}

@@ -252,7 +252,14 @@ export function LevelingPage({ guildId }: { readonly guildId: string }) {
 				tooltip="Select different roles to reward your members with at different levels. You can reward multiple roles at the same level."
 			>
 				<form.Field mode="array" name="xpRoleRewards">
-					{(field) => <LevelingRoleRewards field={field} premium={guild.premium} roles={guild.roles} />}
+					{(field) => (
+						<LevelingRoleRewards
+							field={field}
+							premium={guild.premium}
+							roles={guild.roles}
+							savedIds={settings.xpRoleRewards.map(({ id }) => id)}
+						/>
+					)}
 				</form.Field>
 
 				<Separator />
