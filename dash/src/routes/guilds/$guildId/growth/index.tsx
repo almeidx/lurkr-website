@@ -1,7 +1,6 @@
 import { Alert, Button, Skeleton } from "@heroui/react";
-import { linkVariants } from "@heroui/styles";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import clsx from "clsx";
 import { lazy, type ReactNode, Suspense } from "react";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
@@ -34,10 +33,11 @@ import {
 	summarize,
 	utcDay,
 } from "./-growth.ts";
-import { type GuildMemberCountsPage, guildMemberCountsQueryOptions } from "./-member-counts.ts";
+import { guildMemberCountsQueryOptions } from "./-member-counts.ts";
 import { PredictionSection } from "./-prediction-section.tsx";
 import { RangeFilter } from "./-range-filter.tsx";
 import { Stat } from "./-stat.tsx";
+import { Tracking } from "./-tracking.tsx";
 
 const MemberCountChart = lazy(async () =>
 	import("./-growth-charts.tsx").then((mod) => ({ default: mod.MemberCountChart })),
@@ -45,8 +45,6 @@ const MemberCountChart = lazy(async () =>
 const GrowthChangeChart = lazy(async () =>
 	import("./-growth-charts.tsx").then((mod) => ({ default: mod.GrowthChangeChart })),
 );
-
-const linkClasses = linkVariants().base();
 
 const CHANGE_TITLES: Record<Granularity, string> = {
 	day: "Daily Change",
@@ -106,7 +104,7 @@ function Growth() {
 
 	return (
 		<GrowthPage>
-			<TrackingNotice guildId={guildId} memberCounts={firstPage} />
+			<Tracking guildId={guildId} memberCounts={firstPage} />
 
 			<Section>
 				<dl className="grid grid-cols-2 gap-6 sm:max-w-md">
@@ -138,42 +136,6 @@ function Growth() {
 			<PredictionSection memberCounts={firstPage} today={today} />
 		</GrowthPage>
 	);
-}
-
-function TrackingNotice({ guildId, memberCounts: { minMemberCount, tracking } }: TrackingNoticeProps) {
-	switch (tracking) {
-		case "OK":
-			return null;
-		case "DISABLED":
-			return (
-				<Alert status="warning">
-					<Alert.Indicator />
-					<Alert.Content>
-						<Alert.Title>Member count tracking is off</Alert.Title>
-						<Alert.Description>
-							Lurkr only records this server's member count while tracking is on. Turn it on in{" "}
-							<Link className={linkClasses} params={{ guildId }} to="/guilds/$guildId/miscellaneous">
-								Miscellaneous
-							</Link>
-							.
-						</Alert.Description>
-					</Alert.Content>
-				</Alert>
-			);
-		case "NOT_ENOUGH_MEMBERS":
-			return (
-				<Alert status="warning">
-					<Alert.Indicator />
-					<Alert.Content>
-						<Alert.Title>This server is too small to track</Alert.Title>
-						<Alert.Description>
-							Lurkr records the member count of servers with at least {countFormat.format(minMemberCount)} members.
-							Tracking starts once this server reaches it.
-						</Alert.Description>
-					</Alert.Content>
-				</Alert>
-			);
-	}
 }
 
 function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, range, status }: GrowthHistoryProps) {
@@ -344,6 +306,7 @@ function GrowthPending() {
 	return (
 		<GrowthPage>
 			<div aria-busy className="flex flex-col gap-4">
+				<Skeleton className="h-9 w-68 max-w-full rounded-2xl" />
 				<Skeleton className="h-36 w-full rounded-3xl" />
 				<Skeleton className="h-80 w-full rounded-3xl" />
 				<Skeleton className="h-96 w-full rounded-3xl" />
@@ -364,11 +327,6 @@ function GrowthPage({ children }: { readonly children: ReactNode }) {
 }
 
 type HistoryStatus = "failed" | "loading" | "ready";
-
-interface TrackingNoticeProps {
-	readonly guildId: string;
-	readonly memberCounts: GuildMemberCountsPage;
-}
 
 interface GrowthHistoryProps {
 	readonly bounds: DateSpan;

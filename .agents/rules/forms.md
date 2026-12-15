@@ -19,7 +19,9 @@ const { form, guild, lastSave, settings } = useSettingsForm({
 
 return (
 	<SettingsForm form={form} lastSave={lastSave} title="Miscellaneous">
-		<form.Field name="storeCounts">{(field) => <StoreMemberCountData field={field} />}</form.Field>
+		<form.Field name="autoPublishChannels">
+			{(field) => <AutomaticallyPublishChannels channels={guild.channels} field={field} premium={guild.premium} />}
+		</form.Field>
 	</SettingsForm>
 );
 ```
