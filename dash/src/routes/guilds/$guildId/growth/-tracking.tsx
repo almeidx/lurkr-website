@@ -7,7 +7,7 @@ import { queryKeys } from "@/lib/query-keys.ts";
 import { patchGuildSettings } from "@/routes/guilds/$guildId/-settings.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { countFormat } from "./-format.ts";
-import type { GuildMemberCountsPage } from "./-member-counts.ts";
+import { type GuildMemberCountsPage, guildMemberCountsQueryOptions } from "./-member-counts.ts";
 
 const TOGGLE_ID = "storeCounts";
 
@@ -17,14 +17,25 @@ export function Tracking({ guildId, memberCounts: { minMemberCount, tracking } }
 	const save = useMutation({
 		mutationFn: async (storeCounts: boolean) => patchGuildSettings({ data: { guildId, settings: { storeCounts } } }),
 		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to save member count tracking.")),
-		onSuccess: async (result) => {
+		onSuccess: async (result, storeCounts) => {
 			if (!result.ok) {
 				toast.danger("Failed to save member count tracking", { description: result.error });
 				return;
 			}
 
-			// Every page of the counts says whether the guild is tracked. The switch shows what was asked for until the
-			// ones on screen are back.
+			// What the save made of page 1's `tracking`, which stands if reading the counts again fails
+			queryClient.setQueryData(
+				guildMemberCountsQueryOptions(guildId, 1).queryKey,
+				(page): GuildMemberCountsPage | undefined =>
+					page && {
+						...page,
+						tracking: storeCounts
+							? page.memberCount >= page.minMemberCount
+								? "OK"
+								: "NOT_ENOUGH_MEMBERS"
+							: "DISABLED",
+					},
+			);
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: queryKeys.guildMemberCounts(guildId) }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.guildSettings(guildId) }),
