@@ -3,6 +3,7 @@ import { Label } from "@/components/form/label.tsx";
 import { Text } from "@/components/form/text.tsx";
 import { ToggleField } from "@/components/form/toggle-field.tsx";
 import { Separator } from "@/components/separator.tsx";
+import { InactiveListField } from "@/modules/dashboard/inactive-list.tsx";
 import { AutomaticallyResetLevels } from "@/modules/dashboard/leveling/automatically-reset-levels.tsx";
 import { DefaultRankCardColor } from "@/modules/dashboard/leveling/default-rank-card-color.tsx";
 import { LeaderboardVanity } from "@/modules/dashboard/leveling/leaderboard-vanity.tsx";
@@ -31,6 +32,8 @@ import { PreviewButton } from "@/modules/dashboard/messages/preview/preview-butt
 import { Section } from "@/modules/dashboard/section.tsx";
 import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
 import { SingleSelector } from "@/modules/dashboard/single-selector.tsx";
+
+const prefixItem = (prefix: string) => ({ name: prefix });
 
 export function LevelingPage({ guildId }: { readonly guildId: string }) {
 	const settingsForm = useSettingsForm({
@@ -141,14 +144,24 @@ export function LevelingPage({ guildId }: { readonly guildId: string }) {
 
 				<form.Field name="xpDisallowedPrefixes">
 					{(field) => (
-						<CreatableList
-							field={field}
-							inputId="disallowed-leveling-prefixes"
-							max={limitFor("xpDisallowedPrefixes", guild.premium)}
-							placeholder="Type something and press enter, e.g. !"
-						>
-							<Label sub={limitLabel("xpDisallowedPrefixes")}>Prefixes</Label>
-						</CreatableList>
+						<div className="flex flex-col gap-2">
+							<CreatableList
+								field={field}
+								inputId="disallowed-leveling-prefixes"
+								max={limitFor("xpDisallowedPrefixes", guild.premium)}
+								placeholder="Type something and press enter, e.g. !"
+							>
+								<Label sub={limitLabel("xpDisallowedPrefixes")}>Prefixes</Label>
+							</CreatableList>
+
+							<InactiveListField
+								field={field}
+								item={prefixItem}
+								noun="prefix"
+								plural="prefixes"
+								setting="xpDisallowedPrefixes"
+							/>
+						</div>
 					)}
 				</form.Field>
 			</Section>
