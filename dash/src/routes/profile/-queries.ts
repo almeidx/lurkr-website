@@ -7,20 +7,36 @@ import type { ApiKeyPermission } from "@/lib/guild.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 
-/**
- * The URL of the user's rank card background, or `null` if there is none or it can't be loaded: either way the page
- * offers to upload one.
- */
-const getUserBackground = createServerFn().handler(async () => {
+export type UserBackground =
+	| { status: "set"; url: string }
+	| { status: "none" }
+	| { status: "blacklisted"; until: string };
+
+const getUserBackground = createServerFn().handler(async (): Promise<UserBackground> => {
 	try {
 		const { url } = await api.get("users/@me/background").json<{ url: string }>();
-		return url;
+		return { status: "set", url };
 	} catch (error) {
-		if (!isHTTPError(error) || error.response.status !== 404) {
-			console.error("Failed to fetch the user's background", error);
+		if (isHTTPError(error)) {
+			const { data, response } = error;
+
+			if (
+				response.status === 403 &&
+				typeof data === "object" &&
+				data !== null &&
+				"blacklistedUntil" in data &&
+				typeof data.blacklistedUntil === "string"
+			) {
+				return { status: "blacklisted", until: data.blacklistedUntil };
+			}
+
+			if (response.status === 404) {
+				return { status: "none" };
+			}
 		}
 
-		return null;
+		console.error("Failed to fetch the user's background", error);
+		return { status: "none" };
 	}
 });
 

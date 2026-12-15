@@ -21,6 +21,7 @@
 		"@fontsource-variable/open-sans": "catalog:",
 		"@heroui/react": "catalog:",
 		"@heroui/styles": "catalog:",
+		"@internationalized/date": "catalog:",
 		"@lexical/react": "catalog:",
 		"@tanstack/react-form": "catalog:",
 		"@tanstack/react-query": "catalog:",
