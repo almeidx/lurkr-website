@@ -1,6 +1,6 @@
 import { Alert, Button, Skeleton } from "@heroui/react";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import clsx from "clsx";
 import { lazy, type ReactNode, Suspense } from "react";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
@@ -45,6 +45,8 @@ const MemberCountChart = lazy(async () =>
 const GrowthChangeChart = lazy(async () =>
 	import("./-growth-charts.tsx").then((mod) => ({ default: mod.GrowthChangeChart })),
 );
+
+const CHART_PLACEHOLDER = <div className="size-full rounded-2xl bg-surface-secondary" />;
 
 const CHANGE_TITLES: Record<Granularity, string> = {
 	day: "Daily Change",
@@ -167,15 +169,22 @@ function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, rang
 				/>
 			)}
 
+			{/* recharts draws nothing until the browser measures the frame, so the server does not load it */}
 			{summary && (
 				<ChartSections
-					changes={<GrowthChangeChart buckets={bucketChanges(daysInRange, granularity)} granularity={granularity} />}
+					changes={
+						<ClientOnly fallback={CHART_PLACEHOLDER}>
+							<GrowthChangeChart buckets={bucketChanges(daysInRange, granularity)} granularity={granularity} />
+						</ClientOnly>
+					}
 					granularity={granularity}
 					members={
-						<MemberCountChart
-							granularity={granularity}
-							points={memberCountPoints(daysInRange, memberCount, bounds.to)}
-						/>
+						<ClientOnly fallback={CHART_PLACEHOLDER}>
+							<MemberCountChart
+								granularity={granularity}
+								points={memberCountPoints(daysInRange, memberCount, bounds.to)}
+							/>
+						</ClientOnly>
 					}
 				/>
 			)}
@@ -297,7 +306,7 @@ function ChangeStat({ change, detail, label }: ChangeStatProps) {
 function ChartFrame({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="h-72 min-w-0">
-			<Suspense fallback={<div className="size-full rounded-2xl bg-surface-secondary" />}>{children}</Suspense>
+			<Suspense fallback={CHART_PLACEHOLDER}>{children}</Suspense>
 		</div>
 	);
 }

@@ -31,6 +31,9 @@ export function guildMemberCountsQueryOptions(guildId: string, page: number, unt
 	return queryOptions({
 		queryFn: async () => getGuildMemberCounts({ data: { guildId, page, until } }),
 		queryKey: queryKeys.guildMemberCounts(guildId, page, until),
+		// A page cut at `until` holds the same days whenever it is asked for, and only its days are read. Left out for
+		// page 1, where an `undefined` would replace the default.
+		...(until && { staleTime: Infinity }),
 	});
 }
 
