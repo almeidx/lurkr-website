@@ -269,6 +269,7 @@ function Leaderboard() {
 		levels,
 		multipliers,
 		roleRewards,
+		xpCurve,
 		xpGainInterval,
 		xpGlobalMultiplier,
 		xpPerMessageMax,
@@ -319,7 +320,9 @@ function Leaderboard() {
 				aria-busy={isPlaceholderData}
 				className={clsx("space-y-4 transition-opacity", isPlaceholderData && "opacity-60")}
 			>
-				<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} />
+				{/* Keyed by the server: a member on two leaderboards would keep an open dialog, and what was typed in it, from
+				    one to the other, and save it to the wrong server */}
+				<LeaderboardTable data={levels} guildId={guild.id} isManager={isManager} key={guild.id} xpCurve={xpCurve} />
 
 				{levels.length === 0 ? (
 					page > 2 ? (

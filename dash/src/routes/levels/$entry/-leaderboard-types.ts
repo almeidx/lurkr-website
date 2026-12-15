@@ -10,6 +10,8 @@ export interface GetLevelsResponse {
 	levels: Level[];
 	multipliers: Multiplier[];
 	roleRewards: RoleReward[];
+	/** The guild's XP curve: `xpCurve[i]` is the coefficient of `level^i`. */
+	xpCurve: number[];
 	xpGainInterval: number;
 	xpGlobalMultiplier: number;
 	xpPerMessageMax: number;

@@ -8,7 +8,7 @@ import type { Snowflake } from "@/utils/discord-cdn.ts";
 const GRID_CLASS_NAME =
 	"grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] gap-x-2 gap-y-4 xs:grid-cols-[3.5rem_minmax(0,1fr)_4rem_3.5rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_4rem_4rem_3.5rem]";
 
-export function LeaderboardTable({ data, guildId, isManager }: LeaderboardTableProps) {
+export function LeaderboardTable({ data, guildId, isManager, xpCurve }: LeaderboardTableProps) {
 	// The rows' details are collapsed until asked for, so the server leaves them out: a hundred of them are most of what
 	// a page costs it to render. The browser adds them once the page is interactive, without holding that up.
 	const showDetails = useDeferredValue(useHydrated());
@@ -25,6 +25,7 @@ export function LeaderboardTable({ data, guildId, isManager }: LeaderboardTableP
 					key={row.userId}
 					row={row}
 					showDetails={showDetails}
+					xpCurve={xpCurve}
 				/>
 			))}
 		</DisclosureGroup>
@@ -63,4 +64,5 @@ interface LeaderboardTableProps {
 	readonly data: GetLevelsResponse["levels"];
 	readonly guildId: Snowflake;
 	readonly isManager: boolean;
+	readonly xpCurve: GetLevelsResponse["xpCurve"];
 }
