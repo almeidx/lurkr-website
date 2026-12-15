@@ -19,6 +19,7 @@ catalog:
   "@iconify-json/gravity-ui": ^1.2.16
   "@iconify-json/material-symbols": ^1.2.102
   "@iconify-json/simple-icons": ^1.2.106
+  "@internationalized/date": ^3.12.4
   "@lexical/react": ^0.54.0
   "@svgr/core": ^8.1.0
   "@svgr/plugin-jsx": ^8.1.0
