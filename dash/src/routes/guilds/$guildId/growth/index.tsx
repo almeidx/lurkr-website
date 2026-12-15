@@ -1,13 +1,13 @@
 import { Alert, Button, Skeleton } from "@heroui/react";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
-import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import clsx from "clsx";
 import { lazy, type ReactNode, Suspense } from "react";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { averageFormat, changeFormat, countFormat, formatDay, formatPercent } from "./-format.ts";
 import {
@@ -46,8 +46,6 @@ const GrowthChangeChart = lazy(async () =>
 	import("./-growth-charts.tsx").then((mod) => ({ default: mod.GrowthChangeChart })),
 );
 
-const CHART_PLACEHOLDER = <div className="size-full rounded-2xl bg-surface-secondary" />;
-
 const CHANGE_TITLES: Record<Granularity, string> = {
 	day: "Daily Change",
 	month: "Monthly Change",
@@ -58,8 +56,11 @@ export const Route = createFileRoute("/guilds/$guildId/growth/")({
 	component: Growth,
 	errorComponent: GuildError,
 	head: () => pageHead({ description: "See how your server's member count changes over time", title: "Member Growth" }),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildMemberCountsQueryOptions(params.guildId, 1)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildMemberCountsQueryOptions(params.guildId, 1)),
 	pendingComponent: GrowthPending,
+	// Rendered on the server, the page cost the Worker half again as much CPU time, and recharts draws nothing there
+	ssr: "data-only",
 	validateSearch: growthSearchSchema,
 });
 
@@ -68,7 +69,7 @@ function Growth() {
 	const range = growthRange(Route.useSearch());
 	const navigate = Route.useNavigate();
 	const { data: firstPage, dataUpdatedAt } = useSuspenseQuery(guildMemberCountsQueryOptions(guildId, 1));
-	// The server and the hydrating browser share `dataUpdatedAt`, so they agree on which day is today
+	// The day `memberCount` was read on
 	const today = utcDay(dataUpdatedAt);
 
 	const newestDay = firstPage.counts[0]?.date;
@@ -169,22 +170,15 @@ function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, rang
 				/>
 			)}
 
-			{/* recharts draws nothing until the browser measures the frame, so the server does not load it */}
 			{summary && (
 				<ChartSections
-					changes={
-						<ClientOnly fallback={CHART_PLACEHOLDER}>
-							<GrowthChangeChart buckets={bucketChanges(daysInRange, granularity)} granularity={granularity} />
-						</ClientOnly>
-					}
+					changes={<GrowthChangeChart buckets={bucketChanges(daysInRange, granularity)} granularity={granularity} />}
 					granularity={granularity}
 					members={
-						<ClientOnly fallback={CHART_PLACEHOLDER}>
-							<MemberCountChart
-								granularity={granularity}
-								points={memberCountPoints(daysInRange, memberCount, bounds.to)}
-							/>
-						</ClientOnly>
+						<MemberCountChart
+							granularity={granularity}
+							points={memberCountPoints(daysInRange, memberCount, bounds.to)}
+						/>
 					}
 				/>
 			)}
@@ -306,7 +300,7 @@ function ChangeStat({ change, detail, label }: ChangeStatProps) {
 function ChartFrame({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="h-72 min-w-0">
-			<Suspense fallback={CHART_PLACEHOLDER}>{children}</Suspense>
+			<Suspense fallback={<div className="size-full rounded-2xl bg-surface-secondary" />}>{children}</Suspense>
 		</div>
 	);
 }

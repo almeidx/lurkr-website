@@ -56,8 +56,10 @@ Every navigation shows the next page's pending component at once
   `prefetchSettled`, so the data is in the browser before the page renders
   there and asks for it. The guild settings forms are: each renders a control
   for every role, channel and reward of the guild, which costs the Worker more
-  CPU time than a request is given. Only for pages behind sign-in, which
-  nothing indexes.
+  CPU time than a request is given. Member Growth is too: its charts only draw
+  in the browser, and the rest of it cost the Worker half again as much CPU
+  time as sending its data. Only for pages behind sign-in, which nothing
+  indexes.
 
   ```ts
   loader: async ({ context, params }) =>
