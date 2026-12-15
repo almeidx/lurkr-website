@@ -59,7 +59,6 @@ export const Route = createFileRoute("/guilds/$guildId/growth/")({
 	loader: async ({ context, params }) =>
 		prefetchSettled(context.queryClient, guildMemberCountsQueryOptions(params.guildId, 1)),
 	pendingComponent: GrowthPending,
-	// Rendered on the server, the page cost the Worker half again as much CPU time, and recharts draws nothing there
 	ssr: "data-only",
 	validateSearch: growthSearchSchema,
 });
