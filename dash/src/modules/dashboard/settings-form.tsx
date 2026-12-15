@@ -14,26 +14,34 @@ import {
 	type SaveResult,
 } from "@/modules/dashboard/api.ts";
 import { DashboardPage, PAGE_BODY_CLASS_NAME } from "@/modules/dashboard/dashboard-page.tsx";
+import { type SettingsFormValues, settingsFormValues, settingsPatch } from "@/modules/dashboard/inactive-settings.ts";
 import type { DashboardSectionId } from "@/modules/dashboard/sections.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 /**
  * A form over the settings of a guild. `values` maps the saved settings to the form's values, and `schema` (for the
- * guild's premium status) checks those values and turns them into the settings to save. After a save the form is reset
- * to the settings as saved. Render it in a `SettingsForm`, which takes what this returns as its `state`.
+ * guild's premium status) checks those values and turns them into the settings to save. The form also holds, under
+ * `inactive`, the inactive values of the tiered settings among its values (`SettingsFormValues`), which a save keeps
+ * or deletes as `settingsPatch` decides. After a save the form is reset to the settings as saved. Render it in a
+ * `SettingsForm`, which takes what this returns as its `state`.
  */
 export function useSettingsForm<Values extends object>({ guildId, schema, values }: SettingsFormOptions<Values>) {
 	const queryClient = useQueryClient();
 	const { data } = useSuspenseQuery(guildSettingsQueryOptions(guildId));
 	const [lastSave, setLastSave] = useState<SaveResult | null>(null);
-	const settingsSchema = schema(data.guild.premium);
+	// An object schema ignores the keys it doesn't name, here `inactive`, which nothing edits but to remove values
+	const settingsSchema = schema(data.guild.premium) as GenericSchema<
+		SettingsFormValues<Values>,
+		Partial<GuildSettings>
+	>;
+	const defaultValues = settingsFormValues(values(data.settings, data.guild), data.inactive);
 
 	const form = useAppForm({
-		defaultValues: values(data.settings, data.guild),
+		defaultValues,
 		onSubmit: async ({ formApi, value }) => {
 			// A request that never reached the server fails like one the API refused
 			const result = await patchGuildSettings({
-				data: { guildId, settings: parse(settingsSchema, value) },
+				data: { guildId, settings: settingsPatch(parse(settingsSchema, value), defaultValues, value) },
 			}).catch((error: unknown): SaveResult => ({ error: extractErrorMessage(error, "Please try again."), ok: false }));
 			setLastSave(result);
 
@@ -49,7 +57,7 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 			const settings = guildSettingsQueryOptions(guildId);
 			const fresh = await queryClient.query({ ...settings, staleTime: 0 }).catch(() => null);
 			if (fresh) {
-				formApi.reset(values(fresh.settings, fresh.guild));
+				formApi.reset(settingsFormValues(values(fresh.settings, fresh.guild), fresh.inactive));
 			} else {
 				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
 				// cached settings, which are older, are asked for once more
