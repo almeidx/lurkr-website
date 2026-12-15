@@ -58,6 +58,20 @@ The section's `schema.ts` exports:
 After a save the form resets to the settings as the API stored them. A failed
 save keeps the edits and shows a toast.
 
+### Inactive values
+
+A guild without Premium sees only the free allowance of each tiered setting
+(`TIERED_SETTINGS` in `dash/src/modules/dashboard/api-types.ts`); the API
+returns the rest as `inactive`. `useSettingsForm` puts those of the page's
+tiered settings under the form's `inactive` key (`SettingsFormValues`), next to
+`xValues`, so a page and its schema don't name them. The control of a tiered
+setting shows them under it from `inactive.<setting>` (`InactiveListField`, or
+a `SubField` for rows and the mention cooldown): removing one is an edit of
+that field. While the setting's own field is not its loaded value
+(`useIsLoadedValue`), an `InactiveWarning` says that saving deletes them.
+`settingsPatch` in `dash/src/modules/dashboard/inactive-settings.ts` decides
+what the save sends.
+
 ## Fields
 
 A leaf component takes the `field` (`AnyFieldApi`) and renders its control,
