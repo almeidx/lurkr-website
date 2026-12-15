@@ -31,7 +31,10 @@ inline array: a factory's `queryKey` and an invalidation then can't drift
 apart. Keys start with the resource, then its ids
 (`["guilds", guildId, "settings"]`), so a shorter key is the prefix a write
 invalidates to reach everything under it (`queryKeys.guild(guildId)`,
-`queryKeys.levels()`).
+`queryKeys.levels()`). Build a key under another from it
+(`[...queryKeys.guild(guildId), "settings"]`), and give a resource with pages
+or filters a key without them, which reaches every one of them
+(`queryKeys.guildMemberCounts(guildId)` for `guildMemberCountsPage`).
 
 ## Loading a page
 

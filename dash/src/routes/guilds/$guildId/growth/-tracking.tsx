@@ -23,9 +23,10 @@ export function Tracking({ guildId, memberCounts: { minMemberCount, tracking } }
 				return;
 			}
 
-			// The page reads `tracking` from page 1 alone. The switch shows what was asked for until that page is back.
+			// Every page of the counts says whether the guild is tracked. The switch shows what was asked for until the
+			// ones on screen are back.
 			await Promise.all([
-				queryClient.invalidateQueries({ exact: true, queryKey: queryKeys.guildMemberCounts(guildId, 1) }),
+				queryClient.invalidateQueries({ queryKey: queryKeys.guildMemberCounts(guildId) }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.guildSettings(guildId) }),
 				queryClient.invalidateQueries({ queryKey: queryKeys.guildOverview(guildId) }),
 			]);
