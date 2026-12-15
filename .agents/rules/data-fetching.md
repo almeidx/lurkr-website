@@ -31,7 +31,10 @@ inline array: a factory's `queryKey` and an invalidation then can't drift
 apart. Keys start with the resource, then its ids
 (`["guilds", guildId, "settings"]`), so a shorter key is the prefix a write
 invalidates to reach everything under it (`queryKeys.guild(guildId)`,
-`queryKeys.levels()`).
+`queryKeys.levels()`). Build a key under another from it
+(`[...queryKeys.guild(guildId), "settings"]`), and give a resource with pages
+or filters a key without them, which reaches every one of them
+(`queryKeys.guildMemberCounts(guildId)` for `guildMemberCountsPage`).
 
 ## Loading a page
 
@@ -53,8 +56,10 @@ Every navigation shows the next page's pending component at once
   `prefetchSettled`, so the data is in the browser before the page renders
   there and asks for it. The guild settings forms are: each renders a control
   for every role, channel and reward of the guild, which costs the Worker more
-  CPU time than a request is given. Only for pages behind sign-in, which
-  nothing indexes.
+  CPU time than a request is given. Member Growth is too: its charts only draw
+  in the browser, and the rest of it cost the Worker half again as much CPU
+  time as sending its data. Only for pages behind sign-in, which nothing
+  indexes.
 
   ```ts
   loader: async ({ context, params }) =>

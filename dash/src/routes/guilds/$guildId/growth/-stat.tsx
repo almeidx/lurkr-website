@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import type { ReactNode } from "react";
 
 /** One labelled number of a `dl`. */
 export function Stat({ className, detail, label, value }: StatProps) {
@@ -13,7 +14,7 @@ export function Stat({ className, detail, label, value }: StatProps) {
 
 interface StatProps {
 	readonly className?: string | undefined;
-	readonly detail?: string | null | undefined;
+	readonly detail?: ReactNode;
 	readonly label: string;
-	readonly value: string;
+	readonly value: ReactNode;
 }

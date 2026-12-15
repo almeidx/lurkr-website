@@ -8,6 +8,7 @@ export function Toggle({
 	id,
 	onBlur,
 	onChange,
+	readOnly,
 }: ToggleProps) {
 	return (
 		<Switch
@@ -15,6 +16,7 @@ export function Toggle({
 			aria-label={ariaLabel}
 			id={id}
 			isInvalid={ariaInvalid}
+			isReadOnly={readOnly}
 			isSelected={checked}
 			onBlur={onBlur}
 			onChange={onChange}
@@ -36,4 +38,6 @@ interface ToggleProps {
 	readonly id?: string;
 	onBlur?(): void;
 	onChange(checked: boolean): void;
+	/** Keeps the switch focusable while it can't be flipped. */
+	readonly readOnly?: boolean;
 }

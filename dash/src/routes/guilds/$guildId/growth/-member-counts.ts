@@ -4,6 +4,7 @@ import { integer, minValue, number, optional, parse, pipe } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId, orGuildNotFound } from "@/routes/guilds/$guildId/-settings.ts";
+import { Time } from "@/utils/time.ts";
 import { type DatedCount, type IsoDate, isoDateSchema } from "./-growth.ts";
 
 const pageSchema = pipe(number(), integer(), minValue(1));
@@ -30,7 +31,11 @@ const getGuildMemberCounts = createServerFn()
 export function guildMemberCountsQueryOptions(guildId: string, page: number, until?: IsoDate) {
 	return queryOptions({
 		queryFn: async () => getGuildMemberCounts({ data: { guildId, page, until } }),
-		queryKey: queryKeys.guildMemberCounts(guildId, page, until),
+		queryKey: queryKeys.guildMemberCountsPage(guildId, page, until),
+		// The day a new count is stored, `until` moves and these pages are asked for under new keys. Under the same
+		// key their days change only when the guild's data does, so they are checked far less often than page 1,
+		// where this is left out: an `undefined` would replace the default.
+		...(until && { staleTime: Time.Hours }),
 	});
 }
 

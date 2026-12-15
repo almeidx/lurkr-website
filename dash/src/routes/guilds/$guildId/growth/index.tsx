@@ -1,14 +1,13 @@
 import { Alert, Button, Skeleton } from "@heroui/react";
-import { linkVariants } from "@heroui/styles";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import clsx from "clsx";
 import { lazy, type ReactNode, Suspense } from "react";
 import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
 import { Section } from "@/components/dashboard/Section.tsx";
 import { Separator } from "@/components/Separator.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { prefetch } from "@/lib/query-client.ts";
+import { prefetchSettled } from "@/lib/query-client.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { averageFormat, changeFormat, countFormat, formatDay, formatPercent } from "./-format.ts";
 import {
@@ -34,10 +33,11 @@ import {
 	summarize,
 	utcDay,
 } from "./-growth.ts";
-import { type GuildMemberCountsPage, guildMemberCountsQueryOptions } from "./-member-counts.ts";
+import { guildMemberCountsQueryOptions } from "./-member-counts.ts";
 import { PredictionSection } from "./-prediction-section.tsx";
 import { RangeFilter } from "./-range-filter.tsx";
 import { Stat } from "./-stat.tsx";
+import { Tracking } from "./-tracking.tsx";
 
 const MemberCountChart = lazy(async () =>
 	import("./-growth-charts.tsx").then((mod) => ({ default: mod.MemberCountChart })),
@@ -45,8 +45,6 @@ const MemberCountChart = lazy(async () =>
 const GrowthChangeChart = lazy(async () =>
 	import("./-growth-charts.tsx").then((mod) => ({ default: mod.GrowthChangeChart })),
 );
-
-const linkClasses = linkVariants().base();
 
 const CHANGE_TITLES: Record<Granularity, string> = {
 	day: "Daily Change",
@@ -58,8 +56,10 @@ export const Route = createFileRoute("/guilds/$guildId/growth/")({
 	component: Growth,
 	errorComponent: GuildError,
 	head: () => pageHead({ description: "See how your server's member count changes over time", title: "Member Growth" }),
-	loader: ({ context, params }) => prefetch(context.queryClient, guildMemberCountsQueryOptions(params.guildId, 1)),
+	loader: async ({ context, params }) =>
+		prefetchSettled(context.queryClient, guildMemberCountsQueryOptions(params.guildId, 1)),
 	pendingComponent: GrowthPending,
+	ssr: "data-only",
 	validateSearch: growthSearchSchema,
 });
 
@@ -68,7 +68,7 @@ function Growth() {
 	const range = growthRange(Route.useSearch());
 	const navigate = Route.useNavigate();
 	const { data: firstPage, dataUpdatedAt } = useSuspenseQuery(guildMemberCountsQueryOptions(guildId, 1));
-	// The server and the hydrating browser share `dataUpdatedAt`, so they agree on which day is today
+	// The day `memberCount` was read on
 	const today = utcDay(dataUpdatedAt);
 
 	const newestDay = firstPage.counts[0]?.date;
@@ -106,7 +106,7 @@ function Growth() {
 
 	return (
 		<GrowthPage>
-			<TrackingNotice guildId={guildId} memberCounts={firstPage} />
+			<Tracking guildId={guildId} memberCounts={firstPage} />
 
 			<Section>
 				<dl className="grid grid-cols-2 gap-6 sm:max-w-md">
@@ -138,42 +138,6 @@ function Growth() {
 			<PredictionSection memberCounts={firstPage} today={today} />
 		</GrowthPage>
 	);
-}
-
-function TrackingNotice({ guildId, memberCounts: { minMemberCount, tracking } }: TrackingNoticeProps) {
-	switch (tracking) {
-		case "OK":
-			return null;
-		case "DISABLED":
-			return (
-				<Alert status="warning">
-					<Alert.Indicator />
-					<Alert.Content>
-						<Alert.Title>Member count tracking is off</Alert.Title>
-						<Alert.Description>
-							Lurkr only records this server's member count while tracking is on. Turn it on in{" "}
-							<Link className={linkClasses} params={{ guildId }} to="/guilds/$guildId/miscellaneous">
-								Miscellaneous
-							</Link>
-							.
-						</Alert.Description>
-					</Alert.Content>
-				</Alert>
-			);
-		case "NOT_ENOUGH_MEMBERS":
-			return (
-				<Alert status="warning">
-					<Alert.Indicator />
-					<Alert.Content>
-						<Alert.Title>This server is too small to track</Alert.Title>
-						<Alert.Description>
-							Lurkr records the member count of servers with at least {countFormat.format(minMemberCount)} members.
-							Tracking starts once this server reaches it.
-						</Alert.Description>
-					</Alert.Content>
-				</Alert>
-			);
-	}
 }
 
 function GrowthHistory({ bounds, days, memberCount, onRangeChange, onRetry, range, status }: GrowthHistoryProps) {
@@ -257,20 +221,18 @@ function PagesError({ onRetry }: { onRetry(): void }) {
 }
 
 const SUMMARY_LABELS = ["Net Change", "Average per Day", "Best Day", "Worst Day"] as const;
+const NO_DAILY_CHANGE = "No day-to-day change was recorded";
 
 function RangeSummarySkeleton() {
 	return (
 		<dl aria-busy className="grid grid-cols-2 gap-6 lg:grid-cols-4">
 			{SUMMARY_LABELS.map((label) => (
-				<div className="flex min-w-0 flex-col gap-1" key={label}>
-					<dt className="text-sm text-muted">{label}</dt>
-					<dd>
-						<Skeleton className="h-8 w-24 max-w-full rounded-lg" />
-					</dd>
-					<dd>
-						<Skeleton className="h-5 w-36 max-w-full rounded-lg" />
-					</dd>
-				</div>
+				<Stat
+					detail={<Skeleton className="h-5 w-36 max-w-full rounded-lg" />}
+					key={label}
+					label={label}
+					value={<Skeleton className="h-8 w-24 max-w-full rounded-lg" />}
+				/>
 			))}
 		</dl>
 	);
@@ -307,23 +269,21 @@ function RangeSummary({
 			/>
 			<ChangeStat
 				change={bestDay?.change ?? null}
-				detail={bestDay && formatDay(bestDay.date)}
+				detail={bestDay ? formatDay(bestDay.date) : NO_DAILY_CHANGE}
 				label="Best Day"
-				unknownDetail="No day-to-day change was recorded"
 			/>
 			<ChangeStat
 				change={worstDay?.change ?? null}
-				detail={worstDay && formatDay(worstDay.date)}
+				detail={worstDay ? formatDay(worstDay.date) : NO_DAILY_CHANGE}
 				label="Worst Day"
-				unknownDetail="No day-to-day change was recorded"
 			/>
 		</dl>
 	);
 }
 
-function ChangeStat({ change, detail, label, unknownDetail }: ChangeStatProps) {
+function ChangeStat({ change, detail, label }: ChangeStatProps) {
 	if (change === null) {
-		return <Stat detail={unknownDetail} label={label} value="Unknown" />;
+		return <Stat detail={detail} label={label} value="Unknown" />;
 	}
 
 	return (
@@ -348,6 +308,7 @@ function GrowthPending() {
 	return (
 		<GrowthPage>
 			<div aria-busy className="flex flex-col gap-4">
+				<Skeleton className="h-9 w-68 max-w-full rounded-2xl" />
 				<Skeleton className="h-36 w-full rounded-3xl" />
 				<Skeleton className="h-80 w-full rounded-3xl" />
 				<Skeleton className="h-96 w-full rounded-3xl" />
@@ -368,11 +329,6 @@ function GrowthPage({ children }: { readonly children: ReactNode }) {
 }
 
 type HistoryStatus = "failed" | "loading" | "ready";
-
-interface TrackingNoticeProps {
-	readonly guildId: string;
-	readonly memberCounts: GuildMemberCountsPage;
-}
 
 interface GrowthHistoryProps {
 	readonly bounds: DateSpan;
@@ -396,7 +352,6 @@ interface RangeSummaryProps {
 
 interface ChangeStatProps {
 	readonly change: number | null;
-	readonly detail: string | null;
+	readonly detail: string;
 	readonly label: string;
-	readonly unknownDetail?: string;
 }
