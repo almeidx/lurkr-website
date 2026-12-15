@@ -257,20 +257,18 @@ function PagesError({ onRetry }: { onRetry(): void }) {
 }
 
 const SUMMARY_LABELS = ["Net Change", "Average per Day", "Best Day", "Worst Day"] as const;
+const NO_DAILY_CHANGE = "No day-to-day change was recorded";
 
 function RangeSummarySkeleton() {
 	return (
 		<dl aria-busy className="grid grid-cols-2 gap-6 lg:grid-cols-4">
 			{SUMMARY_LABELS.map((label) => (
-				<div className="flex min-w-0 flex-col gap-1" key={label}>
-					<dt className="text-sm text-muted">{label}</dt>
-					<dd>
-						<Skeleton className="h-8 w-24 max-w-full rounded-lg" />
-					</dd>
-					<dd>
-						<Skeleton className="h-5 w-36 max-w-full rounded-lg" />
-					</dd>
-				</div>
+				<Stat
+					detail={<Skeleton className="h-5 w-36 max-w-full rounded-lg" />}
+					key={label}
+					label={label}
+					value={<Skeleton className="h-8 w-24 max-w-full rounded-lg" />}
+				/>
 			))}
 		</dl>
 	);
@@ -307,23 +305,21 @@ function RangeSummary({
 			/>
 			<ChangeStat
 				change={bestDay?.change ?? null}
-				detail={bestDay && formatDay(bestDay.date)}
+				detail={bestDay ? formatDay(bestDay.date) : NO_DAILY_CHANGE}
 				label="Best Day"
-				unknownDetail="No day-to-day change was recorded"
 			/>
 			<ChangeStat
 				change={worstDay?.change ?? null}
-				detail={worstDay && formatDay(worstDay.date)}
+				detail={worstDay ? formatDay(worstDay.date) : NO_DAILY_CHANGE}
 				label="Worst Day"
-				unknownDetail="No day-to-day change was recorded"
 			/>
 		</dl>
 	);
 }
 
-function ChangeStat({ change, detail, label, unknownDetail }: ChangeStatProps) {
+function ChangeStat({ change, detail, label }: ChangeStatProps) {
 	if (change === null) {
-		return <Stat detail={unknownDetail} label={label} value="Unknown" />;
+		return <Stat detail={detail} label={label} value="Unknown" />;
 	}
 
 	return (
@@ -396,7 +392,6 @@ interface RangeSummaryProps {
 
 interface ChangeStatProps {
 	readonly change: number | null;
-	readonly detail: string | null;
+	readonly detail: string;
 	readonly label: string;
-	readonly unknownDetail?: string;
 }

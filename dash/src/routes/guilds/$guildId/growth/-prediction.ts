@@ -12,7 +12,7 @@ export type TargetPrediction =
 	| { kind: "reached" }
 	| { kind: "too-far" };
 
-const MAX_YEARS_AHEAD = 20;
+export const MAX_YEARS_AHEAD = 20;
 
 export function forecast({
 	averageDailyChange,

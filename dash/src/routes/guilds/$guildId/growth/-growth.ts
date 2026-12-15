@@ -1,15 +1,5 @@
-import {
-	check,
-	fallback,
-	type GenericSchema,
-	isoDate,
-	object,
-	optional,
-	picklist,
-	pipe,
-	string,
-	transform,
-} from "valibot";
+import { check, isoDate, object, picklist, pipe, string, transform } from "valibot";
+import { searchParam } from "@/utils/search-params.ts";
 import { Time } from "@/utils/time.ts";
 
 /** A UTC calendar day, `YYYY-MM-DD`. */
@@ -132,11 +122,6 @@ export const isoDateSchema = pipe(
 	transform((date) => date as IsoDate),
 );
 
-function searchParam<Output>(schema: GenericSchema<string, Output>) {
-	// oxlint-disable-next-line unicorn/no-useless-undefined -- `fallback` needs the value an invalid param reads as
-	return fallback(optional(schema), undefined);
-}
-
 /**
  * The search params of the growth page. A missing or invalid param reads as missing, a custom range needs both of its
  * days, and the default preset is left out of the URL. The router puts what this returns back into the URL, so it keeps
@@ -148,13 +133,9 @@ export const growthSearchSchema = pipe(
 		range: searchParam(picklist(GROWTH_PRESETS)),
 		to: searchParam(isoDateSchema),
 	}),
-	transform(({ from, range, to }): GrowthSearch => {
-		if (from && to) {
-			return from <= to ? { from, range: undefined, to } : { from: to, range: undefined, to: from };
-		}
-
-		return { from: undefined, range: range === DEFAULT_GROWTH_PRESET ? undefined : range, to: undefined };
-	}),
+	transform(({ from, range, to }): GrowthSearch =>
+		growthSearch(growthRange(from && to && from > to ? { from: to, to: from } : { from, range, to })),
+	),
 );
 
 export function growthRange({ from, range, to }: GrowthSearch): GrowthRange {
@@ -190,7 +171,7 @@ export function filterDays(days: readonly GrowthDay[], { from, to }: DateSpan) {
 }
 
 /** How many stored days a page of the member counts route holds. */
-export const MEMBER_COUNTS_PER_PAGE = 100;
+const MEMBER_COUNTS_PER_PAGE = 100;
 
 /**
  * How many pages of member counts `range` needs, page 1 included. Pages run newest first, so they must reach back to the
@@ -295,9 +276,8 @@ export function summarize(days: readonly GrowthDay[], { from, to }: DateSpan, me
 		}
 	}
 
-	const today = days.at(-1)?.date;
-	if (to === today) end = { count: memberCount, date: "now" };
-	if (!baseline || !end || !today) return { kind: "no-counts" };
+	if (to === days.at(-1)?.date) end = { count: memberCount, date: "now" };
+	if (!baseline || !end) return { kind: "no-counts" };
 
 	const endDay = end.date === "now" ? dayAfter : end.date;
 	const elapsedDays = Math.round((Date.parse(endDay) - Date.parse(baseline.date)) / Time.Days);

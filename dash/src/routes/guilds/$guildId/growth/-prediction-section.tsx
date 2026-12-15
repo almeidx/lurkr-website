@@ -9,6 +9,7 @@ import type { GuildMemberCountsPage } from "./-member-counts.ts";
 import {
 	type Forecast,
 	forecast,
+	MAX_YEARS_AHEAD,
 	parseTarget,
 	predictTarget,
 	projectedCount,
@@ -155,7 +156,9 @@ function TargetResult({ averagePerDay, memberCount, prediction, target }: Target
 				/>
 			);
 		case "too-far":
-			return <Stat detail="Too far away at this pace to give a date" label={label} value="Over 20 years" />;
+			return (
+				<Stat detail="Too far away at this pace to give a date" label={label} value={`Over ${MAX_YEARS_AHEAD} years`} />
+			);
 	}
 }
 
@@ -172,7 +175,7 @@ function UpcomingDate({ prediction }: { readonly prediction: TargetPrediction })
 		case "not-growing":
 			return <span className="text-muted">Not growing</span>;
 		case "too-far":
-			return <span className="text-muted">Over 20 years away</span>;
+			return <span className="text-muted">{`Over ${MAX_YEARS_AHEAD} years away`}</span>;
 	}
 }
 
