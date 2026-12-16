@@ -24,11 +24,9 @@ export function DashboardPage({ children, description, section }: DashboardPageP
 	);
 }
 
-export const PAGE_BODY_CLASS_NAME = "mb-12 flex flex-col gap-4";
-
-/** The sections of a page that is not a settings form, under its title. */
+/** The sections of a page, or its settings form and what follows it, under its title. */
 export function DashboardPageBody({ children }: PropsWithChildren) {
-	return <div className={PAGE_BODY_CLASS_NAME}>{children}</div>;
+	return <div className="mb-12 flex flex-col gap-4">{children}</div>;
 }
 
 type DashboardPageProps = PropsWithChildren<{

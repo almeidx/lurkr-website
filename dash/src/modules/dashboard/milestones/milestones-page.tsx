@@ -7,17 +7,20 @@ import { DEFAULT_MILESTONES_MESSAGE, MAX_MILESTONES_MESSAGE_LENGTH } from "@/mod
 import { MilestoneInterval } from "@/modules/dashboard/milestones/milestone-interval.tsx";
 import { milestoneMessagePlaceholders } from "@/modules/dashboard/milestones/milestone-message-placeholders.ts";
 import { milestonePreview } from "@/modules/dashboard/milestones/milestone-preview.ts";
+import { ReachedMilestonesSection } from "@/modules/dashboard/milestones/reached-milestones-section.tsx";
+import type { MilestonesSearch } from "@/modules/dashboard/milestones/reached-milestones.ts";
 import { milestonesSchema, milestonesValues } from "@/modules/dashboard/milestones/schema.ts";
 import { Section } from "@/modules/dashboard/section.tsx";
 import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
 import { SingleSelector } from "@/modules/dashboard/single-selector.tsx";
 
-export function MilestonesPage({ guildId }: { readonly guildId: string }) {
+export function MilestonesPage({ guildId, search }: MilestonesPageProps) {
 	const settingsForm = useSettingsForm({ guildId, schema: milestonesSchema, values: milestonesValues });
 	const { form, guild } = settingsForm;
 
 	return (
 		<SettingsForm
+			after={<ReachedMilestonesSection guildId={guildId} search={search} />}
 			description="Configure Lurkr to automatically celebrate a milestone with you!"
 			section="milestones"
 			settingId="storeMilestones"
@@ -93,4 +96,10 @@ export function MilestonesPage({ guildId }: { readonly guildId: string }) {
 			</Section>
 		</SettingsForm>
 	);
+}
+
+interface MilestonesPageProps {
+	readonly guildId: string;
+	/** The route's search params, as `milestonesSearchSchema` reads them. */
+	readonly search: MilestonesSearch;
 }
