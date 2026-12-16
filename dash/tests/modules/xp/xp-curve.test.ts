@@ -5,7 +5,7 @@ import {
 	XP_CURVE_PRESETS,
 	xpCurveError,
 	xpForLevel,
-} from "../../../src/modules/xp/xp-curve.ts";
+} from "@/modules/xp/xp-curve.ts";
 
 describe("xpForLevel", () => {
 	it.each([

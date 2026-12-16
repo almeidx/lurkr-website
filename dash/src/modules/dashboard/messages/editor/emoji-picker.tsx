@@ -8,7 +8,6 @@ import {
 	useEmojiData,
 	useSkinTone,
 } from "@/modules/dashboard/messages/editor/emoji-data.ts";
-import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
 import { PickerSearch } from "@/modules/dashboard/messages/editor/picker-search.tsx";
 import {
 	findEmojis,
@@ -16,6 +15,7 @@ import {
 	standardEmoji,
 	type Suggestion,
 } from "@/modules/dashboard/messages/editor/suggestions.tsx";
+import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/emoji-image.tsx";
 import type { MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import type { Emoji } from "@/utils/discord.ts";
 

@@ -8,6 +8,7 @@ import type { Embed } from "@/modules/dashboard/api-types.ts";
 import { MESSAGE_FORMATS } from "@/modules/dashboard/messages/message-format.ts";
 import { fieldColumns } from "@/modules/dashboard/messages/preview/field-columns.ts";
 import { MessageMarkup } from "@/modules/dashboard/messages/preview/message-markup.tsx";
+import { decimalColorToHex } from "@/utils/decimal-to-hex-color.ts";
 
 const TEXT = "whitespace-pre-wrap [overflow-wrap:anywhere]";
 
@@ -19,11 +20,7 @@ export function EmbedPreview({ embed }: { readonly embed: Embed }) {
 	return (
 		<div
 			className="mt-2 grid max-w-[516px] grid-cols-[minmax(0,1fr)_auto] rounded-sm border-l-4 border-(--discord-code) bg-(--discord-embed) pt-2 pr-4 pb-4 pl-3 text-sm leading-[1.125rem]"
-			style={
-				typeof embed.color === "number"
-					? { borderLeftColor: `#${embed.color.toString(16).padStart(6, "0")}` }
-					: undefined
-			}
+			style={typeof embed.color === "number" ? { borderLeftColor: decimalColorToHex(embed.color) } : undefined}
 		>
 			{author ? (
 				<div className="col-start-1 mt-2 flex items-center gap-2 font-semibold text-(--discord-strong)">

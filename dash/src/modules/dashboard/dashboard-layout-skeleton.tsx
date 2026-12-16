@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DashboardMenuSkeleton } from "@/modules/dashboard/dashboard-menu.tsx";
+import { DashboardMenuSkeleton } from "@/modules/dashboard/dashboard-menu-skeleton.tsx";
 import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
 
 export function DashboardLayoutSkeleton({ guildId }: { readonly guildId: string }) {

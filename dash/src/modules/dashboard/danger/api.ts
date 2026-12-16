@@ -1,11 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { type ActionResult, refusalAsData } from "@/lib/action-result.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { assertGuildId } from "@/modules/dashboard/api.ts";
+import { getOptionalLevelingResource } from "@/modules/dashboard/api.ts";
 import type { LevelingExport } from "@/modules/dashboard/danger/api-types.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
@@ -22,19 +21,9 @@ export const resetGuildData = createServerFn({ method: "POST" })
 
 const getLevelingExport = createServerFn()
 	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => {
-		assertGuildId(guildId);
-
-		try {
-			return await api.get(`levels/${guildId}/export`).json<LevelingExport>();
-		} catch (error) {
-			if (!isHTTPError(error) || error.response.status !== 404) {
-				console.error("Failed to fetch the leveling data export", error);
-			}
-
-			return null;
-		}
-	});
+	.handler(async ({ data: guildId }) =>
+		getOptionalLevelingResource<LevelingExport>(guildId, "export", "the leveling data export"),
+	);
 
 /**
  * The guild's leveling data export, or `null` if there is none or it can't be loaded: either way the page offers to

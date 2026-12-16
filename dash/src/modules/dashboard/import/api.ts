@@ -4,7 +4,7 @@ import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { assertGuildId } from "@/modules/dashboard/api.ts";
+import { getOptionalLevelingResource } from "@/modules/dashboard/api.ts";
 import { type GetImportStatusResponse, StartImportError } from "@/modules/dashboard/import/api-types.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
@@ -42,19 +42,9 @@ export const importBotData = createServerFn({ method: "POST" })
  */
 const getImportStatus = createServerFn()
 	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => {
-		assertGuildId(guildId);
-
-		try {
-			return await api.get(`levels/${guildId}/import`).json<GetImportStatusResponse>();
-		} catch (error) {
-			if (!isHTTPError(error) || error.response.status !== 404) {
-				console.error("Failed to fetch the leveling import status", error);
-			}
-
-			return null;
-		}
-	});
+	.handler(async ({ data: guildId }) =>
+		getOptionalLevelingResource<GetImportStatusResponse>(guildId, "import", "the leveling import status"),
+	);
 
 /**
  * The guild's latest leveling import, polled while it runs. A status that could not be read is `null` too: after an

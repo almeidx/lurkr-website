@@ -4,7 +4,7 @@ import { Section } from "@/modules/dashboard/section.tsx";
 
 const SECTIONS = [3, 2, 4];
 
-/** A settings page while its settings load: the title, the save button and a few section cards. */
+/** A page of the dashboard while its data loads: the title, a button and a few section cards. */
 export function DashboardPageSkeleton() {
 	return (
 		// The navigation progress bar announces the loading page

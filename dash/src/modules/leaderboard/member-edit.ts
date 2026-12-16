@@ -1,10 +1,9 @@
 import { integer, maxValue, minValue, number, object, pipe } from "valibot";
-import type { GetLevelsResponse, Level } from "@/modules/leaderboard/api-types.ts";
-import { MAX_XP, maxLevelForXpCurve, xpForLevel } from "@/modules/xp/xp-curve.ts";
+import type { Level } from "@/modules/leaderboard/api-types.ts";
+import { MAX_XP, maxLevelForXpCurve, type XpCurve, xpForLevel } from "@/modules/xp/xp-curve.ts";
 import { coerceToInt } from "@/utils/schemas.ts";
 
 type Member = Pick<Level, "level" | "progress">;
-type XpCurve = GetLevelsResponse["xpCurve"];
 
 /** The most progress a level holds: a member with all of it is at the next level. */
 export const MAX_PROGRESS = 99;

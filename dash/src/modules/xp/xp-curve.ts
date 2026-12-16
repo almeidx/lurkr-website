@@ -32,7 +32,7 @@ export const MAX_LEVEL = 10_000;
 /**
  * An XP curve is a polynomial in the level `n`, with `curve[i]` the coefficient of `n^i`.
  */
-type XpCurve = readonly number[];
+export type XpCurve = readonly number[];
 
 /** The total XP required to reach `level`. */
 export function xpForLevel(curve: XpCurve, level: number): number {

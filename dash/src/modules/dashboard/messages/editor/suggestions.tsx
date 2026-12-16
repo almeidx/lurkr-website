@@ -7,7 +7,7 @@ import {
 	type SkinTone,
 	type StandardEmoji,
 } from "@/modules/dashboard/messages/editor/emoji-data.ts";
-import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
+import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/emoji-image.tsx";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
 import type { Emoji, Role } from "@/utils/discord.ts";

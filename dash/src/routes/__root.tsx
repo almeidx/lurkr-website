@@ -37,7 +37,7 @@ const getDocumentState = createServerFn().handler(() => ({
 	hasAcceptedCookies: getCookie(COOKIE_NOTICE_COOKIE) === COOKIE_NOTICE_ACK,
 }));
 
-export interface RouterContext {
+interface RouterContext {
 	readonly queryClient: QueryClient;
 }
 

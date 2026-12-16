@@ -10,7 +10,7 @@ import {
 	useState,
 } from "react";
 import { ExternalLink } from "@/components/external-link.tsx";
-import { EmojiImage, INLINE_EMOJI_CLASS_NAME, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
+import { EmojiImage, INLINE_EMOJI_CLASS_NAME, UnicodeEmoji } from "@/modules/dashboard/messages/emoji-image.tsx";
 import { isJumbo, type MarkupFormat, messageSyntax } from "@/modules/dashboard/messages/preview/message-syntax.ts";
 import type { User } from "@/modules/session/api-types.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";

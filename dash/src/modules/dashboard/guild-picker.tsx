@@ -1,22 +1,13 @@
-import { Dropdown, Label, RouterProvider, Skeleton } from "@heroui/react";
-import { selectVariants } from "@heroui/styles";
+import { Dropdown, Label, RouterProvider } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useHydrated, useRouter } from "@tanstack/react-router";
-import clsx from "clsx";
 import ChevronDown from "~icons/gravity-ui/chevron-down";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import type { GuildMetadata } from "@/modules/dashboard/api-types.ts";
+import { picker, triggerClassName } from "@/modules/dashboard/guild-picker-skeleton.tsx";
 import type { UserGuild } from "@/modules/session/api-types.ts";
 import { userGuildsQueryOptions } from "@/modules/session/api.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
-
-// The server picker opens a menu of links, so it is a dropdown, but it has to read like the other pickers: its
-// trigger takes the styles of a select's.
-const picker = selectVariants();
-
-function triggerClassName(className: string | undefined) {
-	return picker.trigger({ className: clsx("w-full items-center gap-3", className) });
-}
 
 /**
  * The current server, opening a menu of the user's other servers with Lurkr in them. Discord is slow to list those: until
@@ -36,17 +27,6 @@ export function GuildPicker({ className, guild }: GuildPickerProps) {
 		<GuildMenu className={className} guild={guild} guilds={guilds} />
 	) : (
 		<CurrentGuild className={className} guild={guild} />
-	);
-}
-
-/** The picker while the current server loads. */
-export function GuildPickerSkeleton({ className }: { readonly className?: string }) {
-	return (
-		<div className={triggerClassName(className)}>
-			<Skeleton className="size-9 shrink-0 rounded-xl" />
-			<Skeleton className="h-4 flex-1 rounded-lg" />
-			<ChevronDown aria-hidden className={picker.indicator({ className: "size-4" })} />
-		</div>
 	);
 }
 

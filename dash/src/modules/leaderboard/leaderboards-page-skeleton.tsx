@@ -1,6 +1,6 @@
 import { typographyVariants } from "@heroui/styles";
 import type { ReactNode } from "react";
-import { GuildSearchListSkeleton } from "@/components/guild-search-list.tsx";
+import { GuildSearchListSkeleton } from "@/components/guild-search-list-skeleton.tsx";
 
 export function LeaderboardsPageSkeleton() {
 	return (

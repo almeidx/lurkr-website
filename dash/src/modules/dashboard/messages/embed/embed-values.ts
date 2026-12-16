@@ -12,6 +12,7 @@ import {
 	EMBED_URL_MIN_LENGTH,
 	MAX_EMBED_FIELDS,
 } from "@/modules/dashboard/messages/embed/embed-limits.ts";
+import { decimalColorToHex } from "@/utils/decimal-to-hex-color.ts";
 import { hexColor } from "@/utils/schemas.ts";
 
 /**
@@ -70,7 +71,7 @@ export function embedValues(embed: Embed | null): EmbedValues {
 			url: embed?.author?.url ?? "",
 		},
 		// 0 is black, a colour like any other
-		color: typeof embed?.color === "number" ? `#${embed.color.toString(16).padStart(6, "0")}` : BRAND_COLOR,
+		color: typeof embed?.color === "number" ? decimalColorToHex(embed.color) : BRAND_COLOR,
 		description: embed?.description ?? "",
 		fields:
 			embed?.fields?.map((field) => ({

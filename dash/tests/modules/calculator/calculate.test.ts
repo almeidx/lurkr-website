@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculate, initialCalculatorState, type Pace, parsePace, prettyDays } from "@/modules/calculator/calculate.ts";
-import { XP_CURVE_PRESETS } from "../../../src/modules/xp/xp-curve.ts";
+import { XP_CURVE_PRESETS } from "@/modules/xp/xp-curve.ts";
 
 describe("parsePace", () => {
 	it("takes a preset's messages a day", () => {

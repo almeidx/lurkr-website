@@ -1,7 +1,7 @@
 import { Card } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
-import { DocsBubble } from "@/components/docs-bubble.tsx";
+import { DocsBubble, type DocsPath } from "@/components/docs-bubble.tsx";
 
 export function Section(props: SectionProps) {
 	const { children, id, name } = props;
@@ -30,7 +30,7 @@ interface UntitledSection {
 
 /** The link to the docs, with its tooltip, sits beside the section's name: one comes with the other two. */
 interface DocumentedSection {
-	readonly docsPath: string;
+	readonly docsPath: DocsPath;
 	readonly name: string;
 	readonly tooltip: string;
 }

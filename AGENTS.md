@@ -12,8 +12,8 @@ shared.
 ## Project-specific guidance
 
 - [Code standards](.agents/rules/code-standards.md) — validation and formatting
-- [Architecture](.agents/rules/architecture.md) — application boundaries and
-  routing
+- [Architecture](.agents/rules/architecture.md) — application boundaries, the
+  dashboard's modules and layers, routing
 - [UI guidelines](.agents/rules/ui-guidelines.md) — shared component choices
 - [Documentation](.agents/rules/documentation.md) — MDX formatting and links
 - [Data fetching](.agents/rules/data-fetching.md) — TanStack Query, loaders,

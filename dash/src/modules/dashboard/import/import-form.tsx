@@ -94,7 +94,7 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 						)}
 					</div>
 
-					<ImportStatus importStatus={importStatus} started={startImport.isSuccess} startFailed={startFailed} />
+					<ImportStatus importStatus={importStatus} started={started} startFailed={startFailed} />
 				</Section>
 			) : null}
 		</form>

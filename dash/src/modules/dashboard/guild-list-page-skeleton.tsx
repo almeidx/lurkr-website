@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { GuildSearchListSkeleton } from "@/components/guild-search-list.tsx";
+import { GuildSearchListSkeleton } from "@/components/guild-search-list-skeleton.tsx";
 import { Greeting } from "@/modules/dashboard/greeting.tsx";
 import type { User } from "@/modules/session/api-types.ts";
 

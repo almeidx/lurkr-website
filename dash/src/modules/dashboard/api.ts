@@ -15,7 +15,9 @@ export const guildKeys = {
 	metadata: (guildId: Snowflake) => [...queryKeys.guild(guildId), "metadata"] as const,
 	/**
 	 * The guild with its settings. What is worked out from the settings is keyed under them (the overview's statuses,
-	 * the previews of the messages), so a write to the settings reaches all of it: `invalidateGuildSettings`.
+	 * the previews of the messages), so a write to the settings reaches all of it: `invalidateGuildSettings`. The member
+	 * counts are not, though each page of them says whether tracking is on: a save would load them all again for a
+	 * setting only the tracking switch changes, which invalidates them itself.
 	 */
 	settings: (guildId: Snowflake) => [...queryKeys.guild(guildId), "settings"] as const,
 };
@@ -51,6 +53,24 @@ export async function getGuildResource<Data>(guildId: string, path: "" | `/${str
 }
 
 type SearchParams = Record<string, boolean | number | string | undefined>;
+
+/**
+ * Reads `resource` of a guild's leveling data for a page that works without it: `null` when there is none, or when it
+ * could not be loaded, which is logged as failing to fetch `what`.
+ */
+export async function getOptionalLevelingResource<Data>(guildId: string, resource: string, what: string) {
+	assertGuildId(guildId);
+
+	try {
+		return await api.get(`levels/${guildId}/${resource}`).json<Data>();
+	} catch (error) {
+		if (!isHTTPError(error) || error.response.status !== 404) {
+			console.error(`Failed to fetch ${what}`, error);
+		}
+
+		return null;
+	}
+}
 
 // A failure here would be caught above the dashboard, so the layout handles its own failures: all but the guild not
 // existing or not being the user's to configure.
