@@ -5,10 +5,10 @@ import MathOperations from "~icons/gravity-ui/math-operations";
 import SquareChartColumn from "~icons/gravity-ui/square-chart-column";
 import Stopwatch from "~icons/gravity-ui/stopwatch";
 import Thunderbolt from "~icons/gravity-ui/thunderbolt";
-import { XP_CURVE_PRESETS } from "@/lib/guild-config.ts";
 import { pageHead } from "@/lib/head.ts";
-import { describeXpCurve } from "@/lib/xp-curve.ts";
-import { Calculator } from "./-calculator.tsx";
+import { Calculator } from "@/modules/calculator/calculator.tsx";
+import { XP_CURVE_PRESETS } from "@/modules/dashboard/limits.ts";
+import { describeXpCurve } from "@/modules/xp-curve/xp-curve.ts";
 
 export const Route = createFileRoute("/levels/calculator/")({
 	component: CalculatorPage,

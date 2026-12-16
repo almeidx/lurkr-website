@@ -5,9 +5,9 @@ import { matchSorter } from "match-sorter";
 import { type ChangeEvent, type ComponentProps, type SubmitEvent, useRef, useState } from "react";
 import Send from "~icons/material-symbols/send";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
-import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
+import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { guildIcon, type Snowflake } from "@/utils/discord-cdn.ts";
-import { isSnowflake } from "@/utils/is-snowflake.ts";
+import { isSnowflake } from "@/utils/snowflake.ts";
 
 const CURRENT_PAGE = { invite: false, to: { to: "." } } as const satisfies GuildLink;
 

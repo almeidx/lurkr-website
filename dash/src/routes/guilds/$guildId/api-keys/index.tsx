@@ -4,15 +4,15 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import TrashBin from "~icons/gravity-ui/trash-bin";
-import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { ApiKeyPermission } from "@/lib/guild.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
-import { type GuildApiKey, guildApiKeysQueryOptions } from "./-actions.ts";
-import { RevokeApiKeyDialog } from "./-revoke-api-key-dialog.tsx";
+import { type GuildApiKey, guildApiKeysQueryOptions } from "@/modules/dashboard/api-keys/api.ts";
+import { RevokeApiKeyDialog } from "@/modules/dashboard/api-keys/revoke-api-key-dialog.tsx";
+import { ApiKeyPermission } from "@/modules/dashboard/api-types.ts";
+import { DashboardPage } from "@/modules/dashboard/dashboard-page.tsx";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
+import { currentUserQueryOptions } from "@/modules/session/queries.ts";
 
 const linkClasses = linkVariants().base();
 

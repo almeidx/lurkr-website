@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { FieldError } from "@/components/dashboard/FieldError.tsx";
-import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
-import { Separator } from "@/components/Separator.tsx";
-import { XpMultiplierType } from "@/lib/guild.ts";
+import { FieldError } from "@/components/form/field-error.tsx";
+import { Text } from "@/components/form/text.tsx";
+import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { GlobalMultipliers } from "./-01-global-multipliers.tsx";
-import { VoteBoost } from "./-02-vote-boost.tsx";
-import { TargetMultipliers } from "./-11-target-multipliers.tsx";
-import { RoleMultiplierPriority } from "./-12-role-multiplier-priority.tsx";
-import { multipliersSchema, multipliersValues } from "./-schema.ts";
+import { XpMultiplierType } from "@/modules/dashboard/api-types.ts";
+import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { GlobalMultipliers } from "@/modules/dashboard/multipliers/global-multipliers.tsx";
+import { RoleMultiplierPriority } from "@/modules/dashboard/multipliers/role-multiplier-priority.tsx";
+import { multipliersSchema, multipliersValues } from "@/modules/dashboard/multipliers/schema.ts";
+import { TargetMultipliers } from "@/modules/dashboard/multipliers/target-multipliers.tsx";
+import { VoteBoost } from "@/modules/dashboard/multipliers/vote-boost.tsx";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 export const Route = createFileRoute("/guilds/$guildId/multipliers/")({
 	component: Multipliers,

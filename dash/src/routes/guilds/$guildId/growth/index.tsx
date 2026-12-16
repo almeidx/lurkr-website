@@ -3,13 +3,17 @@ import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import clsx from "clsx";
 import { lazy, type ReactNode, Suspense } from "react";
-import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { Separator } from "@/components/Separator.tsx";
+import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { averageFormat, changeFormat, countFormat, formatDay, formatPercent } from "./-format.ts";
+import { DashboardPage } from "@/modules/dashboard/dashboard-page.tsx";
+import {
+	averageFormat,
+	changeFormat,
+	countFormat,
+	formatDay,
+	formatPercent,
+} from "@/modules/dashboard/growth/format.ts";
 import {
 	bucketChanges,
 	buildGrowthDays,
@@ -32,18 +36,20 @@ import {
 	spanLength,
 	summarize,
 	utcDay,
-} from "./-growth.ts";
-import { guildMemberCountsQueryOptions } from "./-member-counts.ts";
-import { PredictionSection } from "./-prediction-section.tsx";
-import { RangeFilter } from "./-range-filter.tsx";
-import { Stat } from "./-stat.tsx";
-import { Tracking } from "./-tracking.tsx";
+} from "@/modules/dashboard/growth/growth.ts";
+import { guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/member-counts.ts";
+import { PredictionSection } from "@/modules/dashboard/growth/prediction-section.tsx";
+import { RangeFilter } from "@/modules/dashboard/growth/range-filter.tsx";
+import { Stat } from "@/modules/dashboard/growth/stat.tsx";
+import { Tracking } from "@/modules/dashboard/growth/tracking.tsx";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 const MemberCountChart = lazy(async () =>
-	import("./-growth-charts.tsx").then((mod) => ({ default: mod.MemberCountChart })),
+	import("@/modules/dashboard/growth/growth-charts.tsx").then((mod) => ({ default: mod.MemberCountChart })),
 );
 const GrowthChangeChart = lazy(async () =>
-	import("./-growth-charts.tsx").then((mod) => ({ default: mod.GrowthChangeChart })),
+	import("@/modules/dashboard/growth/growth-charts.tsx").then((mod) => ({ default: mod.GrowthChangeChart })),
 );
 
 const CHANGE_TITLES: Record<Granularity, string> = {

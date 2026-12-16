@@ -8,9 +8,9 @@ import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
+import type { Shard } from "@/modules/status/shard-status.ts";
+import { ShardsContainer, ShardsSkeleton } from "@/modules/status/shards-container.tsx";
 import { Time } from "@/utils/time.ts";
-import type { Shard } from "./-shard-status.ts";
-import { ShardsContainer, ShardsSkeleton } from "./-shards-container.tsx";
 
 const STATUS_MAX_AGE_SECONDS = 30;
 

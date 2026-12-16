@@ -6,19 +6,23 @@ import type { ReactNode } from "react";
 import Fingerprint from "~icons/gravity-ui/fingerprint";
 import Globe from "~icons/gravity-ui/globe";
 import Person from "~icons/gravity-ui/person";
-import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
-import { PremiumTier, type User } from "@/lib/auth.ts";
+import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { pageHead } from "@/lib/head.ts";
-import { requireSignIn } from "@/lib/protected-routes.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
+import { greeting } from "@/lib/time-of-day.ts";
+import { AccentColorPicker, AccentColorPickerSkeleton } from "@/modules/profile/accent-color-picker.tsx";
+import { ApiKeys, ApiKeysSkeleton } from "@/modules/profile/api-keys.tsx";
+import {
+	userAdminGuildsQueryOptions,
+	userApiKeysQueryOptions,
+	userBackgroundQueryOptions,
+} from "@/modules/profile/api.ts";
+import { BackgroundManager, BackgroundManagerSkeleton } from "@/modules/profile/background-manager.tsx";
+import { PremiumGuildManager, PremiumGuildManagerSkeleton } from "@/modules/profile/premium-guild-manager.tsx";
+import { PremiumTier, type User } from "@/modules/session/api.ts";
+import { requireSignIn } from "@/modules/session/protected-routes.ts";
+import { currentUserQueryOptions } from "@/modules/session/queries.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
-import { greeting } from "@/utils/time-of-day.ts";
-import { BackgroundManager, BackgroundManagerSkeleton } from "./-10-background-manager.tsx";
-import { AccentColorPicker, AccentColorPickerSkeleton } from "./-20-accent-color-picker.tsx";
-import { PremiumGuildManager, PremiumGuildManagerSkeleton } from "./-30-premium-guild-manager.tsx";
-import { ApiKeys, ApiKeysSkeleton } from "./-40-api-keys.tsx";
-import { userAdminGuildsQueryOptions, userApiKeysQueryOptions, userBackgroundQueryOptions } from "./-queries.ts";
 
 export const Route = createFileRoute("/profile/")({
 	beforeLoad: async ({ location, matches, preload }): Promise<void> => requireSignIn({ location, matches, preload }),

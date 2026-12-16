@@ -5,12 +5,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import type { ReactNode } from "react";
 import { GuildSearchListSkeleton } from "@/components/guild-search-list.tsx";
-import { SignInButton } from "@/components/navigation/sign-in.tsx";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { type LeaderboardGuild, LeaderboardGuildList } from "./-guild-list.tsx";
+import { type LeaderboardGuild, LeaderboardGuildList } from "@/modules/leaderboard/guild-list.tsx";
+import { SignInButton } from "@/modules/session/sign-in-button.tsx";
 
 const getLevelingGuilds = createServerFn().handler(async () => {
 	try {

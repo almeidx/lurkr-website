@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink } from "@/components/ExternalLink.tsx";
+import { ExternalLink } from "@/components/external-link.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 

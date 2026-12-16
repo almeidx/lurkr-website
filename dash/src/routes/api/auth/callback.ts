@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
 import { publicApi } from "@/lib/api.ts";
-import { isProtectedPath } from "@/lib/protected-routes.ts";
+import { isProtectedPath } from "@/modules/session/protected-routes.ts";
 import {
 	AUTH_CALLBACK_PATH,
 	LOGIN_FAILURE_PARAM,

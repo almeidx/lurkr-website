@@ -13,13 +13,13 @@ import lurkrFreeImg from "@/assets/premium-plans/lurkr-free.webp";
 import lurkrMaxImg from "@/assets/premium-plans/lurkr-max.webp";
 import lurkrUltimateImg from "@/assets/premium-plans/lurkr-ultimate.webp";
 import { api } from "@/lib/api.ts";
-import { PremiumTier } from "@/lib/auth.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { configLimitFeatures, extraFeatures } from "@/routes/premium/-features.ts";
-import { PremiumPlan } from "@/routes/premium/-plan.tsx";
-import { ComparisonTable } from "@/routes/premium/-table.tsx";
+import { ComparisonTable } from "@/modules/premium/comparison-table.tsx";
+import { configLimitFeatures, extraFeatures } from "@/modules/premium/features.ts";
+import { PremiumPlan } from "@/modules/premium/premium-plan.tsx";
+import { PremiumTier } from "@/modules/session/api.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 import { Time } from "@/utils/time.ts";
 

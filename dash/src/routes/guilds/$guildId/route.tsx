@@ -1,12 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { prefetch } from "@/lib/query-client.ts";
-import { userGuildsQueryOptions } from "@/routes/guilds/-queries.ts";
-import { DashboardMenu, DashboardMenuSkeleton } from "./-dashboard-menu.tsx";
-import { guildMetadataQueryOptions } from "./-guild-metadata.ts";
-import { GuildError, UnknownGuildOrMissingAccess } from "./-unknown-guild.tsx";
+import { DashboardMenu, DashboardMenuSkeleton } from "@/modules/dashboard/dashboard-menu.tsx";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { guildMetadataQueryOptions } from "@/modules/dashboard/guild-metadata.ts";
+import { GuildError, UnknownGuildOrMissingAccess } from "@/modules/dashboard/unknown-guild.tsx";
+import { userGuildsQueryOptions } from "@/modules/session/queries.ts";
 
 export const Route = createFileRoute("/guilds/$guildId")({
 	component: DashboardLayout,

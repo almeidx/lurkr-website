@@ -7,11 +7,11 @@ import { isHTTPError } from "ky";
 import type { ReactNode } from "react";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
-import { requireSignIn } from "@/lib/protected-routes.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { isLeaderboardEntry } from "@/routes/levels/$entry/-leaderboard-entry.ts";
-import { type GetMyMonthlyProgressResponse, MessageCounts } from "@/routes/levels/$entry/me/-message-counts.tsx";
+import { isLeaderboardEntry } from "@/modules/leaderboard/leaderboard-entry.ts";
+import { type GetMyMonthlyProgressResponse, MessageCounts } from "@/modules/leaderboard/message-counts.tsx";
+import { requireSignIn } from "@/modules/session/protected-routes.ts";
 
 const getMonthlyProgress = createServerFn()
 	.validator((entry: string) => entry)

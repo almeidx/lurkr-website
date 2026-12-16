@@ -1,17 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
-import { Separator } from "@/components/Separator.tsx";
+import { Text } from "@/components/form/text.tsx";
+import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { DownloadLevelingData } from "./-01-download-leveling-data.tsx";
-import { ResetGuildData } from "./-02-reset-guild-data.tsx";
-import { levelingExportQueryOptions } from "./-actions.ts";
+import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
+import { levelingExportQueryOptions } from "@/modules/dashboard/danger/api.ts";
+import { DownloadLevelingData } from "@/modules/dashboard/danger/download-leveling-data.tsx";
+import { ResetGuildData } from "@/modules/dashboard/danger/reset-guild-data.tsx";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { DashboardPage } from "@/modules/dashboard/dashboard-page.tsx";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 export const Route = createFileRoute("/guilds/$guildId/danger/")({
 	component: DangerZone,

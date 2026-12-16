@@ -5,15 +5,15 @@ import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } 
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import type { PropsWithChildren } from "react";
-import { CookieNotice } from "@/components/cookie-notice.tsx";
-import { NavigationProgress } from "@/components/navigation-progress.tsx";
-import { Footer } from "@/components/navigation/footer.tsx";
-import { NavbarUserButton } from "@/components/navigation/navbar-user-button.tsx";
-import { Navbar } from "@/components/navigation/navbar.tsx";
-import { PreviewWarning } from "@/components/preview-warning.tsx";
+import { CookieNotice } from "@/components/layout/cookie-notice.tsx";
+import { Footer } from "@/components/layout/footer.tsx";
+import { Navbar } from "@/components/layout/navbar.tsx";
+import { NavigationProgress } from "@/components/layout/navigation-progress.tsx";
+import { PreviewWarning } from "@/components/layout/preview-warning.tsx";
+import { SvgGradients } from "@/components/layout/svg-gradients.tsx";
+import { VersionChecker } from "@/components/layout/version-checker.tsx";
 import { NotFound, RootError } from "@/components/route-errors.tsx";
-import { SvgGradients } from "@/components/svg-gradients.tsx";
-import { VersionChecker } from "@/components/version-checker.tsx";
+import { BUILD_ID } from "@/lib/build-id.ts";
 import {
 	COLOR_SCHEME_SCRIPT,
 	ColorSchemeContext,
@@ -22,8 +22,8 @@ import {
 	useColorSchemePreference,
 	useResolvedColorScheme,
 } from "@/lib/color-scheme.ts";
-import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
-import { BUILD_ID } from "@/utils/build-id.ts";
+import { NavbarUserButton } from "@/modules/session/navbar-user-button.tsx";
+import { currentUserQueryOptions } from "@/modules/session/queries.ts";
 import {
 	BRAND_COLOR,
 	COLOR_SCHEME_COOKIE,

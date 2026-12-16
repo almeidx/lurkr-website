@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPage } from "@/components/dashboard/DashboardPage.tsx";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { ImportForm } from "./-01-leveling-import.tsx";
-import { LurkrImportSection } from "./-05-lurkr-import-section.tsx";
-import { importStatusQueryOptions } from "./-actions.ts";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { DashboardPage } from "@/modules/dashboard/dashboard-page.tsx";
+import { importStatusQueryOptions } from "@/modules/dashboard/import/api.ts";
+import { ImportForm } from "@/modules/dashboard/import/leveling-import.tsx";
+import { LurkrImportSection } from "@/modules/dashboard/import/lurkr-import-section.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 export const Route = createFileRoute("/guilds/$guildId/import/")({
 	component: ImportBots,

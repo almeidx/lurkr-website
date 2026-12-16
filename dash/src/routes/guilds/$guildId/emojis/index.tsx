@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelector.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
+import { Text } from "@/components/form/text.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { emojisSchema, emojisValues } from "./-schema.ts";
+import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { emojisSchema, emojisValues } from "@/modules/dashboard/emojis/schema.ts";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
+import { SingleChannelSelector } from "@/modules/dashboard/single-channel-selector.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 export const Route = createFileRoute("/guilds/$guildId/emojis/")({
 	component: Emojis,

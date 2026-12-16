@@ -15,8 +15,8 @@ import {
 	transform,
 	trim,
 } from "valibot";
-import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH, VANITY_REGEX_SOURCE } from "@/lib/guild-config.ts";
-import { SNOWFLAKE_REGEX } from "@/utils/is-snowflake.ts";
+import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH, VANITY_REGEX_SOURCE } from "@/modules/dashboard/limits.ts";
+import { SNOWFLAKE_REGEX } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
 
 export const vanitySchema = pipe(

@@ -1,46 +1,46 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
-import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
-import { Label } from "@/components/dashboard/Label.tsx";
-import { LimitedChannelSelector } from "@/components/dashboard/LimitedChannelSelector.tsx";
-import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
-import { PreviewButton } from "@/components/dashboard/message-preview/PreviewButton.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
-import { Separator } from "@/components/Separator.tsx";
-import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH } from "@/lib/guild-config.ts";
+import { DocsBubble } from "@/components/docs-bubble.tsx";
+import { Label } from "@/components/form/label.tsx";
+import { Text } from "@/components/form/text.tsx";
+import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { LevelingChannelMode } from "./-01-leveling-channel-mode.tsx";
-import { LevelingInThreads } from "./-03-leveling-in-threads.tsx";
-import { XpGainInterval } from "./-04-xp-gain-interval.tsx";
-import { XpPerMessageRange } from "./-05-xp-per-message-range.tsx";
-import { XpFromCommands } from "./-06-xp-from-commands.tsx";
-import { XpCurve } from "./-07-xp-curve.tsx";
-import { DisallowedLevelingPrefixes } from "./-11-disallowed-leveling-prefixes.tsx";
-import { TopLevelingRole } from "./-20-top-leveling-role.tsx";
-import { LevelUpMessageChannel } from "./-30-level-up-message-channel.tsx";
-import { LevelUpMessage } from "./-31-level-up-message.tsx";
-import { LevelUpMessageEmbed } from "./-32-level-up-message-embed.tsx";
+import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { AutomaticallyResetLevels } from "@/modules/dashboard/leveling/automatically-reset-levels.tsx";
+import { DefaultRankCardColor } from "@/modules/dashboard/leveling/default-rank-card-color.tsx";
+import { DisallowedLevelingPrefixes } from "@/modules/dashboard/leveling/disallowed-leveling-prefixes.tsx";
+import { LeaderboardVanity } from "@/modules/dashboard/leveling/leaderboard-vanity.tsx";
+import { EditLeaderboardVisibility } from "@/modules/dashboard/leveling/leaderboard-visibility.tsx";
+import { LevelUpMessageChannel } from "@/modules/dashboard/leveling/level-up-message-channel.tsx";
 import {
 	AnnounceLevels,
 	AnnounceMinimumLevel,
 	AnnounceMultipleOf,
 	AnnounceOnlyXpRoles,
-} from "./-33-level-up-message-conditions.tsx";
-import { LevelingRoleRewards } from "./-40-leveling-role-rewards.tsx";
-import { SyncRoleRewardsOnJoin } from "./-42-sync-role-rewards-on-join.tsx";
-import { AutomaticallyResetLevels } from "./-50-automatically-reset-levels.tsx";
-import { DefaultRankCardColor } from "./-60-default-rank-card-color.tsx";
-import { LeaderboardVanity } from "./-70-leaderboard-vanity.tsx";
-import { EditLeaderboardVisibility } from "./-71-leaderboard-visibility.tsx";
-import { levelingSchema, levelingValues } from "./-schema.ts";
+} from "@/modules/dashboard/leveling/level-up-message-conditions.tsx";
+import { LevelUpMessageEmbed } from "@/modules/dashboard/leveling/level-up-message-embed.tsx";
+import { LevelUpMessage } from "@/modules/dashboard/leveling/level-up-message.tsx";
+import { LevelingChannelMode } from "@/modules/dashboard/leveling/leveling-channel-mode.tsx";
+import { LevelingInThreads } from "@/modules/dashboard/leveling/leveling-in-threads.tsx";
+import { LevelingRoleRewards } from "@/modules/dashboard/leveling/leveling-role-rewards.tsx";
+import { levelingSchema, levelingValues } from "@/modules/dashboard/leveling/schema.ts";
+import { SyncRoleRewardsOnJoin } from "@/modules/dashboard/leveling/sync-role-rewards-on-join.tsx";
+import { TopLevelingRole } from "@/modules/dashboard/leveling/top-leveling-role.tsx";
+import { XpCurve } from "@/modules/dashboard/leveling/xp-curve.tsx";
+import { XpFromCommands } from "@/modules/dashboard/leveling/xp-from-commands.tsx";
+import { XpGainInterval } from "@/modules/dashboard/leveling/xp-gain-interval.tsx";
+import { XpPerMessageRange } from "@/modules/dashboard/leveling/xp-per-message-range.tsx";
+import { LimitedChannelSelector } from "@/modules/dashboard/limited-channel-selector.tsx";
+import { LimitedRoleSelector } from "@/modules/dashboard/limited-role-selector.tsx";
+import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH } from "@/modules/dashboard/limits.ts";
+import { PreviewButton } from "@/modules/dashboard/messages/preview/preview-button.tsx";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
-const loadPreview = async () => import("./-34-level-up-message-preview.tsx");
+const loadPreview = async () => import("@/modules/dashboard/leveling/level-up-message-preview.tsx");
 
 export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 	component: Leveling,

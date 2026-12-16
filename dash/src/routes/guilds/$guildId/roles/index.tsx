@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
-import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
-import { Separator } from "@/components/Separator.tsx";
+import { Text } from "@/components/form/text.tsx";
+import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { OnJoinRolesDelay } from "./-02-on-join-roles-delay.tsx";
-import { OnJoinRolesForBadges } from "./-10-on-join-roles-for-badges.tsx";
-import { MentionCooldownRoles } from "./-20-mention-cooldown-roles.tsx";
-import { MentionCooldown } from "./-21-mention-cooldown.tsx";
-import { MentionCooldownWarnings } from "./-22-mention-cooldown-warnings.tsx";
-import { rolesSchema, rolesValues } from "./-schema.ts";
+import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { LimitedRoleSelector } from "@/modules/dashboard/limited-role-selector.tsx";
+import { MentionCooldownRoles } from "@/modules/dashboard/roles/mention-cooldown-roles.tsx";
+import { MentionCooldownWarnings } from "@/modules/dashboard/roles/mention-cooldown-warnings.tsx";
+import { MentionCooldown } from "@/modules/dashboard/roles/mention-cooldown.tsx";
+import { OnJoinRolesDelay } from "@/modules/dashboard/roles/on-join-roles-delay.tsx";
+import { OnJoinRolesForBadges } from "@/modules/dashboard/roles/on-join-roles-for-badges.tsx";
+import { rolesSchema, rolesValues } from "@/modules/dashboard/roles/schema.ts";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 export const Route = createFileRoute("/guilds/$guildId/roles/")({
 	component: Roles,

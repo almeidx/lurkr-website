@@ -5,20 +5,24 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
-import { DocsBubble } from "@/components/dashboard/DocsBubble.tsx";
-import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
+import { DocsBubble } from "@/components/docs-bubble.tsx";
+import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
+import { greeting, timePeriod } from "@/lib/time-of-day.ts";
+import { assertGuildId, orGuildNotFound } from "@/modules/dashboard/api.ts";
+import { ItemStatus } from "@/modules/dashboard/overview/item-status.tsx";
+import {
+	type GuildOverview,
+	OVERVIEW_ITEM_COUNT,
+	resolveOverviewStatuses,
+} from "@/modules/dashboard/overview/overview-statuses.ts";
+import { GuildError, UnknownGuildOrMissingAccess } from "@/modules/dashboard/unknown-guild.tsx";
+import { currentUserQueryOptions } from "@/modules/session/queries.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
-import { greeting, timePeriod } from "@/utils/time-of-day.ts";
 import { Time } from "@/utils/time.ts";
-import { ItemStatus } from "./-item-status.tsx";
-import { type GuildOverview, OVERVIEW_ITEM_COUNT, resolveOverviewStatuses } from "./-resolve-overview-statuses.ts";
-import { assertGuildId, orGuildNotFound } from "./-settings.ts";
-import { GuildError, UnknownGuildOrMissingAccess } from "./-unknown-guild.tsx";
 
 const getGuildOverview = createServerFn()
 	.validator((guildId: string) => guildId)

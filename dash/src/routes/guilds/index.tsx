@@ -6,14 +6,14 @@ import type { ReactNode } from "react";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
 import { GuildSearchListSkeleton } from "@/components/guild-search-list.tsx";
-import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
-import { SignInButton } from "@/components/navigation/sign-in.tsx";
+import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { DashboardGuildList } from "@/routes/guilds/-guild-list.tsx";
-import { currentUserQueryOptions, userGuildsQueryOptions } from "@/routes/guilds/-queries.ts";
+import { greeting } from "@/lib/time-of-day.ts";
+import { DashboardGuildList } from "@/modules/dashboard/guild-list.tsx";
+import { currentUserQueryOptions, userGuildsQueryOptions } from "@/modules/session/queries.ts";
+import { SignInButton } from "@/modules/session/sign-in-button.tsx";
 import { userAvatar } from "@/utils/discord-cdn.ts";
-import { greeting } from "@/utils/time-of-day.ts";
 
 export const Route = createFileRoute("/guilds/")({
 	component: GuildList,

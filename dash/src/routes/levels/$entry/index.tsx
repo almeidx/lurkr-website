@@ -11,33 +11,33 @@ import type { ReactNode } from "react";
 import { parse } from "valibot";
 import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
-import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
-import { SidebarSection, SidebarSectionSkeleton } from "@/components/leaderboard/SidebarSection.tsx";
-import { SignInButton } from "@/components/navigation/sign-in.tsx";
+import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { LeaderboardTable, LeaderboardTableSkeleton } from "@/routes/levels/$entry/-01-leaderboard-table.tsx";
-import { isLeaderboardEntry } from "@/routes/levels/$entry/-leaderboard-entry.ts";
+import type { GetLevelsResponse } from "@/modules/leaderboard/api-types.ts";
+import { ellipsis } from "@/modules/leaderboard/ellipsis.ts";
+import { isLeaderboardEntry } from "@/modules/leaderboard/leaderboard-entry.ts";
+import { LeaderboardNotFound } from "@/modules/leaderboard/leaderboard-not-found.tsx";
 import {
 	LEADERBOARD_ENTRIES_PER_PAGE,
 	LEADERBOARD_MAX_PAGE,
 	leaderboardPath,
 	leaderboardSearch,
 	leaderboardSearchSchema,
-} from "@/routes/levels/$entry/-leaderboard-path.ts";
-import type { GetLevelsResponse } from "@/routes/levels/$entry/-leaderboard-types.ts";
-import { PageSelector } from "@/routes/levels/$entry/-page-selector.tsx";
+} from "@/modules/leaderboard/leaderboard-path.ts";
+import { LeaderboardTable, LeaderboardTableSkeleton } from "@/modules/leaderboard/leaderboard-table.tsx";
+import { NsfwConsentGate } from "@/modules/leaderboard/nsfw-consent-gate.tsx";
+import { PageSelector } from "@/modules/leaderboard/page-selector.tsx";
+import { SidebarSection, SidebarSectionSkeleton } from "@/modules/leaderboard/sidebar-section.tsx";
+import { SortableMultipliers } from "@/modules/leaderboard/sortable-multipliers.tsx";
+import { SortableRoleRewards } from "@/modules/leaderboard/sortable-role-rewards.tsx";
+import { SignInButton } from "@/modules/session/sign-in-button.tsx";
 import { MAX_WINDOW_TITLE_LENGTH, NSFW_CONSENT_ACK, NSFW_CONSENT_COOKIE, PUBLIC_URL } from "@/utils/constants.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
-import { ellipsis } from "@/utils/ellipsis.ts";
-import { isSnowflake } from "@/utils/is-snowflake.ts";
 import { searchPage } from "@/utils/search-params.ts";
-import { LeaderboardNotFound } from "./-not-found.tsx";
-import { NsfwConsentGate } from "./-nsfw-consent-gate.tsx";
-import { SortableMultipliers } from "./-sortable-multipliers.tsx";
-import { SortableRoleRewards } from "./-sortable-role-rewards.tsx";
+import { isSnowflake } from "@/utils/snowflake.ts";
 
 const LeaderboardView = {
 	AccessDenied: "AccessDenied",

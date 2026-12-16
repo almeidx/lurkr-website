@@ -20,18 +20,18 @@ import multipliersImg from "@/assets/showcases/multipliers.webp";
 import premiumImg from "@/assets/showcases/premium.webp";
 import rankCardsImg from "@/assets/showcases/rank-cards.webp";
 import roleRewardsImg from "@/assets/showcases/role-rewards.webp";
-import { ExternalLink } from "@/components/ExternalLink.tsx";
-import { Showcase } from "@/components/Showcase.tsx";
-import { WrappedNotice } from "@/components/wrapped-notice.tsx";
+import { ExternalLink } from "@/components/external-link.tsx";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { type FeaturedGuild, FeaturedGuilds } from "@/routes/-featured-guilds.tsx";
-import { LoginFailureNotice } from "@/routes/-login-failure-notice.tsx";
+import { type FeaturedGuild, FeaturedGuilds } from "@/modules/home/featured-guilds.tsx";
+import { Showcase } from "@/modules/home/showcase.tsx";
+import { WrappedNotice } from "@/modules/home/wrapped-notice.tsx";
+import { getActiveWrappedYear, WRAPPED_NOTICE_COOKIE } from "@/modules/home/wrapped.ts";
+import { LoginFailureNotice } from "@/modules/session/login-failure-notice.tsx";
 import { BOT_INVITE } from "@/shared-links.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { Time } from "@/utils/time.ts";
-import { getActiveWrappedYear, WRAPPED_NOTICE_COOKIE } from "@/utils/wrapped.ts";
 
 const FALLBACK_STATS = { guildCount: 31_000, memberCount: 14_000_000, messageCount: 580_000_000, uptime: 99.9 };
 

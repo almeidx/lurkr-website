@@ -1,21 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
-import { LimitedRoleSelector } from "@/components/dashboard/LimitedRoleSelector.tsx";
-import { PreviewButton } from "@/components/dashboard/message-preview/PreviewButton.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { SingleChannelSelector } from "@/components/dashboard/SingleChannelSelector.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
-import { Separator } from "@/components/Separator.tsx";
+import { Text } from "@/components/form/text.tsx";
+import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { MilestoneInterval } from "./-02-milestone-interval.tsx";
-import { MilestoneMessage } from "./-03-milestone-message.tsx";
-import { milestonesSchema, milestonesValues } from "./-schema.ts";
+import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { LimitedRoleSelector } from "@/modules/dashboard/limited-role-selector.tsx";
+import { PreviewButton } from "@/modules/dashboard/messages/preview/preview-button.tsx";
+import { MilestoneInterval } from "@/modules/dashboard/milestones/milestone-interval.tsx";
+import { MilestoneMessage } from "@/modules/dashboard/milestones/milestone-message.tsx";
+import { milestonesSchema, milestonesValues } from "@/modules/dashboard/milestones/schema.ts";
+import { Section } from "@/modules/dashboard/section.tsx";
+import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
+import { SingleChannelSelector } from "@/modules/dashboard/single-channel-selector.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
-const loadPreview = async () => import("./-04-milestone-message-preview.tsx");
+const loadPreview = async () => import("@/modules/dashboard/milestones/milestone-message-preview.tsx");
 
 export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 	component: Milestones,
