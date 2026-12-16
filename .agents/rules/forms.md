@@ -3,30 +3,47 @@
 Forms use TanStack Form (`@tanstack/react-form`) with valibot schemas, which
 TanStack Form reads as Standard Schemas. What every form shares is in
 `dash/src/lib/form.ts`: `useAppForm`, `formValidationLogic`,
-`scrollToFirstError` and `errorMessages`.
+`scrollToFirstError`, `submitHandler` (the `onSubmit` of a `<form>`) and
+`errorMessages`.
 
 ## Settings forms
 
-A settings page creates its form with `useSettingsForm` from
-`dash/src/components/dashboard/Form.tsx` and renders it in `SettingsForm`:
+A settings page (`dash/src/modules/dashboard/<section>/<section>-page.tsx`)
+creates its form with `useSettingsForm` from
+`dash/src/modules/dashboard/settings-form.tsx` and hands what it returned to
+`SettingsForm`, which renders the page's heading (named by `section`, an id of
+`sections.ts`), the form and its save button:
 
 ```tsx
-const { form, guild, lastSave, settings } = useSettingsForm({
-	guildId,
-	schema: autoPublishingSchema,
-	values: autoPublishingValues,
-});
+const settingsForm = useSettingsForm({ guildId, schema: autoPublishingSchema, values: autoPublishingValues });
+const { form, guild } = settingsForm;
 
 return (
-	<SettingsForm form={form} lastSave={lastSave} title="Auto-Publishing">
-		<form.Field name="autoPublishChannels">
-			{(field) => <AutomaticallyPublishChannels channels={guild.channels} field={field} premium={guild.premium} />}
-		</form.Field>
+	<SettingsForm description="…" section="auto-publishing" state={settingsForm}>
+		<Section>
+			<form.Field name="autoPublishChannels">
+				{(field) => (
+					<LimitedSelector
+						channels={announcementChannels}
+						field={field}
+						inputId="automatically-publish-announcement-channels"
+						label="Channel"
+						limit="autoPublishChannels"
+						premium={guild.premium}
+					/>
+				)}
+			</form.Field>
+		</Section>
 	</SettingsForm>
 );
 ```
 
-The feature's `-schema.ts` exports:
+`settingId` names the boolean field that turns the section's system on or off;
+its switch then sits in the heading. `useSettingsForm` also returns `settings`
+(the saved settings) and `lastSave` (the answer to the last save, for what a
+save reports beyond success).
+
+The section's `schema.ts` exports:
 
 - **`xValues(settings)`**, mapping the saved settings to the form's values, and
   the `XValues` type. Values are what the inputs hold: booleans for switches,
@@ -45,25 +62,34 @@ save keeps the edits and shows a toast.
 
 A leaf component takes the `field` (`AnyFieldApi`) and renders its control,
 its label and `<FieldError field={field} />` under it. The controls in
-`dash/src/components/dashboard/` are controlled (`value`/`checked` and
+`dash/src/components/form/` (`Input`, `Toggle`, `Slider`, `Radio`,
+`MultiSelect`, `ColorPicker`) are controlled (`value`/`checked` and
 `onChange`) and know nothing about forms; spread `fieldAria(field)` on the
-element that receives focus, and call `field.handleBlur` on blur. Read values
+element that receives focus, and call `field.handleBlur` on blur. Both, and
+`selectionProps(field)`/`singlePickProps(field)` for a picker, are in
+`dash/src/components/form/field-error.tsx`. Read values
 where they render (`form.Field`, `form.Subscribe`, `useStore(form.store, …)`)
 so a change re-renders the leaf, not the page.
 
-The selectors that are always one setting with its label
-(`LimitedChannelSelector`, `LimitedRoleSelector`, `SingleChannelSelector`) and
-`CreatableList` take the `field` themselves and render its label and errors.
+What is always one setting with its label takes the `field` itself and renders
+its label and errors: `ToggleField` (a switch), `CreatableList` and
+`EntryList` (a list with a row to add an entry) in `components/form/`, and in
+`dash/src/modules/dashboard/` the pickers of a guild's channels or roles,
+`LimitedSelector` (as many as the guild's plan allows, by the name of its
+limit in `limits.ts`) and `SingleSelector`. Pass `channels` or `roles` to
+either. `MessageField` in `modules/dashboard/messages/` is a message template
+with its optional embed and preview.
 
 A schema issue lands in the form's field meta under its path, such as
 `xpMessageEmbed.fields[1].name`, so an editor of an object or a list shows each
 error under the input it is about by binding that input as a field of its own,
 named under the editor's field: `SubField` from
-`dash/src/components/dashboard/SubField.tsx` is a `form.Field` of the
+`dash/src/components/form/sub-field.tsx` is a `form.Field` of the
 surrounding form (`useFormContext()`) under a name built at runtime, typed with
 its value. The embed builder takes the name of its field, which holds
 `EmbedValues` (`embedValues(embed)`, checked and turned back into the embed by
-`embedValuesSchema`, in `dash/src/components/dashboard/embed/embed-values.ts`),
+`embedValuesSchema`, in
+`dash/src/modules/dashboard/messages/embed/embed-values.ts`),
 and binds each input as `${name}.title`, `${name}.fields[${index}].name` and so
 on, and its list of fields as `<SubField mode="array">` with
 `pushValue`/`removeValue`. A list edited through one input (`CreatableList`)

@@ -1,8 +1,10 @@
 import { createFormHook, createFormHookContexts, revalidateLogic } from "@tanstack/react-form";
 
-export const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts();
+const { fieldContext, formContext, useFormContext } = createFormHookContexts();
 
-export const { useAppForm, withForm } = createFormHook({
+export { useFormContext };
+
+export const { useAppForm } = createFormHook({
 	fieldComponents: {},
 	fieldContext,
 	formComponents: {},
@@ -15,6 +17,18 @@ export const { useAppForm, withForm } = createFormHook({
  * `onDynamic` validators under this logic: a form without it is never validated.
  */
 export const formValidationLogic = revalidateLogic({ mode: "submit", modeAfterSubmission: "change" });
+
+/**
+ * A `<form>`'s `onSubmit`: the form is submitted by TanStack Form instead of the browser, and a form rendered inside
+ * another one's markup, as a dialog's is, doesn't submit that one too.
+ */
+export function submitHandler(form: { handleSubmit(): Promise<unknown> }) {
+	return (event: { preventDefault(): void; stopPropagation(): void }) => {
+		event.preventDefault();
+		event.stopPropagation();
+		void form.handleSubmit();
+	};
+}
 
 /** The messages of a field's errors, which are a schema's issues or plain strings. */
 export function errorMessages(errors: readonly unknown[]): string[] {

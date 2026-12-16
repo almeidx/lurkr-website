@@ -1,7 +1,7 @@
+import { snowflakes } from "@tests/helpers/snowflakes.ts";
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { coerceToInt, minuteInterval, snowflake, snowflakeList, vanitySchema } from "@/utils/schemas.ts";
-import { snowflakes } from "../helpers/snowflakes.ts";
+import { coerceToInt, minuteInterval, snowflake, snowflakeList } from "@/utils/schemas.ts";
 
 const MINUTE = 60_000;
 
@@ -109,22 +109,5 @@ describe("snowflakeList", () => {
 
 	it("rejects a list with an entry that is not an ID", () => {
 		expect(safeParse(list, ["123456789012345678", "everyone"]).success).toBe(false);
-	});
-});
-
-describe("vanitySchema", () => {
-	it.each(["ab", "lurkr", "server123", "a".repeat(32)])("accepts %s", (vanity) => {
-		expect(safeParse(vanitySchema, vanity).output).toBe(vanity);
-	});
-
-	it.each([
-		["shorter than 2 characters", "a"],
-		["longer than 32 characters", "a".repeat(33)],
-		["with uppercase letters", "Lurkr"],
-		["with a hyphen", "my-server"],
-		["with a space", "my server"],
-		["with a slash", "a/b"],
-	])("rejects a vanity %s", (_reason, vanity) => {
-		expect(safeParse(vanitySchema, vanity).success).toBe(false);
 	});
 });

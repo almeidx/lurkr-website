@@ -20,21 +20,32 @@ is fetched again there.
 
 ## Query options
 
-Each resource has one `xQueryOptions(…)` factory beside the code that owns it
-(`guildSettingsQueryOptions` in `dash/src/routes/guilds/$guildId/-settings.ts`),
-and every reader shares it. The `queryFn` calls a server function, so the
+Each resource has one `xQueryOptions(…)` factory in the `api.ts` of the module
+that owns it (`guildSettingsQueryOptions` in
+`dash/src/modules/dashboard/api.ts`), and every reader shares it. The `queryFn` calls a server function, so the
 user's token stays on the server, and resolves to the API's response as sent:
 derive form values and rows from it in render.
 
-Every key comes from `queryKeys` in `dash/src/lib/query-keys.ts`, never an
-inline array: a factory's `queryKey` and an invalidation then can't drift
-apart. Keys start with the resource, then its ids
+Keys start with the resource, then its ids
 (`["guilds", guildId, "settings"]`), so a shorter key is the prefix a write
-invalidates to reach everything under it (`queryKeys.guild(guildId)`,
-`queryKeys.levels()`). Build a key under another from it
-(`[...queryKeys.guild(guildId), "settings"]`), and give a resource with pages
+invalidates to reach everything under it. `queryKeys` in
+`dash/src/lib/query-keys.ts` holds the roots that more than one module builds
+on (`queryKeys.currentUser()`, `queryKeys.guild(guildId)`). A module builds
+its own keys from them beside its query options, in its `api.ts`, and exports
+a key only when something else invalidates or extends it (`guildKeys` in
+`dash/src/modules/dashboard/api.ts`). Never write a key as an inline array
+where it is read or invalidated: a factory's `queryKey` and an invalidation
+then can't drift apart.
+
+Key a query under what it is derived from, so one invalidation reaches it: the
+overview and the message previews are worked out from a guild's settings and
+sit under `guildKeys.settings(guildId)`, which `invalidateGuildSettings`
+cancels and invalidates after every write to them. Give a resource with pages
 or filters a key without them, which reaches every one of them
-(`queryKeys.guildMemberCounts(guildId)` for `guildMemberCountsPage`).
+(`guildMemberCountsKey(guildId)` for `guildMemberCountsQueryOptions`). A
+leaderboard is keyed by what its URL names it by, a guild's id or its vanity,
+so a write can't tell which keys hold it: follow one with
+`invalidateLeaderboards`.
 
 ## Loading a page
 
@@ -80,19 +91,27 @@ query's own `staleTime` decides whether that fetches. Don't give routes a
 ## Writes
 
 A write (a `useMutation`, or a form's `onSubmit`) calls its server function,
-or `api` from the browser where the request must come from there (a file
-upload), then brings the cache in line: `queryClient.invalidateQueries({
+or a function of the module's `api.ts` that uses `api` from the browser where
+the request must come from there (a file upload), then brings the cache in
+line: `queryClient.invalidateQueries({
 queryKey })` for what it changed, `queryClient.setQueryData` when the response
 is the new data, or `queryClient.query({ ...options, staleTime: 0 })` when it
 needs the saved data at once (a settings form resetting to what was saved).
 Use `router.invalidate()` only for data that is still route loader data (the
 root route's document state).
 
+A server function whose request the API may refuse returns the refusal as
+data, an `ActionResult` built by `refusalAsData` in
+`dash/src/lib/action-result.ts`, so the message reaches the user instead of a
+digest. A read that a signed-out visitor may make resolves to `null` for them
+with `signedInOrNull` from `dash/src/lib/api.ts`.
+
 ## Requests from the browser
 
 A query that only the browser makes, such as a check while typing, may call
-the API directly with `api` from `dash/src/lib/api.ts`: the browser sends the
-token cookie itself. Put what it depends on in the key, and pass the `signal`
+the API directly with `api` from `dash/src/lib/api.ts`, in a query options
+factory of the module's `api.ts` like any other: the browser sends the token
+cookie itself. Put what it depends on in the key, and pass the `signal`
 from the query function to ky, so a superseded request is cancelled and can
 never overwrite a newer answer. Debounce the input, not the query.
 

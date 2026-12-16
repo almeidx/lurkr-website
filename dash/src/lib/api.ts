@@ -1,7 +1,5 @@
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { deleteCookie, getCookie } from "@tanstack/react-start/server";
 import ky, { type AfterResponseHook, type BeforeErrorHook, type BeforeRequestHook, isHTTPError } from "ky";
-import { TOKEN_COOKIE, TOKEN_COOKIE_SCOPE } from "@/utils/constants.ts";
+import { clearToken, getToken } from "@/lib/token-cookie.ts";
 
 if (!import.meta.env.VITE_API_URL) {
 	throw new Error("VITE_API_URL is not defined");
@@ -22,21 +20,26 @@ const appendApiMessage: BeforeErrorHook = ({ error }) => {
 	return error;
 };
 
-// This module is also bundled for the browser, where the token cookie is HttpOnly: both of these do nothing there.
-const getServerToken = createIsomorphicFn().server(() => getCookie(TOKEN_COOKIE));
-const clearServerToken = createIsomorphicFn().server(() => {
-	try {
-		deleteCookie(TOKEN_COOKIE, TOKEN_COOKIE_SCOPE);
-	} catch {
-		// The response headers were already sent.
-	}
-});
+const SIGNED_OUT_STATUS = 401;
 
 // Without a token the API can only refuse a request for the user's own data, so it isn't asked.
 function refuseWithoutAsking(request: Request) {
 	return new URL(request.url).pathname.includes("/users/@me")
-		? Response.json({ message: "Unauthorized" }, { status: 401, statusText: "Unauthorized" })
+		? Response.json({ message: "Unauthorized" }, { status: SIGNED_OUT_STATUS, statusText: "Unauthorized" })
 		: request;
+}
+
+/** Resolves a request for the signed-in user's own data, or `null` when the token is missing or expired. */
+export async function signedInOrNull<Data>(request: Promise<Data>): Promise<Data | null> {
+	try {
+		return await request;
+	} catch (error) {
+		if (isHTTPError(error) && error.response.status === SIGNED_OUT_STATUS) {
+			return null;
+		}
+
+		throw error;
+	}
 }
 
 const forwardTokenCookie: BeforeRequestHook = ({ request }) => {
@@ -44,7 +47,7 @@ const forwardTokenCookie: BeforeRequestHook = ({ request }) => {
 		return request;
 	}
 
-	const token = getServerToken();
+	const token = getToken();
 	if (!token) {
 		return refuseWithoutAsking(request);
 	}
@@ -55,7 +58,11 @@ const forwardTokenCookie: BeforeRequestHook = ({ request }) => {
 
 const clearMalformedToken: AfterResponseHook = ({ response }) => {
 	if (response.headers.get("x-auth-error") === "malformed") {
-		clearServerToken();
+		try {
+			clearToken();
+		} catch {
+			// The response headers were already sent.
+		}
 	}
 };
 

@@ -1,18 +1,20 @@
+import type { Snowflake } from "@/utils/snowflake.ts";
+
+export const DISCORD_CDN_ORIGIN = "https://cdn.discordapp.com";
+
 export function emojiImage(emojiId: Snowflake, animated: boolean) {
-	return `https://cdn.discordapp.com/emojis/${emojiId}.${animated ? "gif" : "png"}`;
+	return `${DISCORD_CDN_ORIGIN}/emojis/${emojiId}.${animated ? "gif" : "png"}`;
 }
 
 export function guildIcon(guildId: Snowflake, hash: string | null, { format = "png", size = 128 }: ImageOptions = {}) {
 	if (!hash) return null;
-	return `https://cdn.discordapp.com/icons/${guildId}/${hash}.${format}?size=${size}`;
+	return `${DISCORD_CDN_ORIGIN}/icons/${guildId}/${hash}.${format}?size=${size}`;
 }
 
 export function userAvatar(userId: Snowflake, hash: string | null, { format = "png", size = 128 }: ImageOptions = {}) {
 	if (!hash) return null;
-	return `https://cdn.discordapp.com/avatars/${userId}/${hash}.${format}?size=${size}`;
+	return `${DISCORD_CDN_ORIGIN}/avatars/${userId}/${hash}.${format}?size=${size}`;
 }
-
-export type Snowflake = string;
 
 interface ImageOptions {
 	format?: "gif" | "jpg" | "png" | "webp";

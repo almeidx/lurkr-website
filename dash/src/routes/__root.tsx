@@ -5,16 +5,17 @@ import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } 
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import type { PropsWithChildren } from "react";
-import { CookieNotice } from "@/components/cookie-notice.tsx";
-import { NavigationProgress } from "@/components/navigation-progress.tsx";
-import { Footer } from "@/components/navigation/footer.tsx";
-import { NavbarUserButton } from "@/components/navigation/navbar-user-button.tsx";
-import { Navbar } from "@/components/navigation/navbar.tsx";
-import { PreviewWarning } from "@/components/preview-warning.tsx";
+import { COOKIE_NOTICE_ACK, COOKIE_NOTICE_COOKIE, CookieNotice } from "@/components/layout/cookie-notice.tsx";
+import { Footer } from "@/components/layout/footer.tsx";
+import { Navbar } from "@/components/layout/navbar.tsx";
+import { NavigationProgress } from "@/components/layout/navigation-progress.tsx";
+import { PreviewWarning } from "@/components/layout/preview-warning.tsx";
+import { SvgGradients } from "@/components/layout/svg-gradients.tsx";
+import { VersionChecker } from "@/components/layout/version-checker.tsx";
 import { NotFound, RootError } from "@/components/route-errors.tsx";
-import { SvgGradients } from "@/components/svg-gradients.tsx";
-import { VersionChecker } from "@/components/version-checker.tsx";
+import { BUILD_ID } from "@/lib/build-id.ts";
 import {
+	COLOR_SCHEME_COOKIE,
 	COLOR_SCHEME_SCRIPT,
 	ColorSchemeContext,
 	parseColorSchemePreference,
@@ -22,16 +23,10 @@ import {
 	useColorSchemePreference,
 	useResolvedColorScheme,
 } from "@/lib/color-scheme.ts";
-import { currentUserQueryOptions } from "@/routes/guilds/-queries.ts";
-import { BUILD_ID } from "@/utils/build-id.ts";
-import {
-	BRAND_COLOR,
-	COLOR_SCHEME_COOKIE,
-	COOKIE_NOTICE_ACK,
-	COOKIE_NOTICE_COOKIE,
-	DESCRIPTION,
-	PUBLIC_URL,
-} from "@/utils/constants.ts";
+import { BRAND_COLOR, DESCRIPTION, PUBLIC_URL } from "@/lib/site.ts";
+import { useDashboardMobileMenu } from "@/modules/dashboard/dashboard-mobile-menu.tsx";
+import { loadSessionUser } from "@/modules/session/api.ts";
+import { NavbarUserButton } from "@/modules/session/navbar-user-button.tsx";
 import stylesheetUrl from "@/styles/globals.css?url";
 
 const isPreview = import.meta.env.VITE_ENVIRONMENT !== "prod" && !import.meta.env.DEV;
@@ -42,7 +37,7 @@ const getDocumentState = createServerFn().handler(() => ({
 	hasAcceptedCookies: getCookie(COOKIE_NOTICE_COOKIE) === COOKIE_NOTICE_ACK,
 }));
 
-export interface RouterContext {
+interface RouterContext {
 	readonly queryClient: QueryClient;
 }
 
@@ -81,13 +76,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	}),
 	loader: async ({ context }) => ({
 		...(await getDocumentState()),
-		// The navbar is on every page, where a failure could only be caught by the root route and would replace the whole
-		// site with it. An API failure falls back to the signed-out button instead. The query is the one the pages read:
-		// a request asks the API for the user once.
-		user: context.queryClient.query(currentUserQueryOptions()).catch((error: unknown) => {
-			console.error("Failed to fetch the current user", error);
-			return null;
-		}),
+		user: loadSessionUser(context.queryClient),
 	}),
 	notFoundComponent: NotFound,
 	shellComponent: RootDocument,
@@ -122,14 +111,15 @@ function RootDocument({ children }: PropsWithChildren) {
 }
 
 function RootLayout() {
-	const { buildId, hasAcceptedCookies, user } = Route.useLoaderData();
+	const { buildId, hasAcceptedCookies } = Route.useLoaderData();
+	const dashboardMenu = useDashboardMobileMenu();
 
 	return (
 		<>
 			{isPreview && <PreviewWarning />}
 			<div className="flex flex-1 flex-col">
-				<Navbar>
-					<NavbarUserButton user={user} />
+				<Navbar menu={dashboardMenu}>
+					<NavbarUserButton />
 				</Navbar>
 				<Outlet />
 			</div>

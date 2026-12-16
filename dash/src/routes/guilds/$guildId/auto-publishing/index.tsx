@@ -1,14 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DashboardPageSkeleton } from "@/components/dashboard/DashboardPageSkeleton.tsx";
-import { SettingsForm, useSettingsForm } from "@/components/dashboard/Form.tsx";
-import { Section } from "@/components/dashboard/Section.tsx";
-import { Text } from "@/components/dashboard/Text.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
-import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
-import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
-import { AutomaticallyPublishChannels } from "./-01-automatically-publish-channels.tsx";
-import { autoPublishingSchema, autoPublishingValues } from "./-schema.ts";
+import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
+import { AutoPublishingPage } from "@/modules/dashboard/auto-publishing/auto-publishing-page.tsx";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 export const Route = createFileRoute("/guilds/$guildId/auto-publishing/")({
 	component: AutoPublishing,
@@ -26,31 +22,5 @@ export const Route = createFileRoute("/guilds/$guildId/auto-publishing/")({
 
 function AutoPublishing() {
 	const { guildId } = Route.useParams();
-	const { form, guild, lastSave } = useSettingsForm({
-		guildId,
-		schema: autoPublishingSchema,
-		values: autoPublishingValues,
-	});
-
-	return (
-		<SettingsForm
-			description="Have Lurkr publish every message posted in your announcement channels!"
-			form={form}
-			lastSave={lastSave}
-			title="Auto-Publishing"
-		>
-			<Section>
-				<Text
-					docsPath="/guides/automatically-published-announcements"
-					tooltip="Choose which announcement channels should have all of the messages posted to it automatically published."
-				>
-					Set announcement channels in which posts are auto-published…
-				</Text>
-
-				<form.Field name="autoPublishChannels">
-					{(field) => <AutomaticallyPublishChannels channels={guild.channels} field={field} premium={guild.premium} />}
-				</form.Field>
-			</Section>
-		</SettingsForm>
-	);
+	return <AutoPublishingPage guildId={guildId} />;
 }
