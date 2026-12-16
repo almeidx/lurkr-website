@@ -9,7 +9,7 @@ import {
 	type RoleRewardValues,
 } from "@/modules/dashboard/leveling/schema.ts";
 import { embedValues } from "@/modules/dashboard/messages/embed/embed-values.ts";
-import { XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
+import { XP_CURVE_PRESETS } from "../../../../src/modules/xp/xp-curve.ts";
 
 const embed = {
 	author: { icon_url: "https://example.com/icon.png", name: "Lurkr", url: "https://lurkr.gg" },

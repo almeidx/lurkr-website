@@ -7,18 +7,14 @@ import prettyMilliseconds from "pretty-ms";
 import { lazy, Suspense } from "react";
 import { ErrorState } from "@/components/error-state.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import {
-	giveNsfwConsent,
-	invalidateLeaderboards,
-	leaderboardDescription,
-	leaderboardQueryOptions,
-	leaderboardSearch,
-	LeaderboardView,
-} from "@/modules/leaderboard/api.ts";
-import { LeaderboardLayout, LeaderboardPageSkeleton } from "@/modules/leaderboard/leaderboard-page-skeleton.tsx";
+import { invalidateLeaderboards, leaderboardQueryOptions, LeaderboardView } from "@/modules/leaderboard/api.ts";
+import { leaderboardDescription } from "@/modules/leaderboard/head.ts";
+import { LeaderboardFrame, LeaderboardPageSkeleton } from "@/modules/leaderboard/leaderboard-page-skeleton.tsx";
 import { LeaderboardTable } from "@/modules/leaderboard/leaderboard-table.tsx";
+import { giveNsfwConsent } from "@/modules/leaderboard/nsfw-consent.ts";
 import { PageSelector } from "@/modules/leaderboard/page-selector.tsx";
 import { SortableMultipliers, SortableRoleRewards } from "@/modules/leaderboard/rewards-and-multipliers.tsx";
+import { leaderboardSearch } from "@/modules/leaderboard/search.ts";
 import { SidebarSection } from "@/modules/leaderboard/sidebar-section.tsx";
 import { SignInButton } from "@/modules/session/sign-in-button.tsx";
 import { guildIcon } from "@/utils/discord-cdn.ts";
@@ -89,7 +85,7 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 	} = data.leaderboard;
 
 	return (
-		<LeaderboardLayout
+		<LeaderboardFrame
 			description={<p className="px-8 text-center md:px-0">{leaderboardDescription(guild.name)}</p>}
 			heading={<h1 className="text-2xl font-bold md:text-3xl">{guild.name}</h1>}
 			icon={
@@ -165,7 +161,7 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 
 				<PageSelector amount={levels.length} entry={entry} page={page} />
 			</div>
-		</LeaderboardLayout>
+		</LeaderboardFrame>
 	);
 }
 

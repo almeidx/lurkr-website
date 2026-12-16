@@ -10,7 +10,7 @@ import {
 	XP_CURVE_PRESET_LABELS,
 	XP_CURVE_PRESETS,
 	type XpCurvePresetName,
-} from "@/modules/xp-curve/xp-curve.ts";
+} from "@/modules/xp/xp-curve.ts";
 
 // One for each coefficient a curve may have
 const COEFFICIENT_LABELS = [

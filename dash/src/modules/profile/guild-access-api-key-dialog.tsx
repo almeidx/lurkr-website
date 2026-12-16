@@ -2,9 +2,8 @@ import { Button, Checkbox, Modal, Skeleton, toast } from "@heroui/react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { queryKeys } from "@/lib/query-keys.ts";
 import type { ApiKey } from "@/modules/profile/api-types.ts";
-import { setApiKeyGuildAccess, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
+import { invalidateGuildsOfApiKey, setApiKeyGuildAccess, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { AdminGuildsError, SectionBoundary } from "@/modules/profile/section.tsx";
 import { userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
@@ -108,8 +107,7 @@ function GuildAccessList({ apiKey, onChanged }: GuildAccessListProps) {
 		},
 		onSuccess: (_, { guildId }) => {
 			onChanged();
-			// The guild's dashboard lists the keys with access to it
-			void queryClient.invalidateQueries({ queryKey: queryKeys.guild(guildId) });
+			invalidateGuildsOfApiKey(queryClient, [guildId]);
 		},
 	});
 

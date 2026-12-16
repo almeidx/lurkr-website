@@ -1,8 +1,8 @@
 import { getDotPath, safeParse } from "valibot";
 import type { LevelingValues } from "@/modules/dashboard/leveling/schema.ts";
 import { embedFromValues, embedValuesSchema } from "@/modules/dashboard/messages/embed/embed-values.ts";
-import type { PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-button.tsx";
-import { MAX_LEVEL } from "@/modules/xp-curve/xp-curve.ts";
+import type { PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-template.ts";
+import { MAX_LEVEL } from "@/modules/xp/xp-curve.ts";
 
 type LevelUpTemplates = Pick<LevelingValues, "xpMessage" | "xpMessageEmbed" | "xpRoleRewards">;
 

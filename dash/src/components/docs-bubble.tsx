@@ -7,7 +7,7 @@ export function DocsBubble({ tooltip, path }: DocsBubbleProps) {
 	}
 
 	return (
-		<Tooltip>
+		<Tooltip delay={100}>
 			<Focusable>
 				<a
 					className="ml-2 inline-flex shrink-0 rounded-full"

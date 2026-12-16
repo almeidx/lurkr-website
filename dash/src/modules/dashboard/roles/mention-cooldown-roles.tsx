@@ -1,7 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { FieldError } from "@/components/form/field-error.tsx";
+import { FieldError, selectionProps } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { selectionProps } from "@/components/form/multi-select.tsx";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
 import { MAX_MENTION_COOLDOWN_ROLES } from "@/modules/dashboard/roles/limits.ts";
 import type { Role } from "@/utils/discord.ts";

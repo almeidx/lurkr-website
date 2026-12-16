@@ -1,9 +1,8 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { DocsBubble, type DocsProps } from "@/components/docs-bubble.tsx";
-import { FieldError } from "@/components/form/field-error.tsx";
+import { FieldError, selectionProps } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { selectionProps } from "@/components/form/multi-select.tsx";
 import { limitFor, limitLabel, type PremiumLimit } from "@/modules/dashboard/limits.ts";
 import { type Targets, TargetSelector } from "@/modules/dashboard/target-selector.tsx";
 
@@ -45,7 +44,8 @@ type LimitedSelectorProps = DocsProps &
 		readonly field: AnyFieldApi;
 		readonly inputId: string;
 		readonly label: ReactNode;
-		readonly limit: PremiumLimit;
+		/** A limit on how many can be picked. */
+		readonly limit: Exclude<PremiumLimit, "mentionCooldown">;
 		readonly premium: boolean;
 		/** What the limit counts, when the label doesn't say: `"roles"`. */
 		readonly unit?: string;

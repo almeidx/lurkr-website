@@ -1,7 +1,7 @@
 import { Button, Modal, toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ApiKey } from "@/modules/profile/api-types.ts";
-import { deleteApiKey, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
+import { deleteApiKey, invalidateGuildsOfApiKey, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 export function DeleteApiKeyDialog({ apiKey, onClose }: DeleteApiKeyDialogProps) {
@@ -12,6 +12,10 @@ export function DeleteApiKeyDialog({ apiKey, onClose }: DeleteApiKeyDialogProps)
 		onSuccess: () => {
 			onClose();
 			void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
+			invalidateGuildsOfApiKey(
+				queryClient,
+				apiKey.guildAccess.map((access) => access.guildId),
+			);
 		},
 	});
 

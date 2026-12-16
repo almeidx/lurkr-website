@@ -4,7 +4,7 @@ import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { MAX_XP_PER_MESSAGE, MIN_XP_PER_MESSAGE } from "@/modules/dashboard/leveling/limits.ts";
+import { MAX_XP_PER_MESSAGE, MIN_XP_PER_MESSAGE } from "@/modules/xp/limits.ts";
 
 export function XpPerMessageRange({ maxField, minField }: XpPerMessageRangeProps) {
 	return (

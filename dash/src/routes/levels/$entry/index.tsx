@@ -1,14 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { parse } from "valibot";
-import { pageHead } from "@/lib/head.ts";
-import {
-	leaderboardQueryOptions,
-	leaderboardSearch,
-	leaderboardSearchSchema,
-	LeaderboardView,
-} from "@/modules/leaderboard/api.ts";
+import { leaderboardQueryOptions, LeaderboardView } from "@/modules/leaderboard/api.ts";
+import { LEADERBOARD_NOT_FOUND_HEAD } from "@/modules/leaderboard/head.ts";
 import { LeaderboardPageSkeleton } from "@/modules/leaderboard/leaderboard-page-skeleton.tsx";
 import { LeaderboardNotFound, LeaderboardPage } from "@/modules/leaderboard/leaderboard-page.tsx";
+import { leaderboardSearch, leaderboardSearchSchema } from "@/modules/leaderboard/search.ts";
 
 // oxlint-disable-next-line sort-keys -- each option's types are inferred from the ones before it
 export const Route = createFileRoute("/levels/$entry/")({
@@ -32,11 +28,7 @@ export const Route = createFileRoute("/levels/$entry/")({
 
 		return data.head;
 	},
-	head: ({ loaderData, match }) =>
-		loaderData ??
-		(match.status === "notFound"
-			? pageHead({ description: "This leaderboard could not be found.", title: "Leaderboard Not Found" })
-			: {}),
+	head: ({ loaderData, match }) => loaderData ?? (match.status === "notFound" ? LEADERBOARD_NOT_FOUND_HEAD : {}),
 	component: Leaderboard,
 	notFoundComponent: LeaderboardNotFound,
 	pendingComponent: LeaderboardPageSkeleton,

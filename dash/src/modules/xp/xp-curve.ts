@@ -58,7 +58,7 @@ export function xpCurveError(curve: XpCurve): string | null {
 		return "All coefficients cannot be zero. At least one non-zero coefficient is required.";
 	}
 
-	// Every level a role reward can be set for, rounded as `xpForLevel` rounds, so no dip hides between sampled levels
+	// Every level there is, rounded as `xpForLevel` rounds, so no dip hides between sampled levels
 	let previousXp = 0;
 
 	for (let level = 1; level <= MAX_LEVEL; level++) {

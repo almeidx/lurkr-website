@@ -8,10 +8,10 @@ import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import Upload from "~icons/material-symbols/upload";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { queryKeys } from "@/lib/query-keys.ts";
 import { importLurkrBackup } from "@/modules/dashboard/import/api.ts";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 import { Section } from "@/modules/dashboard/section.tsx";
+import { invalidateLeaderboards } from "@/modules/leaderboard/api.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
@@ -26,7 +26,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 			// The browser reports no change for a pick of the file the input still holds
 			if (inputRef.current) inputRef.current.value = "";
 			// The restored levels are on the guild's leaderboard, keyed by its id or its vanity
-			void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
+			void invalidateLeaderboards(queryClient);
 		},
 	});
 

@@ -1,10 +1,4 @@
-import { DISCORD_CDN_ORIGIN } from "@/utils/discord-cdn.ts";
-
-/**
- * Where the content security policy loads images from, beside the site itself: Discord's icons, avatars and emojis, and
- * the Twemoji images `vite/emoji.ts` links.
- */
-export const IMAGE_ORIGINS = [DISCORD_CDN_ORIGIN, "https://cdn.jsdelivr.net"];
+import { IMAGE_ORIGINS } from "@/lib/site.ts";
 
 export const SECURITY_HEADERS = {
 	"Cross-Origin-Opener-Policy": "same-origin-allow-popups",

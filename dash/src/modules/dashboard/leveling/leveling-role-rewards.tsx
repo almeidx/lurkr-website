@@ -1,17 +1,16 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { EntryList, EntryRow, type ListedEntry } from "@/components/form/entry-list.tsx";
-import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
+import { fieldAria, FieldError, selectionProps } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { selectionProps } from "@/components/form/multi-select.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
 import { Toggle } from "@/components/form/toggle.tsx";
 import { MIN_XP_ROLE_REWARD_LEVEL } from "@/modules/dashboard/leveling/limits.ts";
 import type { RoleRewardValues } from "@/modules/dashboard/leveling/schema.ts";
 import { limitFor, limitLabel, PREMIUM_LIMITS } from "@/modules/dashboard/limits.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
-import { MAX_LEVEL } from "@/modules/xp-curve/xp-curve.ts";
+import { MAX_LEVEL } from "@/modules/xp/xp-curve.ts";
 import type { Role } from "@/utils/discord.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 

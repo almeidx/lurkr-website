@@ -22,15 +22,10 @@ import { extractErrorMessage } from "@/utils/extract-error-message.ts";
  * guild's premium status) checks those values and turns them into the settings to save. After a save the form is reset
  * to the settings as saved. Render it in a `SettingsForm`, which takes what this returns as its `state`.
  */
-export function useSettingsForm<Values extends object>({
-	guildId,
-	onSaved,
-	schema,
-	values,
-}: SettingsFormOptions<Values>) {
+export function useSettingsForm<Values extends object>({ guildId, schema, values }: SettingsFormOptions<Values>) {
 	const queryClient = useQueryClient();
 	const { data } = useSuspenseQuery(guildSettingsQueryOptions(guildId));
-	const [saved, setSaved] = useState<boolean | null>(null);
+	const [lastSave, setLastSave] = useState<SaveResult | null>(null);
 	const settingsSchema = schema(data.guild.premium);
 
 	const form = useAppForm({
@@ -40,7 +35,7 @@ export function useSettingsForm<Values extends object>({
 			const result = await patchGuildSettings({
 				data: { guildId, settings: parse(settingsSchema, value) },
 			}).catch((error: unknown): SaveResult => ({ error: extractErrorMessage(error, "Please try again."), ok: false }));
-			setSaved(result.ok);
+			setLastSave(result);
 
 			if (!result.ok) {
 				// A failed save keeps the edits, for the retry
@@ -49,13 +44,16 @@ export function useSettingsForm<Values extends object>({
 				return;
 			}
 
-			onSaved?.(result);
 			invalidateGuildSettings(queryClient, guildId);
 
-			// When the saved settings can't be read back, the fields are left as they are, holding what was saved
-			const fresh = await queryClient.query({ ...guildSettingsQueryOptions(guildId), staleTime: 0 }).catch(() => null);
+			const settings = guildSettingsQueryOptions(guildId);
+			const fresh = await queryClient.query({ ...settings, staleTime: 0 }).catch(() => null);
 			if (fresh) {
 				formApi.reset(values(fresh.settings, fresh.guild));
+			} else {
+				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
+				// cached settings, which are older, are asked for once more
+				void queryClient.invalidateQueries({ exact: true, queryKey: settings.queryKey });
 			}
 		},
 		onSubmitInvalid: scrollToFirstError,
@@ -63,13 +61,11 @@ export function useSettingsForm<Values extends object>({
 		validators: { onDynamic: settingsSchema },
 	});
 
-	return { form, guild: data.guild, saved, settings: data.settings };
+	return { form, guild: data.guild, lastSave, settings: data.settings };
 }
 
 interface SettingsFormOptions<Values> {
 	readonly guildId: string;
-	/** Called with the API's answer to a save that went through. */
-	onSaved?(result: Extract<SaveResult, { ok: true }>): void;
 	schema(premium: boolean): GenericSchema<NoInfer<Values>, Partial<GuildSettings>>;
 	values(settings: GuildSettings, guild: Guild): Values;
 }
@@ -79,7 +75,7 @@ export function SettingsForm<Values>({ children, description, section, settingId
 	return (
 		<state.form.AppForm>
 			<DashboardPage description={description} section={section}>
-				<FormElement saved={state.saved} settingId={settingId}>
+				<FormElement saved={state.lastSave?.ok ?? null} settingId={settingId}>
 					{children}
 				</FormElement>
 			</DashboardPage>
@@ -159,8 +155,8 @@ interface SettingsFormProps<Values> {
 			readonly AppForm: ComponentType<PropsWithChildren>;
 			readonly state: { readonly values: Values };
 		};
-		/** Whether the last save went through, `null` before the first one. */
-		readonly saved: boolean | null;
+		/** The answer to the last save, `null` before the first one. */
+		readonly lastSave: SaveResult | null;
 	};
 }
 

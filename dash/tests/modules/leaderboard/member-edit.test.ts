@@ -6,7 +6,7 @@ import {
 	memberEditValues,
 	xpForMemberEdit,
 } from "@/modules/leaderboard/member-edit.ts";
-import { XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
+import { XP_CURVE_PRESETS } from "../../../src/modules/xp/xp-curve.ts";
 
 // 50n² − 100n + 150: level 16 starts at 11,350 XP and level 17 at 12,900. Its last level within `MAX_XP` is 6,554
 const CURVE = XP_CURVE_PRESETS.lurkr;

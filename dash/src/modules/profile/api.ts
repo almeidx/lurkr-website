@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { api } from "@/lib/api.ts";
@@ -99,6 +99,16 @@ export async function createApiKey(json: NewApiKey) {
 
 export async function deleteApiKey(keyId: string) {
 	await api.delete(`${API_KEYS}/${keyId}`);
+}
+
+/**
+ * Follows a change to which keys have access to `guildIds`: each guild's dashboard lists the keys with access to it,
+ * under its own key, so everything cached about those guilds is marked stale.
+ */
+export function invalidateGuildsOfApiKey(queryClient: QueryClient, guildIds: readonly Snowflake[]) {
+	for (const guildId of guildIds) {
+		void queryClient.invalidateQueries({ queryKey: queryKeys.guild(guildId) });
+	}
 }
 
 /** Gives a key access to a server, or takes it away. */

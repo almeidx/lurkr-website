@@ -4,13 +4,13 @@ import type { ReactNode } from "react";
 
 export function MyProgressPageSkeleton() {
 	return (
-		<MyProgressLayout>
+		<MyProgressFrame>
 			<Skeleton className="size-full max-h-96 rounded-2xl" />
-		</MyProgressLayout>
+		</MyProgressFrame>
 	);
 }
 
-export function MyProgressLayout({ children }: { readonly children: ReactNode }) {
+export function MyProgressFrame({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="mx-auto my-4 max-w-7xl space-y-6 px-4 text-foreground">
 			<header className="space-y-2">

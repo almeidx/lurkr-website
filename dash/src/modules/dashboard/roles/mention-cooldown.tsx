@@ -5,9 +5,8 @@ import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Slider } from "@/components/form/slider.tsx";
 import { Text } from "@/components/form/text.tsx";
 import { limitFor } from "@/modules/dashboard/limits.ts";
+import { sliderMarks } from "@/modules/dashboard/roles/slider-marks.ts";
 import { Time } from "@/utils/time.ts";
-
-const MARKS = 6;
 
 function formatMinutes(minutes: number): string {
 	if (minutes <= 0) return "0m";
@@ -25,9 +24,8 @@ function parseMinutes(input: string): number | null {
 
 export function MentionCooldown({ field, premium }: MentionCooldownProps) {
 	const max = limitFor("mentionCooldown", premium);
-	// The scale under the slider: from none to the longest cooldown of the guild, in hours
-	const hoursPerMark = (max * Time.Minutes) / Time.Hours / MARKS;
-	const steps = Array.from({ length: MARKS + 1 }, (_, mark) => (mark ? `${hoursPerMark * mark}h` : "0"));
+	// From none to the longest cooldown of the guild, in hours
+	const marks = sliderMarks(max, (minutes) => (minutes ? `${(minutes * Time.Minutes) / Time.Hours}h` : "0"));
 
 	return (
 		<>
@@ -42,14 +40,13 @@ export function MentionCooldown({ field, premium }: MentionCooldownProps) {
 			<div className="flex flex-col gap-2">
 				<Slider
 					{...fieldAria(field)}
+					{...marks}
 					id={field.name}
 					max={max}
 					min={0}
-					mobileStepsToHide={[1, 2, 4, 5]}
 					onBlur={field.handleBlur}
 					onChange={field.handleChange}
 					step={1}
-					steps={steps}
 					text={{ format: formatMinutes, parse: parseMinutes }}
 					value={field.state.value}
 				/>

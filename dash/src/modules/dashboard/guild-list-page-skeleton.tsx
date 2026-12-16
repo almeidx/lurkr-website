@@ -15,7 +15,7 @@ export function GuildListFrame({ children, user }: { readonly children: ReactNod
 	return (
 		<div className="flex flex-col items-center gap-2 py-4 text-foreground">
 			<header className="mt-3 flex gap-8 px-4 md:px-0">
-				<Greeting avatarSize={112} heading="h1" user={user}>
+				<Greeting heading="h1" user={user}>
 					<p className="text-base text-muted">
 						Which server would like to configure today? Below you can find a list of all of your servers you are able to
 						configure!

@@ -11,9 +11,7 @@ import {
 	useFilter,
 	Virtualizer,
 } from "@heroui/react";
-import type { AnyFieldApi } from "@tanstack/react-form";
 import { type PropsWithChildren, type ReactNode, useState } from "react";
-import { fieldAria } from "@/components/form/field-error.tsx";
 import { reconcileSelection } from "@/components/form/reconcile-selection.ts";
 
 /** A searchable list to pick up to `max` options from, which shows the picked ones as removable tags. */
@@ -161,29 +159,6 @@ export function MultiSelect<Option extends BaseOption>({
 			</Autocomplete.Popover>
 		</Autocomplete>
 	);
-}
-
-/** The props that bind a picker to `field`, which holds the ids of the picked options (`string[]`). */
-export function selectionProps(field: AnyFieldApi) {
-	return {
-		...fieldAria(field),
-		onBlur: field.handleBlur,
-		onChange: field.handleChange,
-		value: field.state.value,
-	};
-}
-
-/** The props that bind a picker to `field`, which holds the id of the one option picked, or `null`. */
-export function singlePickProps(field: AnyFieldApi) {
-	const id: string | null = field.state.value;
-
-	return {
-		...fieldAria(field),
-		max: 1,
-		onBlur: field.handleBlur,
-		onChange: (ids: string[]) => field.handleChange(ids[0] ?? null),
-		value: id === null ? [] : [id],
-	};
 }
 
 interface BaseOption {

@@ -3,7 +3,7 @@ import { type CSSProperties, type ReactNode, useState } from "react";
 import Picture from "~icons/gravity-ui/picture";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { reportEarlierFailure } from "@/components/image-with-fallback.tsx";
-import { IMAGE_ORIGINS } from "@/lib/security-headers.ts";
+import { IMAGE_ORIGINS } from "@/lib/site.ts";
 import type { Embed } from "@/modules/dashboard/api-types.ts";
 import { MESSAGE_FORMATS } from "@/modules/dashboard/messages/message-format.ts";
 import { fieldColumns } from "@/modules/dashboard/messages/preview/field-columns.ts";

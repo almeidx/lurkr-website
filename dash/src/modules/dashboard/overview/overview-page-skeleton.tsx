@@ -30,7 +30,7 @@ export function OverviewFrame({ children, intro, user }: OverviewFrameProps) {
 	return (
 		<div className="mb-4 flex flex-col p-4">
 			<div className="flex h-fit gap-5">
-				<Greeting avatarSize={100} heading="h2" user={user}>
+				<Greeting heading="h2" user={user}>
 					{intro}
 				</Greeting>
 			</div>

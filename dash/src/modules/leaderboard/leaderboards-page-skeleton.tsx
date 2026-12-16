@@ -4,13 +4,13 @@ import { GuildSearchListSkeleton } from "@/components/guild-search-list.tsx";
 
 export function LeaderboardsPageSkeleton() {
 	return (
-		<LeaderboardsLayout>
+		<LeaderboardsFrame>
 			<GuildSearchListSkeleton />
-		</LeaderboardsLayout>
+		</LeaderboardsFrame>
 	);
 }
 
-export function LeaderboardsLayout({ children }: { readonly children: ReactNode }) {
+export function LeaderboardsFrame({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="flex flex-col items-center gap-2 py-4 text-foreground">
 			<header className="mt-3 flex gap-8">

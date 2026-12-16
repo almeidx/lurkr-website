@@ -1,15 +1,14 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { EntryList, EntryRow } from "@/components/form/entry-list.tsx";
-import { fieldAria } from "@/components/form/field-error.tsx";
+import { fieldAria, selectionProps } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { selectionProps } from "@/components/form/multi-select.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
 import { XpMultiplierType } from "@/modules/dashboard/api-types.ts";
 import { limitFor, limitLabel, PREMIUM_LIMITS } from "@/modules/dashboard/limits.ts";
-import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
 import type { MultiplierValues } from "@/modules/dashboard/multipliers/schema.ts";
 import { type Targets, TargetSelector } from "@/modules/dashboard/target-selector.tsx";
+import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/xp/limits.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
 const KINDS = {

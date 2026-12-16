@@ -18,7 +18,8 @@ import {
 	MessageMarkup,
 	MessagePreviewContext,
 } from "@/modules/dashboard/messages/preview/message-markup.tsx";
-import { PreviewSpinner, type PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-button.tsx";
+import { PreviewSpinner } from "@/modules/dashboard/messages/preview/preview-spinner.tsx";
+import type { PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-template.ts";
 import { SessionUser } from "@/modules/session/session-user.tsx";
 import type { Channel, Role } from "@/utils/discord.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";

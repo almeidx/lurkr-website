@@ -7,6 +7,7 @@ import { type ActionResult, refusalAsData } from "@/lib/action-result.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import type { Guild, GuildMetadata, GuildSettings } from "@/modules/dashboard/api-types.ts";
+import { invalidateLeaderboards } from "@/modules/leaderboard/api.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
 
@@ -122,5 +123,5 @@ export function invalidateGuildSettings(queryClient: QueryClient, guildId: Snowf
 
 	void queryClient.cancelQueries({ queryKey });
 	void queryClient.invalidateQueries({ queryKey });
-	void queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
+	void invalidateLeaderboards(queryClient);
 }

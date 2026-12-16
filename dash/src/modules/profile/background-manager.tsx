@@ -1,15 +1,21 @@
-import { Alert, Button } from "@heroui/react";
+import { Alert, Button, toast } from "@heroui/react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { type ChangeEvent, lazy, Suspense, useRef, useState } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
 import type { UserBackground } from "@/modules/profile/api-types.ts";
-import { backgroundKnownFromUser, uploadUserBackground, userBackgroundQueryOptions } from "@/modules/profile/api.ts";
+import {
+	backgroundKnownFromUser,
+	deleteUserBackground,
+	uploadUserBackground,
+	userBackgroundQueryOptions,
+} from "@/modules/profile/api.ts";
 import { BackgroundHeader, BackgroundManagerSkeleton } from "@/modules/profile/background-manager-skeleton.tsx";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
 import type { User } from "@/modules/session/api-types.ts";
+import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 const CropBackgroundDialog = lazy(async () =>
 	import("@/modules/profile/crop-background-dialog.tsx").then((mod) => ({ default: mod.CropBackgroundDialog })),
@@ -85,6 +91,15 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 		mutationFn: uploadUserBackground,
 		// Returned, so the crop dialog stays open until the new background shows
 		onSuccess: async () => queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey }),
+	});
+
+	const remove = useMutation({
+		mutationFn: deleteUserBackground,
+		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete background.")),
+		onSuccess: () => {
+			queryClient.setQueryData(userBackgroundQueryOptions().queryKey, { status: "none" });
+			setDeleteModalOpen(false);
+		},
 	});
 
 	function validateAndOpenCrop(file: File) {
@@ -189,7 +204,13 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 					<CropBackgroundDialog file={pendingFile} onClose={closeCropModal} onConfirm={handleCropConfirm} />
 				)}
 
-				{deleteModalOpen && <DeleteBackgroundDialog onClose={() => setDeleteModalOpen(false)} />}
+				{deleteModalOpen && (
+					<DeleteBackgroundDialog
+						isDeleting={remove.isPending}
+						onClose={() => setDeleteModalOpen(false)}
+						onConfirm={() => remove.mutate()}
+					/>
+				)}
 			</Suspense>
 		</>
 	);

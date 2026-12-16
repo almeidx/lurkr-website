@@ -1,9 +1,8 @@
 import { ListBox, Select } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { EntryList, EntryRow } from "@/components/form/entry-list.tsx";
-import { FieldError } from "@/components/form/field-error.tsx";
+import { FieldError, selectionProps } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { selectionProps } from "@/components/form/multi-select.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
 import type { AutoRoleFlag, UserFlags } from "@/modules/dashboard/api-types.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";

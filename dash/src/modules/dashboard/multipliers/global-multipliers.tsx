@@ -2,7 +2,7 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Slider } from "@/components/form/slider.tsx";
 import { Text } from "@/components/form/text.tsx";
-import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
+import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/xp/limits.ts";
 
 /** The scale under the slider: every whole multiplier. */
 const STEPS = Array.from({ length: MAX_XP_MULTIPLIER_VALUE + 1 }, (_, multiplier) => multiplier);

@@ -42,3 +42,26 @@ interface ErrorMessagesProps {
 	readonly id: string;
 	readonly messages: readonly string[];
 }
+
+/** The props that bind a picker to `field`, which holds the ids of the picked options (`string[]`). */
+export function selectionProps(field: AnyFieldApi) {
+	return {
+		...fieldAria(field),
+		onBlur: field.handleBlur,
+		onChange: field.handleChange,
+		value: field.state.value,
+	};
+}
+
+/** The props that bind a picker to `field`, which holds the id of the one option picked, or `null`. */
+export function singlePickProps(field: AnyFieldApi) {
+	const id: string | null = field.state.value;
+
+	return {
+		...fieldAria(field),
+		max: 1,
+		onBlur: field.handleBlur,
+		onChange: (ids: string[]) => field.handleChange(ids[0] ?? null),
+		value: id === null ? [] : [id],
+	};
+}

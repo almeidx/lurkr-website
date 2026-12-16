@@ -9,16 +9,16 @@ import { userAvatar } from "@/utils/discord-cdn.ts";
  * The user's avatar beside a greeting by the time of day, with `children` under the greeting. Without a `user` it is
  * the skeleton of both. The page gives the row that holds the two.
  */
-export function Greeting({ avatarSize, children, heading, user }: GreetingProps) {
+export function Greeting({ children, heading, user }: GreetingProps) {
 	return (
 		<>
 			{user ? (
 				<ImageWithFallback
 					alt="Your profile picture"
 					className="hidden size-28 rounded-full md:block"
-					height={avatarSize}
+					height={112}
 					src={userAvatar(user.id, user.avatar)}
-					width={avatarSize}
+					width={112}
 				/>
 			) : (
 				<Skeleton className="hidden size-28 shrink-0 rounded-full md:block" />
@@ -38,8 +38,6 @@ export function Greeting({ avatarSize, children, heading, user }: GreetingProps)
 }
 
 interface GreetingProps {
-	/** The avatar's `width` and `height` attributes: it is drawn at one size on every page. */
-	readonly avatarSize: number;
 	readonly children: ReactNode;
 	readonly heading: "h1" | "h2";
 	readonly user?: User | undefined;

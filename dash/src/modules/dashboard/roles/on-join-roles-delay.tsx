@@ -3,11 +3,10 @@ import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Slider } from "@/components/form/slider.tsx";
 import { Text } from "@/components/form/text.tsx";
 import { MAX_AUTO_ROLE_TIMEOUT } from "@/modules/dashboard/roles/limits.ts";
+import { sliderMarks } from "@/modules/dashboard/roles/slider-marks.ts";
 
-const MARKS = 6;
-
-/** The scale under the slider: from none to the longest delay, in minutes. */
-const STEPS = Array.from({ length: MARKS + 1 }, (_, mark) => `${(MAX_AUTO_ROLE_TIMEOUT / MARKS) * mark}m`);
+// From none to the longest delay, in minutes
+const MARKS = sliderMarks(MAX_AUTO_ROLE_TIMEOUT, (minutes) => `${minutes}m`);
 
 export function OnJoinRolesDelay({ field }: { readonly field: AnyFieldApi }) {
 	return (
@@ -23,14 +22,13 @@ export function OnJoinRolesDelay({ field }: { readonly field: AnyFieldApi }) {
 			<div className="flex flex-col gap-2">
 				<Slider
 					{...fieldAria(field)}
+					{...MARKS}
 					id={field.name}
 					max={MAX_AUTO_ROLE_TIMEOUT}
 					min={0}
-					mobileStepsToHide={[1, 2, 4, 5]}
 					onBlur={field.handleBlur}
 					onChange={field.handleChange}
 					step={1}
-					steps={STEPS}
 					value={field.state.value}
 				/>
 

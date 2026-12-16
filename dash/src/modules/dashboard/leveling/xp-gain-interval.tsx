@@ -2,7 +2,7 @@ import { Label, ListBox, Select } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { MAX_XP_GAIN_INTERVAL, MIN_XP_GAIN_INTERVAL } from "@/modules/dashboard/leveling/limits.ts";
+import { MAX_XP_GAIN_INTERVAL, MIN_XP_GAIN_INTERVAL } from "@/modules/xp/limits.ts";
 import { Time } from "@/utils/time.ts";
 
 const UNITS = [

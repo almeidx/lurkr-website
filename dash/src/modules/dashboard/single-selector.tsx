@@ -1,7 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { FieldError } from "@/components/form/field-error.tsx";
+import { FieldError, singlePickProps } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { singlePickProps } from "@/components/form/multi-select.tsx";
 import { type Targets, TargetSelector } from "@/modules/dashboard/target-selector.tsx";
 
 /** The channel or role of `field` (`Snowflake | null`), with its label and errors. */

@@ -12,7 +12,7 @@ import {
 	YAxis,
 } from "recharts";
 import { shownXp } from "@/modules/dashboard/leveling/shown-xp.ts";
-import { XP_CURVE_PRESET_LABELS, XP_CURVE_PRESETS, type XpCurvePresetName } from "@/modules/xp-curve/xp-curve.ts";
+import { XP_CURVE_PRESET_LABELS, XP_CURVE_PRESETS, type XpCurvePresetName } from "@/modules/xp/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
 const CHART_LEVELS = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];

@@ -10,6 +10,4 @@ export const queryKeys = {
 	currentUser: () => ["users", "@me"] as const,
 	/** Everything of a guild's dashboard. */
 	guild: (guildId: Snowflake) => ["guilds", guildId] as const,
-	/** Every leaderboard, each keyed by its guild's id or its vanity. */
-	levels: () => ["levels"] as const,
 };

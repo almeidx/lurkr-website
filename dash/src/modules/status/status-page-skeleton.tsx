@@ -8,13 +8,13 @@ const SKELETON_SHARDS = 16;
 
 export function StatusPageSkeleton() {
 	return (
-		<StatusLayout>
+		<StatusFrame>
 			<ShardsSkeleton />
-		</StatusLayout>
+		</StatusFrame>
 	);
 }
 
-export function StatusLayout({ children }: { readonly children: ReactNode }) {
+export function StatusFrame({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-10 px-4 py-12 text-foreground">
 			<PageHeader title="Bot Status">Check if the bot is online or having issues in your server!</PageHeader>

@@ -5,7 +5,7 @@ import Thunderbolt from "~icons/gravity-ui/thunderbolt";
 import { Faq, type FrequentQuestion } from "@/components/faq.tsx";
 import { PageHeader } from "@/components/page-header.tsx";
 import { Calculator } from "@/modules/calculator/calculator.tsx";
-import { describeXpCurve, XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
+import { describeXpCurve, XP_CURVE_PRESETS } from "@/modules/xp/xp-curve.ts";
 
 const FAQ: readonly FrequentQuestion[] = [
 	{

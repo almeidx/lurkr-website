@@ -7,7 +7,7 @@ import { PremiumGuildManagerSkeleton } from "@/modules/profile/premium-guild-man
 
 export function ProfilePageSkeleton() {
 	return (
-		<ProfileLayout
+		<ProfileFrame
 			accentColor={<AccentColorPickerSkeleton />}
 			apiKeys={<ApiKeysSkeleton />}
 			background={<BackgroundManagerSkeleton />}
@@ -17,16 +17,22 @@ export function ProfilePageSkeleton() {
 	);
 }
 
-export function ProfileLayout({ accentColor, apiKeys, background, header, premiumGuild }: ProfileLayoutProps) {
+export function ProfileFrame({ accentColor, apiKeys, background, header, premiumGuild }: ProfileFrameProps) {
 	return (
 		<div className="container mx-auto w-full max-w-4xl space-y-6 px-4 py-8 text-foreground">
 			<Card>
 				<Card.Content className="p-4 sm:p-6">{header}</Card.Content>
 			</Card>
 
-			<SectionCard>{background}</SectionCard>
-			<SectionCard>{accentColor}</SectionCard>
-			<SectionCard>{premiumGuild}</SectionCard>
+			<SectionCard>
+				<div className="space-y-4">{background}</div>
+			</SectionCard>
+			<SectionCard>
+				<div className="space-y-4">{accentColor}</div>
+			</SectionCard>
+			<SectionCard>
+				<div className="space-y-4">{premiumGuild}</div>
+			</SectionCard>
 			<SectionCard>{apiKeys}</SectionCard>
 		</div>
 	);
@@ -40,7 +46,7 @@ function SectionCard({ children }: { readonly children: ReactNode }) {
 	);
 }
 
-interface ProfileLayoutProps {
+interface ProfileFrameProps {
 	readonly accentColor: ReactNode;
 	readonly apiKeys: ReactNode;
 	readonly background: ReactNode;
@@ -50,7 +56,7 @@ interface ProfileLayoutProps {
 
 function ProfileHeaderSkeleton() {
 	return (
-		<ProfileHeaderLayout
+		<ProfileHeaderFrame
 			avatar={<Skeleton className="size-24 shrink-0 rounded-full sm:size-28" />}
 			chips={
 				<>
@@ -64,7 +70,7 @@ function ProfileHeaderSkeleton() {
 	);
 }
 
-export function ProfileHeaderLayout({ avatar, chips, heading }: ProfileHeaderLayoutProps) {
+export function ProfileHeaderFrame({ avatar, chips, heading }: ProfileHeaderFrameProps) {
 	return (
 		<div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
 			{avatar}
@@ -81,7 +87,7 @@ export function ProfileHeaderLayout({ avatar, chips, heading }: ProfileHeaderLay
 	);
 }
 
-interface ProfileHeaderLayoutProps {
+interface ProfileHeaderFrameProps {
 	readonly avatar: ReactNode;
 	readonly chips: ReactNode;
 	readonly heading: ReactNode;

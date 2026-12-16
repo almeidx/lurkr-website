@@ -25,7 +25,8 @@ export function currentUserQueryOptions() {
 	});
 }
 
-const userGuildsKey = () => [...queryKeys.currentUser(), "guilds"] as const;
+/** Every list of the signed-in user's servers. */
+export const userGuildsKey = () => [...queryKeys.currentUser(), "guilds"] as const;
 
 /**
  * The signed-in user's servers, with whether Lurkr is in each, or `null` when the token is missing or expired. The list

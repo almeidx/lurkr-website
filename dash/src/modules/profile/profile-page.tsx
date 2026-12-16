@@ -8,7 +8,7 @@ import { AccentColorPicker } from "@/modules/profile/accent-color-picker.tsx";
 import { ApiKeys } from "@/modules/profile/api-keys.tsx";
 import { BackgroundManager } from "@/modules/profile/background-manager.tsx";
 import { PremiumGuildManager } from "@/modules/profile/premium-guild-manager.tsx";
-import { ProfileHeaderLayout, ProfileLayout } from "@/modules/profile/profile-page-skeleton.tsx";
+import { ProfileFrame, ProfileHeaderFrame } from "@/modules/profile/profile-page-skeleton.tsx";
 import { PremiumTier, type User } from "@/modules/session/api-types.ts";
 import { currentUserQueryOptions } from "@/modules/session/api.ts";
 import { GreetingHeading } from "@/modules/session/greeting-heading.tsx";
@@ -24,7 +24,7 @@ export function ProfilePage() {
 	const avatarUrl = userAvatar(user.id, user.avatar, { size: 256 });
 
 	return (
-		<ProfileLayout
+		<ProfileFrame
 			accentColor={<AccentColorPicker avatarUrl={avatarUrl} savedColor={user.accentColour} />}
 			apiKeys={<ApiKeys />}
 			background={<BackgroundManager user={user} />}
@@ -38,7 +38,7 @@ function ProfileHeader({ avatarUrl, user }: { readonly avatarUrl: string | null;
 	const locale = user.locale ? new Intl.DisplayNames([user.locale], { type: "language" }).of(user.locale) : null;
 
 	return (
-		<ProfileHeaderLayout
+		<ProfileHeaderFrame
 			avatar={
 				<div className="shrink-0 overflow-hidden rounded-full">
 					<ImageWithFallback

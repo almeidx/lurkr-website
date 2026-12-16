@@ -31,22 +31,24 @@ import {
 	MAX_XP_ANNOUNCE_MINIMUM_LEVEL,
 	MAX_XP_ANNOUNCE_MULTIPLE_OF,
 	MAX_XP_DISALLOWED_PREFIX_LENGTH,
-	MAX_XP_GAIN_INTERVAL,
 	MAX_XP_MESSAGE_LENGTH,
-	MAX_XP_PER_MESSAGE,
 	MIN_XP_ANNOUNCE_LEVEL,
 	MIN_XP_ANNOUNCE_MINIMUM_LEVEL,
 	MIN_XP_ANNOUNCE_MULTIPLE_OF,
-	MIN_XP_GAIN_INTERVAL,
 	MIN_XP_MESSAGE_LENGTH,
-	MIN_XP_PER_MESSAGE,
 	MIN_XP_ROLE_REWARD_LEVEL,
 } from "@/modules/dashboard/leveling/limits.ts";
 import { limitFor } from "@/modules/dashboard/limits.ts";
 import { type EmbedValues, embedValues, embedValuesSchema } from "@/modules/dashboard/messages/embed/embed-values.ts";
 import { vanitySchema } from "@/modules/leaderboard/vanity.ts";
 import { DEFAULT_ACCENT_COLOR } from "@/modules/profile/rank-card.ts";
-import { MAX_LEVEL, xpCurveError } from "@/modules/xp-curve/xp-curve.ts";
+import {
+	MAX_XP_GAIN_INTERVAL,
+	MAX_XP_PER_MESSAGE,
+	MIN_XP_GAIN_INTERVAL,
+	MIN_XP_PER_MESSAGE,
+} from "@/modules/xp/limits.ts";
+import { MAX_LEVEL, xpCurveError } from "@/modules/xp/xp-curve.ts";
 import {
 	coerceToInt,
 	emptyStringToNull,

@@ -5,7 +5,7 @@ import { SidebarSectionSkeleton } from "@/modules/leaderboard/sidebar-section.ts
 
 export function LeaderboardPageSkeleton() {
 	return (
-		<LeaderboardLayout
+		<LeaderboardFrame
 			description={<Skeleton className="h-6 w-96 max-w-[calc(100%-4rem)] rounded-lg" />}
 			heading={<Skeleton className="h-8 w-56 rounded-lg md:h-9" />}
 			icon={<Skeleton className="size-9 rounded-lg" />}
@@ -18,11 +18,11 @@ export function LeaderboardPageSkeleton() {
 			}
 		>
 			<LeaderboardTableSkeleton />
-		</LeaderboardLayout>
+		</LeaderboardFrame>
 	);
 }
 
-export function LeaderboardLayout({ children, description, heading, icon, sidebar }: LeaderboardLayoutProps) {
+export function LeaderboardFrame({ children, description, heading, icon, sidebar }: LeaderboardFrameProps) {
 	return (
 		<div className="container mx-auto flex flex-col py-4 text-foreground">
 			<header className="flex flex-col items-center justify-center gap-6">
@@ -44,7 +44,7 @@ export function LeaderboardLayout({ children, description, heading, icon, sideba
 	);
 }
 
-interface LeaderboardLayoutProps {
+interface LeaderboardFrameProps {
 	readonly children: ReactNode;
 	readonly description: ReactNode;
 	readonly heading: ReactNode;

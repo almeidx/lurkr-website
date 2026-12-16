@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Confirmation } from "@/components/confirmation.tsx";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { resetGuildData } from "@/modules/dashboard/danger/api.ts";
+import { invalidateLeaderboards } from "@/modules/leaderboard/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
@@ -21,7 +22,7 @@ export function ResetGuildData({ guildId }: { readonly guildId: Snowflake }) {
 			// keyed by the guild's id or its vanity, so every leaderboard is marked stale
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: queryKeys.guild(guildId) }),
-				queryClient.invalidateQueries({ queryKey: queryKeys.levels() }),
+				invalidateLeaderboards(queryClient),
 			]);
 			toast.success("Server data reset");
 		},

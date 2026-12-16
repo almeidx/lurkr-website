@@ -1,4 +1,4 @@
-import type { PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-button.tsx";
+import type { PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-template.ts";
 import { MIN_MILESTONES_INTERVAL } from "@/modules/dashboard/milestones/limits.ts";
 import type { MilestonesValues } from "@/modules/dashboard/milestones/schema.ts";
 

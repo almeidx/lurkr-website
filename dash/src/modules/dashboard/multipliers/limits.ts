@@ -1,2 +1,0 @@
-export const MIN_XP_MULTIPLIER_VALUE = 0.01;
-export const MAX_XP_MULTIPLIER_VALUE = 5;

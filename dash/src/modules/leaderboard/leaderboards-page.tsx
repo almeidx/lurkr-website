@@ -1,14 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { type GuildLink, GuildSearchList } from "@/components/guild-search-list.tsx";
 import { isLeaderboardEntry, levelingGuildsQueryOptions } from "@/modules/leaderboard/api.ts";
-import { LeaderboardsLayout } from "@/modules/leaderboard/leaderboards-page-skeleton.tsx";
+import { LeaderboardsFrame } from "@/modules/leaderboard/leaderboards-page-skeleton.tsx";
 import { SignInButton } from "@/modules/session/sign-in-button.tsx";
 
 export function LeaderboardsPage() {
 	const { data: guilds } = useSuspenseQuery(levelingGuildsQueryOptions());
 
 	return (
-		<LeaderboardsLayout>
+		<LeaderboardsFrame>
 			<GuildSearchList
 				direct={{
 					label: "id or vanity",
@@ -24,7 +24,7 @@ export function LeaderboardsPage() {
 					<SignInButton />
 				</div>
 			)}
-		</LeaderboardsLayout>
+		</LeaderboardsFrame>
 	);
 }
 

@@ -1,31 +1,18 @@
-import { Alert, Button, Modal, Spinner } from "@heroui/react";
+import { Alert, Button, Modal } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CatchBoundary } from "@tanstack/react-router";
 import { type FunctionComponent, type ReactNode, Suspense, use, useRef, useState } from "react";
 import Eye from "~icons/gravity-ui/eye";
 import type { Guild } from "@/modules/dashboard/api-types.ts";
-import type { TemplateRenderRequest } from "@/modules/dashboard/messages/preview/api-types.ts";
 import { prefetchTemplateRender } from "@/modules/dashboard/messages/preview/api.ts";
 import type { TemplatePreview } from "@/modules/dashboard/messages/preview/message-preview.tsx";
+import { PreviewSpinner } from "@/modules/dashboard/messages/preview/preview-spinner.tsx";
+import type { PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-template.ts";
 
 // Only downloaded for someone who reaches the button: the preview brings Discord's markdown renderer with it
 async function loadPreview() {
 	const preview = await import("@/modules/dashboard/messages/preview/message-preview.tsx");
 	return preview.TemplatePreview;
-}
-
-/** How the templates in a form's values are previewed: for an example value, such as a level, that can be changed. */
-export interface PreviewTemplate<Values> {
-	/** The example value the preview opens with. */
-	defaultSample(values: Values): number;
-	/** What the form's schema says of templates it would not save, each as "input: message". */
-	issues?(values: Values): string[];
-	/** The most the example value can be. */
-	readonly maxSample?: number;
-	/** What the API is asked to render for the example value `sample`. */
-	request(values: Values, sample: number): TemplateRenderRequest;
-	/** What the example value is, e.g. `"Level"`. */
-	readonly sampleLabel: string;
 }
 
 // As the button is reached, the preview's code is loaded and what it opens with is asked for. It shows what `template`
@@ -114,11 +101,6 @@ export function PreviewButton<Values>({ form, guild, template }: PreviewProps<Va
 			</Modal.Backdrop>
 		</>
 	);
-}
-
-// Shown while the preview's code loads, and then while its message does
-export function PreviewSpinner() {
-	return <Spinner aria-label="Loading the preview" className="mx-auto my-8 block" />;
 }
 
 function Loaded<Values>({ form, guild, loading, template }: LoadedProps<Values>) {

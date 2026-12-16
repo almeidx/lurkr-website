@@ -2,13 +2,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import ReportProblem from "~icons/material-symbols/warning";
 import { statusQueryOptions } from "@/modules/status/api.ts";
 import { ShardsContainer } from "@/modules/status/shards-container.tsx";
-import { StatusLayout } from "@/modules/status/status-page-skeleton.tsx";
+import { StatusFrame } from "@/modules/status/status-page-skeleton.tsx";
 
 export function StatusPage() {
 	const { data } = useSuspenseQuery(statusQueryOptions());
 
 	return (
-		<StatusLayout>
+		<StatusFrame>
 			{data ? (
 				<ShardsContainer shards={data.shards} />
 			) : (
@@ -18,6 +18,6 @@ export function StatusPage() {
 					<p>We are having trouble connecting to the bot API.</p>
 				</div>
 			)}
-		</StatusLayout>
+		</StatusFrame>
 	);
 }

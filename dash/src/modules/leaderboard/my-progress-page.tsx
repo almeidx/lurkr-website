@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { monthlyProgressQueryOptions } from "@/modules/leaderboard/api.ts";
 import { MessageCounts } from "@/modules/leaderboard/message-counts.tsx";
-import { MyProgressLayout } from "@/modules/leaderboard/my-progress-page-skeleton.tsx";
+import { MyProgressFrame } from "@/modules/leaderboard/my-progress-page-skeleton.tsx";
 
 export function MyProgressPage({ entry }: MyProgressPageProps) {
 	const { data } = useSuspenseQuery(monthlyProgressQueryOptions(entry));
@@ -15,9 +15,9 @@ export function MyProgressPage({ entry }: MyProgressPageProps) {
 	}
 
 	return (
-		<MyProgressLayout>
+		<MyProgressFrame>
 			<MessageCounts data={data} />
-		</MyProgressLayout>
+		</MyProgressFrame>
 	);
 }
 

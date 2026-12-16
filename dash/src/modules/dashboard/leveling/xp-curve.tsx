@@ -4,8 +4,8 @@ import { lazy, Suspense, useState } from "react";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { shownXp } from "@/modules/dashboard/leveling/shown-xp.ts";
-import { XpCurvePicker } from "@/modules/xp-curve/xp-curve-picker.tsx";
-import { xpCurveError } from "@/modules/xp-curve/xp-curve.ts";
+import { XpCurvePicker } from "@/modules/xp/xp-curve-picker.tsx";
+import { xpCurveError } from "@/modules/xp/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
 const XpCurveChart = lazy(async () =>
