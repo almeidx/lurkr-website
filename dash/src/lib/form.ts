@@ -1,8 +1,10 @@
 import { createFormHook, createFormHookContexts, revalidateLogic } from "@tanstack/react-form";
 
-export const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts();
+const { fieldContext, formContext, useFormContext } = createFormHookContexts();
 
-export const { useAppForm, withForm } = createFormHook({
+export { useFormContext };
+
+export const { useAppForm } = createFormHook({
 	fieldComponents: {},
 	fieldContext,
 	formComponents: {},

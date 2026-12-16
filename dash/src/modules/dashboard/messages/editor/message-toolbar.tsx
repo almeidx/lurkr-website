@@ -4,7 +4,6 @@ import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 import At from "~icons/gravity-ui/at";
 import CurlyBrackets from "~icons/gravity-ui/curly-brackets";
 import FaceSmile from "~icons/gravity-ui/face-smile";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
 import { loadEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { EmojiPicker } from "@/modules/dashboard/messages/editor/emoji-picker.tsx";
 import { PickerSearch } from "@/modules/dashboard/messages/editor/picker-search.tsx";
@@ -16,6 +15,7 @@ import {
 } from "@/modules/dashboard/messages/editor/suggestions.tsx";
 import type { MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 export function MessageToolbar({
 	className,

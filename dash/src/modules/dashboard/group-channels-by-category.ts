@@ -1,4 +1,4 @@
-import { type Channel, ChannelType } from "@/modules/dashboard/api-types.ts";
+import { type Channel, ChannelType } from "@/utils/discord.ts";
 
 const NON_CATEGORIZED = "Non categorized";
 

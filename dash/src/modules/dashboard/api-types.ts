@@ -1,26 +1,5 @@
-import type { UserFlags } from "@/modules/dashboard/roles/user-flags.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
-
-export const LevelingImportBot = {
-	Amari: "Amari",
-	Mee6: "Mee6",
-	Polaris: "Polaris",
-} as const;
-
-export type LevelingImportBot = (typeof LevelingImportBot)[keyof typeof LevelingImportBot];
-
-export const LevelingImportError = {
-	CancelledByJob: "CancelledByJob",
-	Exception: "Exception",
-	LeaderboardEmpty: "LeaderboardEmpty",
-	LeaderboardNotFound: "LeaderboardNotFound",
-	NonJSONResponse: "NonJSONResponse",
-	PrivateLeaderboard: "PrivateLeaderboard",
-	RateLimited: "RateLimited",
-	SchemaMismatch: "SchemaMismatch",
-} as const;
-
-export type LevelingImportError = (typeof LevelingImportError)[keyof typeof LevelingImportError];
+import type { Channel, Emoji, Role } from "@/utils/discord.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export interface Guild {
 	channels: Channel[];
@@ -43,36 +22,6 @@ export interface GuildMetadata {
 	readonly icon: string | null;
 	readonly name: string;
 	readonly premium: boolean;
-}
-
-export type ActionResult = { readonly ok: true } | { readonly error: string; readonly ok: false };
-
-export type SaveResult =
-	| {
-			readonly ok: true;
-			/** Roles the save took off the mention cooldown while unmentionable, which stay that way. */
-			readonly untrackedMentionedRoleIds: Snowflake[];
-	  }
-	| { readonly error: string; readonly ok: false };
-
-export interface Channel {
-	id: Snowflake;
-	name: string;
-	parentId: Snowflake | null;
-	type: ChannelType;
-}
-
-export interface Emoji {
-	animated: boolean;
-	id: Snowflake;
-	name: string;
-}
-
-export interface Role {
-	color: number;
-	id: Snowflake;
-	name: string;
-	position: number;
 }
 
 export interface Embed {
@@ -184,17 +133,6 @@ export const XpMultiplierType = {
 
 export type XpMultiplierType = (typeof XpMultiplierType)[keyof typeof XpMultiplierType];
 
-// oxlint-disable-next-line sort-keys -- ordered by value
-export const ChannelType = {
-	GuildText: 0,
-	GuildVoice: 2,
-	GuildCategory: 4,
-	GuildAnnouncement: 5,
-	GuildForum: 15,
-} as const;
-
-export type ChannelType = (typeof ChannelType)[keyof typeof ChannelType];
-
 export const LeaderboardVisibility = {
 	ManagersOnly: "ManagersOnly",
 	MembersOnly: "MembersOnly",
@@ -223,16 +161,29 @@ export interface XpRoleReward {
 	stack: boolean;
 }
 
-export interface UserGuildInfo {
-	botIn: boolean;
-	icon: string | null;
-	id: Snowflake;
-	name: string;
-}
-
-export const ApiKeyPermission = {
-	Read: "Read",
-	Write: "Write",
+// oxlint-disable-next-line sort-keys -- ordered by value
+export const UserFlags = {
+	Staff: 1,
+	Partner: 2,
+	Hypesquad: 4,
+	BugHunterLevel1: 8,
+	/**
+	 * HypeSquad Bravery
+	 */
+	HypeSquadOnlineHouse1: 64,
+	/**
+	 * HypeSquad Brilliance
+	 */
+	HypeSquadOnlineHouse2: 128,
+	/**
+	 * HypeSquad Balance
+	 */
+	HypeSquadOnlineHouse3: 256,
+	PremiumEarlySupporter: 512,
+	BugHunterLevel2: 16_384,
+	VerifiedDeveloper: 131_072,
+	CertifiedModerator: 262_144,
+	ActiveDeveloper: 4_194_304,
 } as const;
 
-export type ApiKeyPermission = (typeof ApiKeyPermission)[keyof typeof ApiKeyPermission];
+export type UserFlags = (typeof UserFlags)[keyof typeof UserFlags];

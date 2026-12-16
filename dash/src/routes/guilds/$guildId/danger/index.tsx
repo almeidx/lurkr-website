@@ -33,7 +33,7 @@ function DangerZone() {
 	return (
 		<DashboardPage
 			description="Dangerous actions that can have irreversible consequences. Please be careful when using these options."
-			title="Danger Zone"
+			section="danger"
 		>
 			<div className="mb-12 flex flex-col gap-4">
 				<Section>

@@ -33,15 +33,15 @@ export const Route = createFileRoute("/guilds/$guildId/milestones/")({
 
 function Milestones() {
 	const { guildId } = Route.useParams();
-	const { form, guild, lastSave } = useSettingsForm({ guildId, schema: milestonesSchema, values: milestonesValues });
+	const settingsForm = useSettingsForm({ guildId, schema: milestonesSchema, values: milestonesValues });
+	const { form, guild } = settingsForm;
 
 	return (
 		<SettingsForm
 			description="Configure Lurkr to automatically celebrate a milestone with you!"
 			settingId="storeMilestones"
-			form={form}
-			lastSave={lastSave}
-			title="Milestones"
+			state={settingsForm}
+			section="milestones"
 		>
 			<Section
 				docsPath="/guides/automatically-controlled-member-milestones"

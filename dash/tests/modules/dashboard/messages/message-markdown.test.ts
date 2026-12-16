@@ -4,8 +4,8 @@ import {
 	MarkdownStyle,
 	markdownStyles,
 	messagePieces,
-} from "../../../../src/modules/dashboard/messages/message-markdown.ts";
-import { parseMessage, tokenCode } from "../../../../src/modules/dashboard/messages/message-tokens.ts";
+} from "@/modules/dashboard/messages/message-markdown.ts";
+import { parseMessage, tokenCode } from "@/modules/dashboard/messages/message-tokens.ts";
 
 const names = Object.entries(MarkdownStyle).toSorted(([, a], [, b]) => a - b);
 

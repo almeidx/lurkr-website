@@ -1,8 +1,8 @@
 import { object } from "valibot";
 import type { GuildSettings } from "@/modules/dashboard/api-types.ts";
 import { limitFor } from "@/modules/dashboard/limits.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { snowflakeList } from "@/utils/schemas.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export interface AutoPublishingValues {
 	autoPublishChannels: Snowflake[];

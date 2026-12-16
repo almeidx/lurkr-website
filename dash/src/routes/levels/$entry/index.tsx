@@ -1,32 +1,18 @@
 import { Skeleton } from "@heroui/react";
 import { buttonVariants, linkVariants } from "@heroui/styles";
-import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, Navigate, notFound, redirect } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { getCookie } from "@tanstack/react-start/server";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, Navigate, redirect } from "@tanstack/react-router";
 import clsx from "clsx";
-import { isHTTPError } from "ky";
 import prettyMilliseconds from "pretty-ms";
 import type { ReactNode } from "react";
 import { parse } from "valibot";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
-import { cachedPublicGet } from "@/lib/public-cache.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
-import type { GetLevelsResponse } from "@/modules/leaderboard/api-types.ts";
-import { ellipsis } from "@/modules/leaderboard/ellipsis.ts";
-import { isLeaderboardEntry } from "@/modules/leaderboard/leaderboard-entry.ts";
+import { PUBLIC_URL } from "@/lib/site.ts";
+import { leaderboardQueryOptions, LeaderboardView } from "@/modules/leaderboard/api.ts";
 import { LeaderboardNotFound } from "@/modules/leaderboard/leaderboard-not-found.tsx";
-import {
-	LEADERBOARD_ENTRIES_PER_PAGE,
-	LEADERBOARD_MAX_PAGE,
-	leaderboardPath,
-	leaderboardSearch,
-	leaderboardSearchSchema,
-} from "@/modules/leaderboard/leaderboard-path.ts";
+import { leaderboardSearch, leaderboardSearchSchema } from "@/modules/leaderboard/leaderboard-path.ts";
 import { LeaderboardTable, LeaderboardTableSkeleton } from "@/modules/leaderboard/leaderboard-table.tsx";
 import { NsfwConsentGate } from "@/modules/leaderboard/nsfw-consent-gate.tsx";
 import { PageSelector } from "@/modules/leaderboard/page-selector.tsx";
@@ -34,135 +20,7 @@ import { SidebarSection, SidebarSectionSkeleton } from "@/modules/leaderboard/si
 import { SortableMultipliers } from "@/modules/leaderboard/sortable-multipliers.tsx";
 import { SortableRoleRewards } from "@/modules/leaderboard/sortable-role-rewards.tsx";
 import { SignInButton } from "@/modules/session/sign-in-button.tsx";
-import { MAX_WINDOW_TITLE_LENGTH, NSFW_CONSENT_ACK, NSFW_CONSENT_COOKIE, PUBLIC_URL } from "@/utils/constants.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
-import { searchPage } from "@/utils/search-params.ts";
-import { isSnowflake } from "@/utils/snowflake.ts";
-
-const LeaderboardView = {
-	AccessDenied: "AccessDenied",
-	Leaderboard: "Leaderboard",
-	Moved: "Moved",
-	NsfwConsent: "NsfwConsent",
-	SignInRequired: "SignInRequired",
-} as const;
-
-async function fetchLeaderboard(entry: string, page: number) {
-	try {
-		return await api.get(`levels/${entry}`, { searchParams: { page } }).json<GetLevelsResponse>();
-	} catch (error) {
-		if (isHTTPError(error)) {
-			if (error.response.status === 401 || error.response.status === 403) {
-				return error.response.status;
-			}
-
-			if (error.response.status === 404) {
-				throw notFound();
-			}
-		}
-
-		// Let the error boundary respond with a 5xx so crawlers retry instead of treating the page as gone.
-		throw error;
-	}
-}
-
-async function getLevelsMetadata(entry: string) {
-	const key = process.env.LEVELS_METADATA_KEY;
-	if (!key) {
-		console.warn("Missing LEVELS_METADATA_KEY environment variable. Leaderboard metadata will not be available.");
-		return null;
-	}
-
-	try {
-		return await cachedPublicGet<LevelsGuildMetadataResponse>(`levels/${entry}/metadata`, 6 * 60 * 60, {
-			"X-Internal-Key": key,
-		});
-	} catch (error) {
-		// The page itself 404s for unknown guilds; for other failures the generic metadata is good enough.
-		if (!isHTTPError(error) || error.response.status !== 404) {
-			console.error("Failed to load leaderboard metadata", error);
-		}
-
-		return null;
-	}
-}
-
-function describeLeaderboard(
-	guild: LevelsGuildMetadataResponse | null,
-	{ canonicalEntry, indexable, page }: { canonicalEntry: string; indexable: boolean; page: number },
-) {
-	const head = {
-		canonical: leaderboardPath(canonicalEntry, page),
-		description: "View the leveling leaderboard of a Discord server, including rewards and multipliers!",
-		indexable,
-		next: null as string | null,
-		previous: null as string | null,
-		title: "Leaderboard",
-	};
-
-	if (!guild) {
-		return head;
-	}
-
-	const titleSuffix = " • Leaderboard";
-
-	return {
-		...head,
-		description: `View the leveling leaderboard of ${guild.name}, including rewards and multipliers!`,
-		next:
-			page !== LEADERBOARD_MAX_PAGE && guild.approximateLevelsCount > page * LEADERBOARD_ENTRIES_PER_PAGE
-				? leaderboardPath(canonicalEntry, page + 1)
-				: null,
-		previous: page === 1 ? null : leaderboardPath(canonicalEntry, page - 1),
-		title: `${ellipsis(guild.name, MAX_WINDOW_TITLE_LENGTH - titleSuffix.length)}${titleSuffix}`,
-	};
-}
-
-const getLeaderboard = createServerFn()
-	.validator((data: { entry: string; page: number }) => ({
-		entry: data.entry,
-		page: parse(searchPage(LEADERBOARD_MAX_PAGE), data.page) ?? 1,
-	}))
-	.handler(async ({ data: { entry, page } }) => {
-		if (!isLeaderboardEntry(entry)) {
-			throw notFound();
-		}
-
-		const [leaderboard, metadata] = await Promise.all([fetchLeaderboard(entry, page), getLevelsMetadata(entry)]);
-
-		if (typeof leaderboard === "number") {
-			const head = describeLeaderboard(metadata, { canonicalEntry: entry, indexable: false, page });
-
-			return leaderboard === 401
-				? { head, view: LeaderboardView.SignInRequired }
-				: { head, view: LeaderboardView.AccessDenied };
-		}
-
-		const { guild, vanity } = leaderboard;
-
-		if (isSnowflake(entry) && vanity) {
-			return { vanity, view: LeaderboardView.Moved };
-		}
-
-		const head = describeLeaderboard(metadata, { canonicalEntry: vanity ?? entry, indexable: !guild.nsfw, page });
-
-		if (guild.nsfw && getCookie(NSFW_CONSENT_COOKIE) !== NSFW_CONSENT_ACK) {
-			return { guildName: guild.name, head, view: LeaderboardView.NsfwConsent };
-		}
-
-		return { head, leaderboard, view: LeaderboardView.Leaderboard };
-	});
-
-/**
- * A page of a leaderboard, as the signed-in user may see it: what it shows depends on their access and on their consent
- * to an age-restricted one. Its key starts with `["levels", entry]`, which a change to either invalidates.
- */
-function leaderboardQueryOptions(entry: string, page: number) {
-	return queryOptions({
-		queryFn: async () => getLeaderboard({ data: { entry, page } }),
-		queryKey: queryKeys.leaderboard(entry, page),
-	});
-}
 
 // oxlint-disable-next-line sort-keys -- each option's types are inferred from the ones before it
 export const Route = createFileRoute("/levels/$entry/")({
@@ -288,7 +146,6 @@ function Leaderboard() {
 				<ImageWithFallback
 					alt={`${guild.name} guild icon`}
 					className="size-9 rounded-lg border"
-					fallback={fallbackAvatarImg}
 					height={36}
 					src={guildIcon(guild.id, guild.icon, { size: 64 })}
 					width={36}
@@ -397,9 +254,4 @@ interface LeaderboardPageProps {
 	readonly heading: ReactNode;
 	readonly icon: ReactNode;
 	readonly sidebar: ReactNode;
-}
-
-interface LevelsGuildMetadataResponse {
-	readonly name: string;
-	readonly approximateLevelsCount: number;
 }

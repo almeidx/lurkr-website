@@ -3,7 +3,9 @@ import { linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import Cookies from "js-cookie";
 import { useState } from "react";
-import { COOKIE_NOTICE_ACK, COOKIE_NOTICE_COOKIE } from "@/utils/constants.ts";
+
+export const COOKIE_NOTICE_COOKIE = "biscuits";
+export const COOKIE_NOTICE_ACK = "aye";
 
 const linkClasses = linkVariants().base();
 

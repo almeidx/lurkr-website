@@ -3,7 +3,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { useDeferredValue } from "react";
 import type { GetLevelsResponse } from "@/modules/leaderboard/api-types.ts";
 import { LeaderboardTableRow } from "@/modules/leaderboard/leaderboard-table-row.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 const GRID_CLASS_NAME =
 	"grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] gap-x-2 gap-y-4 xs:grid-cols-[3.5rem_minmax(0,1fr)_4rem_3.5rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_4rem_4rem_3.5rem]";

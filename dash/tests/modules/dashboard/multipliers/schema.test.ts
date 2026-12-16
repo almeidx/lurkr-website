@@ -1,12 +1,12 @@
 import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import type { GuildSettings, XpMultiplier } from "../../../../src/modules/dashboard/api-types.ts";
+import type { GuildSettings, XpMultiplier } from "@/modules/dashboard/api-types.ts";
 import {
 	multipliersSchema,
 	type MultipliersValues,
 	multipliersValues,
 	type MultiplierValues,
-} from "../../../../src/modules/dashboard/multipliers/schema.ts";
+} from "@/modules/dashboard/multipliers/schema.ts";
 import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 const roleMultiplier: MultiplierValues = { id: "a1", multiplier: "1.5", targets: ["123456789012345678"], type: "Role" };

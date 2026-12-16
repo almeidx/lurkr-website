@@ -4,8 +4,8 @@ import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import type { LevelingImportBot, LevelingImportError } from "@/modules/dashboard/api-types.ts";
 import { assertGuildId } from "@/modules/dashboard/api.ts";
+import type { LevelingImportBot, LevelingImportError } from "@/modules/dashboard/import/api-types.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import { Time } from "@/utils/time.ts";
@@ -68,7 +68,7 @@ const getImportStatus = createServerFn()
 export function importStatusQueryOptions(guildId: string) {
 	return queryOptions({
 		queryFn: async () => getImportStatus({ data: guildId }),
-		queryKey: queryKeys.guildLevelingImport(guildId),
+		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
 		refetchInterval: (query) => (query.state.data?.completedAt === null ? 5 * Time.Seconds : false),
 	});
 }

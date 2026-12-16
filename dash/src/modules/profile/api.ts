@@ -3,9 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import type { ApiKeyPermission } from "@/modules/dashboard/api-types.ts";
-import { getUserGuilds } from "@/modules/session/api.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { ApiKeyPermission } from "@/modules/profile/api-types.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export type UserBackground =
 	| { status: "set"; url: string }
@@ -48,27 +47,14 @@ const getUserApiKeys = createServerFn().handler(async () => {
 export function userBackgroundQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getUserBackground(),
-		queryKey: queryKeys.userBackground(),
+		queryKey: [...queryKeys.currentUser(), "background"] as const,
 	});
 }
 
 export function userApiKeysQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getUserApiKeys(),
-		queryKey: queryKeys.userApiKeys(),
-	});
-}
-
-const ADMIN_GUILDS_FILTER = { botIn: true, isAdmin: true };
-
-/**
- * The servers with Lurkr in them that the user administers, or `null` when the token is missing or expired: the ones a
- * premium guild or an API key can be given to.
- */
-export function userAdminGuildsQueryOptions() {
-	return queryOptions({
-		queryFn: async () => getUserGuilds({ data: ADMIN_GUILDS_FILTER }),
-		queryKey: queryKeys.userAdminGuilds(),
+		queryKey: [...queryKeys.currentUser(), "keys"] as const,
 	});
 }
 

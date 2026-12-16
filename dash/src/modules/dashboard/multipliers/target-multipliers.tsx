@@ -6,18 +6,14 @@ import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
 import type { SelectorProps } from "@/components/form/multi-select.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
-import { type Channel, type Role, XpMultiplierType } from "@/modules/dashboard/api-types.ts";
+import { XpMultiplierType } from "@/modules/dashboard/api-types.ts";
 import { ChannelSelector } from "@/modules/dashboard/channel-selector.tsx";
-import {
-	limitFor,
-	limitLabel,
-	MAX_XP_MULTIPLIER_VALUE,
-	MIN_XP_MULTIPLIER_VALUE,
-	PREMIUM_LIMITS,
-} from "@/modules/dashboard/limits.ts";
+import { limitFor, limitLabel, PREMIUM_LIMITS } from "@/modules/dashboard/limits.ts";
+import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
 import type { MultiplierValues } from "@/modules/dashboard/multipliers/schema.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Channel, Role } from "@/utils/discord.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 const TARGET_NAMES = {
 	[XpMultiplierType.Channel]: { plural: "channels", singular: "channel" },

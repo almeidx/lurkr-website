@@ -1,39 +1,12 @@
 import { Typography } from "@heroui/react";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import ReportProblem from "~icons/material-symbols/warning";
 import { pageHead } from "@/lib/head.ts";
-import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
-import type { Shard } from "@/modules/status/shard-status.ts";
+import { statusQueryOptions } from "@/modules/status/api.ts";
 import { ShardsContainer, ShardsSkeleton } from "@/modules/status/shards-container.tsx";
-import { Time } from "@/utils/time.ts";
-
-const STATUS_MAX_AGE_SECONDS = 30;
-
-const getStatus = createServerFn().handler(async () => {
-	try {
-		return await cachedPublicGet<StatusResponse>("status", STATUS_MAX_AGE_SECONDS);
-	} catch {
-		return null;
-	}
-});
-
-/**
- * The bot's shards, or `null` when the bot's API is unreachable. As fresh as the public cache keeps it, and asked again
- * for as long as the page is open and in view.
- */
-function statusQueryOptions() {
-	return queryOptions({
-		queryFn: async () => getStatus(),
-		queryKey: queryKeys.status(),
-		refetchInterval: STATUS_MAX_AGE_SECONDS * Time.Seconds,
-		staleTime: STATUS_MAX_AGE_SECONDS * Time.Seconds,
-	});
-}
 
 export const Route = createFileRoute("/status/")({
 	component: Status,
@@ -92,8 +65,4 @@ function StatusPage({ children }: { readonly children: ReactNode }) {
 			<div className="flex w-full flex-col items-center gap-8">{children}</div>
 		</div>
 	);
-}
-
-interface StatusResponse {
-	shards: Shard[];
 }

@@ -6,7 +6,7 @@ import {
 	MAX_MILESTONES_INTERVAL,
 	MILESTONES_INTERVAL_MULTIPLE_OF,
 	MIN_MILESTONES_INTERVAL,
-} from "@/modules/dashboard/limits.ts";
+} from "@/modules/dashboard/milestones/limits.ts";
 
 export function MilestoneInterval({ field }: { readonly field: AnyFieldApi }) {
 	return (

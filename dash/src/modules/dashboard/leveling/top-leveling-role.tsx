@@ -1,8 +1,8 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import type { Role } from "@/modules/dashboard/api-types.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
+import type { Role } from "@/utils/discord.ts";
 
 export function TopLevelingRole({ field, roles }: AllTimeLeaderboardChampionProps) {
 	return (

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Text } from "@/components/form/text.tsx";
 import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
@@ -15,6 +16,7 @@ import { rolesSchema, rolesValues } from "@/modules/dashboard/roles/schema.ts";
 import { Section } from "@/modules/dashboard/section.tsx";
 import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export const Route = createFileRoute("/guilds/$guildId/roles/")({
 	component: Roles,
@@ -32,14 +34,21 @@ export const Route = createFileRoute("/guilds/$guildId/roles/")({
 
 function Roles() {
 	const { guildId } = Route.useParams();
-	const { form, guild, lastSave, settings } = useSettingsForm({ guildId, schema: rolesSchema, values: rolesValues });
+	// Roles the last save took off the mention cooldown while unmentionable, which stay that way
+	const [untrackedMentionedRoleIds, setUntrackedMentionedRoleIds] = useState<Snowflake[]>([]);
+	const settingsForm = useSettingsForm({
+		guildId,
+		onSaved: (result) => setUntrackedMentionedRoleIds(result.untrackedMentionedRoleIds),
+		schema: rolesSchema,
+		values: rolesValues,
+	});
+	const { form, guild, settings } = settingsForm;
 
 	return (
 		<SettingsForm
 			description="Automatically assign roles to users and avoid role mentions spam!"
-			form={form}
-			lastSave={lastSave}
-			title="Role Management"
+			state={settingsForm}
+			section="roles"
 		>
 			<Section
 				docsPath="/guides/automatically-added-roles-with-timeout"
@@ -125,6 +134,7 @@ function Roles() {
 							roles={guild.roles}
 							savedCooldown={settings.mentionCooldown}
 							savedRoleIds={settings.mentionCooldownRoles}
+							untrackedRoleIds={untrackedMentionedRoleIds}
 						/>
 					)}
 				</form.Subscribe>

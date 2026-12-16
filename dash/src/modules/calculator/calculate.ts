@@ -1,11 +1,10 @@
 import {
 	MAX_XP_GAIN_INTERVAL,
-	MAX_XP_MULTIPLIER_VALUE,
 	MAX_XP_PER_MESSAGE,
 	MIN_XP_GAIN_INTERVAL,
-	MIN_XP_MULTIPLIER_VALUE,
 	MIN_XP_PER_MESSAGE,
-} from "@/modules/dashboard/limits.ts";
+} from "@/modules/dashboard/leveling/limits.ts";
+import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
 import { xpForLevel } from "@/modules/xp-curve/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 

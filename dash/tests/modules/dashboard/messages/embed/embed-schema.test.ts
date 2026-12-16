@@ -1,6 +1,6 @@
 import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { embedSchema } from "../../../../../src/modules/dashboard/messages/embed/embed-schema.ts";
+import { embedSchema } from "@/modules/dashboard/messages/embed/embed-schema.ts";
 
 const embed = {
 	author: { icon_url: "https://example.com/icon.png", name: "Lurkr", url: "https://lurkr.gg" },

@@ -4,8 +4,9 @@ import discoverableSvg from "@/assets/guild-badges/discoverable.svg";
 import partnerSvg from "@/assets/guild-badges/partner.svg";
 import verifiedSvg from "@/assets/guild-badges/verified.svg";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
+import type { FeaturedGuild } from "@/modules/home/api.ts";
 import { formatToNearestOrderOfMagnitude } from "@/modules/home/format-to-nearest-order-of-magnitude.ts";
-import { guildIcon, type Snowflake } from "@/utils/discord-cdn.ts";
+import { guildIcon } from "@/utils/discord-cdn.ts";
 
 const Marquee = (MarqueeModule as { default?: typeof MarqueeModule }).default ?? MarqueeModule;
 
@@ -59,13 +60,4 @@ interface FeaturedGuildsProps {
 	readonly guilds: readonly FeaturedGuild[];
 	readonly speed: number;
 	readonly direction?: "left" | "right";
-}
-
-export interface FeaturedGuild {
-	id: Snowflake;
-	name: string;
-	icon: string | null;
-	memberCount: number;
-	verified: boolean;
-	partner: boolean;
 }

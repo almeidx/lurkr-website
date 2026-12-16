@@ -2,7 +2,7 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Slider } from "@/components/form/slider.tsx";
 import { Text } from "@/components/form/text.tsx";
-import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/limits.ts";
+import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
 
 export function GlobalMultipliers({ field }: { readonly field: AnyFieldApi }) {
 	return (

@@ -1,8 +1,7 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import type { AutoRoleFlag } from "../../../../src/modules/dashboard/api-types.ts";
-import { rolesSchema, type RolesValues } from "../../../../src/modules/dashboard/roles/schema.ts";
-import { UserFlags } from "../../../../src/modules/dashboard/roles/user-flags.ts";
+import { type AutoRoleFlag, UserFlags } from "@/modules/dashboard/api-types.ts";
+import { rolesSchema, type RolesValues } from "@/modules/dashboard/roles/schema.ts";
 import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 const MINUTE = 60_000;

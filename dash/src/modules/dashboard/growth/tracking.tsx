@@ -3,10 +3,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Text } from "@/components/form/text.tsx";
 import { Toggle } from "@/components/form/toggle.tsx";
-import { queryKeys } from "@/lib/query-keys.ts";
-import { patchGuildSettings } from "@/modules/dashboard/api.ts";
+import { invalidateGuildSettings, patchGuildSettings } from "@/modules/dashboard/api.ts";
+import {
+	guildMemberCountsKey,
+	type GuildMemberCountsPage,
+	guildMemberCountsQueryOptions,
+} from "@/modules/dashboard/growth/api.ts";
 import { countFormat } from "@/modules/dashboard/growth/format.ts";
-import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/member-counts.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 const TOGGLE_ID = "storeCounts";
@@ -23,15 +26,13 @@ export function Tracking({ guildId, memberCounts: { minMemberCount, tracking } }
 				return;
 			}
 
-			const memberCounts = queryKeys.guildMemberCounts(guildId);
-			await Promise.all([
-				queryClient.invalidateQueries({ queryKey: memberCounts }),
-				queryClient.invalidateQueries({ queryKey: queryKeys.guildSettings(guildId) }),
-				queryClient.invalidateQueries({ queryKey: queryKeys.guildOverview(guildId) }),
-			]);
+			invalidateGuildSettings(queryClient, guildId);
+
+			const memberCounts = guildMemberCountsKey(guildId);
+			await queryClient.invalidateQueries({ queryKey: memberCounts });
 
 			// A page 1 that could not be read again still holds the setting from before the save
-			if (queryClient.getQueryState(queryKeys.guildMemberCountsPage(guildId, 1))?.status === "error") {
+			if (queryClient.getQueryState(guildMemberCountsQueryOptions(guildId, 1).queryKey)?.status === "error") {
 				await queryClient.resetQueries({ queryKey: memberCounts });
 			}
 		},

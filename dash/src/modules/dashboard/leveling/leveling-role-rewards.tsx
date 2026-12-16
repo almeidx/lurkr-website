@@ -7,17 +7,13 @@ import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
 import { Toggle } from "@/components/form/toggle.tsx";
-import type { Role } from "@/modules/dashboard/api-types.ts";
+import { MIN_XP_ROLE_REWARD_LEVEL } from "@/modules/dashboard/leveling/limits.ts";
 import type { RoleRewardValues } from "@/modules/dashboard/leveling/schema.ts";
-import {
-	limitFor,
-	limitLabel,
-	MAX_XP_ROLE_REWARD_LEVEL,
-	MIN_XP_ROLE_REWARD_LEVEL,
-	PREMIUM_LIMITS,
-} from "@/modules/dashboard/limits.ts";
+import { limitFor, limitLabel, PREMIUM_LIMITS } from "@/modules/dashboard/limits.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { MAX_LEVEL } from "@/modules/xp-curve/xp-curve.ts";
+import type { Role } from "@/utils/discord.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 /**
  * The role rewards of `field` (`RoleRewardValues[]`, bound with `mode="array"`), each edited in place. A new one is
@@ -113,7 +109,7 @@ function RoleRewardRow({ id, isNew, maxRoles, name, onRemove, roles }: RoleRewar
 									autoFocus={isNew}
 									id={`role-reward-level-${id}`}
 									inputMode="numeric"
-									max={MAX_XP_ROLE_REWARD_LEVEL}
+									max={MAX_LEVEL}
 									min={MIN_XP_ROLE_REWARD_LEVEL}
 									onBlur={level.handleBlur}
 									onChange={level.handleChange}

@@ -29,11 +29,7 @@ export function CalculatorLabel({ elementType = "label", label, tooltip }: Calcu
 		<Label className="flex items-center gap-1.5 text-muted" elementType={elementType}>
 			{label}
 			{tooltip && (
-				<ResponsiveTooltip
-					aria-label={`${label} help`}
-					content={<div className="max-w-xs text-center">{tooltip}</div>}
-					delay={100}
-				>
+				<ResponsiveTooltip aria-label={`${label} help`} content={<div className="max-w-xs text-center">{tooltip}</div>}>
 					<div className="cursor-help transition-colors hover:text-foreground">
 						<CircleQuestionFill className="size-3.5 fill-current" />
 					</div>

@@ -1,8 +1,8 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
 import type { Embed } from "@/modules/dashboard/api-types.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { guildKeys } from "@/modules/dashboard/api.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 // The templates as the editors hold them, saved or not, and the level or milestone they are rendered for
 export type TemplateRenderRequest =
@@ -19,7 +19,8 @@ export function templateRenderQueryOptions(guildId: Snowflake, request: Template
 	return queryOptions({
 		queryFn: async ({ signal }) =>
 			api.post(`guilds/${guildId}/templates/render`, { json: request, signal }).json<RenderedMessage>(),
-		queryKey: queryKeys.guildTemplateRender(guildId, request),
+		// Under the settings: the bot renders the templates with the saved XP curve and role rewards
+		queryKey: [...guildKeys.settings(guildId), "templates", request] as const,
 		// The same templates render the same until the settings are saved, which invalidates them. Nothing else asks
 		// again: the route is rate limited.
 		staleTime: Infinity,

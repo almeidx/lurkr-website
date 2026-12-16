@@ -1,6 +1,7 @@
+import { RadioGroup } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { Radio, RadioGroup } from "@/components/form/radio.tsx";
+import { Radio } from "@/components/form/radio.tsx";
 
 export function RoleMultiplierPriority({ field }: { readonly field: AnyFieldApi }) {
 	return (

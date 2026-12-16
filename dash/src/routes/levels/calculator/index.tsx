@@ -7,8 +7,7 @@ import Stopwatch from "~icons/gravity-ui/stopwatch";
 import Thunderbolt from "~icons/gravity-ui/thunderbolt";
 import { pageHead } from "@/lib/head.ts";
 import { Calculator } from "@/modules/calculator/calculator.tsx";
-import { XP_CURVE_PRESETS } from "@/modules/dashboard/limits.ts";
-import { describeXpCurve } from "@/modules/xp-curve/xp-curve.ts";
+import { describeXpCurve, XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
 
 export const Route = createFileRoute("/levels/calculator/")({
 	component: CalculatorPage,

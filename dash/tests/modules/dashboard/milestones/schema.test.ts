@@ -1,6 +1,6 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { milestonesSchema, type MilestonesValues } from "../../../../src/modules/dashboard/milestones/schema.ts";
+import { milestonesSchema, type MilestonesValues } from "@/modules/dashboard/milestones/schema.ts";
 import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 const form: MilestonesValues = {

@@ -1,4 +1,3 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { Label } from "@/components/form/label.tsx";
@@ -34,11 +33,11 @@ import { XpGainInterval } from "@/modules/dashboard/leveling/xp-gain-interval.ts
 import { XpPerMessageRange } from "@/modules/dashboard/leveling/xp-per-message-range.tsx";
 import { LimitedChannelSelector } from "@/modules/dashboard/limited-channel-selector.tsx";
 import { LimitedRoleSelector } from "@/modules/dashboard/limited-role-selector.tsx";
-import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH } from "@/modules/dashboard/limits.ts";
 import { PreviewButton } from "@/modules/dashboard/messages/preview/preview-button.tsx";
 import { Section } from "@/modules/dashboard/section.tsx";
 import { SettingsForm, useSettingsForm } from "@/modules/dashboard/settings-form.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
+import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH } from "@/modules/leaderboard/vanity.ts";
 
 const loadPreview = async () => import("@/modules/dashboard/leveling/level-up-message-preview.tsx");
 
@@ -55,16 +54,12 @@ export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 
 function Leveling() {
 	const { guildId } = Route.useParams();
-	// The values depend on the guild being age-restricted, which is on the guild, not in the settings they're made from
-	const { data: nsfw } = useSuspenseQuery({
-		...guildSettingsQueryOptions(guildId),
-		select: (data) => data.guild.nsfw,
-	});
-	const { form, guild, lastSave, settings } = useSettingsForm({
+	const settingsForm = useSettingsForm({
 		guildId,
 		schema: levelingSchema,
-		values: (saved) => levelingValues(saved, nsfw),
+		values: (saved, { nsfw }) => levelingValues(saved, nsfw),
 	});
+	const { form, guild, settings } = settingsForm;
 
 	// Beside the message and in the embed builder: each is a button with a dialog of its own
 	const preview = (
@@ -83,10 +78,9 @@ function Leveling() {
 	return (
 		<SettingsForm
 			description="Reward your member's activity with levels, role rewards and more!"
-			form={form}
-			lastSave={lastSave}
+			state={settingsForm}
 			settingId="levels"
-			title="Leveling"
+			section="leveling"
 		>
 			<Section
 				docsPath="/guides/setting-up-server-leveling#adding-leveling-channels"
@@ -309,7 +303,7 @@ function Leveling() {
 				<Separator />
 
 				<form.Field name="leaderboardVisibility">
-					{(field) => <EditLeaderboardVisibility field={field} guildId={guildId} nsfw={nsfw} />}
+					{(field) => <EditLeaderboardVisibility field={field} guildId={guildId} nsfw={guild.nsfw} />}
 				</form.Field>
 			</Section>
 		</SettingsForm>

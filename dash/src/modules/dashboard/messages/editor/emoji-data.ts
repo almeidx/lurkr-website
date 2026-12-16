@@ -1,7 +1,8 @@
 import Cookies from "js-cookie";
 import { useSyncExternalStore } from "react";
 import { SKIN_TONE_MODIFIERS } from "@/modules/dashboard/messages/twemoji-file-name.ts";
-import { EMOJI_SKIN_TONE_COOKIE } from "@/utils/constants.ts";
+
+const EMOJI_SKIN_TONE_COOKIE = "emoji-skin-tone";
 
 const NONE: EmojiData = { categories: [], emojis: [], names: new Map(), status: "idle" };
 

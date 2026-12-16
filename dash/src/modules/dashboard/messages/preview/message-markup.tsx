@@ -10,12 +10,12 @@ import {
 	useState,
 } from "react";
 import { ExternalLink } from "@/components/external-link.tsx";
-import type { Channel, Role } from "@/modules/dashboard/api-types.ts";
 import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
 import { isJumbo, type MarkupFormat, messageSyntax } from "@/modules/dashboard/messages/preview/message-syntax.ts";
-import type { User } from "@/modules/session/api.ts";
+import type { User } from "@/modules/session/api-types.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
+import type { Channel, Role } from "@/utils/discord.ts";
 
 // Discord's parser is WebAssembly, fetched as this module loads: false where it cannot run, and the text is not parsed
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- with one, the bundler splits the whole client into a few hundred chunks

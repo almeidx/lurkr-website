@@ -3,13 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { userGuildsQueryOptions } from "@/modules/session/queries.ts";
+import { userGuildsQueryOptions } from "@/modules/session/api.ts";
 import { getShardIdForGuildId } from "@/modules/status/get-shard-id-for-guild-id.ts";
 import { formatPing, type Shard, SHARD_HEALTH, type ShardHealth, shardHealth } from "@/modules/status/shard-status.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
-import { guildIcon, type Snowflake } from "@/utils/discord-cdn.ts";
+import { guildIcon } from "@/utils/discord-cdn.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 const SERVER_ID_HELP = "https://support.discord.com/hc/en-us/articles/206346498";
 

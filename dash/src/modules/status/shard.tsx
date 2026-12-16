@@ -16,7 +16,6 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 		<ResponsiveTooltip
 			aria-label={`Shard ${shard.shardId}: ${health === "offline" ? label : `${label}, ${ping ?? "no ping yet"}`}`}
 			content={<ShardDetails shard={shard} />}
-			delay={100}
 		>
 			<span
 				className={clsx(

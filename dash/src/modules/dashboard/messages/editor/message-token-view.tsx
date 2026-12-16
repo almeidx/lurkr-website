@@ -1,11 +1,11 @@
 import { Tooltip } from "@heroui/react";
 import { chipVariants } from "@heroui/styles";
 import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, useState } from "react";
-import type { Role } from "@/modules/dashboard/api-types.ts";
 import { loadEmojiData, useEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
+import type { Role } from "@/utils/discord.ts";
 
 export const MessageTokenContext = createContext<MessageTokenData>({ placeholders: [], roles: [] });
 

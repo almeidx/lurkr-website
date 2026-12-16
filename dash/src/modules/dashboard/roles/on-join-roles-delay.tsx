@@ -1,7 +1,7 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Slider } from "@/components/form/slider.tsx";
-import { MAX_AUTO_ROLE_TIMEOUT } from "@/modules/dashboard/limits.ts";
+import { MAX_AUTO_ROLE_TIMEOUT } from "@/modules/dashboard/roles/limits.ts";
 
 export function OnJoinRolesDelay({ field }: { readonly field: AnyFieldApi }) {
 	return (

@@ -8,11 +8,11 @@ import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { type GuildApiKey, guildApiKeysQueryOptions } from "@/modules/dashboard/api-keys/api.ts";
 import { RevokeApiKeyDialog } from "@/modules/dashboard/api-keys/revoke-api-key-dialog.tsx";
-import { ApiKeyPermission } from "@/modules/dashboard/api-types.ts";
 import { DashboardPage } from "@/modules/dashboard/dashboard-page.tsx";
 import { Section } from "@/modules/dashboard/section.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
-import { currentUserQueryOptions } from "@/modules/session/queries.ts";
+import { ApiKeyPermission } from "@/modules/profile/api-types.ts";
+import { currentUserQueryOptions } from "@/modules/session/api.ts";
 
 const linkClasses = linkVariants().base();
 
@@ -128,7 +128,7 @@ function ApiKeysPage({ children }: { readonly children: ReactNode }) {
 	return (
 		<DashboardPage
 			description="API keys that were granted access to this server. Revoking a key's access does not delete the key."
-			title="API Keys"
+			section="api-keys"
 		>
 			<div className="mb-12 flex flex-col gap-4">
 				<Section>

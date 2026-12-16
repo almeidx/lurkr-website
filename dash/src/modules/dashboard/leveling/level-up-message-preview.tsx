@@ -2,7 +2,6 @@ import type { QueryClient } from "@tanstack/react-query";
 import { getDotPath, safeParse } from "valibot";
 import type { Guild } from "@/modules/dashboard/api-types.ts";
 import type { LevelingValues } from "@/modules/dashboard/leveling/schema.ts";
-import { MAX_XP_ROLE_REWARD_LEVEL } from "@/modules/dashboard/limits.ts";
 import { embedFromValues, embedValuesSchema } from "@/modules/dashboard/messages/embed/embed-values.ts";
 import {
 	MessagePreview,
@@ -10,6 +9,7 @@ import {
 	usePreviewSample,
 } from "@/modules/dashboard/messages/preview/message-preview.tsx";
 import { prefetchTemplateRender, type TemplateRenderRequest } from "@/modules/dashboard/messages/preview/render.ts";
+import { MAX_LEVEL } from "@/modules/xp-curve/xp-curve.ts";
 
 type LevelUpTemplates = Pick<LevelingValues, "xpMessage" | "xpMessageEmbed" | "xpRoleRewards">;
 
@@ -19,7 +19,7 @@ const EXAMPLE_LEVEL = 5;
 function defaultLevel({ xpRoleRewards }: LevelUpTemplates) {
 	const levels = xpRoleRewards
 		.map((reward) => Number.parseInt(reward.level, 10))
-		.filter((level) => level >= 1 && level <= MAX_XP_ROLE_REWARD_LEVEL);
+		.filter((level) => level >= 1 && level <= MAX_LEVEL);
 
 	return levels.length > 0 ? Math.min(...levels) : EXAMPLE_LEVEL;
 }
@@ -48,7 +48,7 @@ export function prefetchLevelUpPreview(queryClient: QueryClient, guild: Guild, v
 }
 
 export function LevelUpMessagePreview({ guild, values }: LevelUpMessagePreviewProps) {
-	const [level, sample, setSample] = usePreviewSample(defaultLevel(values), MAX_XP_ROLE_REWARD_LEVEL);
+	const [level, sample, setSample] = usePreviewSample(defaultLevel(values), MAX_LEVEL);
 
 	return (
 		<MessagePreview
@@ -58,7 +58,7 @@ export function LevelUpMessagePreview({ guild, values }: LevelUpMessagePreviewPr
 			request={levelUpRequest(values, level)}
 			roles={guild.roles}
 		>
-			<PreviewSample label="Level" max={MAX_XP_ROLE_REWARD_LEVEL} setValue={setSample} value={sample} />
+			<PreviewSample label="Level" max={MAX_LEVEL} setValue={setSample} value={sample} />
 		</MessagePreview>
 	);
 }

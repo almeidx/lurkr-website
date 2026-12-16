@@ -1,8 +1,8 @@
 import { Skeleton } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { createIsomorphicFn, createServerFn } from "@tanstack/react-start";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import Cookies from "js-cookie";
 import { type ReactNode, Suspense } from "react";
@@ -21,19 +21,15 @@ import premiumImg from "@/assets/showcases/premium.webp";
 import rankCardsImg from "@/assets/showcases/rank-cards.webp";
 import roleRewardsImg from "@/assets/showcases/role-rewards.webp";
 import { ExternalLink } from "@/components/external-link.tsx";
-import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
-import { type FeaturedGuild, FeaturedGuilds } from "@/modules/home/featured-guilds.tsx";
+import { homepageQueryOptions } from "@/modules/home/api.ts";
+import { FeaturedGuilds } from "@/modules/home/featured-guilds.tsx";
 import { Showcase } from "@/modules/home/showcase.tsx";
 import { WrappedNotice } from "@/modules/home/wrapped-notice.tsx";
 import { getActiveWrappedYear, WRAPPED_NOTICE_COOKIE } from "@/modules/home/wrapped.ts";
 import { LoginFailureNotice } from "@/modules/session/login-failure-notice.tsx";
 import { BOT_INVITE } from "@/shared-links.ts";
 import { formatNumber } from "@/utils/format-number.ts";
-import { Time } from "@/utils/time.ts";
-
-const FALLBACK_STATS = { guildCount: 31_000, memberCount: 14_000_000, messageCount: 580_000_000, uptime: 99.9 };
 
 // The loader runs on the server for the first page and in the browser after it: both can read the cookie where they are
 const getWrappedNoticeCookie = createIsomorphicFn()
@@ -44,27 +40,6 @@ function getWrappedNoticeYear() {
 	const year = getActiveWrappedYear(new Date());
 
 	return year === null || getWrappedNoticeCookie() === String(year) ? null : year;
-}
-
-const getHomepage = createServerFn().handler(async () => {
-	const [stats, featured] = await Promise.allSettled([
-		cachedPublicGet<StatsResponse>("stats", 6 * 60 * 60),
-		cachedPublicGet<FeaturedGuild[]>("guilds/featured", 60 * 60),
-	]);
-
-	return {
-		featured: featured.status === "fulfilled" ? featured.value : [],
-		stats: stats.status === "fulfilled" ? stats.value : FALLBACK_STATS,
-	};
-});
-
-/** The bot's numbers and the featured servers, from the public cache, with fallbacks for when it fails. */
-function homepageQueryOptions() {
-	return queryOptions({
-		queryFn: async () => getHomepage(),
-		queryKey: queryKeys.homepage(),
-		staleTime: Time.Hours,
-	});
 }
 
 export const Route = createFileRoute("/")({
@@ -324,11 +299,4 @@ function ShowcaseSeparator() {
 			<div className="h-px w-16 bg-linear-to-l from-transparent to-border-secondary" />
 		</div>
 	);
-}
-
-interface StatsResponse {
-	guildCount: number;
-	memberCount: number;
-	messageCount: number;
-	uptime: number;
 }

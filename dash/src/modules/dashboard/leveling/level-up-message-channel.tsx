@@ -1,12 +1,14 @@
+import { RadioGroup } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import DoNotDisturbAlt from "~icons/material-symbols/block-outline";
 import Chat from "~icons/material-symbols/chat";
 import ChatBubble from "~icons/material-symbols/chat-bubble";
 import Topic from "~icons/material-symbols/topic";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { Radio, RadioGroup } from "@/components/form/radio.tsx";
-import { type Channel, XpAnnouncementChannelType } from "@/modules/dashboard/api-types.ts";
+import { Radio } from "@/components/form/radio.tsx";
+import { XpAnnouncementChannelType } from "@/modules/dashboard/api-types.ts";
 import { ChannelSelector } from "@/modules/dashboard/channel-selector.tsx";
+import type { Channel } from "@/utils/discord.ts";
 
 export function LevelUpMessageChannel({ channelField, channels, typeField }: LevelUpMessageChannelProps) {
 	const isCustom = typeField.state.value === XpAnnouncementChannelType.Custom;

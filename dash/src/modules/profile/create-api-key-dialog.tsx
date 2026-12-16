@@ -6,7 +6,7 @@ import Copy from "~icons/gravity-ui/copy";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { api } from "@/lib/api.ts";
 import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
-import { ApiKeyPermission } from "@/modules/dashboard/api-types.ts";
+import { ApiKeyPermission } from "@/modules/profile/api-types.ts";
 import { userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { Time } from "@/utils/time.ts";

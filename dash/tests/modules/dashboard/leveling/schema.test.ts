@@ -1,14 +1,14 @@
 import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import type { GuildSettings } from "../../../../src/modules/dashboard/api-types.ts";
+import type { GuildSettings } from "@/modules/dashboard/api-types.ts";
 import {
 	levelingSchema,
 	type LevelingValues,
 	levelingValues,
 	type RoleRewardValues,
-} from "../../../../src/modules/dashboard/leveling/schema.ts";
-import { XP_CURVE_PRESETS } from "../../../../src/modules/dashboard/limits.ts";
-import { embedValues } from "../../../../src/modules/dashboard/messages/embed/embed-values.ts";
+} from "@/modules/dashboard/leveling/schema.ts";
+import { embedValues } from "@/modules/dashboard/messages/embed/embed-values.ts";
+import { XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
 import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 const embed = {

@@ -4,7 +4,6 @@ import {
 	literal,
 	maxLength,
 	maxValue,
-	minLength,
 	nullable,
 	number,
 	pipe,
@@ -15,16 +14,8 @@ import {
 	transform,
 	trim,
 } from "valibot";
-import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH, VANITY_REGEX_SOURCE } from "@/modules/dashboard/limits.ts";
 import { SNOWFLAKE_REGEX } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
-
-export const vanitySchema = pipe(
-	string(),
-	minLength(MIN_VANITY_LENGTH),
-	maxLength(MAX_VANITY_LENGTH),
-	regex(new RegExp(VANITY_REGEX_SOURCE)),
-);
 
 export const emptyStringToNull = pipe(
 	literal(""),

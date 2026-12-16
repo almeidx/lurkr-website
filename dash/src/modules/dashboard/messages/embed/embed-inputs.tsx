@@ -2,10 +2,10 @@ import clsx from "clsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
 import { MessageEditor } from "@/modules/dashboard/messages/editor/message-editor.tsx";
 import type { MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
 import type { MessagePlaceholder } from "@/modules/dashboard/messages/message-tokens.ts";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 /** A text of the embed in the form field `name`, with its errors under it. */
 export function EmbedMessageInput({

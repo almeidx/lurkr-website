@@ -1,7 +1,7 @@
 import { boolean, object } from "valibot";
 import type { GuildSettings } from "@/modules/dashboard/api-types.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { snowflake } from "@/utils/schemas.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export interface EmojisValues {
 	emojiList: boolean;

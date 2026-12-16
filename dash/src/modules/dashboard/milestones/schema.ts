@@ -1,15 +1,15 @@
 import { boolean, maxLength, maxValue, minLength, minValue, multipleOf, object, pipe, string, union } from "valibot";
 import type { GuildSettings } from "@/modules/dashboard/api-types.ts";
+import { limitFor } from "@/modules/dashboard/limits.ts";
 import {
-	limitFor,
 	MAX_MILESTONES_INTERVAL,
 	MAX_MILESTONES_MESSAGE_LENGTH,
 	MILESTONES_INTERVAL_MULTIPLE_OF,
 	MIN_MILESTONES_INTERVAL,
 	MIN_MILESTONES_MESSAGE_LENGTH,
-} from "@/modules/dashboard/limits.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+} from "@/modules/dashboard/milestones/limits.ts";
 import { coerceToInt, emptyStringToNull, snowflake, snowflakeList } from "@/utils/schemas.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export interface MilestonesValues {
 	milestonesChannel: Snowflake | null;

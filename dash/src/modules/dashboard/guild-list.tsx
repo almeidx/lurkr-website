@@ -1,12 +1,12 @@
 import { type GuildLink, GuildSearchList } from "@/components/guild-search-list.tsx";
-import type { UserGuildInfo } from "@/modules/dashboard/api-types.ts";
+import type { UserGuild } from "@/modules/session/api-types.ts";
 import { BOT_INVITE } from "@/shared-links.ts";
 
-export function DashboardGuildList({ guilds }: { readonly guilds: UserGuildInfo[] }) {
+export function DashboardGuildList({ guilds }: { readonly guilds: UserGuild[] }) {
 	return <GuildSearchList guilds={guilds} link={dashboardLink} />;
 }
 
-function dashboardLink(guild: UserGuildInfo): GuildLink {
+function dashboardLink(guild: UserGuild): GuildLink {
 	if (guild.botIn) {
 		return { invite: false, to: { params: { guildId: guild.id }, to: "/guilds/$guildId" } };
 	}

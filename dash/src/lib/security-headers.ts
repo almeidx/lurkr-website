@@ -1,4 +1,5 @@
-import { IMAGE_ORIGINS } from "@/utils/constants.ts";
+/** Where the content security policy loads images from, beside the site itself. */
+export const IMAGE_ORIGINS = ["https://cdn.discordapp.com", "https://cdn.jsdelivr.net"];
 
 export const SECURITY_HEADERS = {
 	"Cross-Origin-Opener-Policy": "same-origin-allow-popups",

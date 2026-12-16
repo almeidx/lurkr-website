@@ -4,10 +4,9 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { matchSorter } from "match-sorter";
 import { type ChangeEvent, type ComponentProps, type SubmitEvent, useRef, useState } from "react";
 import Send from "~icons/material-symbols/send";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { guildIcon, type Snowflake } from "@/utils/discord-cdn.ts";
-import { isSnowflake } from "@/utils/snowflake.ts";
+import { guildIcon } from "@/utils/discord-cdn.ts";
+import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
 
 const CURRENT_PAGE = { invite: false, to: { to: "." } } as const satisfies GuildLink;
 
@@ -77,7 +76,6 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 										<ImageWithFallback
 											alt={`${guild.name} server icon`}
 											className="size-19 rounded-full"
-											fallback={fallbackAvatarImg}
 											height={76}
 											loading={idx < 25 ? "eager" : "lazy"}
 											src={guildIcon(guild.id, guild.icon)}

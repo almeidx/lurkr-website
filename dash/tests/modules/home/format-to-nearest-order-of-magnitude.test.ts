@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatToNearestOrderOfMagnitude } from "../../../src/modules/home/format-to-nearest-order-of-magnitude.ts";
+import { formatToNearestOrderOfMagnitude } from "@/modules/home/format-to-nearest-order-of-magnitude.ts";
 
 describe("formatToNearestOrderOfMagnitude", () => {
 	it.each([0, 1, 9])("leaves the single digit %i as it is", (value) => {

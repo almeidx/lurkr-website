@@ -7,7 +7,6 @@ import logoSmallImg from "@/assets/logo-small.webp";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { useDebouncedValue } from "@/lib/use-debounced-value.ts";
-import type { Channel, Role } from "@/modules/dashboard/api-types.ts";
 import { MESSAGE_FORMATS } from "@/modules/dashboard/messages/message-format.ts";
 import { EmbedPreview } from "@/modules/dashboard/messages/preview/embed-preview.tsx";
 import {
@@ -17,8 +16,9 @@ import {
 } from "@/modules/dashboard/messages/preview/message-markup.tsx";
 import { PreviewSpinner } from "@/modules/dashboard/messages/preview/preview-button.tsx";
 import { templateRenderQueryOptions, type TemplateRenderRequest } from "@/modules/dashboard/messages/preview/render.ts";
-import { SignedInUser } from "@/modules/dashboard/messages/preview/signed-in-user.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { SessionUser } from "@/modules/session/session-user.tsx";
+import type { Channel, Role } from "@/utils/discord.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 const SAMPLE_DELAY = 300;
 
@@ -117,7 +117,7 @@ export function MessagePreview({ channels, children, guildId, issues, request, r
 							</div>
 
 							<div className="col-span-2 @sm:col-span-1 @sm:col-start-2">
-								<SignedInUser>
+								<SessionUser>
 									{(user) => (
 										<MessagePreviewContext value={{ channels, roles, user }}>
 											{content ? (
@@ -129,7 +129,7 @@ export function MessagePreview({ channels, children, guildId, issues, request, r
 											{embed ? <EmbedPreview embed={embed} /> : null}
 										</MessagePreviewContext>
 									)}
-								</SignedInUser>
+								</SessionUser>
 							</div>
 						</div>
 					) : (

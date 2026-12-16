@@ -3,8 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Confirmation } from "@/components/confirmation.tsx";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { resetGuildData } from "@/modules/dashboard/danger/api.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function ResetGuildData({ guildId }: { readonly guildId: Snowflake }) {
 	const queryClient = useQueryClient();

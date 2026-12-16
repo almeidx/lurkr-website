@@ -3,7 +3,6 @@ import { typographyVariants } from "@heroui/styles";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ErrorState } from "@/components/error-state.tsx";
 import { GuildSearchListSkeleton } from "@/components/guild-search-list.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
@@ -11,7 +10,7 @@ import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { greeting } from "@/lib/time-of-day.ts";
 import { DashboardGuildList } from "@/modules/dashboard/guild-list.tsx";
-import { currentUserQueryOptions, userGuildsQueryOptions } from "@/modules/session/queries.ts";
+import { currentUserQueryOptions, userGuildsQueryOptions } from "@/modules/session/api.ts";
 import { SignInButton } from "@/modules/session/sign-in-button.tsx";
 import { userAvatar } from "@/utils/discord-cdn.ts";
 
@@ -47,7 +46,6 @@ function GuildList() {
 				<ImageWithFallback
 					alt="Your profile picture"
 					className="hidden size-28 rounded-full md:block"
-					fallback={fallbackAvatarImg}
 					height={112}
 					src={userAvatar(user.id, user.avatar)}
 					width={112}

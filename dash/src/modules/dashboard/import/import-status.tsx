@@ -1,5 +1,5 @@
 import { Alert, Spinner } from "@heroui/react";
-import { LevelingImportError } from "@/modules/dashboard/api-types.ts";
+import { LevelingImportError } from "@/modules/dashboard/import/api-types.ts";
 import type { GetImportStatusResponse } from "@/modules/dashboard/import/api.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 

@@ -1,8 +1,33 @@
-import {
-	MAX_XP_CURVE_COEFFICIENTS,
-	MAX_XP_ROLE_REWARD_LEVEL,
-	MIN_XP_CURVE_COEFFICIENTS,
-} from "@/modules/dashboard/limits.ts";
+export const MIN_XP_CURVE_COEFFICIENTS = 2;
+export const MAX_XP_CURVE_COEFFICIENTS = 5;
+
+export const XP_CURVE_PRESETS = {
+	amari: [55, -40, 20],
+	lurkr: [150, -100, 50],
+	mee6: [0, 455 / 6, 45 / 2, 5 / 3],
+} as const satisfies Record<string, number[]>;
+
+export type XpCurvePresetName = keyof typeof XP_CURVE_PRESETS;
+
+export const XP_CURVE_PRESET_LABELS: Record<XpCurvePresetName, string> = {
+	amari: "Amari",
+	lurkr: "Lurkr",
+	mee6: "MEE6",
+};
+
+/** The preset `coefficients` are, or `"custom"` for any other curve. */
+export function detectPreset(coefficients: readonly number[]): XpCurvePresetName | "custom" {
+	for (const [name, preset] of Object.entries(XP_CURVE_PRESETS)) {
+		if (coefficients.length !== preset.length) continue;
+		if (coefficients.every((coeff, i) => Math.abs(coeff - preset[i]!) < 0.0001)) {
+			return name as XpCurvePresetName;
+		}
+	}
+	return "custom";
+}
+
+/** The highest level there is. */
+export const MAX_LEVEL = 10_000;
 
 /**
  * An XP curve is a polynomial in the level `n`, with `curve[i]` the coefficient of `n^i`.
@@ -36,7 +61,7 @@ export function xpCurveError(curve: XpCurve): string | null {
 	// Every level a role reward can be set for, rounded as `xpForLevel` rounds, so no dip hides between sampled levels
 	let previousXp = 0;
 
-	for (let level = 1; level <= MAX_XP_ROLE_REWARD_LEVEL; level++) {
+	for (let level = 1; level <= MAX_LEVEL; level++) {
 		const xp = xpForLevel(curve, level);
 
 		if (xp < 0) {
@@ -63,7 +88,7 @@ export const MAX_XP = 2_147_483_647;
 export function maxLevelForXpCurve(curve: XpCurve): number {
 	// `low` is within the limit; `high` is past it, or one above the last level, which is never looked at
 	let low = 0;
-	let high = MAX_XP_ROLE_REWARD_LEVEL + 1;
+	let high = MAX_LEVEL + 1;
 
 	while (high - low > 1) {
 		const middle = Math.floor((low + high) / 2);

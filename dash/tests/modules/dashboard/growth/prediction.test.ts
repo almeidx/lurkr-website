@@ -5,7 +5,7 @@ import {
 	predictTarget,
 	projectedCount,
 	upcomingTargets,
-} from "../../../../src/modules/dashboard/growth/prediction.ts";
+} from "@/modules/dashboard/growth/prediction.ts";
 
 describe("forecast", () => {
 	it("has no pace while tracking is off, even with an average from older counts", () => {

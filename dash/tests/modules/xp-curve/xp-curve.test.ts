@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { XP_CURVE_PRESETS } from "../../../src/modules/dashboard/limits.ts";
 import {
 	describeXpCurve,
 	maxLevelForXpCurve,
+	XP_CURVE_PRESETS,
 	xpCurveError,
 	xpForLevel,
-} from "../../../src/modules/xp-curve/xp-curve.ts";
+} from "@/modules/xp-curve/xp-curve.ts";
 
 describe("xpForLevel", () => {
 	it.each([

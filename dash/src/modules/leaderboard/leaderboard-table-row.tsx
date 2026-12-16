@@ -2,16 +2,15 @@ import { Disclosure, Surface, toast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { type CSSProperties, lazy, Suspense } from "react";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { queryKeys } from "@/lib/query-keys.ts";
 import type { GetLevelsResponse } from "@/modules/leaderboard/api-types.ts";
 import { resetUserLevel } from "@/modules/leaderboard/api.ts";
 import { RadialProgressBar } from "@/modules/leaderboard/radial-progress-bar.tsx";
-import { type Snowflake, userAvatar } from "@/utils/discord-cdn.ts";
+import { userAvatar } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { formatNumber } from "@/utils/format-number.ts";
-import { isSnowflake } from "@/utils/snowflake.ts";
+import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
 
 const Confirmation = lazy(async () =>
 	import("@/components/confirmation.tsx").then((mod) => ({ default: mod.Confirmation })),
@@ -60,7 +59,6 @@ export function LeaderboardTableRow({ guildId, row, isManager, showDetails, xpCu
 						<ImageWithFallback
 							alt={`${row.user.username} avatar`}
 							className="size-8 shrink-0 rounded-full"
-							fallback={fallbackAvatarImg}
 							height={32}
 							src={userAvatar(row.userId, row.user.avatar, { format: "webp", size: 32 })}
 							width={32}

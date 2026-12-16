@@ -26,15 +26,15 @@ export const Route = createFileRoute("/guilds/$guildId/emojis/")({
 
 function Emojis() {
 	const { guildId } = Route.useParams();
-	const { form, guild, lastSave } = useSettingsForm({ guildId, schema: emojisSchema, values: emojisValues });
+	const settingsForm = useSettingsForm({ guildId, schema: emojisSchema, values: emojisValues });
+	const { form, guild } = settingsForm;
 
 	return (
 		<SettingsForm
 			description="Set up a list of all of your server emojis and forget about it as it updates itself!"
 			settingId="emojiList"
-			form={form}
-			lastSave={lastSave}
-			title="Emoji List"
+			state={settingsForm}
+			section="emojis"
 		>
 			<Section>
 				<Text

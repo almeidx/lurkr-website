@@ -1,4 +1,5 @@
-import { type Multiplier, MultiplierDisplay, MultiplierValue } from "@/modules/leaderboard/multiplier.tsx";
+import type { Multiplier } from "@/modules/leaderboard/api-types.ts";
+import { MultiplierDisplay, MultiplierValue } from "@/modules/leaderboard/multiplier.tsx";
 import { SortableSection } from "@/modules/leaderboard/sortable-section.tsx";
 
 export function SortableMultipliers({ globalMultiplier, multipliers }: SortableMultipliersProps) {

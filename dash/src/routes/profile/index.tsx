@@ -12,16 +12,12 @@ import { prefetch } from "@/lib/query-client.ts";
 import { greeting } from "@/lib/time-of-day.ts";
 import { AccentColorPicker, AccentColorPickerSkeleton } from "@/modules/profile/accent-color-picker.tsx";
 import { ApiKeys, ApiKeysSkeleton } from "@/modules/profile/api-keys.tsx";
-import {
-	userAdminGuildsQueryOptions,
-	userApiKeysQueryOptions,
-	userBackgroundQueryOptions,
-} from "@/modules/profile/api.ts";
+import { userApiKeysQueryOptions, userBackgroundQueryOptions } from "@/modules/profile/api.ts";
 import { BackgroundManager, BackgroundManagerSkeleton } from "@/modules/profile/background-manager.tsx";
 import { PremiumGuildManager, PremiumGuildManagerSkeleton } from "@/modules/profile/premium-guild-manager.tsx";
-import { PremiumTier, type User } from "@/modules/session/api.ts";
+import { PremiumTier, type User } from "@/modules/session/api-types.ts";
+import { currentUserQueryOptions, userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { requireSignIn } from "@/modules/session/protected-routes.ts";
-import { currentUserQueryOptions } from "@/modules/session/queries.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
 
 export const Route = createFileRoute("/profile/")({

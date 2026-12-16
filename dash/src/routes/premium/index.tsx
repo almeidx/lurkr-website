@@ -1,9 +1,7 @@
 import { Accordion, Typography } from "@heroui/react";
 import { linkVariants, typographyVariants } from "@heroui/styles";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { isHTTPError } from "ky";
 import { Suspense } from "react";
 import ArrowsExpand from "~icons/gravity-ui/arrows-expand";
 import Clock from "~icons/gravity-ui/clock";
@@ -12,39 +10,16 @@ import Person from "~icons/gravity-ui/person";
 import lurkrFreeImg from "@/assets/premium-plans/lurkr-free.webp";
 import lurkrMaxImg from "@/assets/premium-plans/lurkr-max.webp";
 import lurkrUltimateImg from "@/assets/premium-plans/lurkr-ultimate.webp";
-import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
+import { currentPlanQueryOptions } from "@/modules/premium/api.ts";
 import { ComparisonTable } from "@/modules/premium/comparison-table.tsx";
 import { configLimitFeatures, extraFeatures } from "@/modules/premium/features.ts";
 import { PremiumPlan } from "@/modules/premium/premium-plan.tsx";
-import { PremiumTier } from "@/modules/session/api.ts";
+import { PremiumTier } from "@/modules/session/api-types.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
-import { Time } from "@/utils/time.ts";
 
 const finePrintLinkClasses = linkVariants().base({ className: "text-muted underline hover:text-foreground" });
-
-const getCurrentPlan = createServerFn().handler(async () => {
-	try {
-		return await api.get("users/@me/premium").json<CurrentPlanResponse>();
-	} catch (error) {
-		if (!isHTTPError(error) || error.response.status !== 401) {
-			console.error("Failed to load the current premium plan", error);
-		}
-
-		return null;
-	}
-});
-
-/** The signed-in user's plan, or `null` without a user or when it failed to load. */
-function currentPlanQueryOptions() {
-	return queryOptions({
-		queryFn: async () => getCurrentPlan(),
-		queryKey: queryKeys.userPremium(),
-		staleTime: 2 * Time.Minutes,
-	});
-}
 
 export const Route = createFileRoute("/premium/")({
 	component: Premium,
@@ -261,8 +236,4 @@ function PremiumPlans({ plan }: { readonly plan: PremiumTier | null }) {
 			/>
 		</div>
 	);
-}
-
-interface CurrentPlanResponse {
-	plan: PremiumTier;
 }

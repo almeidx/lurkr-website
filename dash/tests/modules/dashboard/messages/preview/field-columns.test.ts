@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fieldColumns } from "../../../../../src/modules/dashboard/messages/preview/field-columns.ts";
+import { fieldColumns } from "@/modules/dashboard/messages/preview/field-columns.ts";
 
 describe("fieldColumns", () => {
 	const columns = (inline: string) => fieldColumns(inline.split("").map((field) => ({ inline: field === "i" })));

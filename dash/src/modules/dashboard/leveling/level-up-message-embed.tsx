@@ -2,8 +2,8 @@ import { Button, Disclosure, Surface } from "@heroui/react";
 import { useSelector } from "@tanstack/react-form";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useNestedForm } from "@/components/form/sub-field.tsx";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
 import { levelUpMessagePlaceholders } from "@/modules/dashboard/leveling/level-up-message-placeholders.ts";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 const EmbedBuilder = lazy(async () =>
 	import("@/modules/dashboard/messages/embed/embed-builder.tsx").then((mod) => ({ default: mod.EmbedBuilder })),

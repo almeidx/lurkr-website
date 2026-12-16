@@ -1,17 +1,16 @@
 import { array, maxLength, minLength, object, picklist, pipe, string } from "valibot";
-import type { AutoRoleFlag, GuildSettings } from "@/modules/dashboard/api-types.ts";
+import { type AutoRoleFlag, type GuildSettings, UserFlags } from "@/modules/dashboard/api-types.ts";
+import { limitFor } from "@/modules/dashboard/limits.ts";
 import {
-	limitFor,
 	MAX_AUTO_ROLE_FLAG_ROLES,
 	MAX_AUTO_ROLE_FLAGS,
 	MAX_AUTO_ROLE_TIMEOUT,
 	MAX_MENTION_COOLDOWN_ROLES,
 	MIN_AUTO_ROLE_TIMEOUT,
 	MIN_MENTION_COOLDOWN,
-} from "@/modules/dashboard/limits.ts";
-import { UserFlags } from "@/modules/dashboard/roles/user-flags.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+} from "@/modules/dashboard/roles/limits.ts";
 import { minuteInterval, snowflakeList, uniqueBy } from "@/utils/schemas.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
 
 const userFlags = Object.values(UserFlags);

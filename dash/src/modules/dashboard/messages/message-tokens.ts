@@ -1,6 +1,6 @@
 import { EMOJI_PATTERN } from "@/modules/dashboard/messages/emoji-sequences.ts";
 import { MESSAGE_FORMATS, type MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export interface MessagePlaceholder {
 	readonly description: string;

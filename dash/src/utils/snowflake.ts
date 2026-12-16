@@ -1,4 +1,4 @@
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+export type Snowflake = string;
 
 /** Roughly matches a Discord snowflake. */
 export const SNOWFLAKE_REGEX = /^[1-9]\d{16,18}$/;

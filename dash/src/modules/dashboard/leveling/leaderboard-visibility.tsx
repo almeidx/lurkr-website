@@ -4,7 +4,7 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { LeaderboardVisibility } from "@/modules/dashboard/api-types.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function EditLeaderboardVisibility({ field, guildId, nsfw }: EditLeaderboardVisibilityProps) {
 	const { "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid } = fieldAria(field);

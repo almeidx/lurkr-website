@@ -1,9 +1,7 @@
 import { Button, Drawer, Separator } from "@heroui/react";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useLocation, useMatch } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import clsx from "clsx";
-import { type PropsWithChildren, useEffect, useState } from "react";
-import ArrowBackIos from "~icons/material-symbols/arrow-back-ios";
+import { type ReactNode, useEffect, useState } from "react";
 import AutoStories from "~icons/material-symbols/auto-stories";
 import Calculate from "~icons/material-symbols/calculate";
 import Dashboard from "~icons/material-symbols/dashboard";
@@ -12,10 +10,6 @@ import SignalCellular3Bar from "~icons/material-symbols/signal-cellular-3-bar";
 import TrendingUp from "~icons/material-symbols/trending-up";
 import WorkspacePremium from "~icons/material-symbols/workspace-premium";
 import logoSmallImg from "@/assets/logo-small.webp";
-import { guildMetadataQueryOptions } from "@/modules/dashboard/guild-metadata.ts";
-import { GuildPicker } from "@/modules/dashboard/guild-picker.tsx";
-import { DASHBOARD_SECTIONS } from "@/modules/dashboard/sections.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
 
 const NAV_LINKS = [
 	{ icon: Dashboard, label: "Dashboard", to: "/guilds" },
@@ -28,10 +22,11 @@ const NAV_LINKS = [
 const DOCS_HREF = "/docs";
 
 const DESKTOP_LINK_CLASSES = "rounded-xl px-2 py-1.5 text-sm transition-colors lg:px-3";
-// Icons sit 20px into the row and labels 20px after them, which puts both on the server picker's icon and name
-const MOBILE_LINK_CLASSES = "flex items-center gap-5 rounded-xl py-2.5 pr-3 pl-5 text-sm transition-colors";
-const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
-const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
+// A row of the mobile menu, for what is slotted into it too. Icons sit 20px into the row and labels 20px after them,
+// which puts both on the server picker's icon and name
+export const MOBILE_LINK_CLASSES = "flex items-center gap-5 rounded-xl py-2.5 pr-3 pl-5 text-sm transition-colors";
+export const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
+export const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
 
 function getActiveNavLink(pathname: string): string | undefined {
 	return NAV_LINKS.filter(({ to }) => pathname === to || pathname.startsWith(`${to}/`)).sort(
@@ -39,18 +34,14 @@ function getActiveNavLink(pathname: string): string | undefined {
 	)[0]?.to;
 }
 
-export function Navbar({ children }: PropsWithChildren) {
+/**
+ * The site's header. `children` is the user's button, at the end of the header and at the bottom of the mobile menu.
+ * `menu` is the menu of the section of the site the page is in, if it has one: it goes above the site's links in the
+ * mobile menu.
+ */
+export function Navbar({ children, menu }: NavbarProps) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const pathname = useLocation({ select: (location) => location.pathname });
-
-	const guildId = /^\/guilds\/(\d+)/.exec(pathname)?.[1];
-	const showDashboardLinks = !!guildId;
-	// The dashboard's layout has loaded its guild once its match succeeds
-	const loadedGuildId = useMatch({
-		from: "/guilds/$guildId",
-		select: (match) => (match.status === "success" ? match.params.guildId : undefined),
-		shouldThrow: false,
-	});
 	const activeNavLink = getActiveNavLink(pathname);
 
 	/* oxlint-disable react/set-state-in-effect, react/exhaustive-effect-dependencies -- close the mobile menu on navigation; no event to hook into, re-run only when the route changes */
@@ -128,13 +119,11 @@ export function Navbar({ children }: PropsWithChildren) {
 							<Drawer.Heading>Menu</Drawer.Heading>
 						</Drawer.Header>
 						<Drawer.Body className="py-4">
-							{showDashboardLinks && guildId ? (
+							{menu ? (
 								<>
-									<p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">Dashboard</p>
-									{loadedGuildId ? <DashboardGuildPicker guildId={loadedGuildId} /> : null}
-									<DashboardMobileLinks guildId={guildId} />
+									{menu}
 									<Separator className="my-3" />
-									<p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">Navigation</p>
+									<MobileMenuHeading>Navigation</MobileMenuHeading>
 								</>
 							) : null}
 							<MobileNavLinks activeNavLink={activeNavLink} />
@@ -171,36 +160,12 @@ function MobileNavLinks({ activeNavLink }: { activeNavLink: string | undefined }
 	);
 }
 
-function DashboardGuildPicker({ guildId }: { guildId: Snowflake }) {
-	const { data: guild } = useSuspenseQuery(guildMetadataQueryOptions(guildId));
-
-	return guild ? <GuildPicker className="mb-2" guild={guild} /> : null;
+/** The name of a group of rows of the mobile menu, starting on the icon column. */
+export function MobileMenuHeading({ children }: { readonly children: ReactNode }) {
+	return <p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">{children}</p>;
 }
 
-function DashboardMobileLinks({ guildId }: { guildId: Snowflake }) {
-	return (
-		<ul className="flex flex-col gap-0.5">
-			<li>
-				<Link className={clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES)} to="/guilds">
-					<ArrowBackIos aria-hidden className="size-5 shrink-0" />
-					Back
-				</Link>
-			</li>
-			{DASHBOARD_SECTIONS.map(({ icon: Icon, label, to }) => (
-				<li key={to}>
-					<Link
-						activeOptions={{ exact: true }}
-						activeProps={{ className: LINK_ACTIVE_CLASSES }}
-						className={MOBILE_LINK_CLASSES}
-						inactiveProps={{ className: LINK_INACTIVE_CLASSES }}
-						params={{ guildId }}
-						to={to}
-					>
-						<Icon aria-hidden className="size-5 shrink-0" />
-						{label}
-					</Link>
-				</li>
-			))}
-		</ul>
-	);
+interface NavbarProps {
+	readonly children: ReactNode;
+	readonly menu?: ReactNode;
 }

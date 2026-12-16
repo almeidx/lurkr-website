@@ -35,16 +35,20 @@ import {
 } from "@/modules/calculator/tooltips.ts";
 import {
 	MAX_XP_GAIN_INTERVAL,
-	MAX_XP_MULTIPLIER_VALUE,
 	MAX_XP_PER_MESSAGE,
-	MAX_XP_ROLE_REWARD_LEVEL,
 	MIN_XP_GAIN_INTERVAL,
-	MIN_XP_MULTIPLIER_VALUE,
 	MIN_XP_PER_MESSAGE,
+} from "@/modules/dashboard/leveling/limits.ts";
+import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
+import { XpCurvePicker } from "@/modules/xp-curve/xp-curve-picker.tsx";
+import {
+	detectPreset,
+	MAX_LEVEL,
+	maxLevelForXpCurve,
+	XP_CURVE_PRESET_LABELS,
 	XP_CURVE_PRESETS,
-} from "@/modules/dashboard/limits.ts";
-import { detectPreset, PRESET_LABELS, XpCurvePicker } from "@/modules/xp-curve/xp-curve-picker.tsx";
-import { maxLevelForXpCurve, xpCurveError } from "@/modules/xp-curve/xp-curve.ts";
+	xpCurveError,
+} from "@/modules/xp-curve/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
 
@@ -90,7 +94,7 @@ export function Calculator() {
 							className="min-w-0 flex-1"
 							id="currentLevel"
 							label="Current Level"
-							max={maxLevel ?? MAX_XP_ROLE_REWARD_LEVEL}
+							max={maxLevel ?? MAX_LEVEL}
 							min={0}
 							onValueChange={getUpdaterForField("currentLevel")}
 							placeholder="e.g. 5"
@@ -106,7 +110,7 @@ export function Calculator() {
 							className="min-w-0 flex-1"
 							id="desiredLevel"
 							label="Desired Level"
-							max={maxLevel ?? MAX_XP_ROLE_REWARD_LEVEL}
+							max={maxLevel ?? MAX_LEVEL}
 							min={1}
 							onValueChange={getUpdaterForField("desiredLevel")}
 							placeholder="e.g. 100"
@@ -162,7 +166,7 @@ export function Calculator() {
 								<span className="flex min-w-0 flex-col gap-1">
 									<span>Server settings</span>
 									<span className="text-sm text-muted">
-										{curvePreset === "custom" ? "Custom" : PRESET_LABELS[curvePreset]} curve ·{" "}
+										{curvePreset === "custom" ? "Custom" : XP_CURVE_PRESET_LABELS[curvePreset]} curve ·{" "}
 										{settings.xpPerMessageMin}–{settings.xpPerMessageMax} XP · {settings.xpGainInterval}s cooldown ·{" "}
 										{settings.multiplier}x
 									</span>
@@ -252,7 +256,6 @@ export function Calculator() {
 						<ResponsiveTooltip
 							aria-label="Time help"
 							content={<div className="max-w-xs text-center">{ESTIMATED_TIME_TOOLTIP}</div>}
-							delay={100}
 						>
 							<div className="cursor-help transition-colors hover:text-foreground">
 								<CircleQuestionFill className="size-4 fill-current" />

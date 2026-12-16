@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
-import { DEFAULT_MILESTONES_MESSAGE, MAX_MILESTONES_MESSAGE_LENGTH } from "@/modules/dashboard/limits.ts";
 import { MessageEditor } from "@/modules/dashboard/messages/editor/message-editor.tsx";
+import { DEFAULT_MILESTONES_MESSAGE, MAX_MILESTONES_MESSAGE_LENGTH } from "@/modules/dashboard/milestones/limits.ts";
 import { milestoneMessagePlaceholders } from "@/modules/dashboard/milestones/milestone-message-placeholders.ts";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 export function MilestoneMessage({ actions, emojis, field, roles }: MilestoneMessageProps) {
 	function handleReset() {

@@ -3,8 +3,8 @@ import Hashtag from "~icons/gravity-ui/hashtag";
 import Megaphone from "~icons/gravity-ui/megaphone";
 import Volume from "~icons/gravity-ui/volume";
 import { MultiSelect, type SelectorProps } from "@/components/form/multi-select.tsx";
-import { type Channel, ChannelType } from "@/modules/dashboard/api-types.ts";
 import { groupChannelsByCategory } from "@/modules/dashboard/group-channels-by-category.ts";
+import { type Channel, ChannelType } from "@/utils/discord.ts";
 
 function channelIcon({ type }: Channel) {
 	switch (type) {

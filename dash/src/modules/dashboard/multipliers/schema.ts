@@ -15,7 +15,8 @@ import {
 	trim,
 } from "valibot";
 import { type GuildSettings, type XpMultiplier, XpMultiplierType } from "@/modules/dashboard/api-types.ts";
-import { limitFor, MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/limits.ts";
+import { limitFor } from "@/modules/dashboard/limits.ts";
+import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
 import { snowflakeList, uniqueBy } from "@/utils/schemas.ts";
 
 export interface MultipliersValues {

@@ -12,8 +12,7 @@ import {
 	YAxis,
 } from "recharts";
 import { shownXp } from "@/modules/dashboard/leveling/xp-curve.tsx";
-import { XP_CURVE_PRESETS, type XpCurvePresetName } from "@/modules/dashboard/limits.ts";
-import { PRESET_LABELS } from "@/modules/xp-curve/xp-curve-picker.tsx";
+import { XP_CURVE_PRESET_LABELS, XP_CURVE_PRESETS, type XpCurvePresetName } from "@/modules/xp-curve/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
 const CHART_LEVELS = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
@@ -116,7 +115,7 @@ export default function XpCurveChart({ coefficients, height, isInvalid }: XpCurv
 								className="inline-block h-0.5 w-4 rounded opacity-50"
 								style={{ background: PRESET_COLORS[name], borderStyle: "dashed" }}
 							/>
-							{PRESET_LABELS[name]}
+							{XP_CURVE_PRESET_LABELS[name]}
 						</span>
 					))}
 				</div>
@@ -139,7 +138,7 @@ function XpCurveTooltip({ active, payload, showComparison }: TooltipContentProps
 				PRESET_NAMES.map((name) => (
 					<p className="text-xs text-muted" key={name}>
 						<span className="mr-1.5 inline-block size-1.5 rounded-full" style={{ background: PRESET_COLORS[name] }} />
-						{PRESET_LABELS[name]}: {formatNumber(data[name])} XP
+						{XP_CURVE_PRESET_LABELS[name]}: {formatNumber(data[name])} XP
 					</p>
 				))}
 		</div>

@@ -16,8 +16,8 @@ import {
 	memberEditValues,
 	xpForMemberEdit,
 } from "@/modules/leaderboard/member-edit.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function EditMemberDialog({ guildId, row, xpCurve }: EditMemberDialogProps) {
 	const [isOpen, setIsOpen] = useState(false);

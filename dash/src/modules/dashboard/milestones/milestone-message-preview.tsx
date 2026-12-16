@@ -1,12 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { Guild } from "@/modules/dashboard/api-types.ts";
-import { MIN_MILESTONES_INTERVAL } from "@/modules/dashboard/limits.ts";
 import {
 	MessagePreview,
 	PreviewSample,
 	usePreviewSample,
 } from "@/modules/dashboard/messages/preview/message-preview.tsx";
 import { prefetchTemplateRender, type TemplateRenderRequest } from "@/modules/dashboard/messages/preview/render.ts";
+import { MIN_MILESTONES_INTERVAL } from "@/modules/dashboard/milestones/limits.ts";
 import type { MilestonesValues } from "@/modules/dashboard/milestones/schema.ts";
 
 type MilestoneTemplates = Pick<MilestonesValues, "milestonesInterval" | "milestonesMessage">;

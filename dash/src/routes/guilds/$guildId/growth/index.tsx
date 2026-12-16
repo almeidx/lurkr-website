@@ -7,6 +7,7 @@ import { Separator } from "@/components/separator.tsx";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
 import { DashboardPage } from "@/modules/dashboard/dashboard-page.tsx";
+import { guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/api.ts";
 import {
 	averageFormat,
 	changeFormat,
@@ -37,7 +38,6 @@ import {
 	summarize,
 	utcDay,
 } from "@/modules/dashboard/growth/growth.ts";
-import { guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/member-counts.ts";
 import { PredictionSection } from "@/modules/dashboard/growth/prediction-section.tsx";
 import { RangeFilter } from "@/modules/dashboard/growth/range-filter.tsx";
 import { Stat } from "@/modules/dashboard/growth/stat.tsx";
@@ -327,7 +327,7 @@ function GrowthPage({ children }: { readonly children: ReactNode }) {
 	return (
 		<DashboardPage
 			description="How your server's member count changes over time. Lurkr records it every day at 00:00 UTC and shows each count on the day it was recorded."
-			title="Member Growth"
+			section="growth"
 		>
 			<div className="mb-12 flex flex-col gap-4">{children}</div>
 		</DashboardPage>

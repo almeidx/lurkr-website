@@ -1,6 +1,6 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { autoPublishingSchema } from "../../../../src/modules/dashboard/auto-publishing/schema.ts";
+import { autoPublishingSchema } from "@/modules/dashboard/auto-publishing/schema.ts";
 import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 describe("auto-publishing schema", () => {

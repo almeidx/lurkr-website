@@ -1,9 +1,9 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import type { Role } from "@/modules/dashboard/api-types.ts";
-import { MAX_MENTION_COOLDOWN_ROLES } from "@/modules/dashboard/limits.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
+import { MAX_MENTION_COOLDOWN_ROLES } from "@/modules/dashboard/roles/limits.ts";
+import type { Role } from "@/utils/discord.ts";
 
 export function MentionCooldownRoles({ field, roles }: MentionCooldownRolesProps) {
 	return (

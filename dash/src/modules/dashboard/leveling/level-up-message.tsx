@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import RestartAlt from "~icons/material-symbols/restart-alt";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
 import { levelUpMessagePlaceholders } from "@/modules/dashboard/leveling/level-up-message-placeholders.ts";
-import { DEFAULT_XP_MESSAGE, MAX_XP_MESSAGE_LENGTH } from "@/modules/dashboard/limits.ts";
+import { DEFAULT_XP_MESSAGE, MAX_XP_MESSAGE_LENGTH } from "@/modules/dashboard/leveling/limits.ts";
 import { MessageEditor } from "@/modules/dashboard/messages/editor/message-editor.tsx";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 export function LevelUpMessage({ actions, emojis, field, roles }: LevelUpMessageProps) {
 	return (

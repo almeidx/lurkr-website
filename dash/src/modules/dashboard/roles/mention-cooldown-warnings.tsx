@@ -1,7 +1,6 @@
 import { Alert } from "@heroui/react";
-import type { Role } from "@/modules/dashboard/api-types.ts";
-import { useLastSave } from "@/modules/dashboard/settings-form.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Role } from "@/utils/discord.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 /**
  * Warns about roles that are unmentionable because of the cooldown and would be, or just were, taken off it, as
@@ -14,8 +13,8 @@ export function MentionCooldownWarnings({
 	roles,
 	savedCooldown,
 	savedRoleIds,
+	untrackedRoleIds,
 }: MentionCooldownWarningsProps) {
-	const lastSave = useLastSave();
 	const isCooldownDisabled = cooldown === 0 && Boolean(savedCooldown);
 
 	// Roles on cooldown that saving would take off it.
@@ -34,7 +33,7 @@ export function MentionCooldownWarnings({
 
 			<UnmentionableRolesWarning
 				description="Lurkr will not make {them} mentionable again. You can do it in your server's role settings."
-				roleIds={lastSave?.untrackedMentionedRoleIds ?? []}
+				roleIds={untrackedRoleIds}
 				roles={roles}
 				title="no longer on cooldown, but still unmentionable"
 			/>
@@ -81,6 +80,8 @@ interface MentionCooldownWarningsProps {
 	readonly savedCooldown: number | null;
 	/** The roles saved as having the cooldown. */
 	readonly savedRoleIds: Snowflake[];
+	/** Roles the last save took off the cooldown while unmentionable. */
+	readonly untrackedRoleIds: readonly Snowflake[];
 }
 
 interface UnmentionableRolesWarningProps {

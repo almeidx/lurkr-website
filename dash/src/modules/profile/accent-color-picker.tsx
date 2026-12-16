@@ -9,9 +9,9 @@ import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { api } from "@/lib/api.ts";
 import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
 import { averageImageColor } from "@/modules/profile/average-image-color.ts";
-import type { User } from "@/modules/session/api.ts";
-import { currentUserQueryOptions } from "@/modules/session/queries.ts";
-import { DEFAULT_ACCENT_COLOR } from "@/utils/constants.ts";
+import { DEFAULT_ACCENT_COLOR } from "@/modules/profile/rank-card.ts";
+import type { User } from "@/modules/session/api-types.ts";
+import { currentUserQueryOptions } from "@/modules/session/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 const accentColorSchema = object({ accentColour: pipe(string(), hexColor()) });

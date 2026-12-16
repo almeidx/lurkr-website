@@ -2,25 +2,28 @@ import { type MakeRouteMatchUnion, redirect, rootRouteId } from "@tanstack/react
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, getRequestHeader, setCookie } from "@tanstack/react-start/server";
 import { isBot } from "isbot";
-import { REDIRECT_TO_COOKIE, SIGN_IN_URL, TOKEN_COOKIE } from "@/utils/constants.ts";
+import { getToken } from "@/lib/token-cookie.ts";
+import { SIGN_IN_URL } from "@/modules/session/sign-in.ts";
 
-// Pathnames that require a signed-in user. Their routes call `requireSignIn` before loading, and the auth callback
-// only sends users back to one of these.
+// Pathnames that require a signed-in user. Their routes call `requireSignIn` before loading, and a sign-in only sends
+// users back to one of these.
 const PROTECTED_ROUTES = [/^\/guilds(?:\/|$)/, /^\/profile(?:\/|$)/, /^\/levels\/[^/]+\/me$/];
 
-export function isProtectedPath(pathname: string) {
+const RETURN_PATH_COOKIE = "redirectTo";
+
+function isProtectedPath(pathname: string) {
 	return PROTECTED_ROUTES.some((route) => route.test(pathname));
 }
 
 const redirectSignedOut = createServerFn()
 	.validator(({ pathname, preload }: { pathname: string; preload: boolean }) => ({ pathname, preload }))
 	.handler(({ data: { pathname, preload } }) => {
-		if (getCookie(TOKEN_COOKIE) || isBot(getRequestHeader("user-agent"))) {
+		if (getToken() || isBot(getRequestHeader("user-agent"))) {
 			return;
 		}
 
 		if (!preload && isProtectedPath(pathname)) {
-			setCookie(REDIRECT_TO_COOKIE, pathname, {
+			setCookie(RETURN_PATH_COOKIE, pathname, {
 				httpOnly: true,
 				maxAge: 60,
 				path: "/",
@@ -36,8 +39,8 @@ const redirectSignedOut = createServerFn()
 
 /**
  * Sends signed-out visitors to sign in. Only the server can read the token cookie, but in the browser the root route
- * has already loaded the user for the navbar: a signed-in user is let through without asking the server again. The
- * routes' own server functions are what enforce access.
+ * has already loaded the user for the navbar (`loadSessionUser`): a signed-in user is let through without asking the
+ * server again. The routes' own server functions are what enforce access.
  *
  * Call it from a `beforeLoad` annotated to return `Promise<void>`: inferring that from this call would make the
  * route's type depend on itself, through `matches`.
@@ -50,6 +53,20 @@ export async function requireSignIn({ location, matches, preload }: RequireSignI
 	}
 
 	await redirectSignedOut({ data: { pathname: location.pathname, preload } });
+}
+
+/**
+ * Where a sign-in that `requireSignIn` started goes back to: the protected page the visitor asked for, or `null`. For
+ * the sign-in's callback, on the server.
+ */
+export function getReturnUrl(origin: string) {
+	const returnPath = getCookie(RETURN_PATH_COOKIE);
+	if (!returnPath?.startsWith("/")) {
+		return null;
+	}
+
+	const url = URL.parse(returnPath, origin);
+	return url?.origin === origin && isProtectedPath(url.pathname) ? url : null;
 }
 
 interface RequireSignInOptions {

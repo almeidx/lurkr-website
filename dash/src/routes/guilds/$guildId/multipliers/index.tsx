@@ -32,14 +32,14 @@ export const Route = createFileRoute("/guilds/$guildId/multipliers/")({
 
 function Multipliers() {
 	const { guildId } = Route.useParams();
-	const { form, guild, lastSave } = useSettingsForm({ guildId, schema: multipliersSchema, values: multipliersValues });
+	const settingsForm = useSettingsForm({ guildId, schema: multipliersSchema, values: multipliersValues });
+	const { form, guild } = settingsForm;
 
 	return (
 		<SettingsForm
 			description="Change who gains how much experience, and where!"
-			form={form}
-			lastSave={lastSave}
-			title="Multipliers"
+			state={settingsForm}
+			section="multipliers"
 		>
 			<Section id="global-multiplier" name="Global Multiplier">
 				<form.Field name="xpGlobalMultiplier">{(field) => <GlobalMultipliers field={field} />}</form.Field>

@@ -1,8 +1,8 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
-import { getCookie, getRequest, setResponseStatus } from "@tanstack/react-start/server";
+import { getRequest, setResponseStatus } from "@tanstack/react-start/server";
 import { contentSecurityPolicy, SECURITY_HEADERS } from "@/lib/security-headers.ts";
 import { reportServerError, ServerError, serverErrorAdapter } from "@/lib/server-error.ts";
-import { TOKEN_COOKIE } from "@/utils/constants.ts";
+import { getToken } from "@/lib/token-cookie.ts";
 
 const SERVER_FN_PATH_PREFIX = "/_serverFn/";
 
@@ -13,7 +13,7 @@ const securityMiddleware = createMiddleware().server(async ({ handlerType, next 
 
 	const headers = new Headers(SECURITY_HEADERS);
 	headers.set("Content-Security-Policy", contentSecurityPolicy(nonce));
-	const isPrivate = handlerType === "serverFn" || getCookie(TOKEN_COOKIE) !== undefined;
+	const isPrivate = handlerType === "serverFn" || getToken() !== undefined;
 
 	const result = await next({ context: { nonce } });
 

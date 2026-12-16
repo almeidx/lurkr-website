@@ -1,6 +1,7 @@
 import Cookies from "js-cookie";
 import { createContext, use, useSyncExternalStore } from "react";
-import { COLOR_SCHEME_COOKIE } from "@/utils/constants.ts";
+
+export const COLOR_SCHEME_COOKIE = "theme";
 
 export type ColorSchemePreference = "dark" | "light" | "system";
 

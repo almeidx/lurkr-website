@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reconcileSelection } from "../../../src/components/form/reconcile-selection.ts";
+import { reconcileSelection } from "@/components/form/reconcile-selection.ts";
 
 const options = ["a", "b", "c", "d", "e"].map((id) => ({ id }));
 const pick = (...ids: string[]) => ids.map((id) => ({ id }));

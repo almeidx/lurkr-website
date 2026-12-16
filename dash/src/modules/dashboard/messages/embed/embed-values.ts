@@ -1,4 +1,5 @@
 import { array, boolean, check, maxLength, minLength, object, pipe, regex, string, transform } from "valibot";
+import { BRAND_COLOR } from "@/lib/site.ts";
 import type { Embed } from "@/modules/dashboard/api-types.ts";
 import {
 	EMBED_AUTHOR_NAME_MAX_LENGTH,
@@ -11,7 +12,6 @@ import {
 	EMBED_URL_MIN_LENGTH,
 	MAX_EMBED_FIELDS,
 } from "@/modules/dashboard/messages/embed/embed-limits.ts";
-import { BRAND_COLOR } from "@/utils/constants.ts";
 
 /**
  * What the inputs of the embed builder hold, in the shape of an `Embed` so that a schema issue has the path of its

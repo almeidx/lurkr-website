@@ -11,7 +11,7 @@ import { ImportStatus, ImportStatusTitle } from "@/modules/dashboard/import/impo
 import { IncludeRoleRewards } from "@/modules/dashboard/import/include-role-rewards.tsx";
 import { IMPORT_DEFAULT_VALUES, importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { Section } from "@/modules/dashboard/section.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
 
 export function ImportForm({ guildId }: { guildId: Snowflake }) {

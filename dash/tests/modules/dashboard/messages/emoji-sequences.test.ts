@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EMOJI_PATTERN, twemojiUrl } from "../../../../src/modules/dashboard/messages/emoji-sequences.ts";
-import { twemojiFileName } from "../../../../src/modules/dashboard/messages/twemoji-file-name.ts";
+import { EMOJI_PATTERN, twemojiUrl } from "@/modules/dashboard/messages/emoji-sequences.ts";
+import { twemojiFileName } from "@/modules/dashboard/messages/twemoji-file-name.ts";
 import { drawnEmojis } from "../../../../vite/emoji.ts";
 
 const findEmojis = (text: string) => text.match(new RegExp(EMOJI_PATTERN, "gu")) ?? [];

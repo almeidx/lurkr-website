@@ -4,7 +4,7 @@ import { useState } from "react";
 import Check from "~icons/gravity-ui/check";
 import Xmark from "~icons/gravity-ui/xmark";
 import type { ConfigLimitComparison, LevelingFeature } from "@/modules/premium/features.ts";
-import { PremiumTier } from "@/modules/session/api.ts";
+import { PremiumTier } from "@/modules/session/api-types.ts";
 
 function isConfigLimitFeature(feature: ConfigLimitComparison | LevelingFeature): feature is ConfigLimitComparison {
 	return "suffix" in feature;

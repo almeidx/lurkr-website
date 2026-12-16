@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Channel, ChannelType } from "../../../src/modules/dashboard/api-types.ts";
-import { groupChannelsByCategory } from "../../../src/modules/dashboard/group-channels-by-category.ts";
+import { groupChannelsByCategory } from "@/modules/dashboard/group-channels-by-category.ts";
+import { type Channel, ChannelType } from "@/utils/discord.ts";
 
 function channel(id: string, name: string, parentId: string | null = null, type: ChannelType = ChannelType.GuildText) {
 	return { id, name, parentId, type } satisfies Channel;

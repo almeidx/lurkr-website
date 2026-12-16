@@ -8,6 +8,7 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
+import type { GetMyMonthlyProgressResponse } from "@/modules/leaderboard/api-types.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
 // With the axes' own labels, these leave about 20px of card around the chart on every side
@@ -68,9 +69,3 @@ interface BarsProps {
 	events?: boolean;
 	data: GetMyMonthlyProgressResponse;
 }
-
-export type GetMyMonthlyProgressResponse = {
-	date: `${number}-${number}-${number}`;
-	value: number;
-	updateCount: number;
-}[];

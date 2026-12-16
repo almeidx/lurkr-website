@@ -1,6 +1,6 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { emojisSchema } from "../../../../src/modules/dashboard/emojis/schema.ts";
+import { emojisSchema } from "@/modules/dashboard/emojis/schema.ts";
 
 describe("emojis schema", () => {
 	it("parses an enabled emoji list with its channel", () => {

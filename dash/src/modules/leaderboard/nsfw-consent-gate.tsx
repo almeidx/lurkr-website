@@ -4,7 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import Cookies from "js-cookie";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { NSFW_CONSENT_ACK, NSFW_CONSENT_COOKIE, NSFW_CONSENT_DAYS } from "@/utils/constants.ts";
+import { NSFW_CONSENT_ACK, NSFW_CONSENT_COOKIE } from "@/modules/leaderboard/api.ts";
+
+const NSFW_CONSENT_DAYS = 30;
 
 export function NsfwConsentGate({ guildName }: NsfwConsentGateProps) {
 	const queryClient = useQueryClient();

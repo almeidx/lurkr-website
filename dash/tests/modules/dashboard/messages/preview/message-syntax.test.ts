@@ -1,11 +1,7 @@
 import { iter, parse } from "@discord/markdown-wasm";
 import { describe, expect, it } from "vitest";
-import { MESSAGE_FORMATS } from "../../../../../src/modules/dashboard/messages/message-format.ts";
-import {
-	isJumbo,
-	type MarkupFormat,
-	messageSyntax,
-} from "../../../../../src/modules/dashboard/messages/preview/message-syntax.ts";
+import { MESSAGE_FORMATS } from "@/modules/dashboard/messages/message-format.ts";
+import { isJumbo, type MarkupFormat, messageSyntax } from "@/modules/dashboard/messages/preview/message-syntax.ts";
 
 const EMOJI = "<:icon_levelup:1086286977118261318>";
 

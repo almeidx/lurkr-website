@@ -24,7 +24,7 @@ function ImportBots() {
 	const { guildId } = Route.useParams();
 
 	return (
-		<DashboardPage title="Import Bots">
+		<DashboardPage section="import">
 			<div className="mb-12 flex flex-col gap-4">
 				<ImportForm guildId={guildId} />
 				<LurkrImportSection guildId={guildId} />

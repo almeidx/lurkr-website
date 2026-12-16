@@ -8,13 +8,12 @@ import Star from "~icons/gravity-ui/star";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { api } from "@/lib/api.ts";
 import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
-import { userAdminGuildsQueryOptions } from "@/modules/profile/api.ts";
 import { SectionError } from "@/modules/profile/section-error.tsx";
-import { PremiumTier, type User } from "@/modules/session/api.ts";
-import { currentUserQueryOptions } from "@/modules/session/queries.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { PremiumTier, type User } from "@/modules/session/api-types.ts";
+import { currentUserQueryOptions, userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 type PremiumGuild = User["premiumGuild"];
 

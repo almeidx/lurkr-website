@@ -1,6 +1,6 @@
 import { MultiSelect, type SelectorProps } from "@/components/form/multi-select.tsx";
-import type { Role } from "@/modules/dashboard/api-types.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
+import type { Role } from "@/utils/discord.ts";
 
 function roleDot({ resolvedColor }: RoleWithResolvedColor) {
 	return <span className="size-[0.8em] shrink-0 rounded-full" style={{ backgroundColor: resolvedColor }} />;

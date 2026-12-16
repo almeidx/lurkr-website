@@ -7,11 +7,7 @@ export function CalculatorResult({ label, tooltip, value, title }: CalculatorRes
 		<Surface className="rounded-3xl p-6">
 			<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
 				{label}
-				<ResponsiveTooltip
-					aria-label={`${label} help`}
-					content={<div className="max-w-xs text-center">{tooltip}</div>}
-					delay={100}
-				>
+				<ResponsiveTooltip aria-label={`${label} help`} content={<div className="max-w-xs text-center">{tooltip}</div>}>
 					<div className="cursor-help transition-colors hover:text-foreground">
 						<CircleQuestionFill className="size-3.5 fill-current" />
 					</div>

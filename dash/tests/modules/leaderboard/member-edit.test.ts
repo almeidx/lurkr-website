@@ -1,12 +1,12 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { XP_CURVE_PRESETS } from "../../../src/modules/dashboard/limits.ts";
 import {
 	memberEditSchema,
 	type MemberEditValues,
 	memberEditValues,
 	xpForMemberEdit,
-} from "../../../src/modules/leaderboard/member-edit.ts";
+} from "@/modules/leaderboard/member-edit.ts";
+import { XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
 
 // 50n² − 100n + 150: level 16 starts at 11,350 XP and level 17 at 12,900. Its last level within `MAX_XP` is 6,554
 const CURVE = XP_CURVE_PRESETS.lurkr;

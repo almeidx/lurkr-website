@@ -7,9 +7,8 @@ import Close from "~icons/material-symbols/close";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";
 import { api } from "@/lib/api.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
 import { useDebouncedValue } from "@/lib/use-debounced-value.ts";
-import { vanitySchema } from "@/utils/schemas.ts";
+import { vanitySchema } from "@/modules/leaderboard/vanity.ts";
 
 const CHECK_DELAY = 500;
 
@@ -30,7 +29,7 @@ function vanityAvailabilityQueryOptions(vanity: string) {
 				return false;
 			}
 		},
-		queryKey: queryKeys.vanityAvailability(vanity),
+		queryKey: ["vanity", vanity] as const,
 	});
 }
 

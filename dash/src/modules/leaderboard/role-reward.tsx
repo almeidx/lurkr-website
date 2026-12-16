@@ -1,6 +1,7 @@
 import { Chip } from "@heroui/react";
-import type { Role } from "@/modules/dashboard/api-types.ts";
+import type { RoleReward } from "@/modules/leaderboard/api-types.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
+import type { Role } from "@/utils/discord.ts";
 
 export function RoleRewardDisplay({ level, roles }: RoleReward) {
 	return (
@@ -27,10 +28,4 @@ export function RoleDisplay({ name, color }: Role) {
 			<Chip.Label className="truncate">{name}</Chip.Label>
 		</Chip>
 	);
-}
-
-export interface RoleReward {
-	readonly id: string;
-	readonly level: number;
-	readonly roles: Role[];
 }

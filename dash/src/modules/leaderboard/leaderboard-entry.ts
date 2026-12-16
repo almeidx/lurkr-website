@@ -1,5 +1,5 @@
 import { is } from "valibot";
-import { vanitySchema } from "@/utils/schemas.ts";
+import { vanitySchema } from "@/modules/leaderboard/vanity.ts";
 import { isSnowflake } from "@/utils/snowflake.ts";
 
 /**

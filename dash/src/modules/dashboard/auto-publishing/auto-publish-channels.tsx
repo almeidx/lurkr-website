@@ -1,6 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { type Channel, ChannelType } from "@/modules/dashboard/api-types.ts";
 import { LimitedChannelSelector } from "@/modules/dashboard/limited-channel-selector.tsx";
+import { type Channel, ChannelType } from "@/utils/discord.ts";
 
 export function AutomaticallyPublishChannels({ channels, field, premium }: AutomaticallyPublishChannelsProps) {
 	const announcementChannels = channels.filter(

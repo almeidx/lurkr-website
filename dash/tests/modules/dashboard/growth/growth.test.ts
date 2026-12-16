@@ -18,7 +18,7 @@ import {
 	pagesNeeded,
 	resolveRange,
 	summarize,
-} from "../../../../src/modules/dashboard/growth/growth.ts";
+} from "@/modules/dashboard/growth/growth.ts";
 
 function day(date: IsoDate, count: number | null, change: number | null): GrowthDay {
 	return { change, count, date };

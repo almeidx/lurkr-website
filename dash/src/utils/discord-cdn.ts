@@ -1,3 +1,5 @@
+import type { Snowflake } from "@/utils/snowflake.ts";
+
 export function emojiImage(emojiId: Snowflake, animated: boolean) {
 	return `https://cdn.discordapp.com/emojis/${emojiId}.${animated ? "gif" : "png"}`;
 }
@@ -11,8 +13,6 @@ export function userAvatar(userId: Snowflake, hash: string | null, { format = "p
 	if (!hash) return null;
 	return `https://cdn.discordapp.com/avatars/${userId}/${hash}.${format}?size=${size}`;
 }
-
-export type Snowflake = string;
 
 interface ImageOptions {
 	format?: "gif" | "jpg" | "png" | "webp";

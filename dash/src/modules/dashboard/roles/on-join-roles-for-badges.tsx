@@ -5,11 +5,12 @@ import { EntryList, EntryRow } from "@/components/form/entry-list.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
-import type { AutoRoleFlag, Role } from "@/modules/dashboard/api-types.ts";
-import { MAX_AUTO_ROLE_FLAG_ROLES, MAX_AUTO_ROLE_FLAGS } from "@/modules/dashboard/limits.ts";
+import type { AutoRoleFlag, UserFlags } from "@/modules/dashboard/api-types.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
-import { BadgeInfo, type UserFlags } from "@/modules/dashboard/roles/user-flags.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { BadgeInfo } from "@/modules/dashboard/roles/badges.ts";
+import { MAX_AUTO_ROLE_FLAG_ROLES, MAX_AUTO_ROLE_FLAGS } from "@/modules/dashboard/roles/limits.ts";
+import type { Role } from "@/utils/discord.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 /** The badges, in the order they are listed in: by name. */
 const BADGES = Object.entries(BadgeInfo)

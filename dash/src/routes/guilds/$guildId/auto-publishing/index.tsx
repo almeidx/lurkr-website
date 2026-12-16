@@ -26,18 +26,18 @@ export const Route = createFileRoute("/guilds/$guildId/auto-publishing/")({
 
 function AutoPublishing() {
 	const { guildId } = Route.useParams();
-	const { form, guild, lastSave } = useSettingsForm({
+	const settingsForm = useSettingsForm({
 		guildId,
 		schema: autoPublishingSchema,
 		values: autoPublishingValues,
 	});
+	const { form, guild } = settingsForm;
 
 	return (
 		<SettingsForm
 			description="Have Lurkr publish every message posted in your announcement channels!"
-			form={form}
-			lastSave={lastSave}
-			title="Auto-Publishing"
+			state={settingsForm}
+			section="auto-publishing"
 		>
 			<Section>
 				<Text

@@ -1,19 +1,20 @@
 import { Button, Disclosure, Dropdown, Label, RouterProvider, Separator } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
+import clsx from "clsx";
 import ArrowRightFromSquare from "~icons/gravity-ui/arrow-right-from-square";
 import ArrowUpRightFromSquare from "~icons/gravity-ui/arrow-up-right-from-square";
 import Person from "~icons/gravity-ui/person";
 import Server from "~icons/gravity-ui/server";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { logout, type User } from "@/modules/session/api.ts";
+import { LINK_INACTIVE_CLASSES, MOBILE_LINK_CLASSES } from "@/components/layout/navbar.tsx";
+import type { User } from "@/modules/session/api-types.ts";
+import { logout } from "@/modules/session/api.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
 
 const MENU_ICON_CLASSES = "size-4 shrink-0 text-muted";
-const MOBILE_ITEM_CLASSES =
-	"flex w-full items-center gap-5 rounded-xl py-2.5 pr-3 pl-5 text-sm text-muted transition-colors hover:bg-default hover:text-foreground";
+const MOBILE_ITEM_CLASSES = clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES, "w-full");
 
 function useSignOut() {
 	const queryClient = useQueryClient();
@@ -45,7 +46,6 @@ export function ProfileButton({ avatar, globalName, id, username }: User) {
 							<ImageWithFallback
 								alt="Your profile picture"
 								className="aspect-square shrink-0 rounded-full"
-								fallback={fallbackAvatarImg}
 								height={24}
 								loading="eager"
 								src={userAvatar(id, avatar, { size: 32 })}
@@ -143,7 +143,6 @@ function MobileProfileMenu({
 					<ImageWithFallback
 						alt="Your profile picture"
 						className="aspect-square size-5 rounded-full"
-						fallback={fallbackAvatarImg}
 						height={20}
 						src={userAvatar(id, avatar, { size: 32 })}
 						width={20}

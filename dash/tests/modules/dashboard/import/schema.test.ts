@@ -1,6 +1,6 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { importBotDataSchema, type ImportValues } from "../../../../src/modules/dashboard/import/schema.ts";
+import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 
 const values: ImportValues = {
 	bot: "Mee6",

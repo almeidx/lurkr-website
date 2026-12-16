@@ -4,7 +4,7 @@ import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
 import polarisIcon from "@/assets/bots/polaris.svg";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { LevelingImportBot } from "@/modules/dashboard/api-types.ts";
+import { LevelingImportBot } from "@/modules/dashboard/import/api-types.ts";
 import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 
 interface BotEntry {

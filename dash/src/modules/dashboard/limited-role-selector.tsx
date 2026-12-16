@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import type { Role } from "@/modules/dashboard/api-types.ts";
 import { limitFor, limitLabel } from "@/modules/dashboard/limits.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
+import type { Role } from "@/utils/discord.ts";
 
 /** The roles of `field` (`Snowflake[]`), up to the guild's limit, with their label and errors. */
 export function LimitedRoleSelector(props: LimitedRoleSelectorProps) {

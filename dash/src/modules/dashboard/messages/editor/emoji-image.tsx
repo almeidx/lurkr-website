@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactElement, useState } from "react";
 import { twemojiUrl } from "@/modules/dashboard/messages/emoji-sequences.ts";
-import { emojiImage, type Snowflake } from "@/utils/discord-cdn.ts";
+import { emojiImage } from "@/utils/discord-cdn.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function EmojiImage({ alt, animated, fallback, id, ...props }: EmojiImageProps) {
 	const src = emojiImage(id, animated);

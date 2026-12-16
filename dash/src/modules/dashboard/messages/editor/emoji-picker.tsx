@@ -1,6 +1,5 @@
 import { Button, Spinner, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { type KeyboardEvent, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { Emoji } from "@/modules/dashboard/api-types.ts";
 import {
 	loadEmojiData,
 	setSkinTone,
@@ -18,6 +17,7 @@ import {
 	type Suggestion,
 } from "@/modules/dashboard/messages/editor/suggestions.tsx";
 import type { MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
+import type { Emoji } from "@/utils/discord.ts";
 
 const COLUMNS = 8;
 const CELL_HEIGHT = 40;

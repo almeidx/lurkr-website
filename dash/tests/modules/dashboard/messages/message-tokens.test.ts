@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MESSAGE_FORMATS } from "../../../../src/modules/dashboard/messages/message-format.ts";
+import { MESSAGE_FORMATS } from "@/modules/dashboard/messages/message-format.ts";
 import {
 	findAutocompleteQuery,
 	locateOffset,
@@ -7,7 +7,7 @@ import {
 	normalizeNewlines,
 	parseMessage,
 	tokenCode,
-} from "../../../../src/modules/dashboard/messages/message-tokens.ts";
+} from "@/modules/dashboard/messages/message-tokens.ts";
 
 const placeholders = new Set(["{user}", "{user.username}", "{level}"]);
 const parse = (message: string) => parseMessage(message, placeholders);

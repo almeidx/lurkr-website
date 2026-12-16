@@ -1,6 +1,6 @@
 import { toast } from "@heroui/react";
 import { useEffect } from "react";
-import { LOGIN_FAILURE_PARAM } from "@/utils/constants.ts";
+import { LOGIN_FAILURE_PARAM } from "@/modules/session/sign-in.ts";
 
 export function LoginFailureNotice() {
 	useEffect(() => {

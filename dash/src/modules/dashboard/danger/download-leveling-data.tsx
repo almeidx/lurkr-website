@@ -3,15 +3,18 @@ import { buttonVariants } from "@heroui/styles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import FileDownload from "~icons/material-symbols/download";
 import { ExternalLink } from "@/components/external-link.tsx";
-import { api } from "@/lib/api.ts";
-import { type LevelingExport, levelingExportQueryOptions } from "@/modules/dashboard/danger/api.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import {
+	createLevelingExport,
+	type LevelingExport,
+	levelingExportQueryOptions,
+} from "@/modules/dashboard/danger/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function DownloadLevelingData({ guildId, levelingExport, levelingSystemEnabled }: DownloadLevelingDataProps) {
 	const queryClient = useQueryClient();
 	const createExport = useMutation({
-		mutationFn: async () => api.post(`levels/${guildId}/export`),
+		mutationFn: async () => createLevelingExport(guildId),
 		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to create the export.")),
 		// Pending until the export's link has loaded
 		onSuccess: async () => queryClient.invalidateQueries({ queryKey: levelingExportQueryOptions(guildId).queryKey }),

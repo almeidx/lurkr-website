@@ -37,7 +37,6 @@ import {
 	SKIP_DOM_SELECTION_TAG,
 } from "lexical";
 import { type ComponentProps, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef } from "react";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
 import { loadEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { markdownCss, type ProjectionOptions, styledPieces } from "@/modules/dashboard/messages/editor/markdown-css.ts";
 import { registerMarkdownShortcuts } from "@/modules/dashboard/messages/editor/markdown-shortcuts.ts";
@@ -57,6 +56,7 @@ import {
 	type MessageToken,
 	normalizeNewlines,
 } from "@/modules/dashboard/messages/message-tokens.ts";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 const COUNTER_THRESHOLD = 0.1;
 const NONE: readonly never[] = [];

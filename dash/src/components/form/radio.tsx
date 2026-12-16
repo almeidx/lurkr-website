@@ -15,8 +15,6 @@ export function Radio({ children, controlPosition = "start", value }: RadioProps
 	);
 }
 
-export { RadioGroup } from "@heroui/react";
-
 interface RadioProps extends PropsWithChildren {
 	readonly controlPosition?: "end" | "start";
 	readonly value: string;

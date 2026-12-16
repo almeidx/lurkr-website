@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useHydrated, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import ChevronDown from "~icons/gravity-ui/chevron-down";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import type { GuildMetadata, UserGuildInfo } from "@/modules/dashboard/api-types.ts";
-import { userGuildsQueryOptions } from "@/modules/session/queries.ts";
+import type { GuildMetadata } from "@/modules/dashboard/api-types.ts";
+import type { UserGuild } from "@/modules/session/api-types.ts";
+import { userGuildsQueryOptions } from "@/modules/session/api.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 
 // The server picker opens a menu of links, so it is a dropdown, but it has to read like the other pickers: its
@@ -50,7 +50,7 @@ export function GuildPickerSkeleton({ className }: { readonly className?: string
 	);
 }
 
-function GuildMenu({ className, guild, guilds }: GuildPickerProps & { readonly guilds: readonly UserGuildInfo[] }) {
+function GuildMenu({ className, guild, guilds }: GuildPickerProps & { readonly guilds: readonly UserGuild[] }) {
 	const router = useRouter();
 
 	return (
@@ -73,7 +73,6 @@ function GuildMenu({ className, guild, guilds }: GuildPickerProps & { readonly g
 								<ImageWithFallback
 									alt={`${guild.name}'s icon`}
 									className="rounded-lg"
-									fallback={fallbackAvatarImg}
 									height={32}
 									src={guildIcon(guild.id, guild.icon)}
 									width={32}
@@ -103,7 +102,6 @@ function TriggerContent({ guild }: { readonly guild: GuildMetadata }) {
 			<ImageWithFallback
 				alt=""
 				className="size-9 shrink-0 rounded-xl"
-				fallback={fallbackAvatarImg}
 				height={36}
 				src={guildIcon(guild.id, guild.icon)}
 				width={36}

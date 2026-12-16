@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPing, type Shard, shardHealth, summarizeShards } from "../../../src/modules/status/shard-status.ts";
+import { formatPing, type Shard, shardHealth, summarizeShards } from "@/modules/status/shard-status.ts";
 
 function shard(overrides: Partial<Shard> = {}): Shard {
 	return {

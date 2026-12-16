@@ -3,8 +3,9 @@ import announcementChannel from "@/assets/channel-icons/announcement.svg";
 import forumChannel from "@/assets/channel-icons/forum.svg";
 import textChannel from "@/assets/channel-icons/text.svg";
 import voiceChannel from "@/assets/channel-icons/voice.svg";
-import { type Channel, ChannelType, type Role, XpMultiplierType } from "@/modules/dashboard/api-types.ts";
+import type { Multiplier } from "@/modules/leaderboard/api-types.ts";
 import { RoleDisplay } from "@/modules/leaderboard/role-reward.tsx";
+import { type Channel, ChannelType, type Role } from "@/utils/discord.ts";
 
 export function MultiplierDisplay({ multiplier, targets, type }: Multiplier) {
 	return (
@@ -15,7 +16,7 @@ export function MultiplierDisplay({ multiplier, targets, type }: Multiplier) {
 				{/* Global multiplier comes without targets key */}
 				{targets ? (
 					targets.map((target) =>
-						type === XpMultiplierType.Channel ? (
+						type === "Channel" ? (
 							<ChannelDisplay key={target.id} {...(target as Channel)} />
 						) : (
 							<RoleDisplay key={target.id} {...(target as Role)} />
@@ -66,11 +67,4 @@ function ChannelDisplay({ name, type }: Channel) {
 			<Chip.Label className="truncate">{name}</Chip.Label>
 		</Chip>
 	);
-}
-
-export interface Multiplier {
-	readonly id: string;
-	readonly multiplier: number;
-	readonly targets: Channel[] | Role[];
-	readonly type: XpMultiplierType;
 }

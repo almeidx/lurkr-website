@@ -1,44 +1,19 @@
 import { Chip, Skeleton } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
 import { greeting, timePeriod } from "@/lib/time-of-day.ts";
-import { assertGuildId, orGuildNotFound } from "@/modules/dashboard/api.ts";
+import { guildOverviewQueryOptions } from "@/modules/dashboard/overview/api.ts";
 import { ItemStatus } from "@/modules/dashboard/overview/item-status.tsx";
-import {
-	type GuildOverview,
-	OVERVIEW_ITEM_COUNT,
-	resolveOverviewStatuses,
-} from "@/modules/dashboard/overview/overview-statuses.ts";
+import { OVERVIEW_ITEM_COUNT, resolveOverviewStatuses } from "@/modules/dashboard/overview/overview-statuses.ts";
 import { GuildError, UnknownGuildOrMissingAccess } from "@/modules/dashboard/unknown-guild.tsx";
-import { currentUserQueryOptions } from "@/modules/session/queries.ts";
+import { currentUserQueryOptions } from "@/modules/session/api.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
-import { Time } from "@/utils/time.ts";
-
-const getGuildOverview = createServerFn()
-	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => {
-		assertGuildId(guildId);
-
-		return orGuildNotFound(api.get(`guilds/${guildId}/overview`).json<GuildOverview>());
-	});
-
-function guildOverviewQueryOptions(guildId: string) {
-	return queryOptions({
-		queryFn: async () => getGuildOverview({ data: guildId }),
-		queryKey: queryKeys.guildOverview(guildId),
-		staleTime: 30 * Time.Seconds,
-	});
-}
 
 export const Route = createFileRoute("/guilds/$guildId/")({
 	component: Dashboard,
@@ -67,7 +42,6 @@ function Dashboard() {
 				<ImageWithFallback
 					alt="Your profile picture"
 					className="hidden size-28 rounded-full md:block"
-					fallback={fallbackAvatarImg}
 					height={100}
 					src={userAvatar(user.id, user.avatar)}
 					width={100}

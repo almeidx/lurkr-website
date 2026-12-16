@@ -1,10 +1,13 @@
-import type { Guild } from "@/modules/dashboard/api-types.ts";
-import type { Multiplier } from "@/modules/leaderboard/multiplier.tsx";
-import type { RoleReward } from "@/modules/leaderboard/role-reward.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Channel, Role } from "@/utils/discord.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export interface GetLevelsResponse {
-	guild: Omit<Guild, "channels" | "emojis" | "roles">;
+	guild: {
+		icon: string | null;
+		id: Snowflake;
+		name: string;
+		nsfw: boolean;
+	};
 	isManager: boolean;
 	vanity: string | null;
 	levels: Level[];
@@ -18,7 +21,7 @@ export interface GetLevelsResponse {
 	xpPerMessageMin: number;
 }
 
-interface Level {
+export interface Level {
 	readonly level: number;
 	readonly messageCount: number;
 	readonly nextLevelXp: number;
@@ -33,3 +36,31 @@ interface Level {
 	readonly userId: Snowflake;
 	readonly xp: number;
 }
+
+export interface RoleReward {
+	readonly id: string;
+	readonly level: number;
+	readonly roles: Role[];
+}
+
+export interface Multiplier {
+	readonly id: string;
+	readonly multiplier: number;
+	readonly targets: Channel[] | Role[];
+	readonly type: "Channel" | "Role";
+}
+
+/** A server with leveling on that the signed-in user is in. */
+export interface LeaderboardGuild {
+	icon: string | null;
+	id: Snowflake;
+	name: string;
+	vanity: string | null;
+}
+
+/** The signed-in user's messages that earned XP in a server, a day at a time. */
+export type GetMyMonthlyProgressResponse = {
+	date: `${number}-${number}-${number}`;
+	value: number;
+	updateCount: number;
+}[];

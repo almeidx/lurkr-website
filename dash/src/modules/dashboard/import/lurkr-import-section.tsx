@@ -13,7 +13,7 @@ import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { ImportConfirmationMessage } from "@/modules/dashboard/import/begin-import-button.tsx";
 import { Section } from "@/modules/dashboard/section.tsx";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const [file, setFile] = useState<File | null>(null);

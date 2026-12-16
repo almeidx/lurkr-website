@@ -23,7 +23,7 @@ export function DocsBubble({ tooltip, path }: DocsBubblePropos) {
 	}
 
 	return (
-		<Tooltip delay={100}>
+		<Tooltip>
 			<Focusable>{link}</Focusable>
 
 			<Tooltip.Content className="max-w-prose">{tooltip}</Tooltip.Content>

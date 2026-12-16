@@ -1,36 +1,13 @@
 import { typographyVariants } from "@heroui/styles";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { isHTTPError } from "ky";
 import type { ReactNode } from "react";
 import { GuildSearchListSkeleton } from "@/components/guild-search-list.tsx";
-import { api } from "@/lib/api.ts";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { queryKeys } from "@/lib/query-keys.ts";
-import { type LeaderboardGuild, LeaderboardGuildList } from "@/modules/leaderboard/guild-list.tsx";
+import { levelingGuildsQueryOptions } from "@/modules/leaderboard/api.ts";
+import { LeaderboardGuildList } from "@/modules/leaderboard/guild-list.tsx";
 import { SignInButton } from "@/modules/session/sign-in-button.tsx";
-
-const getLevelingGuilds = createServerFn().handler(async () => {
-	try {
-		return await api.get("users/@me/guilds/leveling-enabled").json<LeaderboardGuild[]>();
-	} catch (error) {
-		if (isHTTPError(error) && error.response.status === 401) {
-			return null;
-		}
-
-		throw error;
-	}
-});
-
-/** The servers with leveling on that the signed-in user is in, or `null` without a user. */
-function levelingGuildsQueryOptions() {
-	return queryOptions({
-		queryFn: async () => getLevelingGuilds(),
-		queryKey: queryKeys.userLevelingGuilds(),
-	});
-}
 
 export const Route = createFileRoute("/levels/")({
 	component: Levels,

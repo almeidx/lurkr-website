@@ -27,7 +27,6 @@ import {
 	XpChannelMode,
 } from "@/modules/dashboard/api-types.ts";
 import {
-	limitFor,
 	MAX_XP_ANNOUNCE_LEVEL,
 	MAX_XP_ANNOUNCE_LEVELS,
 	MAX_XP_ANNOUNCE_MINIMUM_LEVEL,
@@ -36,7 +35,6 @@ import {
 	MAX_XP_GAIN_INTERVAL,
 	MAX_XP_MESSAGE_LENGTH,
 	MAX_XP_PER_MESSAGE,
-	MAX_XP_ROLE_REWARD_LEVEL,
 	MIN_XP_ANNOUNCE_LEVEL,
 	MIN_XP_ANNOUNCE_MINIMUM_LEVEL,
 	MIN_XP_ANNOUNCE_MULTIPLE_OF,
@@ -44,11 +42,12 @@ import {
 	MIN_XP_MESSAGE_LENGTH,
 	MIN_XP_PER_MESSAGE,
 	MIN_XP_ROLE_REWARD_LEVEL,
-} from "@/modules/dashboard/limits.ts";
+} from "@/modules/dashboard/leveling/limits.ts";
+import { limitFor } from "@/modules/dashboard/limits.ts";
 import { type EmbedValues, embedValues, embedValuesSchema } from "@/modules/dashboard/messages/embed/embed-values.ts";
-import { xpCurveError } from "@/modules/xp-curve/xp-curve.ts";
-import { DEFAULT_ACCENT_COLOR } from "@/utils/constants.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { vanitySchema } from "@/modules/leaderboard/vanity.ts";
+import { DEFAULT_ACCENT_COLOR } from "@/modules/profile/rank-card.ts";
+import { MAX_LEVEL, xpCurveError } from "@/modules/xp-curve/xp-curve.ts";
 import {
 	coerceToInt,
 	emptyStringToNull,
@@ -56,8 +55,8 @@ import {
 	snowflake,
 	snowflakeList,
 	uniqueBy,
-	vanitySchema,
 } from "@/utils/schemas.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export interface LevelingValues {
 	/** A `#rrggbb` hex. */
@@ -213,7 +212,7 @@ export function levelingSchema(premium: boolean) {
 				array(
 					object({
 						id: string(),
-						level: pipe(coerceToInt, minValue(MIN_XP_ROLE_REWARD_LEVEL), maxValue(MAX_XP_ROLE_REWARD_LEVEL)),
+						level: pipe(coerceToInt, minValue(MIN_XP_ROLE_REWARD_LEVEL), maxValue(MAX_LEVEL)),
 						roleIds: pipe(
 							array(requiredSnowflake),
 							minLength(1, "Pick at least one role"),

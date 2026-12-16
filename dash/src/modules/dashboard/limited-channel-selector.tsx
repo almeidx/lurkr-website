@@ -1,9 +1,9 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import type { Channel } from "@/modules/dashboard/api-types.ts";
 import { ChannelSelector } from "@/modules/dashboard/channel-selector.tsx";
 import { limitFor, limitLabel } from "@/modules/dashboard/limits.ts";
+import type { Channel } from "@/utils/discord.ts";
 
 /** The channels of `field` (`Snowflake[]`), up to the guild's limit, with their label and errors. */
 export function LimitedChannelSelector({

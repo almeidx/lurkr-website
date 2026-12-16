@@ -17,7 +17,6 @@ import {
 } from "lexical";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
 import { loadEmojiData, useEmojiData, useSkinTone } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { $insertContent, $locate, $offsetOf, $selectOffsets } from "@/modules/dashboard/messages/editor/projection.ts";
 import {
@@ -34,6 +33,7 @@ import {
 	type MessagePlaceholder,
 	type MessageToken,
 } from "@/modules/dashboard/messages/message-tokens.ts";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 const MAX_SUGGESTIONS = 10;
 const NONE: readonly Suggestion[] = [];

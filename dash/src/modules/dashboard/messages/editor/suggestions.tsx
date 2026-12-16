@@ -1,7 +1,6 @@
 import { listboxItemVariants, listboxVariants } from "@heroui/styles";
 import { type KeyOption, matchSorter, rankings } from "match-sorter";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
-import type { Emoji, Role } from "@/modules/dashboard/api-types.ts";
 import {
 	inSkinTone,
 	SKIN_TONES,
@@ -11,6 +10,7 @@ import {
 import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
+import type { Emoji, Role } from "@/utils/discord.ts";
 
 // The name without its braces, so that `le` is `{level}` before it is the `Level 1` of an example
 const PLACEHOLDER_KEYS: readonly KeyOption<MessagePlaceholder>[] = [

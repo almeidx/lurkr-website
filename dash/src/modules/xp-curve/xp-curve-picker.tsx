@@ -3,42 +3,27 @@ import { type ComponentProps, type ReactNode, useState } from "react";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
 import {
+	describeXpCurve,
+	detectPreset,
 	MAX_XP_CURVE_COEFFICIENTS,
 	MIN_XP_CURVE_COEFFICIENTS,
+	XP_CURVE_PRESET_LABELS,
 	XP_CURVE_PRESETS,
 	type XpCurvePresetName,
-} from "@/modules/dashboard/limits.ts";
-import { describeXpCurve } from "@/modules/xp-curve/xp-curve.ts";
+} from "@/modules/xp-curve/xp-curve.ts";
 
 const COEFFICIENT_LABELS = ["Constant (c₀)", "Linear (c₁·n)", "Quadratic (c₂·n²)", "Cubic (c₃·n³)", "Quartic (c₄·n⁴)"];
-
-export const PRESET_LABELS: Record<XpCurvePresetName, string> = {
-	amari: "Amari",
-	lurkr: "Lurkr",
-	mee6: "MEE6",
-};
 
 const PRESET_NAMES = Object.keys(XP_CURVE_PRESETS) as XpCurvePresetName[];
 
 const PRESET_OPTIONS: readonly { description: string; label: string; value: XpCurvePresetName | "custom" }[] = [
 	...(["lurkr", ...PRESET_NAMES.filter((name) => name !== "lurkr")] as const).map((name) => ({
 		description: describeXpCurve(XP_CURVE_PRESETS[name]),
-		label: name === "lurkr" ? `${PRESET_LABELS[name]} (Default)` : PRESET_LABELS[name],
+		label: name === "lurkr" ? `${XP_CURVE_PRESET_LABELS[name]} (Default)` : XP_CURVE_PRESET_LABELS[name],
 		value: name,
 	})),
 	{ description: "Define your own polynomial curve", label: "Custom", value: "custom" },
 ];
-
-/** The preset `coefficients` are, or `"custom"` for any other curve. */
-export function detectPreset(coefficients: readonly number[]): XpCurvePresetName | "custom" {
-	for (const [name, preset] of Object.entries(XP_CURVE_PRESETS)) {
-		if (coefficients.length !== preset.length) continue;
-		if (coefficients.every((coeff, i) => Math.abs(coeff - preset[i]!) < 0.0001)) {
-			return name as XpCurvePresetName;
-		}
-	}
-	return "custom";
-}
 
 /**
  * Picks an XP curve: one of the presets, or the coefficients of a custom one. It doesn't check the curve; show

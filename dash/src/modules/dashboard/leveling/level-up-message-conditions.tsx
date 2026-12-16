@@ -15,7 +15,7 @@ import {
 	MIN_XP_ANNOUNCE_LEVEL,
 	MIN_XP_ANNOUNCE_MINIMUM_LEVEL,
 	MIN_XP_ANNOUNCE_MULTIPLE_OF,
-} from "@/modules/dashboard/limits.ts";
+} from "@/modules/dashboard/leveling/limits.ts";
 
 const DOCS_PATH = "/guides/customize-level-up-messages#when-to-send-the-level-up-message";
 

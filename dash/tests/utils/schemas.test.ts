@@ -1,6 +1,7 @@
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
-import { coerceToInt, minuteInterval, snowflake, snowflakeList, vanitySchema } from "@/utils/schemas.ts";
+import { vanitySchema } from "@/modules/leaderboard/vanity.ts";
+import { coerceToInt, minuteInterval, snowflake, snowflakeList } from "@/utils/schemas.ts";
 import { snowflakes } from "../helpers/snowflakes.ts";
 
 const MINUTE = 60_000;

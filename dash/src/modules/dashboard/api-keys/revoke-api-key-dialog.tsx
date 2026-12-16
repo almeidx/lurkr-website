@@ -1,14 +1,13 @@
 import { Button, Modal, toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api.ts";
-import { type GuildApiKey, guildApiKeysQueryOptions } from "@/modules/dashboard/api-keys/api.ts";
-import type { Snowflake } from "@/utils/discord-cdn.ts";
+import { type GuildApiKey, guildApiKeysQueryOptions, revokeGuildApiKey } from "@/modules/dashboard/api-keys/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function RevokeApiKeyDialog({ apiKey, guildId, onOpenChange }: RevokeApiKeyDialogProps) {
 	const queryClient = useQueryClient();
 	const revoke = useMutation({
-		mutationFn: async () => api.delete(`guilds/${guildId}/keys/${apiKey.id}`),
+		mutationFn: async () => revokeGuildApiKey(guildId, apiKey.id),
 		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to revoke the API key's access.")),
 		onSettled: () => {
 			// Also after a failure: the key may have been revoked or deleted in the meantime

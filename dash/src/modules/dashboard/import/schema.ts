@@ -1,5 +1,5 @@
 import { boolean, maxValue, minValue, object, picklist, pipe } from "valibot";
-import { LevelingImportBot } from "@/modules/dashboard/api-types.ts";
+import { LevelingImportBot } from "@/modules/dashboard/import/api-types.ts";
 import { coerceToInt } from "@/utils/schemas.ts";
 
 export const MIN_IMPORT_MIN_LEVEL = 3;

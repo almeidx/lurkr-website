@@ -1,8 +1,8 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
-import type { Channel } from "@/modules/dashboard/api-types.ts";
 import { ChannelSelector } from "@/modules/dashboard/channel-selector.tsx";
+import type { Channel } from "@/utils/discord.ts";
 
 /** The channel of `field` (`Snowflake | null`), with its label and errors. */
 export function SingleChannelSelector({ channels, field, inputId }: SingleChannelSelectorProps) {

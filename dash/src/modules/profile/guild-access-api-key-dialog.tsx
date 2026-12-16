@@ -4,10 +4,12 @@ import { CatchBoundary } from "@tanstack/react-router";
 import { Suspense, useRef, useState } from "react";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { api } from "@/lib/api.ts";
-import { type ApiKey, userAdminGuildsQueryOptions, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
+import { type ApiKey, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { SectionError } from "@/modules/profile/section-error.tsx";
-import { guildIcon, type Snowflake } from "@/utils/discord-cdn.ts";
+import { userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
+import { guildIcon } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
 const SKELETON_ROWS = 4;
 

@@ -5,8 +5,8 @@ import {
 	parsePace,
 	parseSettings,
 	prettyDays,
-} from "../../../src/modules/calculator/calculate.ts";
-import { XP_CURVE_PRESETS } from "../../../src/modules/dashboard/limits.ts";
+} from "@/modules/calculator/calculate.ts";
+import { XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
 
 describe("parsePace", () => {
 	it("takes a preset's messages a day", () => {

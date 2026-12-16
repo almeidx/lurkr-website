@@ -1,5 +1,5 @@
+import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/api.ts";
 import { addDays, type IsoDate } from "@/modules/dashboard/growth/growth.ts";
-import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/member-counts.ts";
 import { Time } from "@/utils/time.ts";
 
 export type Forecast =
