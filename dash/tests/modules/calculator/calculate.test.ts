@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	calculate,
-	initialCalculatorState,
-	parsePace,
-	parseSettings,
-	prettyDays,
-} from "@/modules/calculator/calculate.ts";
+import { calculate, initialCalculatorState, type Pace, parsePace, prettyDays } from "@/modules/calculator/calculate.ts";
 import { XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
 
 describe("parsePace", () => {
@@ -25,9 +19,8 @@ describe("parsePace", () => {
 });
 
 describe("calculate", () => {
-	function run(overrides: Partial<typeof initialCalculatorState>, messagesPerDay: number | null = 50) {
-		const state = { ...initialCalculatorState, ...overrides };
-		return calculate(state, parseSettings(state), messagesPerDay, XP_CURVE_PRESETS.lurkr, 6554);
+	function run(overrides: Partial<typeof initialCalculatorState>, pace: Pace = "regular") {
+		return calculate({ ...initialCalculatorState, ...overrides }, pace, XP_CURVE_PRESETS.lurkr).result;
 	}
 
 	it("counts the days at the pace and the time of nonstop chatting", () => {
@@ -62,16 +55,8 @@ describe("calculate", () => {
 	});
 
 	it("has no result without a pace or a usable curve", () => {
-		expect(run({ desiredLevel: "5" }, null)).toBeNull();
-		expect(
-			calculate(
-				{ ...initialCalculatorState, desiredLevel: "5" },
-				parseSettings(initialCalculatorState),
-				50,
-				[0, -5],
-				null,
-			),
-		).toBeNull();
+		expect(run({ customPace: "", desiredLevel: "5" }, "custom")).toBeNull();
+		expect(calculate({ ...initialCalculatorState, desiredLevel: "5" }, "regular", null).result).toBeNull();
 	});
 });
 

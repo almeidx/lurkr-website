@@ -2,106 +2,25 @@ import { Card, Chip } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
-import ChartLine from "~icons/gravity-ui/chart-line";
 import Check from "~icons/gravity-ui/check";
 import Xmark from "~icons/gravity-ui/xmark";
-import { PATREON_URL } from "@/shared-links.ts";
+import { ExternalLink } from "@/components/external-link.tsx";
+import { PATREON_URL } from "@/lib/shared-links.ts";
+import type { Plan } from "@/modules/premium/plans.ts";
 
-export function PremiumPlan({
-	buttonText,
-	funny,
-	img,
-	name,
-	perks,
-	price,
-	regular,
-	tier,
-	isCurrent,
-	isPopular,
-}: PremiumPlanProps) {
-	const isExternal = tier !== 0;
-	const href = isExternal ? PATREON_URL : "/guilds";
-
-	return (
-		<div className={clsx("relative flex-1", isPopular && "md:-mt-4 md:mb-4")}>
-			{/* Gradient glow behind card */}
-			{tier !== 0 && (
-				<div
-					className={clsx(
-						"absolute -inset-1 -z-10 rounded-3xl opacity-50 blur-md",
-						tier === 1 && "bg-linear-to-br from-[#aad6c6] via-[#fa9079] to-[#74da9c]",
-						tier === 2 && "bg-linear-to-br from-[#a2fbec] via-[#f985ff] to-[#4d54fe]",
-					)}
-				/>
-			)}
-
-			{/* Gradient border wrapper */}
-			{tier === 0 ? (
-				<Card className="h-full border border-border-secondary">
-					<CardContent
-						buttonText={buttonText}
-						funny={funny}
-						href={href}
-						img={img}
-						isCurrent={isCurrent}
-						isExternal={isExternal}
-						isPopular={isPopular}
-						name={name}
-						perks={perks}
-						price={price}
-						regular={regular}
-					/>
-				</Card>
-			) : (
-				<div
-					className={clsx(
-						"h-full overflow-hidden rounded-2xl p-0.5",
-						tier === 1 && "bg-linear-to-br from-[#aad6c6] via-[#fa9079] to-[#74da9c]",
-						tier === 2 && "bg-linear-to-br from-[#a2fbec] via-[#f985ff] to-[#4d54fe]",
-					)}
-				>
-					<Card className="h-full rounded-[calc(var(--radius-2xl)-2px)]">
-						<CardContent
-							buttonText={buttonText}
-							funny={funny}
-							href={href}
-							img={img}
-							isCurrent={isCurrent}
-							isExternal={isExternal}
-							isPopular={isPopular}
-							name={name}
-							perks={perks}
-							price={price}
-							regular={regular}
-						/>
-					</Card>
-				</div>
-			)}
-		</div>
-	);
-}
-
-function CardContent({
-	isPopular,
-	isCurrent,
-	img,
-	name,
-	price,
-	perks,
-	regular,
-	funny,
-	isExternal,
-	href,
-	buttonText,
-}: CardContentProps) {
+export function PremiumPlan({ isCurrent, plan }: PremiumPlanProps) {
+	const { buttonText, funny, gradient, img, isPopular, label, perks, price } = plan;
+	const name = `Lurkr ${label}`;
 	const buttonClasses = buttonVariants({
 		fullWidth: true,
 		size: "lg",
-		variant: isPopular ? "primary" : isExternal ? "secondary" : "tertiary",
+		variant: isPopular ? "primary" : gradient ? "secondary" : "tertiary",
 	});
 
-	return (
-		<>
+	const card = (
+		<Card
+			className={gradient ? "h-full rounded-[calc(var(--radius-2xl)-2px)]" : "h-full border border-border-secondary"}
+		>
 			<Card.Header className="relative flex-col items-center gap-3 pt-6">
 				{isCurrent ? (
 					<Chip className="absolute -top-1" color="accent" variant="primary">
@@ -125,7 +44,7 @@ function CardContent({
 						<span className="text-5xl font-bold tracking-tight">${price}</span>
 						<span className="text-lg text-muted">/month</span>
 					</div>
-					<p className="mt-1 text-sm text-muted">{price === 0 ? "Free forever" : "Billed monthly via Patreon"}</p>
+					<p className="mt-1 text-sm text-muted">{gradient ? "Billed monthly via Patreon" : "Free forever"}</p>
 				</div>
 
 				<div className="flex-1 space-y-4">
@@ -133,15 +52,6 @@ function CardContent({
 						<div className="flex items-start gap-3" key={perk}>
 							<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success-soft">
 								<Check aria-hidden className="size-4 text-success-soft-foreground" />
-							</div>
-							<span className="py-0.5 text-sm">{perk}</span>
-						</div>
-					))}
-
-					{regular?.map((perk) => (
-						<div className="flex items-start gap-3" key={perk}>
-							<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-warning-soft">
-								<ChartLine aria-hidden className="size-4 text-warning-soft-foreground" />
 							</div>
 							<span className="py-0.5 text-sm">{perk}</span>
 						</div>
@@ -157,49 +67,37 @@ function CardContent({
 			</Card.Content>
 
 			<Card.Footer className="px-6 pt-4 pb-6">
-				{isExternal ? (
-					<a
-						aria-disabled={isCurrent}
-						className={buttonClasses}
-						href={href}
-						rel="external noopener noreferrer"
-						target="_blank"
-					>
+				{gradient ? (
+					<ExternalLink aria-disabled={isCurrent} className={buttonClasses} href={PATREON_URL}>
 						{buttonText}
-					</a>
+					</ExternalLink>
 				) : (
 					<Link aria-disabled={isCurrent} className={buttonClasses} to="/guilds">
 						{buttonText}
 					</Link>
 				)}
 			</Card.Footer>
-		</>
+		</Card>
+	);
+
+	return (
+		<div className={clsx("relative flex-1", isPopular && "md:-mt-4 md:mb-4")}>
+			{gradient ? (
+				<>
+					{/* Gradient glow behind card */}
+					<div className={clsx("absolute -inset-1 -z-10 rounded-3xl opacity-50 blur-md", gradient.background)} />
+
+					{/* Gradient border wrapper */}
+					<div className={clsx("h-full overflow-hidden rounded-2xl p-0.5", gradient.background)}>{card}</div>
+				</>
+			) : (
+				card
+			)}
+		</div>
 	);
 }
 
 interface PremiumPlanProps {
-	readonly name: string;
-	readonly img: string;
-	readonly price: number;
-	readonly perks: string[];
-	readonly regular?: string[];
-	readonly funny: string;
-	readonly buttonText: string;
-	readonly tier: number;
 	readonly isCurrent: boolean;
-	readonly isPopular?: boolean;
-}
-
-interface CardContentProps {
-	readonly isPopular?: boolean;
-	readonly isCurrent: boolean;
-	readonly img: string;
-	readonly name: string;
-	readonly price: number;
-	readonly perks: string[];
-	readonly regular?: string[];
-	readonly funny: string;
-	readonly isExternal: boolean;
-	readonly href: string;
-	readonly buttonText: string;
+	readonly plan: Plan;
 }

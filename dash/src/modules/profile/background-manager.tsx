@@ -1,14 +1,16 @@
-import { Alert, Button, Skeleton, toast } from "@heroui/react";
-import { typographyVariants } from "@heroui/styles";
+import { Alert, Button, Skeleton } from "@heroui/react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { type ChangeEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import Picture from "~icons/gravity-ui/picture";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
-import { api } from "@/lib/api.ts";
-import { userBackgroundQueryOptions } from "@/modules/profile/api.ts";
-import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import type { UserBackground } from "@/modules/profile/api-types.ts";
+import { backgroundKnownFromUser, uploadUserBackground, userBackgroundQueryOptions } from "@/modules/profile/api.ts";
+import { InlineError } from "@/modules/profile/inline-error.tsx";
+import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
+import { SectionHeader } from "@/modules/profile/section.tsx";
+import type { User } from "@/modules/session/api-types.ts";
 
 const CropBackgroundDialog = lazy(async () =>
 	import("@/modules/profile/crop-background-dialog.tsx").then((mod) => ({ default: mod.CropBackgroundDialog })),
@@ -17,32 +19,38 @@ const DeleteBackgroundDialog = lazy(async () =>
 	import("@/modules/profile/delete-background-dialog.tsx").then((mod) => ({ default: mod.DeleteBackgroundDialog })),
 );
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_FILE_SIZE = BACKGROUND_MAX_FILE_SIZE_MB * 1024 * 1024;
+const TYPE_NAMES = Object.values(BACKGROUND_TYPES);
+const UPLOAD_HINT = `${new Intl.ListFormat("en", { type: "disjunction" }).format(TYPE_NAMES)}. Max ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`;
 
-export function BackgroundManager({ blacklistedUntil }: { readonly blacklistedUntil: string | null }) {
-	if (blacklistedUntil) {
-		return <BackgroundBlacklistNotice until={blacklistedUntil} />;
-	}
+export function BackgroundManager({ user }: { readonly user: User }) {
+	const known = backgroundKnownFromUser(user);
 
-	return (
+	return known ? (
+		<Background background={known} />
+	) : (
 		<Suspense fallback={<BackgroundManagerSkeleton />}>
-			<UserBackgroundSection />
+			<LoadedBackground />
 		</Suspense>
 	);
 }
 
 export function BackgroundManagerSkeleton() {
 	return (
-		<BackgroundLayout actions={null}>
+		<>
+			<BackgroundHeader />
 			<Skeleton className="aspect-4/2 w-full rounded-2xl sm:aspect-4/1" />
-		</BackgroundLayout>
+		</>
 	);
 }
 
-function UserBackgroundSection() {
+function LoadedBackground() {
 	const { data: background } = useSuspenseQuery(userBackgroundQueryOptions());
 
+	return <Background background={background} />;
+}
+
+function Background({ background }: { readonly background: UserBackground }) {
 	if (background.status === "blacklisted") {
 		return <BackgroundBlacklistNotice until={background.until} />;
 	}
@@ -52,7 +60,9 @@ function UserBackgroundSection() {
 
 function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
 	return (
-		<BackgroundLayout actions={null}>
+		<>
+			<BackgroundHeader />
+
 			<Alert status="warning">
 				<Alert.Indicator />
 				<Alert.Content>
@@ -70,46 +80,31 @@ function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
 					</Alert.Description>
 				</Alert.Content>
 			</Alert>
-		</BackgroundLayout>
+		</>
 	);
 }
 
 function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | null }) {
 	const queryClient = useQueryClient();
-	const { queryKey } = userBackgroundQueryOptions();
 	const [error, setError] = useState<string | null>(null);
 	const [pendingFile, setPendingFile] = useState<File | null>(null);
 	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const upload = useMutation({
-		mutationFn: async (file: File) => {
-			const body = new FormData();
-			body.append("file", file);
-
-			await api.post("users/@me/background", { body });
-		},
+		mutationFn: uploadUserBackground,
 		// Returned, so the crop dialog stays open until the new background shows
-		onSuccess: async () => queryClient.invalidateQueries({ queryKey }),
-	});
-
-	const remove = useMutation({
-		mutationFn: async () => api.delete("users/@me/background"),
-		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete background.")),
-		onSuccess: () => {
-			queryClient.setQueryData(queryKey, { status: "none" });
-			setDeleteModalOpen(false);
-		},
+		onSuccess: async () => queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey }),
 	});
 
 	function validateAndOpenCrop(file: File) {
-		if (!ACCEPTED_TYPES.includes(file.type)) {
-			setError("Invalid file type. Supported: JPEG, PNG, WebP.");
+		if (!Object.hasOwn(BACKGROUND_TYPES, file.type)) {
+			setError(`Invalid file type. Supported: ${TYPE_NAMES.join(", ")}.`);
 			return;
 		}
 
 		if (file.size > MAX_FILE_SIZE) {
-			setError("File too large. Maximum size is 5 MB.");
+			setError(`File too large. Maximum size is ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`);
 			return;
 		}
 
@@ -137,29 +132,36 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 	}
 
 	return (
-		<BackgroundLayout
-			actions={
-				backgroundUrl && (
-					<div className="flex gap-2">
-						<Button className="font-medium" onPress={() => fileInputRef.current?.click()} size="sm" variant="secondary">
-							<ArrowUpFromLine className="size-4" />
-							Replace
-						</Button>
-						<Button
-							aria-label="Delete background"
-							isIconOnly
-							onPress={() => setDeleteModalOpen(true)}
-							size="sm"
-							variant="danger"
-						>
-							<TrashBin className="size-4" />
-						</Button>
-					</div>
-				)
-			}
-		>
+		<>
+			<BackgroundHeader
+				action={
+					backgroundUrl && (
+						<div className="flex gap-2">
+							<Button
+								className="font-medium"
+								onPress={() => fileInputRef.current?.click()}
+								size="sm"
+								variant="secondary"
+							>
+								<ArrowUpFromLine className="size-4" />
+								Replace
+							</Button>
+							<Button
+								aria-label="Delete background"
+								isIconOnly
+								onPress={() => setDeleteModalOpen(true)}
+								size="sm"
+								variant="danger"
+							>
+								<TrashBin className="size-4" />
+							</Button>
+						</div>
+					)
+				}
+			/>
+
 			<input
-				accept={ACCEPTED_TYPES.join(",")}
+				accept={Object.keys(BACKGROUND_TYPES).join(",")}
 				className="hidden"
 				onChange={handleFileInput}
 				ref={fileInputRef}
@@ -185,46 +187,31 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 					<span className="flex flex-col items-center gap-2 text-muted">
 						<ArrowUpFromLine className="size-8" />
 						<span className="text-sm">Drag & drop or click to upload</span>
-						<span className="text-xs">JPEG, PNG, or WebP. Max 5 MB.</span>
+						<span className="text-xs">{UPLOAD_HINT}</span>
 					</span>
 				</FileDropzone>
 			)}
 
-			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
+			<InlineError error={error} />
 
 			<Suspense>
 				{pendingFile && (
 					<CropBackgroundDialog file={pendingFile} onClose={closeCropModal} onConfirm={handleCropConfirm} />
 				)}
 
-				{deleteModalOpen && (
-					<DeleteBackgroundDialog
-						isDeleting={remove.isPending}
-						onClose={() => setDeleteModalOpen(false)}
-						onConfirm={() => remove.mutate()}
-					/>
-				)}
+				{deleteModalOpen && <DeleteBackgroundDialog onClose={() => setDeleteModalOpen(false)} />}
 			</Suspense>
-		</BackgroundLayout>
+		</>
 	);
 }
 
-function BackgroundLayout({ actions, children }: { readonly actions: ReactNode; readonly children: ReactNode }) {
+function BackgroundHeader({ action }: { readonly action?: ReactNode }) {
 	return (
-		<div className="space-y-4">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div>
-					<div className="flex items-center gap-2">
-						<Picture className="size-5 text-muted" />
-						<h3 className={typographyVariants({ type: "h5" }).base()}>Background Image</h3>
-					</div>
-					<p className="text-sm text-muted">Used as the background of your rank card.</p>
-				</div>
-
-				{actions}
-			</div>
-
-			{children}
-		</div>
+		<SectionHeader
+			action={action}
+			description="Used as the background of your rank card."
+			icon={Picture}
+			title="Background Image"
+		/>
 	);
 }

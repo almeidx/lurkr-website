@@ -1,14 +1,12 @@
 import { Button, Dropdown, Label } from "@heroui/react";
 import Ellipsis from "~icons/gravity-ui/ellipsis";
+import { API_KEY_ACTIONS, type ApiKeyAction } from "@/modules/profile/api-key-actions.ts";
 
-export function TableRowActions({ openDeleteDialog, openGuildAccessDialog }: TableRowActionsProps) {
+export function ApiKeyRowActions({ onAction }: { onAction(action: ApiKeyAction): void }) {
 	function handleAction(key: string | number) {
 		// Delay opening the dialog so the dropdown popover's CSS exit transition
 		// completes first — otherwise both overlays coexist in the DOM.
-		setTimeout(() => {
-			if (key === "guild-access") openGuildAccessDialog();
-			else if (key === "delete") openDeleteDialog();
-		}, 150);
+		setTimeout(() => onAction(key as ApiKeyAction), 150);
 	}
 
 	return (
@@ -18,19 +16,18 @@ export function TableRowActions({ openDeleteDialog, openGuildAccessDialog }: Tab
 			</Button>
 			<Dropdown.Popover placement="bottom end">
 				<Dropdown.Menu onAction={handleAction}>
-					<Dropdown.Item id="guild-access" textValue="Guild access">
-						<Label>Guild access</Label>
-					</Dropdown.Item>
-					<Dropdown.Item id="delete" textValue="Delete" variant="danger">
-						<Label>Delete</Label>
-					</Dropdown.Item>
+					{API_KEY_ACTIONS.map((action) => (
+						<Dropdown.Item
+							id={action.id}
+							key={action.id}
+							textValue={action.label}
+							variant={"variant" in action ? action.variant : undefined}
+						>
+							<Label>{action.label}</Label>
+						</Dropdown.Item>
+					))}
 				</Dropdown.Menu>
 			</Dropdown.Popover>
 		</Dropdown>
 	);
-}
-
-interface TableRowActionsProps {
-	openDeleteDialog: () => void;
-	openGuildAccessDialog: () => void;
 }

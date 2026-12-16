@@ -2,8 +2,7 @@ import "react-image-crop/dist/ReactCrop.css";
 import { Button, Modal } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactCrop, { centerCrop, type Crop, makeAspectCrop, type PixelCrop } from "react-image-crop";
-
-const ASPECT_RATIO = 4;
+import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 
 export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroundDialogProps) {
 	const [crop, setCrop] = useState<Crop>();
@@ -23,7 +22,9 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 
 	const onImageLoad = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
 		const { width, height } = event.currentTarget;
-		setCrop(centerCrop(makeAspectCrop({ unit: "%", width: 100 }, ASPECT_RATIO, width, height), width, height));
+		setCrop(
+			centerCrop(makeAspectCrop({ unit: "%", width: 100 }, BACKGROUND_ASPECT_RATIO, width, height), width, height),
+		);
 	}, []);
 
 	async function handleConfirm() {
@@ -49,13 +50,13 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 					<Modal.Header>
 						<Modal.Heading>Crop Background</Modal.Heading>
 						<p className="text-sm text-muted">
-							Drag to reposition the crop area. The image will be cropped to a 4:1 aspect ratio.
+							{`Drag to reposition the crop area. The image will be cropped to a ${BACKGROUND_ASPECT_RATIO}:1 aspect ratio.`}
 						</p>
 					</Modal.Header>
 					<Modal.Body className="overflow-hidden">
 						{imageSrc && (
 							<ReactCrop
-								aspect={ASPECT_RATIO}
+								aspect={BACKGROUND_ASPECT_RATIO}
 								className="max-w-full [&_img]:max-w-full"
 								crop={crop}
 								keepSelection

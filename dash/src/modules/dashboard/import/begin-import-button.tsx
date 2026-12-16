@@ -1,19 +1,7 @@
 import { Tooltip } from "@heroui/react";
 import { useState } from "react";
 import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
-import { Confirmation } from "@/components/confirmation.tsx";
-
-export function ImportConfirmationMessage() {
-	return (
-		<>
-			Are you sure you want to import leveling data into this server?
-			<br />
-			<span className="font-bold text-danger-soft-foreground">
-				This is a destructive and irreversible operation which will overwrite any existing data.
-			</span>
-		</>
-	);
-}
+import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 
 export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportButtonProps) {
 	const [isTooltipOpen, setIsTooltipOpen] = useState(false);
@@ -21,7 +9,7 @@ export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportB
 	const disabled = isRateLimited || importOngoing;
 
 	const btn = (
-		<Confirmation
+		<ImportConfirmation
 			buttonText={
 				<>
 					Import
@@ -30,10 +18,7 @@ export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportB
 			}
 			disabled={disabled}
 			useSubmitButton
-			variant="primary"
-		>
-			<ImportConfirmationMessage />
-		</Confirmation>
+		/>
 	);
 
 	if (disabled) {

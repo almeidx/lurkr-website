@@ -9,7 +9,6 @@
 		"deploy:cf": "cf deploy",
 		"dev": "vite dev",
 		"fmt": "oxlint --fix && oxfmt",
-		"format": "pnpm run fmt",
 		"lint": "oxlint && oxfmt --check",
 		"preview:cf": "pnpm run build && vite preview",
 		"test": "vitest run"

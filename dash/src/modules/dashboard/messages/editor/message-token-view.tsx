@@ -2,7 +2,7 @@ import { Tooltip } from "@heroui/react";
 import { chipVariants } from "@heroui/styles";
 import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, useState } from "react";
 import { loadEmojiData, useEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
-import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
+import { EmojiImage, INLINE_EMOJI_CLASS_NAME, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
 import type { Role } from "@/utils/discord.ts";
@@ -21,7 +21,7 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 					<EmojiImage
 						alt={`:${token.name}:`}
 						animated={token.animated}
-						className="inline-block size-[1.375em] object-contain align-text-bottom select-auto"
+						className={`${INLINE_EMOJI_CLASS_NAME} select-auto`}
 						draggable={false}
 						fallback={`:${token.name}:`}
 						id={token.id}
@@ -32,10 +32,7 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 		case "unicodeEmoji":
 			return (
 				<TokenTooltip content={<UnicodeEmojiName emoji={token.text} />}>
-					<UnicodeEmoji
-						className="inline-block size-[1.375em] object-contain align-text-bottom select-auto"
-						emoji={token.text}
-					/>
+					<UnicodeEmoji className={`${INLINE_EMOJI_CLASS_NAME} select-auto`} emoji={token.text} />
 				</TokenTooltip>
 			);
 

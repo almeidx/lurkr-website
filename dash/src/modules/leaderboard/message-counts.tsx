@@ -14,7 +14,7 @@ import { formatNumber } from "@/utils/format-number.ts";
 // With the axes' own labels, these leave about 20px of card around the chart on every side
 const CHART_MARGIN = { bottom: 12, left: 8, right: 28, top: 30 };
 
-export function MessageCounts({ data }: BarsProps) {
+export function MessageCounts({ data }: { readonly data: GetMyMonthlyProgressResponse }) {
 	const formattedData = data.map((item) => ({
 		...item,
 		// Remove the year from the date
@@ -63,9 +63,4 @@ function CustomTooltip({ active, payload }: TooltipContentProps) {
 		);
 	}
 	return null;
-}
-
-interface BarsProps {
-	events?: boolean;
-	data: GetMyMonthlyProgressResponse;
 }

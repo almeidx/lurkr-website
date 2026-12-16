@@ -37,8 +37,9 @@ import {
 	SKIP_DOM_SELECTION_TAG,
 } from "lexical";
 import { type ComponentProps, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { labelId } from "@/components/form/label.tsx";
 import { loadEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
-import { markdownCss, type ProjectionOptions, styledPieces } from "@/modules/dashboard/messages/editor/markdown-css.ts";
+import { markdownCss } from "@/modules/dashboard/messages/editor/markdown-css.ts";
 import { registerMarkdownShortcuts } from "@/modules/dashboard/messages/editor/markdown-shortcuts.ts";
 import { useMessageAutocomplete } from "@/modules/dashboard/messages/editor/message-autocomplete.tsx";
 import { MessageTokenNode } from "@/modules/dashboard/messages/editor/message-token-node.tsx";
@@ -48,7 +49,9 @@ import {
 	$insertContent,
 	$setMessage,
 	MERGE_DELAY,
+	type ProjectionOptions,
 	registerProjection,
+	styledPieces,
 } from "@/modules/dashboard/messages/editor/projection.ts";
 import { MESSAGE_FORMATS, type MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
 import {
@@ -99,7 +102,7 @@ export function MessageEditor({
 	const field = {
 		"aria-describedby": describedIds || undefined,
 		"aria-invalid": isInvalid || undefined,
-		"aria-labelledby": `${id}-label`,
+		"aria-labelledby": labelId(id),
 		"aria-multiline": format.multiline,
 		className: group.input({
 			className: format.multiline
@@ -189,7 +192,7 @@ export function MessageEditor({
 					className={format.multiline ? "m-1 self-end" : "ms-auto me-0.5"}
 					emojis={emojis}
 					format={format}
-					labelId={`${id}-label`}
+					labelId={labelId(id)}
 					onInsert={insert}
 					placeholders={placeholders}
 					roles={roles}
@@ -424,6 +427,7 @@ interface MessageEditorProps {
 	readonly "aria-describedby"?: string | undefined;
 	readonly "aria-invalid"?: boolean | undefined;
 	readonly emojis?: readonly Emoji[];
+	/** The label is the caller's, with the id `labelId(id)`: it names the editor. */
 	readonly id: string;
 	readonly format?: MessageFormat;
 	/** Where the counter of the characters left counts down to. The schema enforces it. */

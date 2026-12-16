@@ -4,6 +4,9 @@ import { Slider } from "@/components/form/slider.tsx";
 import { Text } from "@/components/form/text.tsx";
 import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
 
+/** The scale under the slider: every whole multiplier. */
+const STEPS = Array.from({ length: MAX_XP_MULTIPLIER_VALUE + 1 }, (_, multiplier) => multiplier);
+
 export function GlobalMultipliers({ field }: { readonly field: AnyFieldApi }) {
 	return (
 		<>
@@ -24,7 +27,7 @@ export function GlobalMultipliers({ field }: { readonly field: AnyFieldApi }) {
 					onBlur={field.handleBlur}
 					onChange={field.handleChange}
 					step={MIN_XP_MULTIPLIER_VALUE}
-					steps={[0, 1, 2, 3, 4, 5]}
+					steps={STEPS}
 					value={field.state.value}
 				/>
 

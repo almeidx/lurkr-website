@@ -1,3 +1,4 @@
+import { snowflakes } from "@tests/helpers/snowflakes.ts";
 import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import type { GuildSettings } from "@/modules/dashboard/api-types.ts";
@@ -9,7 +10,6 @@ import {
 } from "@/modules/dashboard/leveling/schema.ts";
 import { embedValues } from "@/modules/dashboard/messages/embed/embed-values.ts";
 import { XP_CURVE_PRESETS } from "@/modules/xp-curve/xp-curve.ts";
-import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 const embed = {
 	author: { icon_url: "https://example.com/icon.png", name: "Lurkr", url: "https://lurkr.gg" },

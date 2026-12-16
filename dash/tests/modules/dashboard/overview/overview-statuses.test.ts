@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type GuildOverview, resolveOverviewStatuses } from "@/modules/dashboard/overview/overview-statuses.ts";
+import type { GuildOverview } from "@/modules/dashboard/overview/api-types.ts";
+import { resolveOverviewStatuses } from "@/modules/dashboard/overview/overview-statuses.ts";
 
 const healthy: GuildOverview = {
 	autoPublishChannels: "OK",

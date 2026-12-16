@@ -1,15 +1,12 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { prefetch } from "@/lib/query-client.ts";
 import { guildMetadataQueryOptions } from "@/modules/dashboard/api.ts";
-import { DashboardMenu, DashboardMenuSkeleton } from "@/modules/dashboard/dashboard-menu.tsx";
-import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { DashboardLayout, DashboardLayoutSkeleton } from "@/modules/dashboard/dashboard-layout.tsx";
 import { GuildError, UnknownGuildOrMissingAccess } from "@/modules/dashboard/unknown-guild.tsx";
 import { userGuildsQueryOptions } from "@/modules/session/api.ts";
 
 export const Route = createFileRoute("/guilds/$guildId")({
-	component: DashboardLayout,
+	component: Dashboard,
 	errorComponent: GuildError,
 	loader: async ({ context, params }) => {
 		// Only the server picker lists the user's servers: the page doesn't wait for Discord to.
@@ -18,44 +15,17 @@ export const Route = createFileRoute("/guilds/$guildId")({
 		await context.queryClient.query(guildMetadataQueryOptions(params.guildId));
 	},
 	notFoundComponent: UnknownGuildOrMissingAccess,
-	pendingComponent: DashboardLayoutPending,
+	pendingComponent: DashboardPending,
 	// The settings forms start from the guild they were opened for: another guild's page is a new one
 	remountDeps: ({ params }) => params.guildId,
 });
 
-function DashboardLayout() {
+function Dashboard() {
 	const { guildId } = Route.useParams();
-	const { data: guild } = useSuspenseQuery(guildMetadataQueryOptions(guildId));
-
-	if (!guild) {
-		return <UnknownGuildOrMissingAccess />;
-	}
-
-	return (
-		<DashboardFrame menu={<DashboardMenu guild={guild} />}>
-			<Outlet />
-		</DashboardFrame>
-	);
+	return <DashboardLayout guildId={guildId} />;
 }
 
-function DashboardLayoutPending() {
+function DashboardPending() {
 	const { guildId } = Route.useParams();
-
-	return (
-		<DashboardFrame menu={<DashboardMenuSkeleton guildId={guildId} />}>
-			<DashboardPageSkeleton />
-		</DashboardFrame>
-	);
-}
-
-function DashboardFrame({ children, menu }: { readonly children: ReactNode; readonly menu: ReactNode }) {
-	return (
-		<div className="flex justify-center text-foreground">
-			<div className="relative container mt-5 flex">
-				<div className="hidden flex-col py-4 md:mr-4 md:flex md:border-r md:border-border">{menu}</div>
-
-				{children}
-			</div>
-		</div>
-	);
+	return <DashboardLayoutSkeleton guildId={guildId} />;
 }

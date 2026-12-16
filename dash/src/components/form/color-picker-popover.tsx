@@ -11,7 +11,7 @@ import {
 import { colorPickerVariants } from "@heroui/styles";
 import { useState } from "react";
 
-export default function ColorPickerPopover({ onChange, value }: ColorPickerPopoverProps) {
+export function ColorPickerPopover({ onChange, value }: ColorPickerPopoverProps) {
 	// A hex has no hue for black or a grey: the picker keeps its own `Color`, replaced only when `value` stops matching it
 	const [color, setColor] = useState(() => parseColor(value));
 

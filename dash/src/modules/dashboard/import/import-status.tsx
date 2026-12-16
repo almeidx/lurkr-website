@@ -1,32 +1,26 @@
 import { Alert, Spinner } from "@heroui/react";
-import { LevelingImportError } from "@/modules/dashboard/import/api-types.ts";
-import type { GetImportStatusResponse } from "@/modules/dashboard/import/api.ts";
+import { type GetImportStatusResponse, LevelingImportError } from "@/modules/dashboard/import/api-types.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 
 export function ImportStatusTitle({ createdAt, completedAt }: { createdAt: Date; completedAt: Date | null }) {
-	const createdAt_ = new Date(createdAt);
-	const completedAt_ = completedAt && new Date(completedAt);
-
 	return (
 		<div className="text-sm text-muted">
-			Started{" "}
-			<time dateTime={createdAt_.toISOString()} suppressHydrationWarning title={createdAt_.toLocaleString("en-GB")}>
-				{dateToRelativeTimeAgo(createdAt_, "en-GB")}
-			</time>
-			{completedAt_ ? (
+			Started <RelativeTime date={createdAt} />
+			{completedAt ? (
 				<>
 					{" "}
-					- Completed{" "}
-					<time
-						dateTime={completedAt_.toISOString()}
-						suppressHydrationWarning
-						title={completedAt_.toLocaleString("en-GB")}
-					>
-						{dateToRelativeTimeAgo(completedAt_, "en-GB")}
-					</time>
+					- Completed <RelativeTime date={completedAt} />
 				</>
 			) : null}
 		</div>
+	);
+}
+
+function RelativeTime({ date }: { readonly date: Date }) {
+	return (
+		<time dateTime={date.toISOString()} suppressHydrationWarning title={date.toLocaleString("en-GB")}>
+			{dateToRelativeTimeAgo(date, "en-GB")}
+		</time>
 	);
 }
 
@@ -64,8 +58,6 @@ export function ImportStatus({ importStatus, started, startFailed }: ImportStatu
 		);
 	}
 
-	const updatedAt_ = new Date(importStatus.updatedAt);
-
 	return (
 		<Alert status="accent">
 			<Alert.Indicator>
@@ -73,10 +65,7 @@ export function ImportStatus({ importStatus, started, startFailed }: ImportStatu
 			</Alert.Indicator>
 			<Alert.Content>
 				<Alert.Title>
-					The leveling import is still in progress. Last update{" "}
-					<time dateTime={updatedAt_.toISOString()} suppressHydrationWarning title={updatedAt_.toLocaleString("en-GB")}>
-						{dateToRelativeTimeAgo(updatedAt_, "en-GB")}
-					</time>
+					The leveling import is still in progress. Last update <RelativeTime date={new Date(importStatus.updatedAt)} />
 					.
 				</Alert.Title>
 				<Alert.Description>{importStatus.progress.toLocaleString("en")} users imported so far.</Alert.Description>

@@ -1,12 +1,5 @@
 import type { CSSProperties } from "react";
-import type { MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
-import {
-	CODE,
-	MarkdownStyle,
-	type MessagePiece,
-	messagePieces,
-} from "@/modules/dashboard/messages/message-markdown.ts";
-import { parseMessage } from "@/modules/dashboard/messages/message-tokens.ts";
+import { CODE, MarkdownStyle } from "@/modules/dashboard/messages/message-markdown.ts";
 
 const HEADING = MarkdownStyle.heading1 | MarkdownStyle.heading2 | MarkdownStyle.heading3;
 
@@ -32,27 +25,6 @@ export function markdownCss(styles: number): MarkdownCss {
 	}
 
 	return css;
-}
-
-// Text that looks the same is one piece: Lexical joins text nodes that have the same style
-export function styledPieces(text: string, { format, placeholderNames }: ProjectionOptions): MessagePiece[] {
-	const pieces: MessagePiece[] = [];
-
-	for (const piece of messagePieces(parseMessage(text, placeholderNames, format), format.markdown)) {
-		const previous = pieces.at(-1);
-
-		if (
-			piece.type === "text" &&
-			previous?.type === "text" &&
-			markdownCss(previous.styles).text === markdownCss(piece.styles).text
-		) {
-			pieces[pieces.length - 1] = { ...previous, text: previous.text + piece.text };
-		} else {
-			pieces.push(piece);
-		}
-	}
-
-	return pieces;
 }
 
 function declare(styles: number): [property: string, value: string][] {
@@ -96,11 +68,6 @@ function declare(styles: number): [property: string, value: string][] {
 	}
 
 	return declarations;
-}
-
-export interface ProjectionOptions {
-	readonly format: MessageFormat;
-	readonly placeholderNames: ReadonlySet<string>;
 }
 
 interface MarkdownCss {

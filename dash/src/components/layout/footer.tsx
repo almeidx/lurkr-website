@@ -6,8 +6,9 @@ import Briefcase from "~icons/gravity-ui/briefcase";
 import ThumbsUp from "~icons/gravity-ui/thumbs-up";
 import Discord from "~icons/simple-icons/discord";
 import logoImg from "@/assets/logo.webp";
+import { ExternalLink } from "@/components/external-link.tsx";
 import { ColorSchemeSwitch } from "@/components/layout/color-scheme-switch.tsx";
-import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/shared-links.ts";
+import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/lib/shared-links.ts";
 
 const footerLinkClasses = linkVariants().base({ className: "text-muted no-underline hover:text-foreground" });
 const footerIconLinkClasses = buttonVariants({ className: "text-muted", isIconOnly: true, variant: "tertiary" });
@@ -43,9 +44,9 @@ export function Footer() {
 						<div className="flex flex-col items-start gap-3">
 							<p className="text-sm font-semibold text-foreground md:flex md:h-10 md:items-center">Product</p>
 							<div className="flex flex-col gap-2 text-left md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-2">
-								<a className={footerLinkClasses} href={BOT_INVITE} rel="external noopener noreferrer" target="_blank">
+								<ExternalLink className={footerLinkClasses} href={BOT_INVITE}>
 									Invite
-								</a>
+								</ExternalLink>
 								<a className={footerLinkClasses} href="/docs/changelog">
 									Changelog
 								</a>
@@ -74,53 +75,42 @@ export function Footer() {
 					<div className="flex w-full items-center justify-start gap-3 md:h-10 md:w-auto">
 						<Tooltip>
 							<Focusable>
-								<a
+								<ExternalLink
 									className={`${footerIconLinkClasses} hover:bg-blurple/20 hover:text-blurple`}
 									href={SUPPORT_SERVER_INVITE}
-									rel="external noopener noreferrer"
-									target="_blank"
 								>
 									<Discord aria-label="Discord" className="size-5" />
-								</a>
+								</ExternalLink>
 							</Focusable>
 							<Tooltip.Content>Discord</Tooltip.Content>
 						</Tooltip>
 						<Tooltip>
 							<Focusable>
-								<a
-									className={`${footerIconLinkClasses} hover:text-foreground`}
-									href={GITHUB_REPOSITORY_URL}
-									rel="external noopener noreferrer"
-									target="_blank"
-								>
+								<ExternalLink className={`${footerIconLinkClasses} hover:text-foreground`} href={GITHUB_REPOSITORY_URL}>
 									<GitHub aria-label="GitHub" className="size-5" />
-								</a>
+								</ExternalLink>
 							</Focusable>
 							<Tooltip.Content>GitHub</Tooltip.Content>
 						</Tooltip>
 						<Tooltip>
 							<Focusable>
-								<a
+								<ExternalLink
 									className={`${footerIconLinkClasses} hover:bg-topgg/20 hover:text-topgg`}
 									href={`${TOPGG_URL}&utm_campaign=footer`}
-									rel="external noopener noreferrer"
-									target="_blank"
 								>
 									<ThumbsUp aria-label="Vote on Top.gg" className="size-5" />
-								</a>
+								</ExternalLink>
 							</Focusable>
 							<Tooltip.Content>Vote on Top.gg</Tooltip.Content>
 						</Tooltip>
 						<Tooltip>
 							<Focusable>
-								<a
+								<ExternalLink
 									className={`${footerIconLinkClasses} hover:text-foreground`}
 									href="https://forms.gle/CMBktm14LfnyekbQ9"
-									rel="external noopener noreferrer"
-									target="_blank"
 								>
 									<Briefcase aria-label="Backend developer application" className="size-5" />
-								</a>
+								</ExternalLink>
 							</Focusable>
 							<Tooltip.Content>Backend developer application</Tooltip.Content>
 						</Tooltip>

@@ -16,7 +16,7 @@ const getStatus = createServerFn().handler(async () => {
 
 /**
  * The bot's shards, or `null` when the bot's API is unreachable. As fresh as the public cache keeps it, and asked again
- * for as long as the page is open and in view.
+ * for as long as the page is open and in view, which `StatusSummary` tells the reader ("Refreshes automatically.").
  */
 export function statusQueryOptions() {
 	return queryOptions({

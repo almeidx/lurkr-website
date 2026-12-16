@@ -11,7 +11,7 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
-import { shownXp } from "@/modules/dashboard/leveling/xp-curve.tsx";
+import { shownXp } from "@/modules/dashboard/leveling/shown-xp.ts";
 import { XP_CURVE_PRESET_LABELS, XP_CURVE_PRESETS, type XpCurvePresetName } from "@/modules/xp-curve/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
@@ -25,7 +25,7 @@ const PRESET_COLORS: Record<XpCurvePresetName, string> = {
 
 const PRESET_NAMES = Object.keys(XP_CURVE_PRESETS) as XpCurvePresetName[];
 
-export default function XpCurveChart({ coefficients, height, isInvalid }: XpCurveChartProps) {
+export function XpCurveChart({ coefficients, height, isInvalid }: XpCurveChartProps) {
 	const [showComparison, setShowComparison] = useState(false);
 
 	const chartData = useMemo(

@@ -3,10 +3,12 @@ import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
 import { type DashboardSectionId, dashboardSectionLabel } from "@/modules/dashboard/sections.ts";
 
+export const PAGE_CLASS_NAME = "flex w-full min-w-0 flex-col gap-5 p-4";
+
 /** The page of a section of the dashboard, titled as the section is in the menus. */
 export function DashboardPage({ children, description, section }: DashboardPageProps) {
 	return (
-		<div className="flex w-full min-w-0 flex-col gap-5 p-4">
+		<div className={PAGE_CLASS_NAME}>
 			<div className="space-y-1">
 				<h2 className={typographyVariants({ type: "h3" }).base()}>{dashboardSectionLabel(section)}</h2>
 

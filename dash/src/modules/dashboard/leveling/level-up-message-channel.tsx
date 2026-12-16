@@ -5,6 +5,7 @@ import Chat from "~icons/material-symbols/chat";
 import ChatBubble from "~icons/material-symbols/chat-bubble";
 import Topic from "~icons/material-symbols/topic";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
+import { singlePickProps } from "@/components/form/multi-select.tsx";
 import { Radio } from "@/components/form/radio.tsx";
 import { XpAnnouncementChannelType } from "@/modules/dashboard/api-types.ts";
 import { ChannelSelector } from "@/modules/dashboard/channel-selector.tsx";
@@ -12,6 +13,7 @@ import type { Channel } from "@/utils/discord.ts";
 
 export function LevelUpMessageChannel({ channelField, channels, typeField }: LevelUpMessageChannelProps) {
 	const isCustom = typeField.state.value === XpAnnouncementChannelType.Custom;
+	const channelPick = singlePickProps(channelField);
 	const { "aria-describedby": typeDescribedBy, "aria-invalid": typeInvalid } = fieldAria(typeField);
 
 	return (
@@ -59,15 +61,12 @@ export function LevelUpMessageChannel({ channelField, channels, typeField }: Lev
 			{/* Kept out of the radio group, which would otherwise handle the arrow keys pressed in the selector. The channel
 			    stays in the form while another type is picked, and is only saved with Custom. */}
 			<ChannelSelector
-				{...fieldAria(channelField)}
+				{...channelPick}
 				aria-label="Custom channel"
 				channels={channels}
 				disabled={!isCustom}
 				inputId="custom-leveling-channel"
-				max={1}
-				onBlur={channelField.handleBlur}
-				onChange={(ids) => channelField.handleChange(ids[0] ?? null)}
-				value={isCustom && channelField.state.value !== null ? [channelField.state.value] : []}
+				value={isCustom ? channelPick.value : []}
 			/>
 
 			<FieldError field={channelField} />

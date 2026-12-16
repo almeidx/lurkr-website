@@ -8,9 +8,9 @@ import Person from "~icons/gravity-ui/person";
 import Server from "~icons/gravity-ui/server";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { LINK_INACTIVE_CLASSES, MOBILE_LINK_CLASSES } from "@/components/layout/navbar.tsx";
+import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
 import type { User } from "@/modules/session/api-types.ts";
 import { logout } from "@/modules/session/api.ts";
-import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
 
 const MENU_ICON_CLASSES = "size-4 shrink-0 text-muted";

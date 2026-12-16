@@ -1,34 +1,93 @@
-import { queryOptions } from "@tanstack/react-query";
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
+import Cookies from "js-cookie";
 import { isHTTPError } from "ky";
-import { integer, maxValue, minValue, number, parse, pipe } from "valibot";
+import { integer, is, maxValue, minValue, number, object, parse, pipe } from "valibot";
 import { type ActionResult, refusalAsData } from "@/lib/action-result.ts";
 import { api, signedInOrNull } from "@/lib/api.ts";
+import { pageHead } from "@/lib/head.ts";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
+import { PUBLIC_URL } from "@/lib/site.ts";
 import type {
 	GetLevelsResponse,
 	GetMyMonthlyProgressResponse,
 	LeaderboardGuild,
-	Level,
+	LevelsGuildMetadataResponse,
+	UpdatedLevel,
 } from "@/modules/leaderboard/api-types.ts";
-import { ellipsis } from "@/modules/leaderboard/ellipsis.ts";
-import { isLeaderboardEntry } from "@/modules/leaderboard/leaderboard-entry.ts";
-import {
-	LEADERBOARD_ENTRIES_PER_PAGE,
-	LEADERBOARD_MAX_PAGE,
-	leaderboardPath,
-} from "@/modules/leaderboard/leaderboard-path.ts";
+import { vanitySchema } from "@/modules/leaderboard/vanity.ts";
 import { MAX_XP } from "@/modules/xp-curve/xp-curve.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import { searchPage } from "@/utils/search-params.ts";
 import { isSnowflake } from "@/utils/snowflake.ts";
 
-/** The cookie an adult's consent to age-restricted leaderboards is kept in, and what it holds. */
-export const NSFW_CONSENT_COOKIE = "nsfw-consent";
-export const NSFW_CONSENT_ACK = "aye";
+export const LEADERBOARD_ENTRIES_PER_PAGE = 100;
+export const LEADERBOARD_MAX_PAGE = 100;
+
+/** The search params of a leaderboard: its page, which is the first one when it is missing or invalid. */
+export const leaderboardSearchSchema = object({ page: searchPage(LEADERBOARD_MAX_PAGE) });
+
+/** The search params of a leaderboard's page, leaving the first one out of the URL. */
+export function leaderboardSearch(page: number): { page?: number } {
+	return { page: page === 1 ? undefined : page };
+}
+
+/** The address of a page of the leaderboard of `entry`, for the links of its head. */
+function leaderboardUrl(entry: string, page: number) {
+	const search = leaderboardSearch(page);
+
+	return new URL(search.page ? `/levels/${entry}?page=${search.page}` : `/levels/${entry}`, PUBLIC_URL).href;
+}
+
+/**
+ * Whether `entry`, the route param of a leaderboard, is a guild id or a vanity name.
+ *
+ * Vanity names are stored in lowercase, but a mixed-case link is left for the API to resolve as before.
+ */
+export function isLeaderboardEntry(entry: string) {
+	return is(vanitySchema, entry.toLowerCase()) || isSnowflake(entry);
+}
+
+/**
+ * The API path of the leaderboard of `entry`, or a 404 for an entry that is neither a guild id nor a vanity name. Every
+ * request for a leaderboard builds its path from this: the param is attacker-controlled and the request carries
+ * credentials.
+ */
+function leaderboardEndpoint(entry: string) {
+	if (!isLeaderboardEntry(entry)) {
+		throw notFound();
+	}
+
+	return `levels/${entry}`;
+}
+
+// The cookie an adult's consent to age-restricted leaderboards is kept in, and what it holds
+const NSFW_CONSENT_COOKIE = "nsfw-consent";
+const NSFW_CONSENT_ACK = "aye";
+const NSFW_CONSENT_DAYS = 30;
+
+/**
+ * Keeps an adult's consent to age-restricted leaderboards, in the browser. Follow it with `invalidateLeaderboards`: the
+ * consent is for every age-restricted leaderboard, and each cached one was loaded without it.
+ */
+export function giveNsfwConsent() {
+	Cookies.set(NSFW_CONSENT_COOKIE, NSFW_CONSENT_ACK, {
+		expires: NSFW_CONSENT_DAYS,
+		sameSite: "strict",
+		secure: true,
+	});
+}
+
+/**
+ * Loads every leaderboard on screen again, after a change to one. A leaderboard is keyed by its vanity or by its id, so
+ * a change to a guild's can't tell which keys hold it.
+ */
+export async function invalidateLeaderboards(queryClient: QueryClient) {
+	await queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
+}
 
 const MAX_WINDOW_TITLE_LENGTH = 60;
 
@@ -40,9 +99,9 @@ export const LeaderboardView = {
 	SignInRequired: "SignInRequired",
 } as const;
 
-async function fetchLeaderboard(entry: string, page: number) {
+async function fetchLeaderboard(endpoint: string, page: number) {
 	try {
-		return await api.get(`levels/${entry}`, { searchParams: { page } }).json<GetLevelsResponse>();
+		return await api.get(endpoint, { searchParams: { page } }).json<GetLevelsResponse>();
 	} catch (error) {
 		if (isHTTPError(error)) {
 			if (error.response.status === 401 || error.response.status === 403) {
@@ -59,7 +118,7 @@ async function fetchLeaderboard(entry: string, page: number) {
 	}
 }
 
-async function getLevelsMetadata(entry: string) {
+async function getLevelsMetadata(endpoint: string) {
 	const key = process.env.LEVELS_METADATA_KEY;
 	if (!key) {
 		console.warn("Missing LEVELS_METADATA_KEY environment variable. Leaderboard metadata will not be available.");
@@ -67,7 +126,7 @@ async function getLevelsMetadata(entry: string) {
 	}
 
 	try {
-		return await cachedPublicGet<LevelsGuildMetadataResponse>(`levels/${entry}/metadata`, 6 * 60 * 60, {
+		return await cachedPublicGet<LevelsGuildMetadataResponse>(`${endpoint}/metadata`, 6 * 60 * 60, {
 			"X-Internal-Key": key,
 		});
 	} catch (error) {
@@ -80,34 +139,46 @@ async function getLevelsMetadata(entry: string) {
 	}
 }
 
-function describeLeaderboard(
+/** How a leaderboard's page and its head describe the leaderboard of the guild named `guildName`. */
+export function leaderboardDescription(guildName: string) {
+	return `View the leveling leaderboard of ${guildName}, including rewards and multipliers!`;
+}
+
+function ellipsis(text: string, maxLength: number) {
+	return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
+}
+
+/** The head of a page of a leaderboard, which names its guild when there is `guild` metadata. */
+function leaderboardHead(
 	guild: LevelsGuildMetadataResponse | null,
 	{ canonicalEntry, indexable, page }: { canonicalEntry: string; indexable: boolean; page: number },
-): LeaderboardHead {
-	const head = {
-		canonical: leaderboardPath(canonicalEntry, page),
-		description: "View the leveling leaderboard of a Discord server, including rewards and multipliers!",
-		indexable,
-		next: null,
-		previous: null,
-		title: "Leaderboard",
-	};
-
-	if (!guild) {
-		return head;
-	}
-
+) {
 	const titleSuffix = " • Leaderboard";
+	const hasPrevious = guild !== null && page !== 1;
+	const hasNext =
+		guild !== null &&
+		page !== LEADERBOARD_MAX_PAGE &&
+		guild.approximateLevelsCount > page * LEADERBOARD_ENTRIES_PER_PAGE;
+
+	const { meta } = pageHead(
+		guild
+			? {
+					description: leaderboardDescription(guild.name),
+					title: `${ellipsis(guild.name, MAX_WINDOW_TITLE_LENGTH - titleSuffix.length)}${titleSuffix}`,
+				}
+			: {
+					description: "View the leveling leaderboard of a Discord server, including rewards and multipliers!",
+					title: "Leaderboard",
+				},
+	);
 
 	return {
-		...head,
-		description: `View the leveling leaderboard of ${guild.name}, including rewards and multipliers!`,
-		next:
-			page !== LEADERBOARD_MAX_PAGE && guild.approximateLevelsCount > page * LEADERBOARD_ENTRIES_PER_PAGE
-				? leaderboardPath(canonicalEntry, page + 1)
-				: null,
-		previous: page === 1 ? null : leaderboardPath(canonicalEntry, page - 1),
-		title: `${ellipsis(guild.name, MAX_WINDOW_TITLE_LENGTH - titleSuffix.length)}${titleSuffix}`,
+		links: [
+			{ href: leaderboardUrl(canonicalEntry, page), rel: "canonical" },
+			...(hasPrevious ? [{ href: leaderboardUrl(canonicalEntry, page - 1), rel: "prev" }] : []),
+			...(hasNext ? [{ href: leaderboardUrl(canonicalEntry, page + 1), rel: "next" }] : []),
+		],
+		meta: [...meta, ...(indexable ? [] : [{ content: "noindex", name: "robots" }])],
 	};
 }
 
@@ -117,14 +188,11 @@ const getLeaderboard = createServerFn()
 		page: parse(searchPage(LEADERBOARD_MAX_PAGE), data.page) ?? 1,
 	}))
 	.handler(async ({ data: { entry, page } }) => {
-		if (!isLeaderboardEntry(entry)) {
-			throw notFound();
-		}
-
-		const [leaderboard, metadata] = await Promise.all([fetchLeaderboard(entry, page), getLevelsMetadata(entry)]);
+		const endpoint = leaderboardEndpoint(entry);
+		const [leaderboard, metadata] = await Promise.all([fetchLeaderboard(endpoint, page), getLevelsMetadata(endpoint)]);
 
 		if (typeof leaderboard === "number") {
-			const head = describeLeaderboard(metadata, { canonicalEntry: entry, indexable: false, page });
+			const head = leaderboardHead(metadata, { canonicalEntry: entry, indexable: false, page });
 
 			return leaderboard === 401
 				? { head, view: LeaderboardView.SignInRequired }
@@ -137,7 +205,7 @@ const getLeaderboard = createServerFn()
 			return { vanity, view: LeaderboardView.Moved };
 		}
 
-		const head = describeLeaderboard(metadata, { canonicalEntry: vanity ?? entry, indexable: !guild.nsfw, page });
+		const head = leaderboardHead(metadata, { canonicalEntry: vanity ?? entry, indexable: !guild.nsfw, page });
 
 		if (guild.nsfw && getCookie(NSFW_CONSENT_COOKIE) !== NSFW_CONSENT_ACK) {
 			return { guildName: guild.name, head, view: LeaderboardView.NsfwConsent };
@@ -160,13 +228,11 @@ export function leaderboardQueryOptions(entry: string, page: number) {
 
 const getMonthlyProgress = createServerFn()
 	.validator((entry: string) => entry)
-	.handler(async ({ data: entry }) => {
-		if (!isLeaderboardEntry(entry)) {
-			throw notFound();
-		}
-
-		return signedInOrNull(api.get(`levels/${entry}/users/@me/monthly-progress`).json<GetMyMonthlyProgressResponse>());
-	});
+	.handler(async ({ data: entry }) =>
+		signedInOrNull(
+			api.get(`${leaderboardEndpoint(entry)}/users/@me/monthly-progress`).json<GetMyMonthlyProgressResponse>(),
+		),
+	);
 
 /** The signed-in user's messages in a server over the last month, or `null` without a user. */
 export function monthlyProgressQueryOptions(entry: string) {
@@ -189,8 +255,6 @@ export function levelingGuildsQueryOptions() {
 }
 
 const xpSchema = pipe(number(), integer(), minValue(0), maxValue(MAX_XP));
-
-type UpdatedLevel = Pick<Level, "level" | "messageCount" | "xp">;
 
 export const updateUserXp = createServerFn({ method: "POST" })
 	.validator((data: { guildId: string; userId: string; xp: number }) => ({
@@ -219,18 +283,3 @@ export const resetUserLevel = createServerFn({ method: "POST" })
 			api.delete(`levels/${guildId}/users/${userId}`).then(() => ({})),
 		),
 	);
-
-/** What the head of a leaderboard's page is made from. `canonical`, `next` and `previous` are paths. */
-export interface LeaderboardHead {
-	readonly canonical: string;
-	readonly description: string;
-	readonly indexable: boolean;
-	readonly next: string | null;
-	readonly previous: string | null;
-	readonly title: string;
-}
-
-interface LevelsGuildMetadataResponse {
-	readonly name: string;
-	readonly approximateLevelsCount: number;
-}

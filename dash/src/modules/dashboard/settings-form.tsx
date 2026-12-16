@@ -1,9 +1,11 @@
-import { Label, Surface, toast } from "@heroui/react";
+import { Button, Label, Spinner, toast } from "@heroui/react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { type ComponentType, type FormEvent, type PropsWithChildren, type ReactNode, useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
+import { type ComponentType, type PropsWithChildren, type ReactNode, useState } from "react";
 import { type GenericSchema, parse } from "valibot";
-import { Toggle } from "@/components/form/toggle.tsx";
-import { formValidationLogic, scrollToFirstError, useAppForm, useFormContext } from "@/lib/form.ts";
+import { SubField } from "@/components/form/sub-field.tsx";
+import { ToggleSurface } from "@/components/form/toggle-surface.tsx";
+import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm, useFormContext } from "@/lib/form.ts";
 import type { Guild, GuildSettings } from "@/modules/dashboard/api-types.ts";
 import {
 	guildSettingsQueryOptions,
@@ -12,7 +14,6 @@ import {
 	type SaveResult,
 } from "@/modules/dashboard/api.ts";
 import { DashboardPage, PAGE_BODY_CLASS_NAME } from "@/modules/dashboard/dashboard-page.tsx";
-import { SaveButton } from "@/modules/dashboard/save-button.tsx";
 import type { DashboardSectionId } from "@/modules/dashboard/sections.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -74,7 +75,7 @@ interface SettingsFormOptions<Values> {
 }
 
 /** The page of a settings form, with its save button and, given `settingId`, the switch that turns the system on. */
-export function SettingsForm({ children, description, section, settingId, state }: SettingsFormProps) {
+export function SettingsForm<Values>({ children, description, section, settingId, state }: SettingsFormProps<Values>) {
 	return (
 		<state.form.AppForm>
 			<DashboardPage description={description} section={section}>
@@ -89,31 +90,22 @@ export function SettingsForm({ children, description, section, settingId, state 
 function FormElement({ children, saved, settingId }: FormElementProps) {
 	const form = useFormContext();
 
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		event.stopPropagation();
-		void form.handleSubmit();
-	}
-
 	return (
 		// `noValidate`: the schema is the only validator, and reports its errors under the fields. The browser's own checks
 		// would cancel the submit before it runs.
-		<form className={PAGE_BODY_CLASS_NAME} noValidate onSubmit={handleSubmit}>
+		<form className={PAGE_BODY_CLASS_NAME} noValidate onSubmit={submitHandler(form)}>
 			<div className="flex flex-col gap-3 md:flex-row md:items-center">
 				{settingId ? (
-					<Surface className="flex w-fit items-center gap-4 rounded-2xl px-4 py-2">
-						<Label htmlFor={settingId}>Turn this system on or off</Label>
-
-						<form.Field name={settingId as never}>
-							{(field) => (
-								<Toggle
-									checked={field.state.value === true}
-									id={settingId}
-									onChange={(checked) => field.handleChange(checked as never)}
-								/>
-							)}
-						</form.Field>
-					</Surface>
+					<SubField<boolean> name={settingId}>
+						{(field) => (
+							<ToggleSurface
+								checked={field.state.value}
+								id={settingId}
+								label={<Label htmlFor={settingId}>Turn this system on or off</Label>}
+								onChange={field.handleChange}
+							/>
+						)}
+					</SubField>
 				) : null}
 
 				<form.Subscribe selector={(state) => state.isSubmitting}>
@@ -126,18 +118,64 @@ function FormElement({ children, saved, settingId }: FormElementProps) {
 	);
 }
 
-interface SettingsFormProps {
+function SaveButton({ pending, success }: SaveButtonProps) {
+	// Before hydration the browser would submit the form itself, with the settings in the URL. As the form's default
+	// button, a disabled one also keeps Enter in a field from submitting it.
+	const hydrated = useHydrated();
+
+	return (
+		<Button
+			className="w-40"
+			isDisabled={!hydrated}
+			isPending={pending}
+			type="submit"
+			variant={success === false ? "danger" : "primary"}
+		>
+			{pending ? (
+				<>
+					<Spinner color="current" size="sm" />
+					Saving…
+				</>
+			) : success === null ? (
+				"Save settings"
+			) : success ? (
+				"Saved!"
+			) : (
+				"Failed"
+			)}
+		</Button>
+	);
+}
+
+interface SettingsFormProps<Values> {
 	readonly children: ReactNode;
 	readonly description?: string;
 	readonly section: DashboardSectionId;
 	/** A boolean field of the form: the setting that turns the system on or off. */
-	readonly settingId?: string;
+	readonly settingId?: BooleanFieldName<Values>;
 	/** What `useSettingsForm` returned. */
 	readonly state: {
-		readonly form: { readonly AppForm: ComponentType<PropsWithChildren> };
+		readonly form: {
+			readonly AppForm: ComponentType<PropsWithChildren>;
+			readonly state: { readonly values: Values };
+		};
 		/** Whether the last save went through, `null` before the first one. */
 		readonly saved: boolean | null;
 	};
 }
 
-type FormElementProps = Pick<SettingsFormProps, "children" | "settingId"> & { readonly saved: boolean | null };
+type BooleanFieldName<Values> = {
+	[Name in keyof Values & string]: Values[Name] extends boolean ? Name : never;
+}[keyof Values & string];
+
+interface FormElementProps {
+	readonly children: ReactNode;
+	readonly saved: boolean | null;
+	readonly settingId: string | undefined;
+}
+
+interface SaveButtonProps {
+	readonly pending: boolean;
+	/** Whether the last save went through, `null` before the first one. */
+	readonly success: boolean | null;
+}

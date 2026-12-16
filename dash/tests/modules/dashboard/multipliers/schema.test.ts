@@ -1,3 +1,4 @@
+import { snowflakes } from "@tests/helpers/snowflakes.ts";
 import { getDotPath, safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import type { GuildSettings, XpMultiplier } from "@/modules/dashboard/api-types.ts";
@@ -7,7 +8,6 @@ import {
 	multipliersValues,
 	type MultiplierValues,
 } from "@/modules/dashboard/multipliers/schema.ts";
-import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 const roleMultiplier: MultiplierValues = { id: "a1", multiplier: "1.5", targets: ["123456789012345678"], type: "Role" };
 const channelMultiplier: MultiplierValues = {

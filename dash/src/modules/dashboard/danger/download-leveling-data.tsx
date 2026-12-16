@@ -3,11 +3,8 @@ import { buttonVariants } from "@heroui/styles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import FileDownload from "~icons/material-symbols/download";
 import { ExternalLink } from "@/components/external-link.tsx";
-import {
-	createLevelingExport,
-	type LevelingExport,
-	levelingExportQueryOptions,
-} from "@/modules/dashboard/danger/api.ts";
+import type { LevelingExport } from "@/modules/dashboard/danger/api-types.ts";
+import { createLevelingExport, levelingExportQueryOptions } from "@/modules/dashboard/danger/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 

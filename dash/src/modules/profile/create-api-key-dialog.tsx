@@ -1,13 +1,13 @@
 import { Button, Input, Label, ListBox, Modal, Select, TextField, toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
-import { type InferOutput, nonEmpty, object, parse, picklist, pipe, string, transform, trim } from "valibot";
+import { useState } from "react";
+import { nonEmpty, object, parse, picklist, pipe, string, transform, trim } from "valibot";
 import Copy from "~icons/gravity-ui/copy";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { api } from "@/lib/api.ts";
-import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
-import { ApiKeyPermission } from "@/modules/profile/api-types.ts";
-import { userApiKeysQueryOptions } from "@/modules/profile/api.ts";
+import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
+import { API_KEY_PERMISSION_LABELS } from "@/modules/profile/api-key-permission.tsx";
+import { ApiKeyPermission, type NewApiKey } from "@/modules/profile/api-types.ts";
+import { createApiKey, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { Time } from "@/utils/time.ts";
 
@@ -35,7 +35,7 @@ const createApiKeySchema = pipe(
 		name: pipe(string(), trim(), nonEmpty("Enter a name for the key.")),
 		permission: picklist(Object.values(ApiKeyPermission)),
 	}),
-	transform(({ expiration, name, permission }) => {
+	transform(({ expiration, name, permission }): NewApiKey => {
 		const days = EXPIRATION_OPTIONS.find((option) => option.id === expiration)?.days;
 		return { expiresAt: days ? new Date(Date.now() + days * Time.Days).toISOString() : undefined, name, permission };
 	}),
@@ -46,8 +46,7 @@ export function CreateApiKeyDialog() {
 	const [isOpen, setIsOpen] = useState(false);
 
 	const create = useMutation({
-		mutationFn: async (json: InferOutput<typeof createApiKeySchema>) =>
-			api.post("users/@me/keys", { json }).json<CreateApiKeyResult>(),
+		mutationFn: createApiKey,
 		onError: (error) => {
 			console.error("Failed to create API key", error);
 			toast.danger(extractErrorMessage(error, "Failed to create API key."));
@@ -73,12 +72,6 @@ export function CreateApiKeyDialog() {
 			create.reset();
 			form.reset();
 		}
-	}
-
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		event.stopPropagation();
-		void form.handleSubmit();
 	}
 
 	async function handleCopyApiKey(key: string) {
@@ -139,7 +132,7 @@ export function CreateApiKeyDialog() {
 							</>
 						) : (
 							// `noValidate`: the schema is the only validator, and reports its errors under the fields
-							<form noValidate onSubmit={handleSubmit}>
+							<form noValidate onSubmit={submitHandler(form)}>
 								<Modal.Body className="overflow-visible pt-4">
 									<div className="space-y-4">
 										<form.Field name="name">
@@ -178,14 +171,16 @@ export function CreateApiKeyDialog() {
 													</Select.Trigger>
 													<Select.Popover>
 														<ListBox>
-															<ListBox.Item id={ApiKeyPermission.Read} textValue="Read">
-																Read
-																<ListBox.ItemIndicator />
-															</ListBox.Item>
-															<ListBox.Item id={ApiKeyPermission.Write} textValue="Read/Write">
-																Read/Write
-																<ListBox.ItemIndicator />
-															</ListBox.Item>
+															{Object.values(ApiKeyPermission).map((permission) => (
+																<ListBox.Item
+																	id={permission}
+																	key={permission}
+																	textValue={API_KEY_PERMISSION_LABELS[permission]}
+																>
+																	{API_KEY_PERMISSION_LABELS[permission]}
+																	<ListBox.ItemIndicator />
+																</ListBox.Item>
+															))}
 														</ListBox>
 													</Select.Popover>
 													<FieldError field={field} />
@@ -241,9 +236,4 @@ export function CreateApiKeyDialog() {
 			</Modal.Backdrop>
 		</>
 	);
-}
-
-interface CreateApiKeyResult {
-	id: string;
-	key: string;
 }

@@ -1,7 +1,8 @@
 import { CloseButton, FieldError as HeroFieldError, InputGroup, Tag, TagGroup, TextField } from "@heroui/react";
 import { type AnyFieldApi, useSelector } from "@tanstack/react-form";
 import { type KeyboardEvent, type PropsWithChildren, useState } from "react";
-import { FieldError, fieldErrorId } from "@/components/form/field-error.tsx";
+import { ErrorMessages, FieldError, fieldErrorId } from "@/components/form/field-error.tsx";
+import { labelId } from "@/components/form/label.tsx";
 import { errorMessages } from "@/lib/form.ts";
 
 /**
@@ -24,7 +25,7 @@ export function CreatableList({ children, field, inputId, max, placeholder }: Cr
 		{ compare: sameMessages },
 	);
 
-	const labelId = `${inputId}-label`;
+	const labelledBy = labelId(inputId);
 	const entryErrorsId = `${inputId}-entry-errors`;
 	const isFull = values.length >= max;
 	// About the typed text, which isn't in the value: the schema can't report it
@@ -55,13 +56,13 @@ export function CreatableList({ children, field, inputId, max, placeholder }: Cr
 
 	return (
 		<div className="flex flex-col gap-2">
-			<label htmlFor={inputId} id={labelId}>
+			<label htmlFor={inputId} id={labelledBy}>
 				{children}
 			</label>
 
 			<TextField
 				aria-describedby={describedBy.length ? describedBy.join(" ") : undefined}
-				aria-labelledby={labelId}
+				aria-labelledby={labelledBy}
 				className="max-w-3xl gap-0"
 				id={inputId}
 				isInvalid={fullError !== null || isListInvalid || entryErrors.length > 0}
@@ -71,7 +72,7 @@ export function CreatableList({ children, field, inputId, max, placeholder }: Cr
 				<InputGroup className="w-full flex-wrap" variant="secondary">
 					{values.length ? (
 						<TagGroup
-							aria-labelledby={labelId}
+							aria-labelledby={labelledBy}
 							className="max-w-full py-2 ps-3"
 							onRemove={(keys) => field.handleChange(values.filter((value) => !keys.has(value)))}
 							size="sm"
@@ -117,13 +118,7 @@ export function CreatableList({ children, field, inputId, max, placeholder }: Cr
 
 			<FieldError field={field} />
 
-			{entryErrors.length ? (
-				<div className="flex flex-col gap-0.5 text-sm text-danger" id={entryErrorsId} role="alert">
-					{entryErrors.map((message) => (
-						<p key={message}>{message}</p>
-					))}
-				</div>
-			) : null}
+			<ErrorMessages id={entryErrorsId} messages={entryErrors} />
 		</div>
 	);
 }

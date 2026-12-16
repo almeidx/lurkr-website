@@ -1,9 +1,9 @@
 import { integer, maxValue, minValue, number, object, pipe } from "valibot";
-import type { GetLevelsResponse } from "@/modules/leaderboard/api-types.ts";
+import type { GetLevelsResponse, Level } from "@/modules/leaderboard/api-types.ts";
 import { MAX_XP, maxLevelForXpCurve, xpForLevel } from "@/modules/xp-curve/xp-curve.ts";
 import { coerceToInt } from "@/utils/schemas.ts";
 
-type Member = Pick<GetLevelsResponse["levels"][number], "level" | "progress">;
+type Member = Pick<Level, "level" | "progress">;
 type XpCurve = GetLevelsResponse["xpCurve"];
 
 /** The most progress a level holds: a member with all of it is at the next level. */
@@ -36,7 +36,7 @@ export function memberEditSchema(curve: XpCurve) {
 }
 
 /** `MemberEditValues` that passed `memberEditSchema`. */
-export interface MemberEdit {
+interface MemberEdit {
 	readonly level: number;
 	readonly progress: number;
 }

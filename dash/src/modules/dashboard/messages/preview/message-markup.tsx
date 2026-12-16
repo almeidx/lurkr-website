@@ -10,12 +10,13 @@ import {
 	useState,
 } from "react";
 import { ExternalLink } from "@/components/external-link.tsx";
-import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
+import { EmojiImage, INLINE_EMOJI_CLASS_NAME, UnicodeEmoji } from "@/modules/dashboard/messages/editor/emoji-image.tsx";
 import { isJumbo, type MarkupFormat, messageSyntax } from "@/modules/dashboard/messages/preview/message-syntax.ts";
 import type { User } from "@/modules/session/api-types.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
 import type { Channel, Role } from "@/utils/discord.ts";
+import { Time } from "@/utils/time.ts";
 
 // Discord's parser is WebAssembly, fetched as this module loads: false where it cannot run, and the text is not parsed
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- with one, the bundler splits the whole client into a few hundred chunks
@@ -25,7 +26,7 @@ export const MessagePreviewContext = createContext<MessageMentions>({ channels: 
 
 const MENTION = "rounded-[3px] px-0.5 font-medium";
 const DEFAULT_MENTION = `${MENTION} bg-(--discord-mention-background) text-(--discord-mention)`;
-const EMOJI = "inline-block size-[1.375em] object-contain align-text-bottom [[data-jumbo]_&]:size-12";
+const EMOJI = `${INLINE_EMOJI_CLASS_NAME} [[data-jumbo]_&]:size-12`;
 const HEADING = "mt-2 mb-1 leading-[1.375] font-bold text-(--discord-strong) first:mt-0";
 const HEADING_SIZES = ["text-[1.5em]", "text-[1.25em]", ""];
 const LIST = "mt-1 ml-4 list-outside";
@@ -77,7 +78,7 @@ const RENDERERS: Renderers = {
 	subtext: ({ children }) => <small className="block text-[0.8125em] text-(--discord-muted)">{children}</small>,
 	text: ({ children }): ReactNode => children,
 	timestamp: ({ style, value }) => {
-		const date = new Date(Number(value) * 1000);
+		const date = new Date(Number(value) * Time.Seconds);
 
 		// A time further than a date can hold is left as written
 		if (Number.isNaN(date.getTime())) {

@@ -5,7 +5,7 @@ export const COLOR_SCHEME_COOKIE = "theme";
 
 export type ColorSchemePreference = "dark" | "light" | "system";
 
-export type ColorScheme = Exclude<ColorSchemePreference, "system">;
+type ColorScheme = Exclude<ColorSchemePreference, "system">;
 
 export function parseColorSchemePreference(value: string | undefined): ColorSchemePreference {
 	return value === "dark" || value === "light" ? value : "system";

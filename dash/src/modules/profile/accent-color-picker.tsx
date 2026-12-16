@@ -1,17 +1,17 @@
 import { Button, Skeleton } from "@heroui/react";
-import { typographyVariants } from "@heroui/styles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { useState } from "react";
 import { hexColor, object, pipe, string } from "valibot";
 import Palette from "~icons/gravity-ui/palette";
 import { ColorPicker } from "@/components/form/color-picker.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { api } from "@/lib/api.ts";
-import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
+import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
+import { saveAccentColour } from "@/modules/profile/api.ts";
 import { averageImageColor } from "@/modules/profile/average-image-color.ts";
+import { InlineError, useInlineError } from "@/modules/profile/inline-error.tsx";
 import { DEFAULT_ACCENT_COLOR } from "@/modules/profile/rank-card.ts";
-import type { User } from "@/modules/session/api-types.ts";
-import { currentUserQueryOptions } from "@/modules/session/api.ts";
+import { SectionHeader } from "@/modules/profile/section.tsx";
+import { setCurrentUser } from "@/modules/session/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 const accentColorSchema = object({ accentColour: pipe(string(), hexColor()) });
@@ -25,19 +25,12 @@ interface AccentColorPickerProps {
 export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerProps) {
 	const queryClient = useQueryClient();
 	const [isInferring, setIsInferring] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-
-	function setSavedColor(accentColour: string | null) {
-		queryClient.setQueryData(currentUserQueryOptions().queryKey, (user): User | null | undefined =>
-			user ? { ...user, accentColour } : user,
-		);
-	}
+	const { error, reportTo, setError } = useInlineError();
 
 	const save = useMutation({
-		mutationFn: async (accentColour: string) => api.patch("users/@me", { json: { accentColour } }),
-		onError: (error) => setError(extractErrorMessage(error, "Failed to update accent color.")),
-		onMutate: () => setError(null),
-		onSuccess: (_, accentColour) => setSavedColor(accentColour),
+		mutationFn: async (accentColour: string) => saveAccentColour(accentColour),
+		...reportTo("Failed to update accent color."),
+		onSuccess: (_, accentColour) => setCurrentUser(queryClient, { accentColour }),
 	});
 
 	const form = useAppForm({
@@ -49,11 +42,10 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 	});
 
 	const reset = useMutation({
-		mutationFn: async () => api.patch("users/@me", { json: { accentColour: null } }),
-		onError: (error) => setError(extractErrorMessage(error, "Failed to reset accent color.")),
-		onMutate: () => setError(null),
+		mutationFn: async () => saveAccentColour(null),
+		...reportTo("Failed to reset accent color."),
 		onSuccess: () => {
-			setSavedColor(null);
+			setCurrentUser(queryClient, { accentColour: null });
 			form.reset({ accentColour: DEFAULT_ACCENT_COLOR });
 		},
 	});
@@ -72,16 +64,12 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 		setIsInferring(false);
 	}
 
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		event.stopPropagation();
-		void form.handleSubmit();
-	}
-
 	return (
-		<AccentColorLayout>
+		<>
+			<AccentColorHeader />
+
 			{/* `noValidate`: the schema is the only validator, and reports its errors under the picker */}
-			<form className="space-y-4" noValidate onSubmit={handleSubmit}>
+			<form className="space-y-4" noValidate onSubmit={submitHandler(form)}>
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
 					<form.Field name="accentColour">
 						{(field) => (
@@ -124,35 +112,31 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 					</div>
 				</div>
 
-				{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
+				<InlineError error={error} />
 			</form>
-		</AccentColorLayout>
+		</>
 	);
 }
 
 export function AccentColorPickerSkeleton() {
 	return (
-		<AccentColorLayout>
+		<>
+			<AccentColorHeader />
+
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
 				<Skeleton className="h-10 w-36 rounded-xl" />
 				<Skeleton className="h-10 w-52 rounded-full" />
 			</div>
-		</AccentColorLayout>
+		</>
 	);
 }
 
-function AccentColorLayout({ children }: { readonly children: ReactNode }) {
+function AccentColorHeader() {
 	return (
-		<div className="space-y-4">
-			<div>
-				<div className="flex items-center gap-2">
-					<Palette className="size-5 text-muted" />
-					<h3 className={typographyVariants({ type: "h5" }).base()}>Accent Color</h3>
-				</div>
-				<p className="text-sm text-muted">Used as the progress bar color of your rank card.</p>
-			</div>
-
-			{children}
-		</div>
+		<SectionHeader
+			description="Used as the progress bar color of your rank card."
+			icon={Palette}
+			title="Accent Color"
+		/>
 	);
 }

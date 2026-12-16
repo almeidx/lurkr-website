@@ -2,8 +2,8 @@ import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
+import type { GuildApiKey } from "@/modules/dashboard/api-keys/api-types.ts";
 import { getGuildResource } from "@/modules/dashboard/api.ts";
-import type { ApiKeyPermission } from "@/modules/profile/api-types.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
 const getGuildApiKeys = createServerFn()
@@ -21,16 +21,4 @@ export function guildApiKeysQueryOptions(guildId: string) {
 /** Takes a key's access to the guild away, from the browser. The key itself is not deleted. */
 export async function revokeGuildApiKey(guildId: Snowflake, keyId: string) {
 	await api.delete(`guilds/${guildId}/keys/${keyId}`);
-}
-
-export interface GuildApiKey {
-	/** When the key was granted access to this guild. */
-	accessGrantedAt: string;
-	createdAt: string;
-	id: string;
-	lastUsedAt: string | null;
-	name: string;
-	permission: ApiKeyPermission;
-	/** The key's owner. */
-	userId: Snowflake;
 }

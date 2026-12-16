@@ -4,7 +4,7 @@ import discoverableSvg from "@/assets/guild-badges/discoverable.svg";
 import partnerSvg from "@/assets/guild-badges/partner.svg";
 import verifiedSvg from "@/assets/guild-badges/verified.svg";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import type { FeaturedGuild } from "@/modules/home/api.ts";
+import type { FeaturedGuild } from "@/modules/home/api-types.ts";
 import { formatToNearestOrderOfMagnitude } from "@/modules/home/format-to-nearest-order-of-magnitude.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 

@@ -2,11 +2,7 @@ import { Pagination } from "@heroui/react";
 import { paginationVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import {
-	LEADERBOARD_ENTRIES_PER_PAGE,
-	LEADERBOARD_MAX_PAGE,
-	leaderboardSearch,
-} from "@/modules/leaderboard/leaderboard-path.ts";
+import { LEADERBOARD_ENTRIES_PER_PAGE, LEADERBOARD_MAX_PAGE, leaderboardSearch } from "@/modules/leaderboard/api.ts";
 
 // `Pagination.Link`, `.Previous` and `.Next` are buttons, which crawlers do not follow and which cannot be opened in a
 // new tab, so the pages are router links with their classes. A disabled previous or next has nowhere to go, and stays

@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { Label } from "@/components/form/label.tsx";
+import { Label, labelId } from "@/components/form/label.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
 import { MessageEditor } from "@/modules/dashboard/messages/editor/message-editor.tsx";
 import type { MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
@@ -24,7 +24,7 @@ export function EmbedMessageInput({
 		<SubField<string> name={name}>
 			{(field) => (
 				<div className={clsx("flex flex-col gap-2", className)}>
-					<Label htmlFor={field.name} id={`${field.name}-label`} sub={showMax ? `Max. ${max} chars` : undefined}>
+					<Label htmlFor={field.name} id={labelId(field.name)} sub={showMax ? `Max. ${max} chars` : undefined}>
 						{label}
 					</Label>
 

@@ -1,10 +1,10 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { useState } from "react";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
-import { EntryList, EntryRow } from "@/components/form/entry-list.tsx";
+import { EntryList, EntryRow, type ListedEntry } from "@/components/form/entry-list.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
+import { selectionProps } from "@/components/form/multi-select.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
 import { Toggle } from "@/components/form/toggle.tsx";
 import { MIN_XP_ROLE_REWARD_LEVEL } from "@/modules/dashboard/leveling/limits.ts";
@@ -20,17 +20,7 @@ import type { Snowflake } from "@/utils/snowflake.ts";
  * added empty, after the others: they are saved in order of level.
  */
 export function LevelingRoleRewards({ field, premium, roles }: LevelingRoleRewardsProps) {
-	const [addedId, setAddedId] = useState<string | null>(null);
-
-	const roleRewards: RoleRewardValues[] = field.state.value;
 	const maxRoles = limitFor("xpRoleRewardRoles", premium);
-
-	function handleAdd() {
-		const id = crypto.randomUUID();
-
-		field.pushValue({ id, level: "", roleIds: [], stack: true } satisfies RoleRewardValues);
-		setAddedId(id);
-	}
 
 	return (
 		<>
@@ -38,23 +28,13 @@ export function LevelingRoleRewards({ field, premium, roles }: LevelingRoleRewar
 
 			<EntryList
 				addLabel="Add role reward"
+				field={field}
 				max={limitFor("xpRoleRewards", premium)}
-				onAdd={handleAdd}
+				onAdd={(id) => field.pushValue({ id, level: "", roleIds: [], stack: true } satisfies RoleRewardValues)}
 				premiumMax={premium ? undefined : PREMIUM_LIMITS.xpRoleRewards.premium}
 				unit="role rewards"
-				used={roleRewards.length}
 			>
-				{roleRewards.map(({ id }, index) => (
-					<RoleRewardRow
-						id={id}
-						isNew={id === addedId}
-						key={id}
-						maxRoles={maxRoles}
-						name={`${field.name}[${index}]`}
-						onRemove={() => field.removeValue(index)}
-						roles={roles}
-					/>
-				))}
+				{(entry) => <RoleRewardRow {...entry} maxRoles={maxRoles} roles={roles} />}
 			</EntryList>
 
 			<FieldError field={field} />
@@ -70,12 +50,6 @@ function RoleRewardRow({ id, isNew, maxRoles, name, onRemove, roles }: RoleRewar
 				<SubField<Snowflake[]> name={`${name}.roleIds`}>
 					{(roleIds) => (
 						<EntryRow
-							errors={
-								<>
-									<FieldError field={level} />
-									<FieldError field={roleIds} />
-								</>
-							}
 							extras={
 								<SubField<boolean> name={`${name}.stack`}>
 									{(stack) => (
@@ -97,6 +71,7 @@ function RoleRewardRow({ id, isNew, maxRoles, name, onRemove, roles }: RoleRewar
 									)}
 								</SubField>
 							}
+							fields={[level, roleIds]}
 							onRemove={onRemove}
 							removeLabel={
 								level.state.value ? `Remove the level ${level.state.value} role reward` : "Remove the new role reward"
@@ -122,14 +97,11 @@ function RoleRewardRow({ id, isNew, maxRoles, name, onRemove, roles }: RoleRewar
 							valueClassName="sm:w-36"
 						>
 							<RoleSelector
-								{...fieldAria(roleIds)}
+								{...selectionProps(roleIds)}
 								aria-label={level.state.value ? `Roles rewarded at level ${level.state.value}` : "Roles rewarded"}
 								inputId={`role-reward-roles-${id}`}
 								max={maxRoles}
-								onBlur={roleIds.handleBlur}
-								onChange={roleIds.handleChange}
 								roles={roles}
-								value={roleIds.state.value}
 							/>
 						</EntryRow>
 					)}
@@ -139,14 +111,8 @@ function RoleRewardRow({ id, isNew, maxRoles, name, onRemove, roles }: RoleRewar
 	);
 }
 
-interface RoleRewardRowProps {
-	readonly id: string;
-	/** Whether the row was just added: its level is then where the typing goes. */
-	readonly isNew: boolean;
+interface RoleRewardRowProps extends ListedEntry {
 	readonly maxRoles: number;
-	/** The name of the role reward's field, e.g. `xpRoleRewards[2]`. */
-	readonly name: string;
-	onRemove(): void;
 	readonly roles: Role[];
 }
 

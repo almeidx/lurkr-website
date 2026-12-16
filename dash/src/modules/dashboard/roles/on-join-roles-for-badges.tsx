@@ -1,9 +1,9 @@
 import { ListBox, Select } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { useState } from "react";
 import { EntryList, EntryRow } from "@/components/form/entry-list.tsx";
-import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
+import { FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
+import { selectionProps } from "@/components/form/multi-select.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
 import type { AutoRoleFlag, UserFlags } from "@/modules/dashboard/api-types.ts";
 import { RoleSelector } from "@/modules/dashboard/role-selector.tsx";
@@ -22,55 +22,37 @@ const BADGES = Object.entries(BadgeInfo)
  * the first badge that has no roles yet.
  */
 export function OnJoinRolesForBadges({ field, roles }: OnJoinRolesForBadgesProps) {
-	const [addedId, setAddedId] = useState<string | null>(null);
-
-	const autoRoleFlags: AutoRoleFlag[] = field.state.value;
-
-	function handleAdd() {
-		const id = crypto.randomUUID();
-
+	function handleAdd(id: string) {
 		// From the current rows: in array mode this component isn't rendered again when the badge of one changes
 		field.handleChange((current: AutoRoleFlag[]) => {
 			const unused = BADGES.find(({ flagId }) => current.every((autoRoleFlag) => autoRoleFlag.flagId !== flagId));
 
 			return [...current, { flagId: (unused ?? BADGES[0]!).flagId, id, roleIds: [] }];
 		});
-		setAddedId(id);
 	}
 
 	return (
 		<>
 			<Label sub={`Max. ${MAX_AUTO_ROLE_FLAG_ROLES} roles per badge`}>Manage your Badge-specific roles…</Label>
 
-			<EntryList
-				addLabel="Add badge"
-				max={MAX_AUTO_ROLE_FLAGS}
-				onAdd={handleAdd}
-				unit="badges"
-				used={autoRoleFlags.length}
-			>
-				{autoRoleFlags.map(({ id }, index) => (
-					<SubField<UserFlags> key={id} name={`${field.name}[${index}].flagId`}>
+			<EntryList addLabel="Add badge" field={field} max={MAX_AUTO_ROLE_FLAGS} onAdd={handleAdd} unit="badges">
+				{({ id, isNew, name, onRemove }) => (
+					<SubField<UserFlags> name={`${name}.flagId`}>
 						{(flagId) => (
-							<SubField<Snowflake[]> name={`${field.name}[${index}].roleIds`}>
+							<SubField<Snowflake[]> name={`${name}.roleIds`}>
 								{(roleIds) => {
 									const badgeName = BadgeInfo[flagId.state.value].name;
 
 									return (
 										<EntryRow
-											errors={
-												<>
-													<FieldError field={flagId} />
-													<FieldError field={roleIds} />
-												</>
-											}
-											onRemove={() => field.removeValue(index)}
+											fields={[flagId, roleIds]}
+											onRemove={onRemove}
 											removeLabel={`Remove the ${badgeName} badge roles`}
 											value={
 												<Select
 													aria-label="Badge"
 													// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
-													autoFocus={id === addedId}
+													autoFocus={isNew}
 													fullWidth
 													onBlur={flagId.handleBlur}
 													onChange={(key) => {
@@ -100,14 +82,11 @@ export function OnJoinRolesForBadges({ field, roles }: OnJoinRolesForBadgesProps
 											valueClassName="sm:w-64"
 										>
 											<RoleSelector
-												{...fieldAria(roleIds)}
+												{...selectionProps(roleIds)}
 												aria-label={`Roles of the ${badgeName} badge`}
 												inputId={`on-join-roles-for-badges-${id}`}
 												max={MAX_AUTO_ROLE_FLAG_ROLES}
-												onBlur={roleIds.handleBlur}
-												onChange={roleIds.handleChange}
 												roles={roles}
-												value={roleIds.state.value}
 											/>
 										</EntryRow>
 									);
@@ -115,7 +94,7 @@ export function OnJoinRolesForBadges({ field, roles }: OnJoinRolesForBadgesProps
 							</SubField>
 						)}
 					</SubField>
-				))}
+				)}
 			</EntryList>
 
 			<FieldError field={field} />

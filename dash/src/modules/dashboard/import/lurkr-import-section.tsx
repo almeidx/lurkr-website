@@ -6,12 +6,11 @@ import Done from "~icons/material-symbols/check";
 import ErrorOutline from "~icons/material-symbols/error-outline";
 import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import Upload from "~icons/material-symbols/upload";
-import { Confirmation } from "@/components/confirmation.tsx";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { ImportConfirmationMessage } from "@/modules/dashboard/import/begin-import-button.tsx";
+import { importLurkrBackup } from "@/modules/dashboard/import/api.ts";
+import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 import { Section } from "@/modules/dashboard/section.tsx";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
@@ -21,13 +20,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const queryClient = useQueryClient();
 	const upload = useMutation({
-		mutationFn: async (selectedFile: File) => {
-			const body = new FormData();
-			body.append("file", selectedFile);
-
-			// The response only arrives once the whole import has run, which can outlast the default timeout.
-			return api.post(`levels/${guildId}/import/lurkr`, { body, timeout: false }).json<{ count: number }>();
-		},
+		mutationFn: async (backup: File) => importLurkrBackup(guildId, backup),
 		onSuccess: () => {
 			setFile(null);
 			// The browser reports no change for a pick of the file the input still holds
@@ -79,7 +72,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const errorMessage = fileError ?? (upload.isError ? uploadErrorMessage(upload.error) : null);
 
 	return (
-		<Section name="Import Lurkr leveling backup" tooltip="Import your own Lurkr leveling data backup">
+		<Section name="Import Lurkr leveling backup">
 			<Label sub="Restore leveling data from a previous export">Upload your Lurkr export file</Label>
 
 			<div className="mt-2 flex flex-col gap-4">
@@ -110,7 +103,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 
 				<Description>Export your Lurkr leveling data from the Danger Zone tab in the dashboard.</Description>
 
-				<Confirmation
+				<ImportConfirmation
 					buttonText={
 						isUploading ? (
 							<>
@@ -126,10 +119,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 					}
 					disabled={!file || isUploading}
 					onConfirm={handleImport}
-					variant="primary"
-				>
-					<ImportConfirmationMessage />
-				</Confirmation>
+				/>
 			</div>
 
 			{upload.isSuccess && (

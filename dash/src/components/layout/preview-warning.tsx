@@ -3,6 +3,7 @@ import { linkVariants } from "@heroui/styles";
 import clsx from "clsx";
 import { useEffect, useState } from "react";
 import TriangleExclamation from "~icons/gravity-ui/triangle-exclamation";
+import { ExternalLink } from "@/components/external-link.tsx";
 
 export function PreviewWarning() {
 	const [isClosed, setIsClosed] = useState(false);
@@ -39,14 +40,9 @@ export function PreviewWarning() {
 			<TriangleExclamation className="size-4 shrink-0" />
 			<span>
 				<span className="font-bold">{versionName}</span>, go to{" "}
-				<a
-					className={linkVariants().base({ className: "text-current" })}
-					href="https://lurkr.gg"
-					rel="external noopener noreferrer"
-					target="_blank"
-				>
+				<ExternalLink className={linkVariants().base({ className: "text-current" })} href="https://lurkr.gg">
 					lurkr.gg
-				</a>{" "}
+				</ExternalLink>{" "}
 				for the stable version
 			</span>
 			<CloseButton className="ml-auto shrink-0" onPress={() => setIsClosed(true)} />

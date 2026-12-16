@@ -18,3 +18,21 @@ export const LevelingImportError = {
 } as const;
 
 export type LevelingImportError = (typeof LevelingImportError)[keyof typeof LevelingImportError];
+
+/** Why an import could not be started. */
+export const StartImportError = {
+	RateLimited: 0,
+	Unknown: 1,
+} as const;
+
+export type StartImportError = (typeof StartImportError)[keyof typeof StartImportError];
+
+export interface GetImportStatusResponse {
+	createdAt: string;
+	updatedAt: string;
+	completedAt: string | null;
+	progress: number;
+	rewardsCount: number;
+	bot: LevelingImportBot;
+	error: LevelingImportError | null;
+}

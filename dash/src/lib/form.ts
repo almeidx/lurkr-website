@@ -18,6 +18,18 @@ export const { useAppForm } = createFormHook({
  */
 export const formValidationLogic = revalidateLogic({ mode: "submit", modeAfterSubmission: "change" });
 
+/**
+ * A `<form>`'s `onSubmit`: the form is submitted by TanStack Form instead of the browser, and a form rendered inside
+ * another one's markup, as a dialog's is, doesn't submit that one too.
+ */
+export function submitHandler(form: { handleSubmit(): Promise<unknown> }) {
+	return (event: { preventDefault(): void; stopPropagation(): void }) => {
+		event.preventDefault();
+		event.stopPropagation();
+		void form.handleSubmit();
+	};
+}
+
 /** The messages of a field's errors, which are a schema's issues or plain strings. */
 export function errorMessages(errors: readonly unknown[]): string[] {
 	const messages = errors.flatMap((error) => {

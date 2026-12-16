@@ -1,8 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { cachedPublicGet } from "@/lib/public-cache.ts";
-import type { Snowflake } from "@/utils/snowflake.ts";
+import type { FeaturedGuild, StatsResponse } from "@/modules/home/api-types.ts";
 import { Time } from "@/utils/time.ts";
+
+const STATS_MAX_AGE = 6 * Time.Hours;
+const FEATURED_MAX_AGE = Time.Hours;
 
 const FALLBACK_STATS: StatsResponse = {
 	guildCount: 31_000,
@@ -13,8 +16,8 @@ const FALLBACK_STATS: StatsResponse = {
 
 const getHomepage = createServerFn().handler(async () => {
 	const [stats, featured] = await Promise.allSettled([
-		cachedPublicGet<StatsResponse>("stats", 6 * 60 * 60),
-		cachedPublicGet<FeaturedGuild[]>("guilds/featured", 60 * 60),
+		cachedPublicGet<StatsResponse>("stats", STATS_MAX_AGE / Time.Seconds),
+		cachedPublicGet<FeaturedGuild[]>("guilds/featured", FEATURED_MAX_AGE / Time.Seconds),
 	]);
 
 	return {
@@ -23,27 +26,14 @@ const getHomepage = createServerFn().handler(async () => {
 	};
 });
 
-/** The bot's numbers and the featured servers, from the public cache, with fallbacks for when it fails. */
+/**
+ * The bot's numbers and the featured servers, from the public cache, with fallbacks for when it fails. One request for
+ * both, as fresh as the public cache keeps the shorter-lived of the two.
+ */
 export function homepageQueryOptions() {
 	return queryOptions({
 		queryFn: async () => getHomepage(),
 		queryKey: ["homepage"] as const,
-		staleTime: Time.Hours,
+		staleTime: Math.min(STATS_MAX_AGE, FEATURED_MAX_AGE),
 	});
-}
-
-export interface FeaturedGuild {
-	id: Snowflake;
-	name: string;
-	icon: string | null;
-	memberCount: number;
-	verified: boolean;
-	partner: boolean;
-}
-
-interface StatsResponse {
-	guildCount: number;
-	memberCount: number;
-	messageCount: number;
-	uptime: number;
 }

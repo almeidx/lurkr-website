@@ -1,7 +1,7 @@
+import { snowflakes } from "@tests/helpers/snowflakes.ts";
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { autoPublishingSchema } from "@/modules/dashboard/auto-publishing/schema.ts";
-import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 describe("auto-publishing schema", () => {
 	it("parses the form's values", () => {

@@ -34,6 +34,11 @@ export const coerceToInt = pipe(
 	safeInteger(NOT_AN_INTEGER),
 );
 
+/** A colour as a colour picker holds it, such as `#ff7077`. */
+export function hexColor(message?: string) {
+	return pipe(string(), regex(/^#[\da-f]{6}$/i, message));
+}
+
 export const requiredSnowflake = pipe(string(), regex(SNOWFLAKE_REGEX));
 /** A single picked channel or role, `null` when none is. */
 export const snowflake = nullable(requiredSnowflake);

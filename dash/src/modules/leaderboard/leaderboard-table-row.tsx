@@ -1,43 +1,14 @@
-import { Disclosure, Surface, toast } from "@heroui/react";
-import { useQueryClient } from "@tanstack/react-query";
+import { Disclosure, Surface } from "@heroui/react";
 import clsx from "clsx";
-import { type CSSProperties, lazy, Suspense } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { queryKeys } from "@/lib/query-keys.ts";
-import type { GetLevelsResponse } from "@/modules/leaderboard/api-types.ts";
-import { resetUserLevel } from "@/modules/leaderboard/api.ts";
+import type { Level } from "@/modules/leaderboard/api-types.ts";
 import { RadialProgressBar } from "@/modules/leaderboard/radial-progress-bar.tsx";
 import { userAvatar } from "@/utils/discord-cdn.ts";
-import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { formatNumber } from "@/utils/format-number.ts";
-import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
+import { isSnowflake } from "@/utils/snowflake.ts";
 
-const Confirmation = lazy(async () =>
-	import("@/components/confirmation.tsx").then((mod) => ({ default: mod.Confirmation })),
-);
-const EditMemberDialog = lazy(async () =>
-	import("@/modules/leaderboard/edit-member-dialog.tsx").then((mod) => ({ default: mod.EditMemberDialog })),
-);
-
-export function LeaderboardTableRow({ guildId, row, isManager, showDetails, xpCurve }: LeaderboardTableRowProps) {
-	const queryClient = useQueryClient();
-
-	async function handleResetLevelConfirm() {
-		try {
-			const result = await resetUserLevel({ data: { guildId, userId: row.userId } });
-
-			if (result.ok) {
-				// The leaderboard is keyed by its vanity or by its id: every leaderboard on screen loads again
-				await queryClient.invalidateQueries({ queryKey: queryKeys.levels() });
-				toast.success(`Reset ${row.user.username}'s level`);
-			} else {
-				toast.danger("Failed to reset level", { description: result.error });
-			}
-		} catch (error) {
-			toast.danger(extractErrorMessage(error, "Failed to reset level."));
-		}
-	}
-
+export function LeaderboardTableRow({ renderAdminActions, row, showDetails }: LeaderboardTableRowProps) {
 	return (
 		<Disclosure className="col-span-full grid grid-cols-subgrid" id={row.userId}>
 			<Disclosure.Heading className="col-span-full grid grid-cols-subgrid">
@@ -97,26 +68,11 @@ export function LeaderboardTableRow({ guildId, row, isManager, showDetails, xpCu
 								</p>
 							</div>
 
-							{isManager && isSnowflake(row.userId) && (
+							{renderAdminActions && isSnowflake(row.userId) && (
 								<div>
 									<p className="mb-2">Admin actions:</p>
 
-									<div className="flex flex-wrap gap-2">
-										<Suspense>
-											<EditMemberDialog guildId={guildId} row={row} xpCurve={xpCurve} />
-										</Suspense>
-
-										<Suspense>
-											<Confirmation
-												buttonText="Reset level"
-												onConfirm={handleResetLevelConfirm}
-												size="sm"
-												variant="danger"
-											>
-												Are you sure you want to reset {row.user.username}'s level?
-											</Confirmation>
-										</Suspense>
-									</div>
+									<div className="flex flex-wrap gap-2">{renderAdminActions(row)}</div>
 								</div>
 							)}
 						</Surface>
@@ -137,10 +93,8 @@ function getRankStyle(rank: number): CSSProperties {
 }
 
 interface LeaderboardTableRowProps {
-	readonly guildId: Snowflake;
-	readonly row: GetLevelsResponse["levels"][number];
-	readonly isManager: boolean;
+	readonly renderAdminActions: ((member: Level) => ReactNode) | undefined;
+	readonly row: Level;
 	/** Whether to render the collapsed details. The server does not: see `LeaderboardTable`. */
 	readonly showDetails: boolean;
-	readonly xpCurve: GetLevelsResponse["xpCurve"];
 }

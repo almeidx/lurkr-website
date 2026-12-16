@@ -28,15 +28,27 @@ export function CalculatorLabel({ elementType = "label", label, tooltip }: Calcu
 	return (
 		<Label className="flex items-center gap-1.5 text-muted" elementType={elementType}>
 			{label}
-			{tooltip && (
-				<ResponsiveTooltip aria-label={`${label} help`} content={<div className="max-w-xs text-center">{tooltip}</div>}>
-					<div className="cursor-help transition-colors hover:text-foreground">
-						<CircleQuestionFill className="size-3.5 fill-current" />
-					</div>
-				</ResponsiveTooltip>
-			)}
+			{tooltip && <HelpTooltip about={label}>{tooltip}</HelpTooltip>}
 		</Label>
 	);
+}
+
+/** The help icon after a label, which shows what the label means. */
+export function HelpTooltip({ about, children, iconClassName = "size-3.5" }: HelpTooltipProps) {
+	return (
+		<ResponsiveTooltip aria-label={`${about} help`} content={<div className="max-w-xs text-center">{children}</div>}>
+			<div className="cursor-help transition-colors hover:text-foreground">
+				<CircleQuestionFill className={`${iconClassName} fill-current`} />
+			</div>
+		</ResponsiveTooltip>
+	);
+}
+
+interface HelpTooltipProps {
+	/** What the help is about, for the icon's name. */
+	readonly about: string;
+	readonly children: string;
+	readonly iconClassName?: string;
 }
 
 interface CalculatorLabelProps {

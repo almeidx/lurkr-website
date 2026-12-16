@@ -4,7 +4,9 @@ import { type CSSProperties, lazy, startTransition, useState } from "react";
 
 // HeroUI's colour components are only downloaded once a popover opens: they are left out of the trigger, which draws
 // what `ColorPicker.Trigger` and `ColorSwatch` would from the hex.
-const ColorPickerPopover = lazy(async () => import("@/components/form/color-picker-popover.tsx"));
+const ColorPickerPopover = lazy(async () =>
+	import("@/components/form/color-picker-popover.tsx").then((mod) => ({ default: mod.ColorPickerPopover })),
+);
 
 const slots = colorPickerVariants();
 

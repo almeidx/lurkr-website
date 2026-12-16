@@ -50,7 +50,7 @@ export interface DatedCount {
 	date: IsoDate;
 }
 
-export interface DatedChange {
+interface DatedChange {
 	change: number;
 	date: IsoDate;
 }
@@ -76,7 +76,7 @@ export interface GrowthSummary {
  * What `summarize` finds in a range: its change, no recorded day at all (`no-counts`), or one recorded day with no
  * later count in or right after the range to measure a change against (`no-later-count`).
  */
-export type RangeOutcome = GrowthSummary | { kind: "no-counts" } | { kind: "no-later-count"; recorded: DatedCount };
+type RangeOutcome = GrowthSummary | { kind: "no-counts" } | { kind: "no-later-count"; recorded: DatedCount };
 
 export function utcDay(timestamp: number): IsoDate {
 	return new Date(timestamp).toISOString().slice(0, 10) as IsoDate;

@@ -2,7 +2,7 @@ import { type Channel, ChannelType } from "@/utils/discord.ts";
 
 const NON_CATEGORIZED = "Non categorized";
 
-export interface ChannelGroup {
+interface ChannelGroup {
 	readonly items: Channel[];
 	readonly name: string;
 }

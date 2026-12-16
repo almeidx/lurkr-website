@@ -1,17 +1,16 @@
 import { Card } from "@heroui/react";
 import { useHydrated } from "@tanstack/react-router";
 import clsx from "clsx";
-import { type ComponentType, type SVGProps, useEffect, useReducer } from "react";
-import CheckCircle from "~icons/material-symbols/check-circle";
-import ErrorIcon from "~icons/material-symbols/error";
-import Warning from "~icons/material-symbols/warning";
-import type { ShardsSummary } from "@/modules/status/shard-status.ts";
+import { useEffect, useReducer } from "react";
+import { SHARD_HEALTH } from "@/modules/status/shard-health.ts";
+import { type ShardsSummary, worstHealth } from "@/modules/status/shard-status.ts";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { Time } from "@/utils/time.ts";
 
 export function StatusSummary({ summary, totalShards }: StatusSummaryProps) {
-	const { description, icon: Icon, iconClassName, title } = headline(summary, totalShards);
+	const health = worstHealth(summary.counts);
+	const { headline, icon: Icon, iconClassName, summary: describe } = SHARD_HEALTH[health];
 
 	return (
 		<Card className="w-full gap-6 p-6">
@@ -19,8 +18,8 @@ export function StatusSummary({ summary, totalShards }: StatusSummaryProps) {
 				<Icon aria-hidden className={clsx("size-10 shrink-0", iconClassName)} />
 
 				<div className="flex min-w-0 flex-col gap-1">
-					<h2 className="text-xl font-bold text-balance">{title}</h2>
-					<p className="text-pretty text-muted">{description}</p>
+					<h2 className="text-xl font-bold text-balance">{headline}</h2>
+					<p className="text-pretty text-muted">{describe(summary.counts[health], totalShards)}</p>
 				</div>
 			</div>
 
@@ -37,33 +36,6 @@ export function StatusSummary({ summary, totalShards }: StatusSummaryProps) {
 			</p>
 		</Card>
 	);
-}
-
-function headline({ counts }: ShardsSummary, totalShards: number): Headline {
-	if (counts.offline) {
-		return {
-			description: `${counts.offline} of ${totalShards} shards ${counts.offline === 1 ? "is" : "are"} offline, so Lurkr is unavailable in some servers. They come back on their own once they reconnect.`,
-			icon: ErrorIcon,
-			iconClassName: "text-danger",
-			title: "Some servers are affected",
-		};
-	}
-
-	if (counts.slow) {
-		return {
-			description: `${counts.slow} of ${totalShards} shards ${counts.slow === 1 ? "is" : "are"} responding slowly. Commands may take longer than usual in some servers.`,
-			icon: Warning,
-			iconClassName: "text-warning",
-			title: "Slower than usual",
-		};
-	}
-
-	return {
-		description: "Every shard is online and responding normally.",
-		icon: CheckCircle,
-		iconClassName: "text-success",
-		title: "All systems operational",
-	};
 }
 
 function Stat({ label, value }: { readonly label: string; readonly value: string }) {
@@ -94,13 +66,6 @@ function LastReport({ at }: { readonly at: number }) {
 			Last report <time dateTime={date.toISOString()}>{dateToRelativeTimeAgo(date, "en")}</time>.{" "}
 		</>
 	);
-}
-
-interface Headline {
-	readonly description: string;
-	readonly icon: ComponentType<SVGProps<SVGSVGElement>>;
-	readonly iconClassName: string;
-	readonly title: string;
 }
 
 interface StatusSummaryProps {

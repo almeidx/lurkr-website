@@ -1,32 +1,69 @@
 import { Button, Card, Chip, SearchField } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
+import { useHydrated, useLocation, useNavigate } from "@tanstack/react-router";
 import clsx from "clsx";
+import { useState } from "react";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
+import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
 import { userGuildsQueryOptions } from "@/modules/session/api.ts";
-import { getShardIdForGuildId } from "@/modules/status/get-shard-id-for-guild-id.ts";
-import { formatPing, type Shard, SHARD_HEALTH, type ShardHealth, shardHealth } from "@/modules/status/shard-status.ts";
-import { SUPPORT_SERVER_INVITE } from "@/shared-links.ts";
-import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
+import { SHARD_HEALTH } from "@/modules/status/shard-health.ts";
+import {
+	formatLastSeen,
+	formatPing,
+	formatUptime,
+	type Shard,
+	type ShardHealth,
+	shardHealth,
+	shardOfGuild,
+} from "@/modules/status/shard-status.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
-import { prettySeconds } from "@/utils/pretty-seconds.ts";
-import type { Snowflake } from "@/utils/snowflake.ts";
+import { isSnowflake } from "@/utils/snowflake.ts";
 
 const SERVER_ID_HELP = "https://support.discord.com/hc/en-us/articles/206346498";
 
-const HEALTH_DESCRIPTIONS = {
-	offline:
-		"Lurkr is offline in this server right now. It comes back on its own once the shard reconnects: nothing needs changing on your side.",
-	online: "Lurkr is online and responding normally in this server.",
-	slow: "Lurkr is online in this server, but responding slower than usual.",
-} as const satisfies Record<ShardHealth, string>;
+/**
+ * The server looked up, kept in the URL's hash so a link to the page can carry it (`/status#<server id>`). A search
+ * param would not do: the router reads a number that long as a float, and loses its last digits. The server never
+ * sees a hash, so it is read once hydrated.
+ */
+export function useServerLookup() {
+	const navigate = useNavigate();
+	const hydrated = useHydrated();
+	const hash = useLocation({ select: (location) => location.hash });
+	const [typed, setTyped] = useState<string | null>(null);
+	const [seenHash, setSeenHash] = useState(hash);
 
-export function ServerLookup({ guildId, onTermChange, shards, term }: ServerLookupProps) {
+	// A link opened while the page is up changes the hash without loading the page again: it replaces what was typed.
+	// The hash this hook writes is what was typed, so it changes nothing.
+	if (hash !== seenHash) {
+		setSeenHash(hash);
+		if (isSnowflake(hash) && hash !== typed) {
+			setTyped(null);
+		}
+	}
+
+	const term = typed ?? (hydrated && isSnowflake(hash) ? hash : "");
+
+	function setTerm(value: string) {
+		const next = value.trim();
+		setTyped(next);
+
+		const nextHash = isSnowflake(next) ? next : "";
+		if (nextHash !== hash) {
+			void navigate({ hash: nextHash, hashScrollIntoView: false, replace: true, resetScroll: false, to: "." });
+		}
+	}
+
+	return { guildId: isSnowflake(term) ? term : null, setTerm, term };
+}
+
+export function ServerLookup({ lookup: { guildId, setTerm, term }, shards }: ServerLookupProps) {
 	// Only the browser asks, once the page is up: the status never waits for Discord's answer
 	const { data: guilds } = useQuery(userGuildsQueryOptions());
 	const lurkrGuilds = guilds?.filter((guild) => guild.botIn);
 
-	const shard = guildId ? shards[getShardIdForGuildId(guildId, shards.length)] : undefined;
+	const shard = guildId ? shardOfGuild(shards, guildId) : undefined;
 	const guildName = guildId ? lurkrGuilds?.find((guild) => guild.id === guildId)?.name : undefined;
 	const isInvalid = term !== "" && !guildId;
 
@@ -43,7 +80,7 @@ export function ServerLookup({ guildId, onTermChange, shards, term }: ServerLook
 			{lurkrGuilds?.length ? (
 				<ul aria-label="Your servers" className="-m-1 flex max-h-33 flex-wrap gap-2 overflow-y-auto p-1">
 					{lurkrGuilds.map((guild) => {
-						const guildShard = shards[getShardIdForGuildId(guild.id, shards.length)];
+						const guildShard = shardOfGuild(shards, guild.id);
 						const selected = guild.id === guildId;
 
 						return (
@@ -51,7 +88,7 @@ export function ServerLookup({ guildId, onTermChange, shards, term }: ServerLook
 								<Button
 									aria-pressed={selected}
 									className="max-w-full"
-									onPress={() => onTermChange(selected ? "" : guild.id)}
+									onPress={() => setTerm(selected ? "" : guild.id)}
 									size="sm"
 									variant={selected ? "primary" : "secondary"}
 								>
@@ -76,7 +113,7 @@ export function ServerLookup({ guildId, onTermChange, shards, term }: ServerLook
 					aria-label="Server ID"
 					className="w-full sm:max-w-sm"
 					isInvalid={isInvalid}
-					onChange={onTermChange}
+					onChange={setTerm}
 					value={term}
 				>
 					<SearchField.Group>
@@ -104,8 +141,9 @@ export function ServerLookup({ guildId, onTermChange, shards, term }: ServerLook
 }
 
 function LookupResult({ guildName, shard }: { readonly guildName: string | undefined; readonly shard: Shard }) {
-	const health = shardHealth(shard);
-	const { color, label } = SHARD_HEALTH[health];
+	const { color, inServer, label } = SHARD_HEALTH[shardHealth(shard)];
+	// A result only shows once hydrated, so the clock is the reader's
+	const lastSeen = shard.online ? null : formatLastSeen(shard);
 
 	return (
 		<div aria-live="polite" className="flex flex-col gap-3 rounded-xl bg-surface-secondary p-4">
@@ -118,17 +156,16 @@ function LookupResult({ guildName, shard }: { readonly guildName: string | undef
 				</Chip>
 			</div>
 
-			<p className="text-pretty text-muted">{HEALTH_DESCRIPTIONS[health]}</p>
+			<p className="text-pretty text-muted">{inServer}</p>
 
 			{shard.online ? (
 				<dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
 					<Detail label="Ping" value={formatPing(shard) ?? "—"} />
-					<Detail label="Uptime" value={prettySeconds(Math.trunc(shard.uptime / 1_000))} />
+					<Detail label="Uptime" value={formatUptime(shard)} />
 					<Detail label="Servers on this shard" value={shard.guilds.toLocaleString("en")} />
 				</dl>
-			) : shard.updatedAt ? (
-				// A result only shows once hydrated, so the clock is the reader's
-				<p className="text-sm text-muted">Last seen {dateToRelativeTimeAgo(new Date(shard.updatedAt), "en")}.</p>
+			) : lastSeen ? (
+				<p className="text-sm text-muted">{lastSeen}.</p>
 			) : null}
 
 			{shard.online ? (
@@ -165,9 +202,6 @@ function HealthDot({ health }: { readonly health: ShardHealth }) {
 }
 
 interface ServerLookupProps {
-	/** The server looked up: `term`, when it is a server ID. */
-	readonly guildId: Snowflake | null;
-	readonly onTermChange: (term: string) => void;
+	readonly lookup: ReturnType<typeof useServerLookup>;
 	readonly shards: readonly Shard[];
-	readonly term: string;
 }

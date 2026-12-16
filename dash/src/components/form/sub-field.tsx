@@ -38,7 +38,7 @@ export function SubField<Value>({ children, mode, name }: SubFieldProps<Value>) 
 }
 
 /** A field holding a `Value`, whose form is untyped. */
-export type SubFieldApi<Value> = FieldApi<
+type SubFieldApi<Value> = FieldApi<
 	any,
 	string,
 	Value,

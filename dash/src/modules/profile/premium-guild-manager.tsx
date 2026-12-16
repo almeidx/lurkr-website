@@ -1,23 +1,26 @@
 import { Button, ListBox, Select, Skeleton, Surface } from "@heroui/react";
-import { linkVariants, typographyVariants } from "@heroui/styles";
+import { linkVariants } from "@heroui/styles";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { CatchBoundary, Link } from "@tanstack/react-router";
-import { type FormEvent, type ReactNode, Suspense, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { object, parse } from "valibot";
 import Star from "~icons/gravity-ui/star";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
-import { api } from "@/lib/api.ts";
-import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
-import { SectionError } from "@/modules/profile/section-error.tsx";
+import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
+import { assignPremiumGuild, removePremiumGuild } from "@/modules/profile/api.ts";
+import { InlineError, useInlineError } from "@/modules/profile/inline-error.tsx";
+import { AdminGuildsError, SectionBoundary, SectionHeader } from "@/modules/profile/section.tsx";
 import { PremiumTier, type User } from "@/modules/session/api-types.ts";
-import { currentUserQueryOptions, userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
-import { extractErrorMessage } from "@/utils/extract-error-message.ts";
+import { setCurrentUser, userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
 type PremiumGuild = User["premiumGuild"];
 
 const premiumGuildSchema = object({ guildId: requiredSnowflake });
+
+function GuildsError() {
+	return <AdminGuildsError retryTo="manage your premium server" />;
+}
 
 interface PremiumGuildManagerProps {
 	readonly premium: PremiumTier;
@@ -26,17 +29,18 @@ interface PremiumGuildManagerProps {
 
 export function PremiumGuildManager({ premium, premiumGuild }: PremiumGuildManagerProps) {
 	return (
-		<PremiumGuildLayout>
+		<>
+			<PremiumGuildHeader />
+
 			{premium === PremiumTier.Guild ? (
-				<CatchBoundary
+				<SectionBoundary
 					errorComponent={GuildsError}
-					getResetKey={() => "premium-guild"}
-					onCatch={(error) => console.error("Failed to fetch the user's guilds", error)}
+					fallback={<Skeleton className="h-10 w-full rounded-xl" />}
+					resetKey="premium-guild"
+					what="the user's guilds"
 				>
-					<Suspense fallback={<Skeleton className="h-10 w-full rounded-xl" />}>
-						<PremiumGuildForm premiumGuild={premiumGuild} />
-					</Suspense>
-				</CatchBoundary>
+					<PremiumGuildForm premiumGuild={premiumGuild} />
+				</SectionBoundary>
 			) : (
 				<Surface className="rounded-xl px-4 py-3" variant="secondary">
 					<p className="text-sm text-muted">
@@ -48,35 +52,28 @@ export function PremiumGuildManager({ premium, premiumGuild }: PremiumGuildManag
 					</p>
 				</Surface>
 			)}
-		</PremiumGuildLayout>
+		</>
 	);
 }
 
 export function PremiumGuildManagerSkeleton() {
 	return (
-		<PremiumGuildLayout>
+		<>
+			<PremiumGuildHeader />
 			<Skeleton className="h-10 w-full rounded-xl" />
-		</PremiumGuildLayout>
+		</>
 	);
 }
 
 function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuild }) {
 	const queryClient = useQueryClient();
 	const { data: guilds } = useSuspenseQuery(userAdminGuildsQueryOptions());
-	const [error, setError] = useState<string | null>(null);
-
-	function setPremiumGuild(guild: PremiumGuild) {
-		queryClient.setQueryData(currentUserQueryOptions().queryKey, (user): User | null | undefined =>
-			user ? { ...user, premiumGuild: guild } : user,
-		);
-	}
+	const { error, reportTo, setError } = useInlineError();
 
 	const assign = useMutation({
-		mutationFn: async (guildId: Snowflake) =>
-			api.post("users/@me/premium-guild", { json: { guildId } }).json<NonNullable<PremiumGuild>>(),
-		onError: (error) => setError(extractErrorMessage(error, "Failed to assign premium guild.")),
-		onMutate: () => setError(null),
-		onSuccess: setPremiumGuild,
+		mutationFn: assignPremiumGuild,
+		...reportTo("Failed to assign premium guild."),
+		onSuccess: (premiumGuild) => setCurrentUser(queryClient, { premiumGuild }),
 	});
 
 	const form = useAppForm({
@@ -91,11 +88,10 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 	});
 
 	const remove = useMutation({
-		mutationFn: async () => api.delete("users/@me/premium-guild"),
-		onError: (error) => setError(extractErrorMessage(error, "Failed to remove premium guild.")),
-		onMutate: () => setError(null),
+		mutationFn: removePremiumGuild,
+		...reportTo("Failed to remove premium guild."),
 		onSuccess: () => {
-			setPremiumGuild(null);
+			setCurrentUser(queryClient, { premiumGuild: null });
 			form.reset({ guildId: null });
 		},
 	});
@@ -104,15 +100,9 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 		return <GuildsError />;
 	}
 
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		event.stopPropagation();
-		void form.handleSubmit();
-	}
-
 	return (
 		// `noValidate`: the schema is the only validator, and reports its errors under the select
-		<form className="space-y-4" noValidate onSubmit={handleSubmit}>
+		<form className="space-y-4" noValidate onSubmit={submitHandler(form)}>
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
 				<form.Field name="guildId">
 					{(field) => (
@@ -169,34 +159,17 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 				</div>
 			</div>
 
-			{error && <p className="text-sm text-danger-soft-foreground">{error}</p>}
+			<InlineError error={error} />
 		</form>
 	);
 }
 
-function GuildsError() {
+function PremiumGuildHeader() {
 	return (
-		<SectionError
-			description="Refresh the page to manage your premium server."
-			title="Your servers could not be loaded"
+		<SectionHeader
+			description="Assign your premium benefits to a server for increased configuration limits."
+			icon={Star}
+			title="Premium Guild"
 		/>
-	);
-}
-
-function PremiumGuildLayout({ children }: { readonly children: ReactNode }) {
-	return (
-		<div className="space-y-4">
-			<div>
-				<div className="flex items-center gap-2">
-					<Star className="size-5 text-muted" />
-					<h3 className={typographyVariants({ type: "h5" }).base()}>Premium Guild</h3>
-				</div>
-				<p className="text-sm text-muted">
-					Assign your premium benefits to a server for increased configuration limits.
-				</p>
-			</div>
-
-			{children}
-		</div>
 	);
 }

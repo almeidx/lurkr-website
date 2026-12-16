@@ -1,6 +1,20 @@
-import { Button, Modal } from "@heroui/react";
+import { Button, Modal, toast } from "@heroui/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { deleteUserBackground, userBackgroundQueryOptions } from "@/modules/profile/api.ts";
+import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
-export function DeleteBackgroundDialog({ isDeleting, onConfirm, onClose }: DeleteBackgroundDialogProps) {
+export function DeleteBackgroundDialog({ onClose }: { onClose(): void }) {
+	const queryClient = useQueryClient();
+	const deletion = useMutation({
+		// The cache is brought in line here, so a delete that finishes after the dialog was closed still shows
+		mutationFn: async () => {
+			await deleteUserBackground();
+			queryClient.setQueryData(userBackgroundQueryOptions().queryKey, { status: "none" });
+		},
+		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete background.")),
+		onSuccess: onClose,
+	});
+
 	return (
 		<Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
 			<Modal.Container placement="center">
@@ -16,18 +30,12 @@ export function DeleteBackgroundDialog({ isDeleting, onConfirm, onClose }: Delet
 						<Button onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={isDeleting} onPress={onConfirm} variant="danger">
-							{isDeleting ? "Deleting..." : "Delete"}
+						<Button isDisabled={deletion.isPending} onPress={() => deletion.mutate()} variant="danger">
+							{deletion.isPending ? "Deleting..." : "Delete"}
 						</Button>
 					</Modal.Footer>
 				</Modal.Dialog>
 			</Modal.Container>
 		</Modal.Backdrop>
 	);
-}
-
-interface DeleteBackgroundDialogProps {
-	readonly isDeleting: boolean;
-	onConfirm(): void;
-	onClose(): void;
 }

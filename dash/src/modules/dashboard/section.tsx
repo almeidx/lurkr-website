@@ -11,7 +11,7 @@ export function Section(props: SectionProps) {
 			{name && (
 				<h3 className={typographyVariants({ type: "h5" }).base({ className: "flex items-center" })}>
 					{name}
-					{"docsPath" in props && <DocsBubble path={props.docsPath} tooltip={props.tooltip} />}
+					{props.docsPath !== undefined && <DocsBubble path={props.docsPath} tooltip={props.tooltip} />}
 				</h3>
 			)}
 
@@ -20,14 +20,17 @@ export function Section(props: SectionProps) {
 	);
 }
 
-type SectionProps =
-	| BaseSectionProps
-	| (BaseSectionProps & {
-			readonly docsPath: string;
-			readonly tooltip: string;
-	  });
+type SectionProps = PropsWithChildren<{ readonly id?: string }> & (UntitledSection | DocumentedSection);
 
-type BaseSectionProps = PropsWithChildren<{
+interface UntitledSection {
+	readonly docsPath?: never;
 	readonly name?: string;
-	readonly id?: string;
-}>;
+	readonly tooltip?: never;
+}
+
+/** The link to the docs, with its tooltip, sits beside the section's name: one comes with the other two. */
+interface DocumentedSection {
+	readonly docsPath: string;
+	readonly name: string;
+	readonly tooltip: string;
+}

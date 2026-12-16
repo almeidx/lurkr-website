@@ -1,3 +1,7 @@
+import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
+import { prettySeconds } from "@/utils/pretty-seconds.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
+
 export interface Shard {
 	readonly guilds: number;
 	readonly members: number;
@@ -19,16 +23,29 @@ export function shardHealth(shard: Shard): ShardHealth {
 	return shard.ping > SLOW_PING_MS ? "slow" : "online";
 }
 
-/** How a state reads and is coloured, wherever a shard shows. */
-export const SHARD_HEALTH = {
-	offline: { color: "danger", dot: "bg-danger", label: "Offline" },
-	online: { color: "success", dot: "bg-success", label: "Online" },
-	slow: { color: "warning", dot: "bg-warning", label: "Slow" },
-} as const satisfies Record<ShardHealth, { color: string; dot: string; label: string }>;
+/** The worst state any of the counted shards is in. */
+export function worstHealth(counts: Readonly<Record<ShardHealth, number>>): ShardHealth {
+	if (counts.offline) return "offline";
+	return counts.slow ? "slow" : "online";
+}
+
+/** The shard that handles a server, or `undefined` when there are no shards. */
+export function shardOfGuild(shards: readonly Shard[], guildId: Snowflake): Shard | undefined {
+	return shards[Number(BigInt(guildId) >> 22n) % shards.length];
+}
 
 /** A shard's ping as text, or `null` when it has none to show: offline, or not measured yet after a restart. */
 export function formatPing(shard: Shard) {
 	return shard.online && shard.ping > 0 ? `${Math.round(shard.ping)}ms` : null;
+}
+
+export function formatUptime(shard: Shard) {
+	return prettySeconds(Math.trunc(shard.uptime / 1_000));
+}
+
+/** When a shard last reported, counted from now, or `null` when it never did. For the browser: its clock is the reader's. */
+export function formatLastSeen(shard: Shard) {
+	return shard.updatedAt ? `Last seen ${dateToRelativeTimeAgo(new Date(shard.updatedAt), "en")}` : null;
 }
 
 export function summarizeShards(shards: readonly Shard[]): ShardsSummary {

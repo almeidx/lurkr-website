@@ -43,11 +43,19 @@ export interface RoleReward {
 	readonly roles: Role[];
 }
 
-export interface Multiplier {
+/** What multiplies the XP of a message: in some channels, or from members with some roles. */
+export type Multiplier = {
 	readonly id: string;
 	readonly multiplier: number;
-	readonly targets: Channel[] | Role[];
-	readonly type: "Channel" | "Role";
+} & ({ readonly targets?: Channel[]; readonly type: "Channel" } | { readonly targets?: Role[]; readonly type: "Role" });
+
+/** What a save of a member's XP answers with. */
+export type UpdatedLevel = Pick<Level, "level" | "messageCount" | "xp">;
+
+/** What a leaderboard's head is described from, which the API gives without a user. */
+export interface LevelsGuildMetadataResponse {
+	readonly name: string;
+	readonly approximateLevelsCount: number;
 }
 
 /** A server with leveling on that the signed-in user is in. */

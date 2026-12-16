@@ -1,4 +1,4 @@
-import { array, boolean, check, maxLength, minLength, object, pipe, regex, string, transform } from "valibot";
+import { array, boolean, check, maxLength, minLength, object, pipe, string, transform } from "valibot";
 import { BRAND_COLOR } from "@/lib/site.ts";
 import type { Embed } from "@/modules/dashboard/api-types.ts";
 import {
@@ -12,6 +12,7 @@ import {
 	EMBED_URL_MIN_LENGTH,
 	MAX_EMBED_FIELDS,
 } from "@/modules/dashboard/messages/embed/embed-limits.ts";
+import { hexColor } from "@/utils/schemas.ts";
 
 /**
  * What the inputs of the embed builder hold, in the shape of an `Embed` so that a schema issue has the path of its
@@ -137,7 +138,7 @@ const url = pipe(
 export const embedValuesSchema = pipe(
 	object({
 		author: object({ icon_url: url, name: text(EMBED_AUTHOR_NAME_MAX_LENGTH), url }),
-		color: pipe(string(), regex(/^#[\da-f]{6}$/i, "Must be a colour like #ff7077")),
+		color: hexColor(`Must be a colour like ${BRAND_COLOR}`),
 		description: text(EMBED_DESCRIPTION_MAX_LENGTH),
 		fields: pipe(
 			array(

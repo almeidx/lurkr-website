@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { getGuildResource, guildKeys } from "@/modules/dashboard/api.ts";
-import type { GuildOverview } from "@/modules/dashboard/overview/overview-statuses.ts";
+import type { GuildOverview } from "@/modules/dashboard/overview/api-types.ts";
 import { Time } from "@/utils/time.ts";
 
 const getGuildOverview = createServerFn()

@@ -26,20 +26,49 @@ import {
 	type RangeSelection,
 	RootNode,
 } from "lexical";
-import { markdownCss, type ProjectionOptions, styledPieces } from "@/modules/dashboard/messages/editor/markdown-css.ts";
+import { markdownCss } from "@/modules/dashboard/messages/editor/markdown-css.ts";
 import { MessageTokenNode } from "@/modules/dashboard/messages/editor/message-token-node.tsx";
-import type { MessagePiece } from "@/modules/dashboard/messages/message-markdown.ts";
+import type { MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
+import { type MessagePiece, messagePieces } from "@/modules/dashboard/messages/message-markdown.ts";
 import {
 	locateOffset,
 	type MessageToken,
 	normalizeNewlines,
+	parseMessage,
 	tokenCode,
 } from "@/modules/dashboard/messages/message-tokens.ts";
+import { Time } from "@/utils/time.ts";
 
-export const MERGE_DELAY = 1000;
+export const MERGE_DELAY = Time.Seconds;
+
+export interface ProjectionOptions {
+	readonly format: MessageFormat;
+	readonly placeholderNames: ReadonlySet<string>;
+}
 
 // The one paragraph of the editor always holds what `styledPieces` makes of its text, and a position in it is an
 // offset in that text
+
+// Text that looks the same is one piece: Lexical joins text nodes that have the same style
+export function styledPieces(text: string, { format, placeholderNames }: ProjectionOptions): MessagePiece[] {
+	const pieces: MessagePiece[] = [];
+
+	for (const piece of messagePieces(parseMessage(text, placeholderNames, format), format.markdown)) {
+		const previous = pieces.at(-1);
+
+		if (
+			piece.type === "text" &&
+			previous?.type === "text" &&
+			markdownCss(previous.styles).text === markdownCss(piece.styles).text
+		) {
+			pieces[pieces.length - 1] = { ...previous, text: previous.text + piece.text };
+		} else {
+			pieces.push(piece);
+		}
+	}
+
+	return pieces;
+}
 
 export function $setMessage(message: string, options: ProjectionOptions) {
 	const paragraph = $createParagraphNode();

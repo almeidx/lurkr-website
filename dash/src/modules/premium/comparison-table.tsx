@@ -4,14 +4,16 @@ import { useState } from "react";
 import Check from "~icons/gravity-ui/check";
 import Xmark from "~icons/gravity-ui/xmark";
 import type { ConfigLimitComparison, LevelingFeature } from "@/modules/premium/features.ts";
+import { type Plan, PLANS } from "@/modules/premium/plans.ts";
 import { PremiumTier } from "@/modules/session/api-types.ts";
 
-function isConfigLimitFeature(feature: ConfigLimitComparison | LevelingFeature): feature is ConfigLimitComparison {
-	return "suffix" in feature;
-}
+// The plan of the last column, which the gradient overlays are laid over: its cells are raised above them
+const HIGHLIGHTED_TIER = PremiumTier.Guild;
+const PLAN_COLUMNS = Object.values(PLANS);
 
 export function ComparisonTable({ section, features }: ComparisonTableProps) {
-	const [selectedTab, setSelectedTab] = useState<PremiumTier>(PremiumTier.Guild);
+	const [selectedTier, setSelectedTier] = useState<PremiumTier>(HIGHLIGHTED_TIER);
+	const selectedPlan = PLANS[selectedTier];
 
 	return (
 		<div className="w-full max-w-7xl">
@@ -21,21 +23,15 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 			</div>
 
 			<div className="mb-4 md:hidden">
-				<Tabs onSelectionChange={(key) => setSelectedTab(key as PremiumTier)} selectedKey={selectedTab}>
+				<Tabs onSelectionChange={(key) => setSelectedTier(key as PremiumTier)} selectedKey={selectedTier}>
 					<Tabs.ListContainer>
 						<Tabs.List className="w-full">
-							<Tabs.Tab className="flex-1" id={PremiumTier.None}>
-								Free
-								<Tabs.Indicator />
-							</Tabs.Tab>
-							<Tabs.Tab className="flex-1" id={PremiumTier.Basic}>
-								<span className="text-gradient-lurkr-max">Max</span>
-								<Tabs.Indicator />
-							</Tabs.Tab>
-							<Tabs.Tab className="flex-1" id={PremiumTier.Guild}>
-								<span className="text-gradient-lurkr-ultimate">Ultimate</span>
-								<Tabs.Indicator />
-							</Tabs.Tab>
+							{PLAN_COLUMNS.map((plan) => (
+								<Tabs.Tab className="flex-1" id={plan.tier} key={plan.tier}>
+									{plan.gradient ? <span className={plan.gradient.text}>{plan.label}</span> : plan.label}
+									<Tabs.Indicator />
+								</Tabs.Tab>
+							))}
 						</Tabs.List>
 					</Tabs.ListContainer>
 				</Tabs>
@@ -58,19 +54,19 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 									Feature
 								</th>
 								<th className="w-1/2 border-b border-border bg-default-soft px-3 py-4 text-right text-sm font-medium tracking-wider uppercase md:hidden">
-									{selectedTab === PremiumTier.None && <span className="text-muted">Free</span>}
-									{selectedTab === PremiumTier.Basic && <span className="text-gradient-lurkr-max">Max</span>}
-									{selectedTab === PremiumTier.Guild && <span className="text-gradient-lurkr-ultimate">Ultimate</span>}
+									<PlanHeading plan={selectedPlan} />
 								</th>
-								<th className="hidden w-32 border-b border-border bg-default-soft p-4 text-center text-sm font-medium tracking-wider text-muted uppercase md:table-cell">
-									Free
-								</th>
-								<th className="hidden w-32 border-b border-border bg-default-soft p-4 text-center text-sm font-medium tracking-wider uppercase md:table-cell">
-									<span className="text-gradient-lurkr-max">Max</span>
-								</th>
-								<th className="relative z-20 hidden w-32 border-b border-border bg-default-soft p-4 text-center text-sm font-medium tracking-wider uppercase md:table-cell">
-									<span className="text-gradient-lurkr-ultimate">Ultimate</span>
-								</th>
+								{PLAN_COLUMNS.map((plan) => (
+									<th
+										className={clsx(
+											"hidden w-32 border-b border-border bg-default-soft p-4 text-center text-sm font-medium tracking-wider uppercase md:table-cell",
+											plan.tier === HIGHLIGHTED_TIER && "relative z-20",
+										)}
+										key={plan.tier}
+									>
+										<PlanHeading plan={plan} />
+									</th>
+								))}
 							</tr>
 						</thead>
 
@@ -92,33 +88,23 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 											index % 2 !== 0 && "bg-default/20",
 										)}
 									>
-										<MobileCell feature={feature} selectedTab={selectedTab} />
+										<div className="flex justify-end">
+											<PlanCell feature={feature} plan={selectedPlan} />
+										</div>
 									</td>
 
-									<td
-										className={clsx(
-											"hidden border-b border-separator px-4 py-4 text-center md:table-cell",
-											index % 2 !== 0 && "bg-default/20",
-										)}
-									>
-										<FreeCell feature={feature} />
-									</td>
-									<td
-										className={clsx(
-											"hidden border-b border-separator px-4 py-4 text-center md:table-cell",
-											index % 2 !== 0 && "bg-default/20",
-										)}
-									>
-										<MaxCell feature={feature} />
-									</td>
-									<td
-										className={clsx(
-											"relative z-20 hidden border-b border-separator px-4 py-4 text-center md:table-cell",
-											index % 2 !== 0 && "bg-default/20",
-										)}
-									>
-										<UltimateCell feature={feature} />
-									</td>
+									{PLAN_COLUMNS.map((plan) => (
+										<td
+											className={clsx(
+												"hidden border-b border-separator px-4 py-4 text-center md:table-cell",
+												plan.tier === HIGHLIGHTED_TIER && "relative z-20",
+												index % 2 !== 0 && "bg-default/20",
+											)}
+											key={plan.tier}
+										>
+											<PlanCell feature={feature} plan={plan} />
+										</td>
+									))}
 								</tr>
 							))}
 						</tbody>
@@ -129,60 +115,31 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 	);
 }
 
-function MobileCell({
+function PlanHeading({ plan }: { readonly plan: Plan }) {
+	return <span className={plan.gradient?.text ?? "text-muted"}>{plan.label}</span>;
+}
+
+function PlanCell({
 	feature,
-	selectedTab,
+	plan,
 }: {
-	feature: ConfigLimitComparison | LevelingFeature;
-	selectedTab: PremiumTier;
+	readonly feature: ConfigLimitComparison | LevelingFeature;
+	readonly plan: Plan;
 }) {
-	const content = (() => {
-		if (selectedTab === PremiumTier.None) {
-			return <FreeCell feature={feature} />;
-		}
-		if (selectedTab === PremiumTier.Basic) {
-			return <MaxCell feature={feature} />;
-		}
-		return <UltimateCell feature={feature} />;
-	})();
-
-	return <div className="flex justify-end">{content}</div>;
-}
-
-function FreeCell({ feature }: { feature: ConfigLimitComparison | LevelingFeature }) {
-	if (isConfigLimitFeature(feature)) {
-		return (
-			<span className="text-sm text-muted">
-				{feature.free} {feature.suffix}
-			</span>
-		);
+	if (!("suffix" in feature)) {
+		return <BooleanIcon value={feature[plan.key]} />;
 	}
 
-	return <BooleanIcon value={feature.free} />;
-}
-
-function MaxCell({ feature }: { feature: ConfigLimitComparison | LevelingFeature }) {
-	if (isConfigLimitFeature(feature)) {
-		return (
-			<span className="text-sm text-muted">
-				{feature.free} {feature.suffix}
-			</span>
-		);
-	}
-
-	return <BooleanIcon value={feature.max} />;
-}
-
-function UltimateCell({ feature }: { feature: ConfigLimitComparison | LevelingFeature }) {
-	if (isConfigLimitFeature(feature)) {
-		return (
-			<span className="text-sm font-medium">
-				{feature.ultimate} <span className="text-muted">{feature.suffix}</span>
-			</span>
-		);
-	}
-
-	return <BooleanIcon value={feature.ultimate} />;
+	// Only the plan for a whole server raises a limit
+	return plan.key === "ultimate" ? (
+		<span className="text-sm font-medium">
+			{feature.ultimate} <span className="text-muted">{feature.suffix}</span>
+		</span>
+	) : (
+		<span className="text-sm text-muted">
+			{feature.free} {feature.suffix}
+		</span>
+	);
 }
 
 function BooleanIcon({ value }: { value: boolean }) {

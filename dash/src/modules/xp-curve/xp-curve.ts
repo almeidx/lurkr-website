@@ -103,7 +103,8 @@ export function maxLevelForXpCurve(curve: XpCurve): number {
 	return low;
 }
 
-const POWERS = ["", "n", "n²", "n³", "n⁴"];
+// One for each coefficient a curve may have
+const POWERS = ["", "n", "n²", "n³", "n⁴"] as const satisfies { length: typeof MAX_XP_CURVE_COEFFICIENTS };
 
 /**
  * The curve as a formula, e.g. `50n² − 100n + 150`. Coefficients are rounded to two decimals, marked by `≈`; terms that

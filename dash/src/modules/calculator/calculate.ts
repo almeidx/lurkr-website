@@ -5,10 +5,9 @@ import {
 	MIN_XP_PER_MESSAGE,
 } from "@/modules/dashboard/leveling/limits.ts";
 import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/dashboard/multipliers/limits.ts";
-import { xpForLevel } from "@/modules/xp-curve/xp-curve.ts";
+import { maxLevelForXpCurve, xpForLevel } from "@/modules/xp-curve/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
-
-const SECONDS_PER_DAY = 24 * 60 * 60;
+import { Time } from "@/utils/time.ts";
 
 /** Messages a day that earn XP, for each kind of chatter. */
 export const PACE_PRESETS = { active: 200, casual: 10, regular: 50 } as const;
@@ -28,7 +27,7 @@ export const initialCalculatorState = {
 
 export type CalculatorState = typeof initialCalculatorState;
 
-export interface CalculatorSettings {
+interface CalculatorSettings {
 	multiplier: number;
 	/** Seconds. */
 	xpGainInterval: number;
@@ -37,7 +36,7 @@ export interface CalculatorSettings {
 }
 
 /** The server settings as numbers. A box that is empty or isn't a number counts as the default. */
-export function parseSettings(state: CalculatorState): CalculatorSettings {
+function parseSettings(state: CalculatorState): CalculatorSettings {
 	return {
 		multiplier: Number.parseFloat(state.multiplier) || 1,
 		xpGainInterval: Number.parseInt(state.xpGainInterval, 10) || 60,
@@ -67,28 +66,43 @@ export function parsePace(pace: Pace, customPace: string, xpGainInterval: number
 		return null;
 	}
 
-	const max = Math.floor(SECONDS_PER_DAY / xpGainInterval);
+	const max = Math.floor(Time.Days / Time.Seconds / xpGainInterval);
 
 	return { isCapped: typed > max, max, perDay: Math.min(typed, max) };
 }
 
 /**
- * What it takes to get from the current level to the desired one, or `null` while an input is missing or out of range.
+ * Everything the calculator shows for what is typed in it.
  *
- * @param messagesPerDay - `parsePace`'s `perDay`, or `null` without a pace.
- * @param maxLevel - The highest level `xpCurve` can be calculated for, or `null` for a curve that can't be used.
+ * @param xpCurve - The server's XP curve, or `null` for one that can't be used (see `xpCurveError`).
  */
-export function calculate(
+export function calculate(state: CalculatorState, pace: Pace, xpCurve: readonly number[] | null) {
+	const settings = parseSettings(state);
+	const paceInfo = parsePace(pace, state.customPace, settings.xpGainInterval);
+	const maxLevel = xpCurve && maxLevelForXpCurve(xpCurve);
+
+	return {
+		/** The highest level the curve can be calculated for, or `null` without a curve. */
+		maxLevel,
+		/** `null` for a custom pace that isn't a number of messages. */
+		pace: paceInfo,
+		/** `null` without a pace or a curve, and while an input is missing or out of range. */
+		result:
+			xpCurve && paceInfo && maxLevel !== null
+				? timeToLevel(state, settings, paceInfo.perDay, xpCurve, maxLevel)
+				: null,
+		settings,
+	};
+}
+
+/** What it takes to get from the current level to the desired one, or `null` while an input is missing or out of range. */
+function timeToLevel(
 	state: CalculatorState,
 	{ multiplier, xpGainInterval, xpPerMessageMax, xpPerMessageMin }: CalculatorSettings,
-	messagesPerDay: number | null,
+	messagesPerDay: number,
 	xpCurve: readonly number[],
-	maxLevel: number | null,
+	maxLevel: number,
 ) {
-	if (maxLevel === null || messagesPerDay === null) {
-		return null;
-	}
-
 	const desiredLevel = Number.parseInt(state.desiredLevel, 10);
 	const currentLevel = Number.parseInt(state.currentLevel, 10) || 0;
 

@@ -1,6 +1,7 @@
 import { Button, Modal, toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type GuildApiKey, guildApiKeysQueryOptions, revokeGuildApiKey } from "@/modules/dashboard/api-keys/api.ts";
+import type { GuildApiKey } from "@/modules/dashboard/api-keys/api-types.ts";
+import { guildApiKeysQueryOptions, revokeGuildApiKey } from "@/modules/dashboard/api-keys/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 

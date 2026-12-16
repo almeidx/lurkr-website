@@ -5,8 +5,7 @@ import { CreatableList } from "@/components/form/creatable-list.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { Text } from "@/components/form/text.tsx";
-import { Toggle } from "@/components/form/toggle.tsx";
+import { ToggleField } from "@/components/form/toggle-field.tsx";
 import {
 	MAX_XP_ANNOUNCE_LEVEL,
 	MAX_XP_ANNOUNCE_LEVELS,
@@ -79,27 +78,13 @@ export function AnnounceMultipleOf({ field }: { readonly field: AnyFieldApi }) {
 
 export function AnnounceOnlyXpRoles({ field }: { readonly field: AnyFieldApi }) {
 	return (
-		<div className="flex flex-col gap-2">
-			<div className="flex items-center gap-4">
-				<Text
-					docsPath={DOCS_PATH}
-					htmlFor="xpAnnounceOnlyXpRoles"
-					tooltip="Choose whether only levels with Role Rewards should trigger the level up message."
-				>
-					Only send the level up message for levels with Role Rewards?{" "}
-				</Text>
-
-				<Toggle
-					{...fieldAria(field)}
-					checked={field.state.value}
-					id="xpAnnounceOnlyXpRoles"
-					onBlur={field.handleBlur}
-					onChange={field.handleChange}
-				/>
-			</div>
-
-			<FieldError field={field} />
-		</div>
+		<ToggleField
+			docsPath={DOCS_PATH}
+			field={field}
+			tooltip="Choose whether only levels with Role Rewards should trigger the level up message."
+		>
+			Only send the level up message for levels with Role Rewards?{" "}
+		</ToggleField>
 	);
 }
 

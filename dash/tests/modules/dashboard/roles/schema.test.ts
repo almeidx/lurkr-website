@@ -1,8 +1,8 @@
+import { snowflakes } from "@tests/helpers/snowflakes.ts";
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
 import { type AutoRoleFlag, UserFlags } from "@/modules/dashboard/api-types.ts";
 import { rolesSchema, type RolesValues } from "@/modules/dashboard/roles/schema.ts";
-import { snowflakes } from "../../../helpers/snowflakes.ts";
 
 const MINUTE = 60_000;
 

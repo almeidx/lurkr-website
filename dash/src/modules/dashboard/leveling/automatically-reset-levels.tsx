@@ -1,32 +1,38 @@
+import { Checkbox } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { Checkbox } from "@/components/form/checkbox.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 
 export function AutomaticallyResetLevels({ banField, leaveField }: AutomaticallyResetLevelsProps) {
 	return (
 		<div className="flex flex-col gap-3">
-			<ResetCheckbox field={leaveField} id="autoResetLevelsLeave">
-				When the user leaves
-			</ResetCheckbox>
+			<ResetCheckbox field={leaveField}>When the user leaves</ResetCheckbox>
 
-			<ResetCheckbox field={banField} id="autoResetLevelsBan">
-				When the user is banned
-			</ResetCheckbox>
+			<ResetCheckbox field={banField}>When the user is banned</ResetCheckbox>
 		</div>
 	);
 }
 
-function ResetCheckbox({ children, field, id }: ResetCheckboxProps) {
+function ResetCheckbox({ children, field }: ResetCheckboxProps) {
+	const { "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid } = fieldAria(field);
+
 	return (
 		<>
 			<Checkbox
-				{...fieldAria(field)}
-				checked={field.state.value}
-				id={id}
+				aria-describedby={ariaDescribedBy}
+				id={field.name}
+				isInvalid={ariaInvalid}
+				isSelected={field.state.value}
 				onBlur={field.handleBlur}
 				onChange={field.handleChange}
+				variant="secondary"
 			>
-				{children}
+				<Checkbox.Content>
+					<Checkbox.Control>
+						<Checkbox.Indicator />
+					</Checkbox.Control>
+
+					{children}
+				</Checkbox.Content>
 			</Checkbox>
 
 			<FieldError field={field} />
@@ -42,5 +48,4 @@ interface AutomaticallyResetLevelsProps {
 interface ResetCheckboxProps {
 	readonly children: string;
 	readonly field: AnyFieldApi;
-	readonly id: string;
 }

@@ -3,19 +3,17 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 import { lazy, Suspense, useState } from "react";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
+import { shownXp } from "@/modules/dashboard/leveling/shown-xp.ts";
 import { XpCurvePicker } from "@/modules/xp-curve/xp-curve-picker.tsx";
-import { xpCurveError, xpForLevel } from "@/modules/xp-curve/xp-curve.ts";
+import { xpCurveError } from "@/modules/xp-curve/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
-const XpCurveChart = lazy(async () => import("@/modules/dashboard/leveling/xp-curve-chart.tsx"));
+const XpCurveChart = lazy(async () =>
+	import("@/modules/dashboard/leveling/xp-curve-chart.tsx").then((mod) => ({ default: mod.XpCurveChart })),
+);
 
 const CHART_HEIGHT = 280;
 const SUMMARY_LEVELS = [1, 10, 50, 100];
-
-/** An invalid custom curve can go negative; that is shown as 0. */
-export function shownXp(curve: readonly number[], level: number) {
-	return Math.max(0, xpForLevel(curve, level));
-}
 
 export function XpCurve({ field }: { readonly field: AnyFieldApi }) {
 	const coefficients: number[] = field.state.value;

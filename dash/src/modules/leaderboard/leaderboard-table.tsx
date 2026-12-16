@@ -1,14 +1,13 @@
 import { DisclosureGroup, Skeleton } from "@heroui/react";
 import { useHydrated } from "@tanstack/react-router";
-import { useDeferredValue } from "react";
-import type { GetLevelsResponse } from "@/modules/leaderboard/api-types.ts";
+import { type ReactNode, useDeferredValue } from "react";
+import type { Level } from "@/modules/leaderboard/api-types.ts";
 import { LeaderboardTableRow } from "@/modules/leaderboard/leaderboard-table-row.tsx";
-import type { Snowflake } from "@/utils/snowflake.ts";
 
 const GRID_CLASS_NAME =
 	"grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] gap-x-2 gap-y-4 xs:grid-cols-[3.5rem_minmax(0,1fr)_4rem_3.5rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_4rem_4rem_3.5rem]";
 
-export function LeaderboardTable({ data, guildId, isManager, xpCurve }: LeaderboardTableProps) {
+export function LeaderboardTable({ data, renderAdminActions }: LeaderboardTableProps) {
 	// The rows' details are collapsed until asked for, so the server leaves them out: a hundred of them are most of what
 	// a page costs it to render. The browser adds them once the page is interactive, without holding that up.
 	const showDetails = useDeferredValue(useHydrated());
@@ -20,12 +19,10 @@ export function LeaderboardTable({ data, guildId, isManager, xpCurve }: Leaderbo
 
 			{data.map((row) => (
 				<LeaderboardTableRow
-					guildId={guildId}
-					isManager={isManager}
 					key={row.userId}
+					renderAdminActions={renderAdminActions}
 					row={row}
 					showDetails={showDetails}
-					xpCurve={xpCurve}
 				/>
 			))}
 		</DisclosureGroup>
@@ -61,8 +58,7 @@ function ColumnHeadings() {
 }
 
 interface LeaderboardTableProps {
-	readonly data: GetLevelsResponse["levels"];
-	readonly guildId: Snowflake;
-	readonly isManager: boolean;
-	readonly xpCurve: GetLevelsResponse["xpCurve"];
+	readonly data: Level[];
+	/** What a manager of the server can do to a member, shown in the member's details. Left out for anyone else. */
+	readonly renderAdminActions: ((member: Level) => ReactNode) | undefined;
 }

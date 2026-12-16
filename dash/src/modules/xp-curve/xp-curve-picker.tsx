@@ -12,7 +12,14 @@ import {
 	type XpCurvePresetName,
 } from "@/modules/xp-curve/xp-curve.ts";
 
-const COEFFICIENT_LABELS = ["Constant (c₀)", "Linear (c₁·n)", "Quadratic (c₂·n²)", "Cubic (c₃·n³)", "Quartic (c₄·n⁴)"];
+// One for each coefficient a curve may have
+const COEFFICIENT_LABELS = [
+	"Constant (c₀)",
+	"Linear (c₁·n)",
+	"Quadratic (c₂·n²)",
+	"Cubic (c₃·n³)",
+	"Quartic (c₄·n⁴)",
+] as const satisfies { length: typeof MAX_XP_CURVE_COEFFICIENTS };
 
 const PRESET_NAMES = Object.keys(XP_CURVE_PRESETS) as XpCurvePresetName[];
 

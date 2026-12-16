@@ -1,13 +1,12 @@
 import { Chip } from "@heroui/react";
 import clsx from "clsx";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
-import { formatPing, type Shard, SHARD_HEALTH, shardHealth } from "@/modules/status/shard-status.ts";
-import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
-import { prettySeconds } from "@/utils/pretty-seconds.ts";
+import { SHARD_HEALTH } from "@/modules/status/shard-health.ts";
+import { formatLastSeen, formatPing, formatUptime, type Shard, shardHealth } from "@/modules/status/shard-status.ts";
 
 export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 	const health = shardHealth(shard);
-	const { dot, label } = SHARD_HEALTH[health];
+	const { dot, label, text } = SHARD_HEALTH[health];
 	const ping = formatPing(shard);
 	// The state is in words too, never in the dot's colour alone
 	const detail = health === "offline" ? label : (ping ?? "—");
@@ -27,26 +26,14 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 					<span className={clsx("size-2 shrink-0 rounded-full", dot)} />
 					{shard.shardId}
 				</span>
-				<span
-					className={clsx(
-						"text-xs leading-tight tabular-nums",
-						health === "online"
-							? "text-muted"
-							: health === "slow"
-								? "text-warning-soft-foreground"
-								: "text-danger-soft-foreground",
-					)}
-				>
-					{detail}
-				</span>
+				<span className={clsx("text-xs leading-tight tabular-nums", text)}>{detail}</span>
 			</span>
 		</ResponsiveTooltip>
 	);
 }
 
 function ShardDetails({ shard }: { readonly shard: Shard }) {
-	const health = shardHealth(shard);
-	const { color, label } = SHARD_HEALTH[health];
+	const { color, label } = SHARD_HEALTH[shardHealth(shard)];
 
 	return (
 		<div className="flex min-w-40 flex-col gap-2 p-1">
@@ -66,13 +53,11 @@ function ShardDetails({ shard }: { readonly shard: Shard }) {
 					<dt>Ping</dt>
 					<dd>{formatPing(shard) ?? "—"}</dd>
 					<dt>Uptime</dt>
-					<dd>{prettySeconds(Math.trunc(shard.uptime / 1_000))}</dd>
+					<dd>{formatUptime(shard)}</dd>
 				</dl>
 			) : (
 				// Only on screen once opened, in the browser: its clock is the one to count from
-				<p>
-					{shard.updatedAt ? `Last seen ${dateToRelativeTimeAgo(new Date(shard.updatedAt), "en")}` : "Not seen yet"}
-				</p>
+				<p>{formatLastSeen(shard) ?? "Not seen yet"}</p>
 			)}
 		</div>
 	);

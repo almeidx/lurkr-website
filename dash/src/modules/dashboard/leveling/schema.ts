@@ -14,7 +14,6 @@ import {
 	partialCheck,
 	pipe,
 	rawCheck,
-	regex,
 	string,
 	transform,
 	union,
@@ -51,6 +50,7 @@ import { MAX_LEVEL, xpCurveError } from "@/modules/xp-curve/xp-curve.ts";
 import {
 	coerceToInt,
 	emptyStringToNull,
+	hexColor,
 	requiredSnowflake,
 	snowflake,
 	snowflakeList,
@@ -154,7 +154,7 @@ const xpPerMessage = pipe(coerceToInt, minValue(MIN_XP_PER_MESSAGE), maxValue(MA
 export function levelingSchema(premium: boolean) {
 	return pipe(
 		object({
-			accentColour: pipe(string(), regex(/^#[\da-f]{6}$/i)),
+			accentColour: hexColor(),
 			autoResetLevelsBan: boolean(),
 			autoResetLevelsLeave: boolean(),
 			leaderboardVisibility: enum_(LeaderboardVisibility),

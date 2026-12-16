@@ -6,6 +6,7 @@ import { type ActionResult, refusalAsData } from "@/lib/action-result.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId } from "@/modules/dashboard/api.ts";
+import type { LevelingExport } from "@/modules/dashboard/danger/api-types.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
@@ -49,8 +50,4 @@ export function levelingExportQueryOptions(guildId: string) {
 /** Has the API build the guild's leveling data export, from the browser. */
 export async function createLevelingExport(guildId: Snowflake) {
 	await api.post(`levels/${guildId}/export`);
-}
-
-export interface LevelingExport {
-	url: string;
 }

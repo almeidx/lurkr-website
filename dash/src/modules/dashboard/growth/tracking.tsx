@@ -1,14 +1,11 @@
-import { Alert, Surface, toast } from "@heroui/react";
+import { Alert, toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Text } from "@/components/form/text.tsx";
-import { Toggle } from "@/components/form/toggle.tsx";
+import { ToggleSurface } from "@/components/form/toggle-surface.tsx";
 import { invalidateGuildSettings, patchGuildSettings } from "@/modules/dashboard/api.ts";
-import {
-	guildMemberCountsKey,
-	type GuildMemberCountsPage,
-	guildMemberCountsQueryOptions,
-} from "@/modules/dashboard/growth/api.ts";
+import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/api-types.ts";
+import { guildMemberCountsKey, guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/api.ts";
 import { countFormat } from "@/modules/dashboard/growth/format.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -40,22 +37,21 @@ export function Tracking({ guildId, memberCounts: { minMemberCount, tracking } }
 
 	return (
 		<>
-			<Surface className="flex w-fit items-center gap-4 rounded-2xl px-4 py-2">
-				<Text
-					docsPath="/utility-commands/member-graph#description"
-					htmlFor={TOGGLE_ID}
-					tooltip="Lurkr records your server's member count every day while this is on. The counts power this page and commands like /membergraph, /growthchange and /predict."
-				>
-					Member count tracking
-				</Text>
-
-				<Toggle
-					checked={save.isPending ? save.variables : tracking !== "DISABLED"}
-					id={TOGGLE_ID}
-					onChange={(checked) => save.mutate(checked)}
-					readOnly={save.isPending}
-				/>
-			</Surface>
+			<ToggleSurface
+				checked={save.isPending ? save.variables : tracking !== "DISABLED"}
+				id={TOGGLE_ID}
+				onChange={(checked) => save.mutate(checked)}
+				readOnly={save.isPending}
+				label={
+					<Text
+						docsPath="/utility-commands/member-graph#description"
+						htmlFor={TOGGLE_ID}
+						tooltip="Lurkr records your server's member count every day while this is on. The counts power this page and commands like /membergraph, /growthchange and /predict."
+					>
+						Member count tracking
+					</Text>
+				}
+			/>
 
 			{tracking === "DISABLED" && (
 				<TrackingNotice title="Member count tracking is off">

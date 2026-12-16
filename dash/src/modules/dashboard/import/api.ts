@@ -5,21 +5,13 @@ import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { assertGuildId } from "@/modules/dashboard/api.ts";
-import type { LevelingImportBot, LevelingImportError } from "@/modules/dashboard/import/api-types.ts";
+import { type GetImportStatusResponse, StartImportError } from "@/modules/dashboard/import/api-types.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
 
-export const StartImportError = {
-	RateLimited: 0,
-	Unknown: 1,
-} as const;
-
-export type StartImportError = (typeof StartImportError)[keyof typeof StartImportError];
-
-export interface StartLevelingImportResult {
-	id: string;
-}
+const STATUS_POLL_INTERVAL = 5 * Time.Seconds;
 
 export const importBotData = createServerFn({ method: "POST" })
 	.validator((data: { guildId: string; values: ImportValues }) => ({
@@ -28,7 +20,7 @@ export const importBotData = createServerFn({ method: "POST" })
 	}))
 	.handler(async ({ data: { guildId, options } }) => {
 		try {
-			return await api.post(`levels/${guildId}/import`, { json: options }).json<StartLevelingImportResult>();
+			return await api.post(`levels/${guildId}/import`, { json: options }).json<{ id: string }>();
 		} catch (error) {
 			if (isHTTPError(error)) {
 				if (error.response.status === 429) {
@@ -64,21 +56,26 @@ const getImportStatus = createServerFn()
 		}
 	});
 
-/** The guild's latest leveling import, polled while it runs. */
-export function importStatusQueryOptions(guildId: string) {
+/**
+ * The guild's latest leveling import, polled while it runs. A status that could not be read is `null` too: after an
+ * import `started` from the page, it is polled until it shows up.
+ */
+export function importStatusQueryOptions(guildId: string, started = false) {
 	return queryOptions({
 		queryFn: async () => getImportStatus({ data: guildId }),
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
-		refetchInterval: (query) => (query.state.data?.completedAt === null ? 5 * Time.Seconds : false),
+		refetchInterval: ({ state: { data } }) =>
+			(data ? data.completedAt === null : started) ? STATUS_POLL_INTERVAL : false,
 	});
 }
 
-export interface GetImportStatusResponse {
-	createdAt: string;
-	updatedAt: string;
-	completedAt: string | null;
-	progress: number;
-	rewardsCount: number;
-	bot: LevelingImportBot;
-	error: LevelingImportError | null;
+/**
+ * Restores the levels in a Lurkr backup, uploaded from the browser. The response only arrives once the whole import
+ * has run, which can outlast the default timeout.
+ */
+export async function importLurkrBackup(guildId: Snowflake, backup: File) {
+	const body = new FormData();
+	body.append("file", backup);
+
+	return api.post(`levels/${guildId}/import/lurkr`, { body, timeout: false }).json<{ count: number }>();
 }

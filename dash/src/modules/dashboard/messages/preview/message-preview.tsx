@@ -1,3 +1,4 @@
+import "@/modules/dashboard/messages/preview/message-preview.css";
 import { Alert, Button } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
@@ -7,24 +8,67 @@ import logoSmallImg from "@/assets/logo-small.webp";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { useDebouncedValue } from "@/lib/use-debounced-value.ts";
+import type { Guild } from "@/modules/dashboard/api-types.ts";
 import { MESSAGE_FORMATS } from "@/modules/dashboard/messages/message-format.ts";
+import type { TemplateRenderRequest } from "@/modules/dashboard/messages/preview/api-types.ts";
+import { templateRenderQueryOptions } from "@/modules/dashboard/messages/preview/api.ts";
 import { EmbedPreview } from "@/modules/dashboard/messages/preview/embed-preview.tsx";
 import {
 	markdownReady,
 	MessageMarkup,
 	MessagePreviewContext,
 } from "@/modules/dashboard/messages/preview/message-markup.tsx";
-import { PreviewSpinner } from "@/modules/dashboard/messages/preview/preview-button.tsx";
-import { templateRenderQueryOptions, type TemplateRenderRequest } from "@/modules/dashboard/messages/preview/render.ts";
+import { PreviewSpinner, type PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-button.tsx";
 import { SessionUser } from "@/modules/session/session-user.tsx";
 import type { Channel, Role } from "@/utils/discord.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
 const SAMPLE_DELAY = 300;
 
+// What the bot posts for the templates in the form's `values`, saved or not, with the control of the example value
+// they are rendered for
+export function TemplatePreview<Values>({ guild, template, values }: TemplatePreviewProps<Values>) {
+	const sampleId = useId();
+	const fallback = template.defaultSample(values);
+	const max = template.maxSample;
+	const [typed, setTyped] = useState(String(fallback));
+	// The whole of it, as the number input reads it: `1e3` is 1000
+	const number = Number(typed);
+	// The example value typed, once it has stayed the same for a moment: `fallback` while it is not one
+	const sample = useDebouncedValue(
+		Number.isSafeInteger(number) && number >= 1 && number <= (max ?? Number.MAX_SAFE_INTEGER) ? number : fallback,
+		SAMPLE_DELAY,
+	);
+
+	return (
+		<MessagePreview
+			channels={guild.channels}
+			guildId={guild.id}
+			issues={template.issues?.(values)}
+			request={template.request(values, sample)}
+			roles={guild.roles}
+		>
+			<div className="flex items-center gap-2">
+				<Label htmlFor={sampleId}>{template.sampleLabel}</Label>
+
+				<Input
+					className="w-24 min-w-0"
+					id={sampleId}
+					max={max}
+					min={1}
+					onChange={setTyped}
+					placeholder="1"
+					type="number"
+					value={typed}
+				/>
+			</div>
+		</MessagePreview>
+	);
+}
+
 // What the bot posts for `request`, as the API renders it, with the control of its example value as children. The API is
 // not asked about templates the form has `issues` with: it would refuse them.
-export function MessagePreview({ channels, children, guildId, issues, request, roles }: MessagePreviewProps) {
+function MessagePreview({ channels, children, guildId, issues, request, roles }: MessagePreviewProps) {
 	const hasMarkdown = use(markdownReady);
 	const { data, error, isFetching, refetch } = useQuery({
 		...templateRenderQueryOptions(guildId, request),
@@ -162,38 +206,10 @@ function failureMessage(error: Error) {
 	return error.message;
 }
 
-// The example value typed in a `PreviewSample`, once it has stayed the same for a moment: `fallback` while it is not one
-export function usePreviewSample(fallback: number, max = Number.MAX_SAFE_INTEGER) {
-	const [typed, setTyped] = useState(String(fallback));
-	// The whole of it, as the number input reads it: `1e3` is 1000
-	const number = Number(typed);
-	const value = useDebouncedValue(
-		Number.isSafeInteger(number) && number >= 1 && number <= max ? number : fallback,
-		SAMPLE_DELAY,
-	);
-
-	return [value, typed, setTyped] as const;
-}
-
-export function PreviewSample({ label, max, setValue, value }: PreviewSampleProps) {
-	const id = useId();
-
-	return (
-		<div className="flex items-center gap-2">
-			<Label htmlFor={id}>{label}</Label>
-
-			<Input
-				className="w-24 min-w-0"
-				id={id}
-				max={max}
-				min={1}
-				onChange={setValue}
-				placeholder="1"
-				type="number"
-				value={value}
-			/>
-		</div>
-	);
+interface TemplatePreviewProps<Values> {
+	readonly guild: Guild;
+	readonly template: PreviewTemplate<Values>;
+	readonly values: Values;
 }
 
 interface MessagePreviewProps extends PropsWithChildren {
@@ -203,11 +219,4 @@ interface MessagePreviewProps extends PropsWithChildren {
 	readonly issues?: readonly string[];
 	readonly request: TemplateRenderRequest;
 	readonly roles: readonly Role[];
-}
-
-interface PreviewSampleProps {
-	readonly label: string;
-	readonly max?: number;
-	readonly setValue: (value: string) => void;
-	readonly value: string;
 }

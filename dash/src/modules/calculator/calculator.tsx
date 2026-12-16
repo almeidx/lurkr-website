@@ -3,13 +3,11 @@ import { useMemo, useReducer, useState } from "react";
 import ArrowDown from "~icons/gravity-ui/arrow-down";
 import ArrowRight from "~icons/gravity-ui/arrow-right";
 import ArrowUp from "~icons/gravity-ui/arrow-up";
-import CircleQuestionFill from "~icons/gravity-ui/circle-question-fill";
 import Comment from "~icons/gravity-ui/comment";
 import Flag from "~icons/gravity-ui/flag";
 import SquareChartColumn from "~icons/gravity-ui/square-chart-column";
 import Stopwatch from "~icons/gravity-ui/stopwatch";
 import Thunderbolt from "~icons/gravity-ui/thunderbolt";
-import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 import {
 	calculate,
 	type CalculatorState,
@@ -17,22 +15,10 @@ import {
 	type Pace,
 	PACE_PRESETS,
 	type PaceInfo,
-	parsePace,
-	parseSettings,
 	prettyDays,
 } from "@/modules/calculator/calculate.ts";
-import { CalculatorInput, CalculatorLabel } from "@/modules/calculator/calculator-input.tsx";
+import { CalculatorInput, CalculatorLabel, HelpTooltip } from "@/modules/calculator/calculator-input.tsx";
 import { CalculatorResult } from "@/modules/calculator/calculator-result.tsx";
-import {
-	APPROXIMATE_MESSAGES_TOOLTIP,
-	ESTIMATED_TIME_TOOLTIP,
-	EXPERIENCE_REQUIRED_TOOLTIP,
-	LEVELING_MULTIPLIER_TOOLTIP,
-	PACE_TOOLTIP,
-	XP_CURVE_TOOLTIP,
-	XP_GAIN_INTERVAL_TOOLTIP,
-	XP_RANGE_TOOLTIP,
-} from "@/modules/calculator/tooltips.ts";
 import {
 	MAX_XP_GAIN_INTERVAL,
 	MAX_XP_PER_MESSAGE,
@@ -44,24 +30,28 @@ import { XpCurvePicker } from "@/modules/xp-curve/xp-curve-picker.tsx";
 import {
 	detectPreset,
 	MAX_LEVEL,
-	maxLevelForXpCurve,
 	XP_CURVE_PRESET_LABELS,
 	XP_CURVE_PRESETS,
 	xpCurveError,
 } from "@/modules/xp-curve/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
+import { Time } from "@/utils/time.ts";
 
 const XP_CURVE_ERROR_ID = "xpCurveError";
 
-const PACE_OPTIONS: readonly { label: string; value: Pace }[] = [
-	{ label: "Casual", value: "casual" },
-	{ label: "Regular", value: "regular" },
-	{ label: "Very active", value: "active" },
-	{ label: "Custom", value: "custom" },
-];
+/* oxlint-disable sort-keys -- in the order the paces are offered */
+const PACE_LABELS: Record<Pace, string> = {
+	casual: "Casual",
+	regular: "Regular",
+	active: "Very active",
+	custom: "Custom",
+};
+/* oxlint-enable sort-keys */
 
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+const XP_RANGE_TOOLTIP =
+	"The range of base XP earned per valid message. Whenever a user sends a message (after the cooldown), they gain a random amount of XP between the Min and Max values inclusive";
+
 /** Past this many days, the day it lands on says nothing. */
 const MAX_DATED_DAYS = 100 * 365;
 
@@ -72,11 +62,7 @@ export function Calculator() {
 
 	// The check walks every level of the curve, so it runs when the curve changes, not on every keystroke elsewhere
 	const curveError = useMemo(() => xpCurveError(xpCurve), [xpCurve]);
-	const maxLevel = curveError === null ? maxLevelForXpCurve(xpCurve) : null;
-
-	const settings = parseSettings(state);
-	const paceInfo = parsePace(pace, state.customPace, settings.xpGainInterval);
-	const result = calculate(state, settings, paceInfo?.perDay ?? null, xpCurve, maxLevel);
+	const { maxLevel, pace: paceInfo, result, settings } = calculate(state, pace, curveError === null ? xpCurve : null);
 
 	const paceDescription = describePace(pace, paceInfo, settings.xpGainInterval);
 	const curvePreset = detectPreset(xpCurve);
@@ -121,7 +107,11 @@ export function Calculator() {
 				</Surface>
 
 				<Surface className="flex flex-col gap-3 rounded-3xl p-6 sm:p-8">
-					<CalculatorLabel elementType="span" label="How much do you chat?" tooltip={PACE_TOOLTIP} />
+					<CalculatorLabel
+						elementType="span"
+						label="How much do you chat?"
+						tooltip="How many of your messages a day earn XP. Only one message per cooldown does, so a burst of messages in the same minute counts as one"
+					/>
 
 					<ToggleButtonGroup
 						aria-label="How much you chat"
@@ -135,9 +125,9 @@ export function Calculator() {
 						selectedKeys={[pace]}
 						selectionMode="single"
 					>
-						{PACE_OPTIONS.map((option) => (
-							<ToggleButton id={option.value} key={option.value}>
-								{option.label}
+						{Object.entries(PACE_LABELS).map(([value, label]) => (
+							<ToggleButton id={value} key={value}>
+								{label}
 							</ToggleButton>
 						))}
 					</ToggleButtonGroup>
@@ -147,7 +137,7 @@ export function Calculator() {
 							className="mt-3 sm:max-w-64"
 							id="customPace"
 							label="Messages a day"
-							max={(24 * 60 * 60 * 1000) / MIN_XP_GAIN_INTERVAL}
+							max={Time.Days / MIN_XP_GAIN_INTERVAL}
 							min={1}
 							onValueChange={getUpdaterForField("customPace")}
 							placeholder="e.g. 50"
@@ -187,7 +177,7 @@ export function Calculator() {
 										onValueChange={getUpdaterForField("xpGainInterval")}
 										placeholder="e.g. 60"
 										startContent={<Stopwatch />}
-										tooltip={XP_GAIN_INTERVAL_TOOLTIP}
+										tooltip="The cooldown in seconds between messages that count for leveling. After sending a message, a user must wait this duration before another message will grant XP. This prevents spamming"
 										value={state.xpGainInterval}
 									/>
 
@@ -200,7 +190,7 @@ export function Calculator() {
 										placeholder="e.g. 1"
 										startContent={<Thunderbolt />}
 										step={MIN_XP_MULTIPLIER_VALUE}
-										tooltip={LEVELING_MULTIPLIER_TOOLTIP}
+										tooltip="A global multiplier applied to the base XP generated per message. For example, if a message generates 20 XP and the multiplier is 2.0, the user will actually receive 40 XP"
 										value={state.multiplier}
 									/>
 
@@ -233,7 +223,13 @@ export function Calculator() {
 									inputProps={
 										curveError === null ? undefined : { "aria-describedby": XP_CURVE_ERROR_ID, "aria-invalid": true }
 									}
-									label={<CalculatorLabel elementType="span" label="XP Curve" tooltip={XP_CURVE_TOOLTIP} />}
+									label={
+										<CalculatorLabel
+											elementType="span"
+											label="XP Curve"
+											tooltip="The formula for the total XP a level requires, where n is the level. Servers use the Lurkr curve unless an admin picked another preset or set custom coefficients in the dashboard"
+										/>
+									}
 									onChange={setXpCurve}
 									value={xpCurve}
 								/>
@@ -253,14 +249,10 @@ export function Calculator() {
 				<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-6 backdrop-blur-md">
 					<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
 						{result ? `You'd reach level ${result.desiredLevel} in` : "Time to reach your level"}
-						<ResponsiveTooltip
-							aria-label="Time help"
-							content={<div className="max-w-xs text-center">{ESTIMATED_TIME_TOOLTIP}</div>}
-						>
-							<div className="cursor-help transition-colors hover:text-foreground">
-								<CircleQuestionFill className="size-4 fill-current" />
-							</div>
-						</ResponsiveTooltip>
+						<HelpTooltip about="Time" iconClassName="size-4">
+							How long it would take at the pace you picked. It counts only messages that earn XP, so a message sent
+							during the cooldown of the one before it doesn't bring the day any closer
+						</HelpTooltip>
 					</div>
 					<div
 						className="bg-linear-to-br from-foreground to-foreground/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
@@ -281,14 +273,14 @@ export function Calculator() {
 					<CalculatorResult
 						label="Messages"
 						title={(result?.approxMessages ?? 0).toString()}
-						tooltip={APPROXIMATE_MESSAGES_TOOLTIP}
+						tooltip="The amount of messages you need to write into a valid leveling enabled channel, assuming each one is counted as exp. gain, and assuming your exp. gain is a perfect average between the min and max XP per message values"
 						value={formatNumber(result?.approxMessages ?? 0)}
 					/>
 
 					<CalculatorResult
 						label="XP Needed"
 						title={(result?.expRequired ?? 0).toString()}
-						tooltip={EXPERIENCE_REQUIRED_TOOLTIP}
+						tooltip="The total amount of exp. needed to get from the current level to the desired one, which is set by the XP curve"
 						value={formatNumber(result?.expRequired ?? 0)}
 					/>
 				</div>
@@ -330,7 +322,7 @@ function describeArrival(days: number) {
 		return "a very long time from now";
 	}
 
-	const date = new Date(Date.now() + days * MILLISECONDS_PER_DAY);
+	const date = new Date(Date.now() + days * Time.Days);
 
 	return `around ${date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`;
 }

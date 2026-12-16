@@ -2,27 +2,41 @@ import { Label, ListBox, Select } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
+import { MAX_XP_GAIN_INTERVAL, MIN_XP_GAIN_INTERVAL } from "@/modules/dashboard/leveling/limits.ts";
+import { Time } from "@/utils/time.ts";
 
+const UNITS = [
+	{ length: Time.Hours, name: "hour" },
+	{ length: Time.Minutes, name: "minute" },
+	{ length: Time.Seconds, name: "second" },
+];
+
+/** The cooldowns to pick from, from the shortest the schema takes to the longest, each named in its largest unit. */
 const XP_GAIN_INTERVALS = [
-	{ label: "10 seconds", value: 10 * 1000 },
-	{ label: "15 seconds", value: 15 * 1000 },
-	{ label: "30 seconds", value: 30 * 1000 },
-	{ label: "45 seconds", value: 45 * 1000 },
-	{ label: "1 minute", value: 60 * 1000 },
-	{ label: "1.5 minutes", value: 90 * 1000 },
-	{ label: "2 minutes", value: 2 * 60 * 1000 },
-	{ label: "3 minutes", value: 3 * 60 * 1000 },
-	{ label: "5 minutes", value: 5 * 60 * 1000 },
-	{ label: "7 minutes", value: 7 * 60 * 1000 },
-	{ label: "10 minutes", value: 10 * 60 * 1000 },
-	{ label: "15 minutes", value: 15 * 60 * 1000 },
-	{ label: "30 minutes", value: 30 * 60 * 1000 },
-	{ label: "1 hour", value: 60 * 60 * 1000 },
-	{ label: "3 hours", value: 3 * 60 * 60 * 1000 },
-	{ label: "6 hours", value: 6 * 60 * 60 * 1000 },
-	{ label: "12 hours", value: 12 * 60 * 60 * 1000 },
-	{ label: "24 hours", value: 24 * 60 * 60 * 1000 },
-] as const;
+	MIN_XP_GAIN_INTERVAL,
+	15 * Time.Seconds,
+	30 * Time.Seconds,
+	45 * Time.Seconds,
+	Time.Minutes,
+	1.5 * Time.Minutes,
+	2 * Time.Minutes,
+	3 * Time.Minutes,
+	5 * Time.Minutes,
+	7 * Time.Minutes,
+	10 * Time.Minutes,
+	15 * Time.Minutes,
+	30 * Time.Minutes,
+	Time.Hours,
+	3 * Time.Hours,
+	6 * Time.Hours,
+	12 * Time.Hours,
+	MAX_XP_GAIN_INTERVAL,
+].map((value) => {
+	const unit = UNITS.find(({ length }) => value >= length)!;
+	const count = value / unit.length;
+
+	return { label: `${count} ${unit.name}${count === 1 ? "" : "s"}`, value };
+});
 
 export function XpGainInterval({ field }: { readonly field: AnyFieldApi }) {
 	const { "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid } = fieldAria(field);

@@ -1,24 +1,14 @@
-import type { ItemStatusProps } from "@/modules/dashboard/overview/item-status.tsx";
+import type { GuildOverview } from "@/modules/dashboard/overview/api-types.ts";
 
-export interface GuildOverview {
-	readonly autoPublishChannels: "DISABLED" | "OK";
-	readonly autoRole: "DISABLED" | "OK";
-	readonly autoRoleFlags: "DISABLED" | "OK";
-	readonly emojiList: "DISABLED" | "NO_CHANNEL" | "OK" | "SET_BUT_DISABLED";
-	readonly mentionCooldown: "DISABLED" | "NO_ROLES" | "OK";
-	readonly milestonesChannel: "DISABLED" | "NO_CHANNEL" | "OK";
-	readonly milestonesRoles: "DISABLED" | "OK";
-	readonly storeCounts: "DISABLED" | "NOT_ENOUGH_MEMBERS" | "OK";
-	readonly topXpRole: "DISABLED" | "OK" | "SET_BUT_DISABLED";
-	readonly xpAnnounceOnlyXpRoles: "DISABLED" | "NO_XP_ROLE_REWARDS" | "OK";
-	readonly xpAnnouncementChannel: "DISABLED" | "OK";
-	readonly xpChannels: "DISABLED" | "OK" | "WHITELIST_EMPTY";
-	readonly xpRoleRewards: "DISABLED" | "OK";
-}
+/** One system of the overview: set up (`success`), or not, with what is wrong as its `description`. */
+export type OverviewStatus = { readonly name: string } & (
+	| Problem
+	| { readonly description?: undefined; readonly type: "success" }
+);
 
 interface Problem {
 	readonly description: string;
-	readonly type: Exclude<ItemStatusProps["type"], "success">;
+	readonly type: "disabled" | "error" | "warning";
 }
 
 const DISABLED: Problem = { description: "The system is disabled", type: "disabled" };
@@ -97,7 +87,7 @@ const OVERVIEW_ITEMS: OverviewItems = {
 /** How many items the overview lists, for its skeleton. */
 export const OVERVIEW_ITEM_COUNT = Object.keys(OVERVIEW_ITEMS).length;
 
-export function resolveOverviewStatuses(overview: GuildOverview): ItemStatusProps[] {
+export function resolveOverviewStatuses(overview: GuildOverview): OverviewStatus[] {
 	return Object.entries(OVERVIEW_ITEMS).map(([key, { name, problems }]) => {
 		const problem = (problems as Partial<Record<string, Problem>>)[overview[key as keyof GuildOverview]];
 		return problem ? { name, ...problem } : { name, type: "success" };

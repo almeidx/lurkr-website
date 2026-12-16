@@ -1,8 +1,7 @@
 import { Alert, Avatar, CloseButton, Typography } from "@heroui/react";
-import Cookies from "js-cookie";
 import { useState } from "react";
 import Rocket from "~icons/gravity-ui/rocket";
-import { WRAPPED_NOTICE_COOKIE } from "@/modules/home/wrapped.ts";
+import { dismissWrappedNotice } from "@/modules/home/wrapped.ts";
 
 export function WrappedNotice({ year }: { readonly year: number }) {
 	const [isVisible, setIsVisible] = useState(true);
@@ -12,7 +11,7 @@ export function WrappedNotice({ year }: { readonly year: number }) {
 	}
 
 	function dismiss() {
-		Cookies.set(WRAPPED_NOTICE_COOKIE, String(year), { expires: 90 });
+		dismissWrappedNotice(year);
 		setIsVisible(false);
 	}
 

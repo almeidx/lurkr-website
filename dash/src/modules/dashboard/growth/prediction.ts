@@ -1,4 +1,4 @@
-import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/api.ts";
+import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/api-types.ts";
 import { addDays, type IsoDate } from "@/modules/dashboard/growth/growth.ts";
 import { Time } from "@/utils/time.ts";
 

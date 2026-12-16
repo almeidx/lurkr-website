@@ -1,33 +1,32 @@
-import { Chip, Skeleton, Table } from "@heroui/react";
-import { linkVariants, typographyVariants } from "@heroui/styles";
+import { Skeleton, Table } from "@heroui/react";
+import { linkVariants } from "@heroui/styles";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { CatchBoundary } from "@tanstack/react-router";
-import { type ReactNode, Suspense, useState } from "react";
+import { type ReactNode, useState } from "react";
 import Key from "~icons/gravity-ui/key";
-import { TableRowActions } from "@/modules/profile/api-key-row-actions.tsx";
-import { ApiKeyPermission } from "@/modules/profile/api-types.ts";
+import type { ApiKeyAction } from "@/modules/profile/api-key-actions.ts";
+import { ApiKeyPermissionChip } from "@/modules/profile/api-key-permission.tsx";
+import { ApiKeyRowActions } from "@/modules/profile/api-key-row-actions.tsx";
 import { userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { CreateApiKeyDialog } from "@/modules/profile/create-api-key-dialog.tsx";
 import { DeleteApiKeyDialog } from "@/modules/profile/delete-api-key-dialog.tsx";
 import { GuildAccessApiKeyDialog } from "@/modules/profile/guild-access-api-key-dialog.tsx";
-import { SectionError } from "@/modules/profile/section-error.tsx";
+import { MAX_API_KEYS } from "@/modules/profile/limits.ts";
+import { SectionBoundary, SectionError, SectionHeader } from "@/modules/profile/section.tsx";
 
-const MAX_API_KEYS = 5;
 // The table's header and two keys
 const SKELETON_ROWS = 3;
 const linkClasses = linkVariants().base();
 
 export function ApiKeys() {
 	return (
-		<CatchBoundary
+		<SectionBoundary
 			errorComponent={ApiKeysError}
-			getResetKey={() => "api-keys"}
-			onCatch={(error) => console.error("Failed to fetch the user's API keys", error)}
+			fallback={<ApiKeysSkeleton />}
+			resetKey="api-keys"
+			what="the user's API keys"
 		>
-			<Suspense fallback={<ApiKeysSkeleton />}>
-				<ApiKeysTable />
-			</Suspense>
-		</CatchBoundary>
+			<ApiKeysTable />
+		</SectionBoundary>
 	);
 }
 
@@ -42,38 +41,33 @@ function ApiKeysError() {
 
 export function ApiKeysSkeleton() {
 	return (
-		<ApiKeysLayout action={<Skeleton className="h-8 w-32 rounded-full" />}>
+		<>
+			<ApiKeysHeader action={<Skeleton className="h-8 w-32 rounded-full" />} />
+
 			<div className="space-y-2">
 				{Array.from({ length: SKELETON_ROWS }, (_, row) => (
 					// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
 					<Skeleton className="h-10 w-full rounded-xl" key={row} />
 				))}
 			</div>
-		</ApiKeysLayout>
+		</>
 	);
 }
 
 function ApiKeysTable() {
 	const { data: keys } = useSuspenseQuery(userApiKeysQueryOptions());
-	const [focusedKeyId, setFocusedKeyId] = useState<string | null>(null);
-	const [openDialog, setOpenDialog] = useState<"guild-access" | "delete" | null>(null);
+	const [dialog, setDialog] = useState<{ action: ApiKeyAction; keyId: string } | null>(null);
 
-	function handleOpenDialog(keyId: string, dialog: "guild-access" | "delete") {
-		setFocusedKeyId(keyId);
-		setOpenDialog(dialog);
+	const dialogKey = dialog && keys.find((key) => key.id === dialog.keyId);
+
+	function closeDialog() {
+		setDialog(null);
 	}
-
-	function handleCloseDialog(open: boolean) {
-		if (!open) {
-			setOpenDialog(null);
-			setFocusedKeyId(null);
-		}
-	}
-
-	const focusedKey = keys.find((key) => key.id === focusedKeyId);
 
 	return (
-		<ApiKeysLayout action={keys.length < MAX_API_KEYS ? <CreateApiKeyDialog /> : null}>
+		<>
+			<ApiKeysHeader action={keys.length < MAX_API_KEYS ? <CreateApiKeyDialog /> : null} />
+
 			<Table>
 				<Table.ScrollContainer>
 					<Table.Content aria-label="API Keys">
@@ -91,13 +85,7 @@ function ApiKeysTable() {
 								<Table.Row key={item.id}>
 									<Table.Cell className="font-medium">{item.name}</Table.Cell>
 									<Table.Cell>
-										<Chip
-											color={item.permission === ApiKeyPermission.Read ? "success" : "warning"}
-											size="sm"
-											variant="soft"
-										>
-											{item.permission === ApiKeyPermission.Read ? "Read" : "Read/Write"}
-										</Chip>
+										<ApiKeyPermissionChip permission={item.permission} />
 									</Table.Cell>
 									<Table.Cell className="hidden xs:table-cell">{item.guildAccess.length}</Table.Cell>
 									<Table.Cell className="hidden md:table-cell">
@@ -114,10 +102,7 @@ function ApiKeysTable() {
 										</span>
 									</Table.Cell>
 									<Table.Cell className="text-right">
-										<TableRowActions
-											openDeleteDialog={() => handleOpenDialog(item.id, "delete")}
-											openGuildAccessDialog={() => handleOpenDialog(item.id, "guild-access")}
-										/>
+										<ApiKeyRowActions onAction={(action) => setDialog({ action, keyId: item.id })} />
 									</Table.Cell>
 								</Table.Row>
 							))}
@@ -126,45 +111,31 @@ function ApiKeysTable() {
 				</Table.ScrollContainer>
 			</Table>
 
-			{focusedKey && openDialog === "guild-access" && (
-				<GuildAccessApiKeyDialog
-					guildAccess={focusedKey.guildAccess}
-					keyId={focusedKey.id}
-					keyName={focusedKey.name}
-					onOpenChange={handleCloseDialog}
-					open
-				/>
+			{dialogKey && dialog?.action === "guild-access" && (
+				<GuildAccessApiKeyDialog apiKey={dialogKey} onClose={closeDialog} />
 			)}
 
-			{focusedKey && openDialog === "delete" && (
-				<DeleteApiKeyDialog keyId={focusedKey.id} keyName={focusedKey.name} onOpenChange={handleCloseDialog} open />
-			)}
-		</ApiKeysLayout>
+			{dialogKey && dialog?.action === "delete" && <DeleteApiKeyDialog apiKey={dialogKey} onClose={closeDialog} />}
+		</>
 	);
 }
 
-function ApiKeysLayout({ action, children }: { readonly action: ReactNode; readonly children: ReactNode }) {
+function ApiKeysHeader({ action }: { readonly action: ReactNode }) {
 	return (
-		<>
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div>
-					<div className="flex items-center gap-2">
-						<Key className="size-5 text-muted" />
-						<h3 className={typographyVariants({ type: "h5" }).base()}>API Keys</h3>
-					</div>
-					<p className="text-sm text-muted">
-						Overview of all registered API keys. Learn more about the API{" "}
-						{/* oxlint-disable-next-line jsx-a11y/anchor-ambiguous-text -- the sentence around it gives the context */}
-						<a className={linkClasses} href="/docs/api">
-							here
-						</a>
-						.
-					</p>
-				</div>
-				{action}
-			</div>
-
-			{children}
-		</>
+		<SectionHeader
+			action={action}
+			description={
+				<>
+					Overview of all registered API keys. Learn more about the API{" "}
+					{/* oxlint-disable-next-line jsx-a11y/anchor-ambiguous-text -- the sentence around it gives the context */}
+					<a className={linkClasses} href="/docs/api">
+						here
+					</a>
+					.
+				</>
+			}
+			icon={Key}
+			title="API Keys"
+		/>
 	);
 }

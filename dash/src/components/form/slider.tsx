@@ -2,10 +2,11 @@ import { Slider as HeroSlider } from "@heroui/react";
 import { inputVariants } from "@heroui/styles";
 import clsx from "clsx";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { labelId } from "@/components/form/label.tsx";
 
 /**
  * A number from `min` to `max` in steps of `step`, picked on a slider or typed in the box beside it. The label is the
- * caller's, with the id `${id}-label` (`Text` with `htmlFor={id}`).
+ * caller's, with the id `labelId(id)` (`Text` with `htmlFor={id}`).
  */
 export function Slider({
 	"aria-describedby": ariaDescribedBy,
@@ -24,12 +25,12 @@ export function Slider({
 	const thumbInputRef = useRef<HTMLInputElement>(null);
 	// What is typed in the box, until it is left: a box that showed `value` instead couldn't be cleared to type another
 	const [draft, setDraft] = useState<string | null>(null);
-	const labelId = `${id}-label`;
+	const labelledBy = labelId(id);
 
 	// The label is rendered by the caller, and React Aria picks the id of the thumb's input, so the label's `htmlFor`
 	// cannot point at it: a click on the label is forwarded instead.
 	useEffect(() => {
-		const label = document.querySelector(`#${labelId}`);
+		const label = document.querySelector(`#${labelledBy}`);
 		if (!label) return;
 
 		function focusThumb() {
@@ -38,7 +39,7 @@ export function Slider({
 
 		label.addEventListener("click", focusThumb);
 		return () => label.removeEventListener("click", focusThumb);
-	}, [labelId]);
+	}, [labelledBy]);
 
 	const marks = steps.map((label, index) => (
 		<HeroSlider.Mark
@@ -95,7 +96,7 @@ export function Slider({
 		// The margin is where the scale under the track is drawn
 		<div className={clsx("flex max-w-lg items-center gap-4", steps.length > 0 && "mb-3")}>
 			<HeroSlider
-				aria-labelledby={labelId}
+				aria-labelledby={labelledBy}
 				className="flex-1"
 				id={id}
 				maxValue={max}
@@ -106,7 +107,7 @@ export function Slider({
 			>
 				<HeroSlider.Track>
 					<HeroSlider.Fill />
-					<HeroSlider.Thumb aria-labelledby={labelId} inputRef={thumbInputRef} onBlur={onBlur} />
+					<HeroSlider.Thumb aria-labelledby={labelledBy} inputRef={thumbInputRef} onBlur={onBlur} />
 				</HeroSlider.Track>
 
 				{/* React Aria names the thumb after everything in the slider, so the scale is kept out of it */}
@@ -154,7 +155,7 @@ function snapToStep(value: number, min: number, max: number, step: number) {
 interface SliderProps {
 	readonly "aria-describedby"?: string | undefined;
 	readonly "aria-invalid"?: boolean | undefined;
-	/** Also the slider's id, to which the caller's label (`${id}-label`) forwards clicks. */
+	/** Also the slider's id, to which the caller's label (`labelId(id)`) forwards clicks. */
 	readonly id: string;
 	readonly max: number;
 	readonly min: number;

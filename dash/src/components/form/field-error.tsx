@@ -3,14 +3,17 @@ import { errorMessages } from "@/lib/form.ts";
 
 /** The errors of `field`, shown under its input once the form has been submitted. */
 export function FieldError({ field }: { readonly field: AnyFieldApi }) {
-	const messages = errorMessages(field.state.meta.errors);
+	return <ErrorMessages data-field-error id={fieldErrorId(field)} messages={errorMessages(field.state.meta.errors)} />;
+}
 
+/** Errors under the input they are about, which names them by `id` (`aria-describedby`). Nothing without `messages`. */
+export function ErrorMessages({ messages, ...props }: ErrorMessagesProps) {
 	if (!messages.length) {
 		return null;
 	}
 
 	return (
-		<div className="flex flex-col gap-0.5 text-sm text-danger" data-field-error id={fieldErrorId(field)} role="alert">
+		<div {...props} className="flex flex-col gap-0.5 text-sm text-danger" role="alert">
 			{messages.map((message) => (
 				<p key={message}>{message}</p>
 			))}
@@ -31,4 +34,11 @@ export function fieldAria(field: AnyFieldApi) {
 		"aria-describedby": invalid ? fieldErrorId(field) : undefined,
 		"aria-invalid": invalid || undefined,
 	};
+}
+
+interface ErrorMessagesProps {
+	/** Marks the errors of a field, which a submit that failed brings into view (`scrollToFirstError`). */
+	readonly "data-field-error"?: true;
+	readonly id: string;
+	readonly messages: readonly string[];
 }

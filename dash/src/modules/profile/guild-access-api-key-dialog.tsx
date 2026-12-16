@@ -1,11 +1,11 @@
 import { Button, Checkbox, Modal, Skeleton, toast } from "@heroui/react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { CatchBoundary } from "@tanstack/react-router";
-import { Suspense, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
-import { api } from "@/lib/api.ts";
-import { type ApiKey, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
-import { SectionError } from "@/modules/profile/section-error.tsx";
+import { queryKeys } from "@/lib/query-keys.ts";
+import type { ApiKey } from "@/modules/profile/api-types.ts";
+import { setApiKeyGuildAccess, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
+import { AdminGuildsError, SectionBoundary } from "@/modules/profile/section.tsx";
 import { userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
@@ -13,62 +13,56 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 
 const SKELETON_ROWS = 4;
 
-export function GuildAccessApiKeyDialog({
-	keyId,
-	keyName,
-	guildAccess,
-	open,
-	onOpenChange,
-}: GuildAccessApiKeyDialogProps) {
+function GuildsError() {
+	return <AdminGuildsError retryTo="edit this key's guild access" />;
+}
+
+export function GuildAccessApiKeyDialog({ apiKey, onClose }: GuildAccessApiKeyDialogProps) {
 	const queryClient = useQueryClient();
 	const dirtyRef = useRef(false);
 
-	function handleClose(isOpen: boolean) {
+	function handleClose() {
 		// The table counts each key's guilds
-		if (!isOpen && dirtyRef.current) {
+		if (dirtyRef.current) {
 			void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
 		}
 
-		onOpenChange(isOpen);
+		onClose();
 	}
 
 	return (
-		<Modal.Backdrop isOpen={open} onOpenChange={handleClose}>
+		<Modal.Backdrop isOpen onOpenChange={(open) => !open && handleClose()}>
 			<Modal.Container placement="center">
 				<Modal.Dialog className="sm:max-w-lg">
 					<Modal.CloseTrigger />
 					<Modal.Header>
-						<Modal.Heading>Edit {keyName} Guild Access</Modal.Heading>
+						<Modal.Heading>Edit {apiKey.name} Guild Access</Modal.Heading>
 						<p className="text-sm text-muted">Toggle the guilds this API key can access.</p>
 					</Modal.Header>
 					<Modal.Body>
-						<CatchBoundary
+						<SectionBoundary
 							errorComponent={GuildsError}
-							getResetKey={() => keyId}
-							onCatch={(error) => console.error("Failed to fetch the user's guilds", error)}
+							fallback={
+								<div className="flex flex-col gap-1 px-1">
+									{Array.from({ length: SKELETON_ROWS }, (_, row) => (
+										// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
+										<Skeleton className="h-8 w-full rounded-lg" key={row} />
+									))}
+								</div>
+							}
+							resetKey={apiKey.id}
+							what="the user's guilds"
 						>
-							<Suspense
-								fallback={
-									<div className="flex flex-col gap-1 px-1">
-										{Array.from({ length: SKELETON_ROWS }, (_, row) => (
-											// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
-											<Skeleton className="h-8 w-full rounded-lg" key={row} />
-										))}
-									</div>
-								}
-							>
-								<GuildAccessList
-									guildAccess={guildAccess}
-									keyId={keyId}
-									onChanged={() => {
-										dirtyRef.current = true;
-									}}
-								/>
-							</Suspense>
-						</CatchBoundary>
+							<GuildAccessList
+								apiKey={apiKey}
+								onChanged={() => {
+									dirtyRef.current = true;
+								}}
+							/>
+						</SectionBoundary>
 					</Modal.Body>
 					<Modal.Footer>
-						<Button onPress={() => handleClose(false)} variant="secondary">
+						<Button onPress={handleClose} variant="secondary">
 							Close
 						</Button>
 					</Modal.Footer>
@@ -78,9 +72,10 @@ export function GuildAccessApiKeyDialog({
 	);
 }
 
-function GuildAccessList({ guildAccess, keyId, onChanged }: GuildAccessListProps) {
+function GuildAccessList({ apiKey, onChanged }: GuildAccessListProps) {
+	const queryClient = useQueryClient();
 	const { data: guilds } = useSuspenseQuery(userAdminGuildsQueryOptions());
-	const [enabledGuilds, setEnabledGuilds] = useState(() => new Set(guildAccess.map((ga) => ga.guildId)));
+	const [enabledGuilds, setEnabledGuilds] = useState(() => new Set(apiKey.guildAccess.map((ga) => ga.guildId)));
 	const [pendingGuilds, setPendingGuilds] = useState<Set<Snowflake>>(() => new Set());
 
 	function setEnabled(guildId: Snowflake, enabled: boolean) {
@@ -95,7 +90,7 @@ function GuildAccessList({ guildAccess, keyId, onChanged }: GuildAccessListProps
 	// Each checkbox saves on its own, so several requests can run at once: the hook's callbacks run for every one of them
 	const access = useMutation({
 		mutationFn: async ({ checked, guildId }: { checked: boolean; guildId: Snowflake }) =>
-			api(`users/@me/keys/${keyId}/guilds/${guildId}`, { method: checked ? "POST" : "DELETE" }),
+			setApiKeyGuildAccess(apiKey.id, guildId, checked),
 		onError: (error, { checked, guildId }) => {
 			setEnabled(guildId, !checked);
 			toast.danger(extractErrorMessage(error, "Failed to update guild access"));
@@ -111,7 +106,11 @@ function GuildAccessList({ guildAccess, keyId, onChanged }: GuildAccessListProps
 				return next;
 			});
 		},
-		onSuccess: onChanged,
+		onSuccess: (_, { guildId }) => {
+			onChanged();
+			// The guild's dashboard lists the keys with access to it
+			void queryClient.invalidateQueries({ queryKey: queryKeys.guild(guildId) });
+		},
 	});
 
 	if (!guilds) {
@@ -152,25 +151,12 @@ function GuildAccessList({ guildAccess, keyId, onChanged }: GuildAccessListProps
 	);
 }
 
-function GuildsError() {
-	return (
-		<SectionError
-			description="Refresh the page to edit this key's guild access."
-			title="Your servers could not be loaded"
-		/>
-	);
-}
-
 interface GuildAccessApiKeyDialogProps {
-	keyId: string;
-	keyName: string;
-	guildAccess: ApiKey["guildAccess"];
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
+	readonly apiKey: ApiKey;
+	onClose(): void;
 }
 
 interface GuildAccessListProps {
-	guildAccess: ApiKey["guildAccess"];
-	keyId: string;
-	onChanged: () => void;
+	readonly apiKey: ApiKey;
+	onChanged(): void;
 }
