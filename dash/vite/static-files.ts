@@ -42,6 +42,7 @@ function redirects() {
 		...EXTERNAL_REDIRECTS.map(({ destination, source, status }) => `${source} ${destination} ${status}`),
 		...[...MOVED_DOCS_PAGES, ...MOVED_DOCS_SECTIONS].map((path) => `${path} /docs${path} ${PERMANENT}`),
 		...MOVED_DOCS_SECTIONS.map((section) => `${section}/* /docs${section}/:splat ${PERMANENT}`),
+		`/guilds/:guildId/miscellaneous /guilds/:guildId/auto-publishing ${PERMANENT}`,
 	];
 
 	return `${rules.join("\n")}\n`;
