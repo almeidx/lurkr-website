@@ -1,13 +1,12 @@
-import { Focusable, Skeleton, Tooltip } from "@heroui/react";
+import { Focusable, Tooltip } from "@heroui/react";
 import { buttonVariants, inputVariants } from "@heroui/styles";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { matchSorter } from "match-sorter";
 import { type ChangeEvent, type ComponentProps, type SubmitEvent, useRef, useState } from "react";
 import Send from "~icons/material-symbols/send";
-import fallbackAvatarImg from "@/assets/fallback-avatar.webp";
-import { ImageWithFallback } from "@/components/ImageWithFallback.tsx";
-import { guildIcon, type Snowflake } from "@/utils/discord-cdn.ts";
-import { isSnowflake } from "@/utils/is-snowflake.ts";
+import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
+import { guildIcon } from "@/utils/discord-cdn.ts";
+import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
 
 const CURRENT_PAGE = { invite: false, to: { to: "." } } as const satisfies GuildLink;
 
@@ -77,7 +76,6 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 										<ImageWithFallback
 											alt={`${guild.name} server icon`}
 											className="size-19 rounded-full"
-											fallback={fallbackAvatarImg}
 											height={76}
 											loading={idx < 25 ? "eager" : "lazy"}
 											src={guildIcon(guild.id, guild.icon)}
@@ -100,27 +98,6 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 					))}
 				</div>
 			) : null}
-		</>
-	);
-}
-
-const SKELETON_GUILDS = 10;
-
-/** The list while its servers load: the search box and two rows of icons. */
-export function GuildSearchListSkeleton() {
-	return (
-		<>
-			<div className="mt-12 flex items-center gap-4">
-				<Skeleton className="h-10.5 w-72 rounded-field sm:h-9.5 md:w-96" />
-				<Skeleton className="size-10 rounded-3xl md:size-9" />
-			</div>
-
-			<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
-				{Array.from({ length: SKELETON_GUILDS }, (_, index) => (
-					// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
-					<Skeleton className="size-20 rounded-2xl" key={index} />
-				))}
-			</div>
 		</>
 	);
 }

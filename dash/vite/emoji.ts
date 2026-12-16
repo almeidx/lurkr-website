@@ -6,7 +6,7 @@ import {
 	EYE_IN_SPEECH_BUBBLE,
 	SKIN_TONE_MODIFIERS,
 	ZERO_WIDTH_JOINER,
-} from "../src/utils/twemoji-file-name.ts";
+} from "../src/modules/dashboard/messages/twemoji-file-name.ts";
 
 // Discord's own build of Twemoji, and the newest version of Emoji it has an image for every emoji of
 const TWEMOJI_BASE = "https://cdn.jsdelivr.net/npm/@discordapp/twemoji@17.0.3/dist/svg/";

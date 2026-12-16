@@ -5,12 +5,8 @@
 @import "@fontsource-variable/open-sans";
 @import "./theme.css" layer(theme);
 @import "./scrollbar.css" layer(base);
-@import "./message-preview.css" layer(components);
 
 @plugin "@tailwindcss/typography";
-
-/* This plugin adds some sort of small border/outline around the cursor (not the input) whenever an input is focused */
-/* @plugin "@tailwindcss/forms"; */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -58,9 +54,6 @@
 	--text-shadow-regular: 1.5px 1.5px 0px var(--lurkr-text-shadow);
 
 	--lurkr-gradient: 92.52deg, #ff7077 0%, #ffe87c 100%;
-	--lurkr-gradient-alt: 93deg, #ffe87c 0%, #804994 100%;
-	--lurkr-max-gradient: 90deg, #aad6c6 1%, #fa9079 33%, #fcc953 66%, #74da9c 100%;
-	--lurkr-ultimate-gradient: 90deg, #a2fbec 1%, #f985ff 33%, #904dff 66%, #4d54fe 100%;
 	--patreon-gradient: 93.24deg, #ff424d 0%, #ff7077 100%;
 }
 
@@ -162,10 +155,6 @@
 
 @utility bg-gradient-lurkr {
 	background-image: linear-gradient(to right, #ff7077, #ffe87c);
-}
-
-@utility bg-gradient-lurkr-max {
-	background-image: linear-gradient(to right, #aad6c6, #fa9079, #74da9c);
 }
 
 @utility bg-gradient-lurkr-ultimate {

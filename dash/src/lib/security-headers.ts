@@ -1,4 +1,4 @@
-import { IMAGE_ORIGINS } from "@/utils/constants.ts";
+import { IMAGE_ORIGINS } from "@/lib/site.ts";
 
 export const SECURITY_HEADERS = {
 	"Cross-Origin-Opener-Policy": "same-origin-allow-popups",

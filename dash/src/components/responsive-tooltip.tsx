@@ -1,6 +1,8 @@
 import { Popover } from "@heroui/react";
 import { type FocusEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
+// A mouse on its way across the trigger does not open it
+const OPEN_DELAY = 100;
 const CLOSE_DELAY = 150;
 
 /**
@@ -10,7 +12,7 @@ const CLOSE_DELAY = 150;
  * it by leaving, the keyboard opens it by focusing the trigger, and Escape, moving on, scrolling or a press anywhere
  * else closes it.
  */
-export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content, delay = 0 }: ResponsiveTooltipProps) {
+export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }: ResponsiveTooltipProps) {
 	const id = useId();
 	const [open, setOpen] = useState(false);
 	const timer = useRef<number>(undefined);
@@ -56,7 +58,7 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content, 
 	// Only a mouse hovers: a touch fires these around its tap too, and the press is what opens it there
 	const hoverProps = {
 		onPointerEnter: (event: PointerEvent) => {
-			if (event.pointerType === "mouse") setOpenAfter(true, open ? 0 : delay);
+			if (event.pointerType === "mouse") setOpenAfter(true, open ? 0 : OPEN_DELAY);
 		},
 		onPointerLeave: (event: PointerEvent) => {
 			if (event.pointerType === "mouse") setOpenAfter(false, CLOSE_DELAY);
@@ -113,6 +115,4 @@ interface ResponsiveTooltipProps {
 	readonly "aria-label"?: string;
 	readonly children: ReactNode;
 	readonly content: ReactNode;
-	/** How long a mouse hovers the trigger before the tooltip opens, in milliseconds. */
-	readonly delay?: number;
 }

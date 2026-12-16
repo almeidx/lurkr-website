@@ -4,7 +4,6 @@ import {
 	literal,
 	maxLength,
 	maxValue,
-	minLength,
 	nullable,
 	number,
 	pipe,
@@ -15,16 +14,8 @@ import {
 	transform,
 	trim,
 } from "valibot";
-import { MAX_VANITY_LENGTH, MIN_VANITY_LENGTH, VANITY_REGEX_SOURCE } from "@/lib/guild-config.ts";
-import { SNOWFLAKE_REGEX } from "@/utils/is-snowflake.ts";
+import { SNOWFLAKE_REGEX } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
-
-export const vanitySchema = pipe(
-	string(),
-	minLength(MIN_VANITY_LENGTH),
-	maxLength(MAX_VANITY_LENGTH),
-	regex(new RegExp(VANITY_REGEX_SOURCE)),
-);
 
 export const emptyStringToNull = pipe(
 	literal(""),
@@ -42,6 +33,11 @@ export const coerceToInt = pipe(
 	transform(Number),
 	safeInteger(NOT_AN_INTEGER),
 );
+
+/** A colour as a colour picker holds it, such as `#ff7077`. */
+export function hexColor(message?: string) {
+	return pipe(string(), regex(/^#[\da-f]{6}$/i, message));
+}
 
 export const requiredSnowflake = pipe(string(), regex(SNOWFLAKE_REGEX));
 /** A single picked channel or role, `null` when none is. */
