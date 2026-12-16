@@ -3,12 +3,12 @@ import { linkVariants } from "@heroui/styles";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { object, parse } from "valibot";
-import Star from "~icons/gravity-ui/star";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
 import { assignPremiumGuild, removePremiumGuild } from "@/modules/profile/api.ts";
 import { InlineError, useInlineError } from "@/modules/profile/inline-error.tsx";
-import { AdminGuildsError, SectionBoundary, SectionHeader } from "@/modules/profile/section.tsx";
+import { PremiumGuildHeader } from "@/modules/profile/premium-guild-manager-skeleton.tsx";
+import { AdminGuildsError, SectionBoundary } from "@/modules/profile/section.tsx";
 import { PremiumTier, type User } from "@/modules/session/api-types.ts";
 import { setCurrentUser, userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
@@ -52,15 +52,6 @@ export function PremiumGuildManager({ premium, premiumGuild }: PremiumGuildManag
 					</p>
 				</Surface>
 			)}
-		</>
-	);
-}
-
-export function PremiumGuildManagerSkeleton() {
-	return (
-		<>
-			<PremiumGuildHeader />
-			<Skeleton className="h-10 w-full rounded-xl" />
 		</>
 	);
 }
@@ -161,15 +152,5 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 
 			<InlineError error={error} />
 		</form>
-	);
-}
-
-function PremiumGuildHeader() {
-	return (
-		<SectionHeader
-			description="Assign your premium benefits to a server for increased configuration limits."
-			icon={Star}
-			title="Premium Guild"
-		/>
 	);
 }

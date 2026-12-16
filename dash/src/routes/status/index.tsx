@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { statusQueryOptions } from "@/modules/status/api.ts";
-import { StatusPage, StatusPageSkeleton } from "@/modules/status/status-page.tsx";
+import { StatusPageSkeleton } from "@/modules/status/status-page-skeleton.tsx";
+import { StatusPage } from "@/modules/status/status-page.tsx";
 
 export const Route = createFileRoute("/status/")({
 	component: StatusPage,

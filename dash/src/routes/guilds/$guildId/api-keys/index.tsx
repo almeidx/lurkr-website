@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { ApiKeysPage, ApiKeysPageSkeleton } from "@/modules/dashboard/api-keys/api-keys-page.tsx";
+import { ApiKeysPageSkeleton } from "@/modules/dashboard/api-keys/api-keys-page-skeleton.tsx";
+import { ApiKeysPage } from "@/modules/dashboard/api-keys/api-keys-page.tsx";
 import { guildApiKeysQueryOptions } from "@/modules/dashboard/api-keys/api.ts";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 import { currentUserQueryOptions } from "@/modules/session/api.ts";

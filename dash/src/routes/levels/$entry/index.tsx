@@ -7,11 +7,8 @@ import {
 	leaderboardSearchSchema,
 	LeaderboardView,
 } from "@/modules/leaderboard/api.ts";
-import {
-	LeaderboardNotFound,
-	LeaderboardPage,
-	LeaderboardPageSkeleton,
-} from "@/modules/leaderboard/leaderboard-page.tsx";
+import { LeaderboardPageSkeleton } from "@/modules/leaderboard/leaderboard-page-skeleton.tsx";
+import { LeaderboardNotFound, LeaderboardPage } from "@/modules/leaderboard/leaderboard-page.tsx";
 
 // oxlint-disable-next-line sort-keys -- each option's types are inferred from the ones before it
 export const Route = createFileRoute("/levels/$entry/")({

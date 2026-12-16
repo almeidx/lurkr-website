@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { guildOverviewQueryOptions } from "@/modules/dashboard/overview/api.ts";
-import { OverviewPage, OverviewPageSkeleton } from "@/modules/dashboard/overview/overview-page.tsx";
+import { OverviewPageSkeleton } from "@/modules/dashboard/overview/overview-page-skeleton.tsx";
+import { OverviewPage } from "@/modules/dashboard/overview/overview-page.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 import { currentUserQueryOptions } from "@/modules/session/api.ts";
 

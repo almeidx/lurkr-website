@@ -1,21 +1,16 @@
-import { Skeleton, Table } from "@heroui/react";
-import { linkVariants } from "@heroui/styles";
+import { Table } from "@heroui/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
-import Key from "~icons/gravity-ui/key";
+import { useState } from "react";
 import type { ApiKeyAction } from "@/modules/profile/api-key-actions.ts";
 import { ApiKeyPermissionChip } from "@/modules/profile/api-key-permission.tsx";
 import { ApiKeyRowActions } from "@/modules/profile/api-key-row-actions.tsx";
+import { ApiKeysHeader, ApiKeysSkeleton } from "@/modules/profile/api-keys-skeleton.tsx";
 import { userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { CreateApiKeyDialog } from "@/modules/profile/create-api-key-dialog.tsx";
 import { DeleteApiKeyDialog } from "@/modules/profile/delete-api-key-dialog.tsx";
 import { GuildAccessApiKeyDialog } from "@/modules/profile/guild-access-api-key-dialog.tsx";
 import { MAX_API_KEYS } from "@/modules/profile/limits.ts";
-import { SectionBoundary, SectionError, SectionHeader } from "@/modules/profile/section.tsx";
-
-// The table's header and two keys
-const SKELETON_ROWS = 3;
-const linkClasses = linkVariants().base();
+import { SectionBoundary, SectionError } from "@/modules/profile/section.tsx";
 
 export function ApiKeys() {
 	return (
@@ -36,21 +31,6 @@ function ApiKeysError() {
 			description="This does not affect your existing keys. Refresh the page to try again."
 			title="Your API keys could not be loaded"
 		/>
-	);
-}
-
-export function ApiKeysSkeleton() {
-	return (
-		<>
-			<ApiKeysHeader action={<Skeleton className="h-8 w-32 rounded-full" />} />
-
-			<div className="space-y-2">
-				{Array.from({ length: SKELETON_ROWS }, (_, row) => (
-					// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
-					<Skeleton className="h-10 w-full rounded-xl" key={row} />
-				))}
-			</div>
-		</>
 	);
 }
 
@@ -117,25 +97,5 @@ function ApiKeysTable() {
 
 			{dialogKey && dialog?.action === "delete" && <DeleteApiKeyDialog apiKey={dialogKey} onClose={closeDialog} />}
 		</>
-	);
-}
-
-function ApiKeysHeader({ action }: { readonly action: ReactNode }) {
-	return (
-		<SectionHeader
-			action={action}
-			description={
-				<>
-					Overview of all registered API keys. Learn more about the API{" "}
-					{/* oxlint-disable-next-line jsx-a11y/anchor-ambiguous-text -- the sentence around it gives the context */}
-					<a className={linkClasses} href="/docs/api">
-						here
-					</a>
-					.
-				</>
-			}
-			icon={Key}
-			title="API Keys"
-		/>
 	);
 }

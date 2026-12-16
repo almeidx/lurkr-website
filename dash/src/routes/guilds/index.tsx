@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
-import { GuildListPage, GuildListPageSkeleton } from "@/modules/dashboard/guild-list-page.tsx";
+import { GuildListPageSkeleton } from "@/modules/dashboard/guild-list-page-skeleton.tsx";
+import { GuildListPage } from "@/modules/dashboard/guild-list-page.tsx";
 import { currentUserQueryOptions, userGuildsQueryOptions } from "@/modules/session/api.ts";
 
 export const Route = createFileRoute("/guilds/")({

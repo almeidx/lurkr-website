@@ -1,15 +1,14 @@
-import { Alert, Button, Skeleton } from "@heroui/react";
+import { Alert, Button } from "@heroui/react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { type ChangeEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";
+import { type ChangeEvent, lazy, Suspense, useRef, useState } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
-import Picture from "~icons/gravity-ui/picture";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
 import type { UserBackground } from "@/modules/profile/api-types.ts";
 import { backgroundKnownFromUser, uploadUserBackground, userBackgroundQueryOptions } from "@/modules/profile/api.ts";
+import { BackgroundHeader, BackgroundManagerSkeleton } from "@/modules/profile/background-manager-skeleton.tsx";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
-import { SectionHeader } from "@/modules/profile/section.tsx";
 import type { User } from "@/modules/session/api-types.ts";
 
 const CropBackgroundDialog = lazy(async () =>
@@ -32,15 +31,6 @@ export function BackgroundManager({ user }: { readonly user: User }) {
 		<Suspense fallback={<BackgroundManagerSkeleton />}>
 			<LoadedBackground />
 		</Suspense>
-	);
-}
-
-export function BackgroundManagerSkeleton() {
-	return (
-		<>
-			<BackgroundHeader />
-			<Skeleton className="aspect-4/2 w-full rounded-2xl sm:aspect-4/1" />
-		</>
 	);
 }
 
@@ -202,16 +192,5 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 				{deleteModalOpen && <DeleteBackgroundDialog onClose={() => setDeleteModalOpen(false)} />}
 			</Suspense>
 		</>
-	);
-}
-
-function BackgroundHeader({ action }: { readonly action?: ReactNode }) {
-	return (
-		<SectionHeader
-			action={action}
-			description="Used as the background of your rank card."
-			icon={Picture}
-			title="Background Image"
-		/>
 	);
 }

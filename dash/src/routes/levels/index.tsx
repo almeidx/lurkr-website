@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { levelingGuildsQueryOptions } from "@/modules/leaderboard/api.ts";
-import { LeaderboardsPage, LeaderboardsPageSkeleton } from "@/modules/leaderboard/leaderboards-page.tsx";
+import { LeaderboardsPageSkeleton } from "@/modules/leaderboard/leaderboards-page-skeleton.tsx";
+import { LeaderboardsPage } from "@/modules/leaderboard/leaderboards-page.tsx";
 
 export const Route = createFileRoute("/levels/")({
 	component: LeaderboardsPage,

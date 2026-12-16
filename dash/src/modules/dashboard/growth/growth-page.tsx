@@ -1,11 +1,9 @@
-import { Skeleton } from "@heroui/react";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import { DashboardPage, DashboardPageBody } from "@/modules/dashboard/dashboard-page.tsx";
 import { guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/api.ts";
 import { countFormat } from "@/modules/dashboard/growth/format.ts";
 import { GrowthHistory } from "@/modules/dashboard/growth/growth-history.tsx";
+import { GrowthFrame } from "@/modules/dashboard/growth/growth-page-skeleton.tsx";
 import {
 	buildGrowthDays,
 	type GrowthRange,
@@ -94,30 +92,6 @@ export function GrowthPage({ guildId, search }: GrowthPageProps) {
 
 			<PredictionSection memberCounts={firstPage} today={today} />
 		</GrowthFrame>
-	);
-}
-
-export function GrowthPageSkeleton() {
-	return (
-		<GrowthFrame>
-			<div aria-busy className="flex flex-col gap-4">
-				<Skeleton className="h-9 w-68 max-w-full rounded-2xl" />
-				<Skeleton className="h-36 w-full rounded-3xl" />
-				<Skeleton className="h-80 w-full rounded-3xl" />
-				<Skeleton className="h-96 w-full rounded-3xl" />
-			</div>
-		</GrowthFrame>
-	);
-}
-
-function GrowthFrame({ children }: { readonly children: ReactNode }) {
-	return (
-		<DashboardPage
-			description="How your server's member count changes over time. Lurkr records it every day at 00:00 UTC and shows each count on the day it was recorded."
-			section="growth"
-		>
-			<DashboardPageBody>{children}</DashboardPageBody>
-		</DashboardPage>
 	);
 }
 

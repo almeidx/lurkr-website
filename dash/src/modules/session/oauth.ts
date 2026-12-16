@@ -3,7 +3,7 @@ import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server
 import { publicApi } from "@/lib/api.ts";
 import { PUBLIC_URL } from "@/lib/site.ts";
 import { clearToken, setToken } from "@/lib/token-cookie.ts";
-import { getReturnUrl } from "@/modules/session/protected-routes.ts";
+import { isProtectedPath, RETURN_PATH_COOKIE } from "@/modules/session/protected-routes.ts";
 import { LOGIN_FAILURE_PARAM } from "@/modules/session/sign-in.ts";
 
 // The handlers of the sign-in's two server routes: `SIGN_IN_URL` (`routes/api/auth/login.ts`) sends the visitor to
@@ -92,6 +92,17 @@ export async function finishSignIn({ request }: { readonly request: Request }) {
 	setToken(registration.token, registration.maxAge);
 
 	return redirectTo(returnUrl ?? homeUrl);
+}
+
+/** Where the sign-in goes back to: the protected page `requireSignIn` kept, or `null`. */
+function getReturnUrl(origin: string) {
+	const returnPath = getCookie(RETURN_PATH_COOKIE);
+	if (!returnPath?.startsWith("/")) {
+		return null;
+	}
+
+	const url = URL.parse(returnPath, origin);
+	return url?.origin === origin && isProtectedPath(url.pathname) ? url : null;
 }
 
 function generateState() {

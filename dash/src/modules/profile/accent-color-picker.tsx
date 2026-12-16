@@ -1,16 +1,15 @@
-import { Button, Skeleton } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { hexColor, object, pipe, string } from "valibot";
-import Palette from "~icons/gravity-ui/palette";
 import { ColorPicker } from "@/components/form/color-picker.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
+import { AccentColorHeader } from "@/modules/profile/accent-color-picker-skeleton.tsx";
 import { saveAccentColour } from "@/modules/profile/api.ts";
 import { averageImageColor } from "@/modules/profile/average-image-color.ts";
 import { InlineError, useInlineError } from "@/modules/profile/inline-error.tsx";
 import { DEFAULT_ACCENT_COLOR } from "@/modules/profile/rank-card.ts";
-import { SectionHeader } from "@/modules/profile/section.tsx";
 import { setCurrentUser } from "@/modules/session/api.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -115,28 +114,5 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 				<InlineError error={error} />
 			</form>
 		</>
-	);
-}
-
-export function AccentColorPickerSkeleton() {
-	return (
-		<>
-			<AccentColorHeader />
-
-			<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-				<Skeleton className="h-10 w-36 rounded-xl" />
-				<Skeleton className="h-10 w-52 rounded-full" />
-			</div>
-		</>
-	);
-}
-
-function AccentColorHeader() {
-	return (
-		<SectionHeader
-			description="Used as the progress bar color of your rank card."
-			icon={Palette}
-			title="Accent Color"
-		/>
 	);
 }

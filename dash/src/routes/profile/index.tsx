@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { backgroundKnownFromUser, userApiKeysQueryOptions, userBackgroundQueryOptions } from "@/modules/profile/api.ts";
-import { ProfilePage, ProfilePageSkeleton } from "@/modules/profile/profile-page.tsx";
+import { ProfilePageSkeleton } from "@/modules/profile/profile-page-skeleton.tsx";
+import { ProfilePage } from "@/modules/profile/profile-page.tsx";
 import { currentUserQueryOptions, userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { requireSignIn } from "@/modules/session/protected-routes.ts";
 

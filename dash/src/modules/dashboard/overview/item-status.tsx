@@ -1,12 +1,11 @@
-import { Popover, Skeleton } from "@heroui/react";
+import { Popover } from "@heroui/react";
 import clsx from "clsx";
 import { type ReactNode, useId } from "react";
 import Check from "~icons/material-symbols/check";
 import Close from "~icons/material-symbols/close";
 import ShowChart from "~icons/material-symbols/show-chart";
+import { ITEM_STATUS_CLASS_NAME } from "@/modules/dashboard/overview/item-status-skeleton.tsx";
 import type { OverviewStatus } from "@/modules/dashboard/overview/overview-statuses.ts";
-
-const ROW_CLASS_NAME = "flex w-full items-center gap-4 sm:w-auto sm:min-w-80";
 
 export function ItemStatus({ status }: { readonly status: OverviewStatus }) {
 	const { name, type } = status;
@@ -28,7 +27,7 @@ export function ItemStatus({ status }: { readonly status: OverviewStatus }) {
 		);
 
 	return (
-		<div className={ROW_CLASS_NAME}>
+		<div className={ITEM_STATUS_CLASS_NAME}>
 			<div
 				className={clsx("relative size-9 rounded-xl", {
 					"before:absolute before:inset-2 before:rounded-xl before:blur-lg after:absolute after:inset-0 after:rounded-xl after:bg-default":
@@ -46,15 +45,6 @@ export function ItemStatus({ status }: { readonly status: OverviewStatus }) {
 			</div>
 
 			<p className="pr-6 text-sm font-medium">{name}</p>
-		</div>
-	);
-}
-
-export function ItemStatusSkeleton() {
-	return (
-		<div className={ROW_CLASS_NAME}>
-			<Skeleton className="size-9 shrink-0 rounded-xl" />
-			<Skeleton className="h-4 w-44 rounded-lg" />
 		</div>
 	);
 }

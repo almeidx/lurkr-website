@@ -1,20 +1,13 @@
-import { Button, Skeleton, Table } from "@heroui/react";
-import { linkVariants } from "@heroui/styles";
+import { Button, Table } from "@heroui/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import TrashBin from "~icons/gravity-ui/trash-bin";
+import { ApiKeysFrame } from "@/modules/dashboard/api-keys/api-keys-page-skeleton.tsx";
 import type { GuildApiKey } from "@/modules/dashboard/api-keys/api-types.ts";
 import { guildApiKeysQueryOptions } from "@/modules/dashboard/api-keys/api.ts";
 import { RevokeApiKeyDialog } from "@/modules/dashboard/api-keys/revoke-api-key-dialog.tsx";
-import { DashboardPage, DashboardPageBody } from "@/modules/dashboard/dashboard-page.tsx";
-import { Section } from "@/modules/dashboard/section.tsx";
 import { ApiKeyPermissionChip } from "@/modules/profile/api-key-permission.tsx";
 import { currentUserQueryOptions } from "@/modules/session/api.ts";
-
-const linkClasses = linkVariants().base();
-
-const SKELETON_ROWS = [0, 1, 2];
 
 export function ApiKeysPage({ guildId }: { readonly guildId: string }) {
 	const { data: user } = useSuspenseQuery(currentUserQueryOptions());
@@ -88,45 +81,5 @@ export function ApiKeysPage({ guildId }: { readonly guildId: string }) {
 				/>
 			)}
 		</>
-	);
-}
-
-export function ApiKeysPageSkeleton() {
-	return (
-		<ApiKeysFrame>
-			<div aria-busy className="flex flex-col gap-3">
-				{SKELETON_ROWS.map((row) => (
-					<Skeleton className="h-10 w-full rounded-xl" key={row} />
-				))}
-			</div>
-		</ApiKeysFrame>
-	);
-}
-
-/** The page around the list of keys, which needs no data. */
-function ApiKeysFrame({ children }: { readonly children: ReactNode }) {
-	return (
-		<DashboardPage
-			description="API keys that were granted access to this server. Revoking a key's access does not delete the key."
-			section="api-keys"
-		>
-			<DashboardPageBody>
-				<Section>
-					<p className="text-sm text-muted">
-						The server owner and administrators can grant their API keys access to this server from their{" "}
-						<Link className={linkClasses} to="/profile">
-							profile
-						</Link>
-						. Learn more about the{" "}
-						<a className={linkClasses} href="/docs/api">
-							API
-						</a>
-						.
-					</p>
-
-					{children}
-				</Section>
-			</DashboardPageBody>
-		</DashboardPage>
 	);
 }

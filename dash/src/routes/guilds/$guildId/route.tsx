@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { prefetch } from "@/lib/query-client.ts";
 import { guildMetadataQueryOptions } from "@/modules/dashboard/api.ts";
-import { DashboardLayout, DashboardLayoutSkeleton } from "@/modules/dashboard/dashboard-layout.tsx";
+import { DashboardLayoutSkeleton } from "@/modules/dashboard/dashboard-layout-skeleton.tsx";
+import { DashboardLayout } from "@/modules/dashboard/dashboard-layout.tsx";
 import { GuildError, UnknownGuildOrMissingAccess } from "@/modules/dashboard/unknown-guild.tsx";
 import { userGuildsQueryOptions } from "@/modules/session/api.ts";
 

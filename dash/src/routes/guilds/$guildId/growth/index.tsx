@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/api.ts";
-import { GrowthPage, GrowthPageSkeleton } from "@/modules/dashboard/growth/growth-page.tsx";
+import { GrowthPageSkeleton } from "@/modules/dashboard/growth/growth-page-skeleton.tsx";
+import { GrowthPage } from "@/modules/dashboard/growth/growth-page.tsx";
 import { growthSearchSchema } from "@/modules/dashboard/growth/growth.ts";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 

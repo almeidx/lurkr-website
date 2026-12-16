@@ -1,6 +1,6 @@
 import { type MakeRouteMatchUnion, redirect, rootRouteId } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { getCookie, getRequestHeader, setCookie } from "@tanstack/react-start/server";
+import { getRequestHeader, setCookie } from "@tanstack/react-start/server";
 import { isBot } from "isbot";
 import { getToken } from "@/lib/token-cookie.ts";
 import { SIGN_IN_URL } from "@/modules/session/sign-in.ts";
@@ -9,9 +9,10 @@ import { SIGN_IN_URL } from "@/modules/session/sign-in.ts";
 // users back to one of these.
 const PROTECTED_ROUTES = [/^\/guilds(?:\/|$)/, /^\/profile(?:\/|$)/, /^\/levels\/[^/]+\/me$/];
 
-const RETURN_PATH_COOKIE = "redirectTo";
+/** Holds the protected page a signed-out visitor asked for, for the sign-in to go back to. */
+export const RETURN_PATH_COOKIE = "redirectTo";
 
-function isProtectedPath(pathname: string) {
+export function isProtectedPath(pathname: string) {
 	return PROTECTED_ROUTES.some((route) => route.test(pathname));
 }
 
@@ -53,20 +54,6 @@ export async function requireSignIn({ location, matches, preload }: RequireSignI
 	}
 
 	await redirectSignedOut({ data: { pathname: location.pathname, preload } });
-}
-
-/**
- * Where a sign-in that `requireSignIn` started goes back to: the protected page the visitor asked for, or `null`. For
- * the sign-in's callback, on the server.
- */
-export function getReturnUrl(origin: string) {
-	const returnPath = getCookie(RETURN_PATH_COOKIE);
-	if (!returnPath?.startsWith("/")) {
-		return null;
-	}
-
-	const url = URL.parse(returnPath, origin);
-	return url?.origin === origin && isProtectedPath(url.pathname) ? url : null;
 }
 
 interface RequireSignInOptions {

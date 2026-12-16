@@ -2,7 +2,8 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { isLeaderboardEntry, monthlyProgressQueryOptions } from "@/modules/leaderboard/api.ts";
-import { MyProgressPage, MyProgressPageSkeleton } from "@/modules/leaderboard/my-progress-page.tsx";
+import { MyProgressPageSkeleton } from "@/modules/leaderboard/my-progress-page-skeleton.tsx";
+import { MyProgressPage } from "@/modules/leaderboard/my-progress-page.tsx";
 import { requireSignIn } from "@/modules/session/protected-routes.ts";
 
 export const Route = createFileRoute("/levels/$entry/me/")({
