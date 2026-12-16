@@ -13,12 +13,12 @@ A settings page creates its form with `useSettingsForm` from
 ```tsx
 const { form, guild, lastSave, settings } = useSettingsForm({
 	guildId,
-	schema: miscellaneousSchema,
-	values: miscellaneousValues,
+	schema: autoPublishingSchema,
+	values: autoPublishingValues,
 });
 
 return (
-	<SettingsForm form={form} lastSave={lastSave} title="Miscellaneous">
+	<SettingsForm form={form} lastSave={lastSave} title="Auto-Publishing">
 		<form.Field name="autoPublishChannels">
 			{(field) => <AutomaticallyPublishChannels channels={guild.channels} field={field} premium={guild.premium} />}
 		</form.Field>

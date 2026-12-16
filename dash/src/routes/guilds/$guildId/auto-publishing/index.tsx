@@ -8,32 +8,36 @@ import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/routes/guilds/$guildId/-settings.ts";
 import { GuildError } from "@/routes/guilds/$guildId/-unknown-guild.tsx";
 import { AutomaticallyPublishChannels } from "./-01-automatically-publish-channels.tsx";
-import { miscellaneousSchema, miscellaneousValues } from "./-schema.ts";
+import { autoPublishingSchema, autoPublishingValues } from "./-schema.ts";
 
-export const Route = createFileRoute("/guilds/$guildId/miscellaneous/")({
-	component: Miscellaneous,
+export const Route = createFileRoute("/guilds/$guildId/auto-publishing/")({
+	component: AutoPublishing,
 	errorComponent: GuildError,
-	head: () => pageHead({ description: "Configure miscellaneous Lurkr settings", title: "Miscellaneous Dashboard" }),
+	head: () =>
+		pageHead({
+			description: "Have Lurkr publish every message posted in your announcement channels",
+			title: "Auto-Publishing Dashboard",
+		}),
 	loader: async ({ context, params }) =>
 		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
 	pendingComponent: DashboardPageSkeleton,
 	ssr: "data-only",
 });
 
-function Miscellaneous() {
+function AutoPublishing() {
 	const { guildId } = Route.useParams();
 	const { form, guild, lastSave } = useSettingsForm({
 		guildId,
-		schema: miscellaneousSchema,
-		values: miscellaneousValues,
+		schema: autoPublishingSchema,
+		values: autoPublishingValues,
 	});
 
 	return (
 		<SettingsForm
-			description="Configure miscellaneous settings that don't fit anywhere else."
+			description="Have Lurkr publish every message posted in your announcement channels!"
 			form={form}
 			lastSave={lastSave}
-			title="Miscellaneous"
+			title="Auto-Publishing"
 		>
 			<Section>
 				<Text

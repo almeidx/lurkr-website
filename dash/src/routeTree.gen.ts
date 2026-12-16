@@ -26,13 +26,13 @@ import { Route as GuildsGuildIdIndexRouteImport } from './routes/guilds/$guildId
 import { Route as LevelsEntryIndexRouteImport } from './routes/levels/$entry/index'
 import { Route as LevelsCalculatorIndexRouteImport } from './routes/levels/calculator/index'
 import { Route as GuildsGuildIdApiKeysIndexRouteImport } from './routes/guilds/$guildId/api-keys/index'
+import { Route as GuildsGuildIdAutoPublishingIndexRouteImport } from './routes/guilds/$guildId/auto-publishing/index'
 import { Route as GuildsGuildIdDangerIndexRouteImport } from './routes/guilds/$guildId/danger/index'
 import { Route as GuildsGuildIdEmojisIndexRouteImport } from './routes/guilds/$guildId/emojis/index'
 import { Route as GuildsGuildIdGrowthIndexRouteImport } from './routes/guilds/$guildId/growth/index'
 import { Route as GuildsGuildIdImportIndexRouteImport } from './routes/guilds/$guildId/import/index'
 import { Route as GuildsGuildIdLevelingIndexRouteImport } from './routes/guilds/$guildId/leveling/index'
 import { Route as GuildsGuildIdMilestonesIndexRouteImport } from './routes/guilds/$guildId/milestones/index'
-import { Route as GuildsGuildIdMiscellaneousIndexRouteImport } from './routes/guilds/$guildId/miscellaneous/index'
 import { Route as GuildsGuildIdMultipliersIndexRouteImport } from './routes/guilds/$guildId/multipliers/index'
 import { Route as GuildsGuildIdRolesIndexRouteImport } from './routes/guilds/$guildId/roles/index'
 import { Route as LevelsEntryMeIndexRouteImport } from './routes/levels/$entry/me/index'
@@ -123,6 +123,12 @@ const GuildsGuildIdApiKeysIndexRoute =
     path: '/api-keys/',
     getParentRoute: () => GuildsGuildIdRouteRoute,
   } as any)
+const GuildsGuildIdAutoPublishingIndexRoute =
+  GuildsGuildIdAutoPublishingIndexRouteImport.update({
+    id: '/auto-publishing/',
+    path: '/auto-publishing/',
+    getParentRoute: () => GuildsGuildIdRouteRoute,
+  } as any)
 const GuildsGuildIdDangerIndexRoute =
   GuildsGuildIdDangerIndexRouteImport.update({
     id: '/danger/',
@@ -157,12 +163,6 @@ const GuildsGuildIdMilestonesIndexRoute =
   GuildsGuildIdMilestonesIndexRouteImport.update({
     id: '/milestones/',
     path: '/milestones/',
-    getParentRoute: () => GuildsGuildIdRouteRoute,
-  } as any)
-const GuildsGuildIdMiscellaneousIndexRoute =
-  GuildsGuildIdMiscellaneousIndexRouteImport.update({
-    id: '/miscellaneous/',
-    path: '/miscellaneous/',
     getParentRoute: () => GuildsGuildIdRouteRoute,
   } as any)
 const GuildsGuildIdMultipliersIndexRoute =
@@ -200,13 +200,13 @@ export interface FileRoutesByFullPath {
   '/levels/$entry/': typeof LevelsEntryIndexRoute
   '/levels/calculator/': typeof LevelsCalculatorIndexRoute
   '/guilds/$guildId/api-keys/': typeof GuildsGuildIdApiKeysIndexRoute
+  '/guilds/$guildId/auto-publishing/': typeof GuildsGuildIdAutoPublishingIndexRoute
   '/guilds/$guildId/danger/': typeof GuildsGuildIdDangerIndexRoute
   '/guilds/$guildId/emojis/': typeof GuildsGuildIdEmojisIndexRoute
   '/guilds/$guildId/growth/': typeof GuildsGuildIdGrowthIndexRoute
   '/guilds/$guildId/import/': typeof GuildsGuildIdImportIndexRoute
   '/guilds/$guildId/leveling/': typeof GuildsGuildIdLevelingIndexRoute
   '/guilds/$guildId/milestones/': typeof GuildsGuildIdMilestonesIndexRoute
-  '/guilds/$guildId/miscellaneous/': typeof GuildsGuildIdMiscellaneousIndexRoute
   '/guilds/$guildId/multipliers/': typeof GuildsGuildIdMultipliersIndexRoute
   '/guilds/$guildId/roles/': typeof GuildsGuildIdRolesIndexRoute
   '/levels/$entry/me/': typeof LevelsEntryMeIndexRoute
@@ -227,13 +227,13 @@ export interface FileRoutesByTo {
   '/levels/$entry': typeof LevelsEntryIndexRoute
   '/levels/calculator': typeof LevelsCalculatorIndexRoute
   '/guilds/$guildId/api-keys': typeof GuildsGuildIdApiKeysIndexRoute
+  '/guilds/$guildId/auto-publishing': typeof GuildsGuildIdAutoPublishingIndexRoute
   '/guilds/$guildId/danger': typeof GuildsGuildIdDangerIndexRoute
   '/guilds/$guildId/emojis': typeof GuildsGuildIdEmojisIndexRoute
   '/guilds/$guildId/growth': typeof GuildsGuildIdGrowthIndexRoute
   '/guilds/$guildId/import': typeof GuildsGuildIdImportIndexRoute
   '/guilds/$guildId/leveling': typeof GuildsGuildIdLevelingIndexRoute
   '/guilds/$guildId/milestones': typeof GuildsGuildIdMilestonesIndexRoute
-  '/guilds/$guildId/miscellaneous': typeof GuildsGuildIdMiscellaneousIndexRoute
   '/guilds/$guildId/multipliers': typeof GuildsGuildIdMultipliersIndexRoute
   '/guilds/$guildId/roles': typeof GuildsGuildIdRolesIndexRoute
   '/levels/$entry/me': typeof LevelsEntryMeIndexRoute
@@ -257,13 +257,13 @@ export interface FileRoutesById {
   '/levels/$entry/': typeof LevelsEntryIndexRoute
   '/levels/calculator/': typeof LevelsCalculatorIndexRoute
   '/guilds/$guildId/api-keys/': typeof GuildsGuildIdApiKeysIndexRoute
+  '/guilds/$guildId/auto-publishing/': typeof GuildsGuildIdAutoPublishingIndexRoute
   '/guilds/$guildId/danger/': typeof GuildsGuildIdDangerIndexRoute
   '/guilds/$guildId/emojis/': typeof GuildsGuildIdEmojisIndexRoute
   '/guilds/$guildId/growth/': typeof GuildsGuildIdGrowthIndexRoute
   '/guilds/$guildId/import/': typeof GuildsGuildIdImportIndexRoute
   '/guilds/$guildId/leveling/': typeof GuildsGuildIdLevelingIndexRoute
   '/guilds/$guildId/milestones/': typeof GuildsGuildIdMilestonesIndexRoute
-  '/guilds/$guildId/miscellaneous/': typeof GuildsGuildIdMiscellaneousIndexRoute
   '/guilds/$guildId/multipliers/': typeof GuildsGuildIdMultipliersIndexRoute
   '/guilds/$guildId/roles/': typeof GuildsGuildIdRolesIndexRoute
   '/levels/$entry/me/': typeof LevelsEntryMeIndexRoute
@@ -288,13 +288,13 @@ export interface FileRouteTypes {
     | '/levels/$entry/'
     | '/levels/calculator/'
     | '/guilds/$guildId/api-keys/'
+    | '/guilds/$guildId/auto-publishing/'
     | '/guilds/$guildId/danger/'
     | '/guilds/$guildId/emojis/'
     | '/guilds/$guildId/growth/'
     | '/guilds/$guildId/import/'
     | '/guilds/$guildId/leveling/'
     | '/guilds/$guildId/milestones/'
-    | '/guilds/$guildId/miscellaneous/'
     | '/guilds/$guildId/multipliers/'
     | '/guilds/$guildId/roles/'
     | '/levels/$entry/me/'
@@ -315,13 +315,13 @@ export interface FileRouteTypes {
     | '/levels/$entry'
     | '/levels/calculator'
     | '/guilds/$guildId/api-keys'
+    | '/guilds/$guildId/auto-publishing'
     | '/guilds/$guildId/danger'
     | '/guilds/$guildId/emojis'
     | '/guilds/$guildId/growth'
     | '/guilds/$guildId/import'
     | '/guilds/$guildId/leveling'
     | '/guilds/$guildId/milestones'
-    | '/guilds/$guildId/miscellaneous'
     | '/guilds/$guildId/multipliers'
     | '/guilds/$guildId/roles'
     | '/levels/$entry/me'
@@ -344,13 +344,13 @@ export interface FileRouteTypes {
     | '/levels/$entry/'
     | '/levels/calculator/'
     | '/guilds/$guildId/api-keys/'
+    | '/guilds/$guildId/auto-publishing/'
     | '/guilds/$guildId/danger/'
     | '/guilds/$guildId/emojis/'
     | '/guilds/$guildId/growth/'
     | '/guilds/$guildId/import/'
     | '/guilds/$guildId/leveling/'
     | '/guilds/$guildId/milestones/'
-    | '/guilds/$guildId/miscellaneous/'
     | '/guilds/$guildId/multipliers/'
     | '/guilds/$guildId/roles/'
     | '/levels/$entry/me/'
@@ -494,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuildsGuildIdApiKeysIndexRouteImport
       parentRoute: typeof GuildsGuildIdRouteRoute
     }
+    '/guilds/$guildId/auto-publishing/': {
+      id: '/guilds/$guildId/auto-publishing/'
+      path: '/auto-publishing'
+      fullPath: '/guilds/$guildId/auto-publishing/'
+      preLoaderRoute: typeof GuildsGuildIdAutoPublishingIndexRouteImport
+      parentRoute: typeof GuildsGuildIdRouteRoute
+    }
     '/guilds/$guildId/danger/': {
       id: '/guilds/$guildId/danger/'
       path: '/danger'
@@ -536,13 +543,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuildsGuildIdMilestonesIndexRouteImport
       parentRoute: typeof GuildsGuildIdRouteRoute
     }
-    '/guilds/$guildId/miscellaneous/': {
-      id: '/guilds/$guildId/miscellaneous/'
-      path: '/miscellaneous'
-      fullPath: '/guilds/$guildId/miscellaneous/'
-      preLoaderRoute: typeof GuildsGuildIdMiscellaneousIndexRouteImport
-      parentRoute: typeof GuildsGuildIdRouteRoute
-    }
     '/guilds/$guildId/multipliers/': {
       id: '/guilds/$guildId/multipliers/'
       path: '/multipliers'
@@ -570,13 +570,13 @@ declare module '@tanstack/react-router' {
 interface GuildsGuildIdRouteRouteChildren {
   GuildsGuildIdIndexRoute: typeof GuildsGuildIdIndexRoute
   GuildsGuildIdApiKeysIndexRoute: typeof GuildsGuildIdApiKeysIndexRoute
+  GuildsGuildIdAutoPublishingIndexRoute: typeof GuildsGuildIdAutoPublishingIndexRoute
   GuildsGuildIdDangerIndexRoute: typeof GuildsGuildIdDangerIndexRoute
   GuildsGuildIdEmojisIndexRoute: typeof GuildsGuildIdEmojisIndexRoute
   GuildsGuildIdGrowthIndexRoute: typeof GuildsGuildIdGrowthIndexRoute
   GuildsGuildIdImportIndexRoute: typeof GuildsGuildIdImportIndexRoute
   GuildsGuildIdLevelingIndexRoute: typeof GuildsGuildIdLevelingIndexRoute
   GuildsGuildIdMilestonesIndexRoute: typeof GuildsGuildIdMilestonesIndexRoute
-  GuildsGuildIdMiscellaneousIndexRoute: typeof GuildsGuildIdMiscellaneousIndexRoute
   GuildsGuildIdMultipliersIndexRoute: typeof GuildsGuildIdMultipliersIndexRoute
   GuildsGuildIdRolesIndexRoute: typeof GuildsGuildIdRolesIndexRoute
 }
@@ -584,13 +584,13 @@ interface GuildsGuildIdRouteRouteChildren {
 const GuildsGuildIdRouteRouteChildren: GuildsGuildIdRouteRouteChildren = {
   GuildsGuildIdIndexRoute: GuildsGuildIdIndexRoute,
   GuildsGuildIdApiKeysIndexRoute: GuildsGuildIdApiKeysIndexRoute,
+  GuildsGuildIdAutoPublishingIndexRoute: GuildsGuildIdAutoPublishingIndexRoute,
   GuildsGuildIdDangerIndexRoute: GuildsGuildIdDangerIndexRoute,
   GuildsGuildIdEmojisIndexRoute: GuildsGuildIdEmojisIndexRoute,
   GuildsGuildIdGrowthIndexRoute: GuildsGuildIdGrowthIndexRoute,
   GuildsGuildIdImportIndexRoute: GuildsGuildIdImportIndexRoute,
   GuildsGuildIdLevelingIndexRoute: GuildsGuildIdLevelingIndexRoute,
   GuildsGuildIdMilestonesIndexRoute: GuildsGuildIdMilestonesIndexRoute,
-  GuildsGuildIdMiscellaneousIndexRoute: GuildsGuildIdMiscellaneousIndexRoute,
   GuildsGuildIdMultipliersIndexRoute: GuildsGuildIdMultipliersIndexRoute,
   GuildsGuildIdRolesIndexRoute: GuildsGuildIdRolesIndexRoute,
 }

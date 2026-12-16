@@ -4,15 +4,15 @@ import type { GuildSettings } from "@/lib/guild.ts";
 import type { Snowflake } from "@/utils/discord-cdn.ts";
 import { snowflakeList } from "@/utils/schemas.ts";
 
-export interface MiscellaneousValues {
+export interface AutoPublishingValues {
 	autoPublishChannels: Snowflake[];
 }
 
-export function miscellaneousValues(settings: GuildSettings): MiscellaneousValues {
+export function autoPublishingValues(settings: GuildSettings): AutoPublishingValues {
 	return { autoPublishChannels: settings.autoPublishChannels };
 }
 
-export function miscellaneousSchema(premium: boolean) {
+export function autoPublishingSchema(premium: boolean) {
 	return object({
 		autoPublishChannels: snowflakeList(limitFor("autoPublishChannels", premium)),
 	});
