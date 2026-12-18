@@ -13,7 +13,7 @@ import {
 	patchGuildSettings,
 	type SaveResult,
 } from "@/modules/dashboard/api.ts";
-import { DashboardPage, PAGE_BODY_CLASS_NAME } from "@/modules/dashboard/dashboard-page.tsx";
+import { DashboardPage, DashboardPageBody } from "@/modules/dashboard/dashboard-page.tsx";
 import type { DashboardSectionId } from "@/modules/dashboard/sections.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -71,13 +71,24 @@ interface SettingsFormOptions<Values> {
 }
 
 /** The page of a settings form, with its save button and, given `settingId`, the switch that turns the system on. */
-export function SettingsForm<Values>({ children, description, section, settingId, state }: SettingsFormProps<Values>) {
+export function SettingsForm<Values>({
+	after,
+	children,
+	description,
+	section,
+	settingId,
+	state,
+}: SettingsFormProps<Values>) {
 	return (
 		<state.form.AppForm>
 			<DashboardPage description={description} section={section}>
-				<FormElement saved={state.lastSave?.ok ?? null} settingId={settingId}>
-					{children}
-				</FormElement>
+				<DashboardPageBody>
+					<FormElement saved={state.lastSave?.ok ?? null} settingId={settingId}>
+						{children}
+					</FormElement>
+
+					{after}
+				</DashboardPageBody>
 			</DashboardPage>
 		</state.form.AppForm>
 	);
@@ -89,7 +100,7 @@ function FormElement({ children, saved, settingId }: FormElementProps) {
 	return (
 		// `noValidate`: the schema is the only validator, and reports its errors under the fields. The browser's own checks
 		// would cancel the submit before it runs.
-		<form className={PAGE_BODY_CLASS_NAME} noValidate onSubmit={submitHandler(form)}>
+		<form className="flex flex-col gap-4" noValidate onSubmit={submitHandler(form)}>
 			<div className="flex flex-col gap-3 md:flex-row md:items-center">
 				{settingId ? (
 					<SubField<boolean> name={settingId}>
@@ -144,6 +155,8 @@ function SaveButton({ pending, success }: SaveButtonProps) {
 }
 
 interface SettingsFormProps<Values> {
+	/** Goes under the form, outside it: for what must not submit the settings, such as a search box. */
+	readonly after?: ReactNode;
 	readonly children: ReactNode;
 	readonly description?: string;
 	readonly section: DashboardSectionId;
