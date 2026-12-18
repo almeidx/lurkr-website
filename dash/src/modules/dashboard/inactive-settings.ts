@@ -52,6 +52,23 @@ export function settingsPatch<Values extends object>(
 }
 
 /**
+ * The inactive values the API holds after a save of the form's `edited` values against the `loaded` ones: none for a
+ * tiered setting whose value changed, and for the others what the form holds. For when the save cannot be read back.
+ */
+export function savedInactiveValues<Values extends object>(
+	loaded: SettingsFormValues<Values>,
+	edited: SettingsFormValues<Values>,
+): SettingsFormValues<Values>["inactive"] {
+	const keys = Object.keys(edited.inactive) as TieredKeys<Values>[];
+	const saved = keys.map((key) => {
+		const kept = edited.inactive[key];
+		return [key, evaluate(edited[key], loaded[key]) ? kept : Array.isArray(kept) ? [] : null];
+	});
+
+	return Object.fromEntries(saved) as SettingsFormValues<Values>["inactive"];
+}
+
+/**
  * The inactive `rows` of a role reward or multiplier list, with the inactive `items` of row `id` replaced. A row left
  * without any is dropped: the API keeps none of it, and does not take a row without items.
  */

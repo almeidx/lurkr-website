@@ -1,4 +1,5 @@
 import { Button, Label, Spinner, toast } from "@heroui/react";
+import type { DeepValue } from "@tanstack/react-form";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
 import { type ComponentType, type PropsWithChildren, type ReactNode, useState } from "react";
@@ -14,7 +15,12 @@ import {
 	type SaveResult,
 } from "@/modules/dashboard/api.ts";
 import { DashboardPage, PAGE_BODY_CLASS_NAME } from "@/modules/dashboard/dashboard-page.tsx";
-import { type SettingsFormValues, settingsFormValues, settingsPatch } from "@/modules/dashboard/inactive-settings.ts";
+import {
+	savedInactiveValues,
+	type SettingsFormValues,
+	settingsFormValues,
+	settingsPatch,
+} from "@/modules/dashboard/inactive-settings.ts";
 import type { DashboardSectionId } from "@/modules/dashboard/sections.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -60,7 +66,11 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				formApi.reset(settingsFormValues(values(fresh.settings, fresh.guild), fresh.inactive));
 			} else {
 				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
-				// cached settings, which are older, are asked for once more
+				// cached settings, which are older, are asked for once more. The save deleted the inactive values of each
+				// setting it changed, so those leave the form too
+				// The cast names the type of the `inactive` field: a generic form cannot work out the type at a field's path
+				const inactive = savedInactiveValues(defaultValues, value) as DeepValue<SettingsFormValues<Values>, "inactive">;
+				formApi.setFieldValue("inactive", inactive);
 				void queryClient.invalidateQueries({ exact: true, queryKey: settings.queryKey });
 			}
 		},

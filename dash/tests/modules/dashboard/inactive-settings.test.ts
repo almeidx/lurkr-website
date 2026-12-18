@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { InactiveSettings, XpRoleReward } from "@/modules/dashboard/api-types.ts";
 import {
+	savedInactiveValues,
 	type SettingsFormValues,
 	settingsFormValues,
 	settingsPatch,
@@ -161,6 +162,31 @@ describe("settingsPatch", () => {
 			inactive: { noXpRoles: [] },
 			noXpRoles: ["1"],
 			xpChannels: ["3"],
+		});
+	});
+});
+
+describe("savedInactiveValues", () => {
+	const loaded = {
+		autoRole: ["1", "2", "3", "4", "5"],
+		inactive: { autoRole: ["6", "7"], mentionCooldown: 86_400_000, noXpRoles: ["8", "9"] },
+		mentionCooldown: 21_600_000,
+		noXpRoles: ["10"],
+	};
+
+	it("holds no inactive values for a setting whose value changed, as the save deleted them", () => {
+		const edited = { ...loaded, autoRole: ["1", "2", "3", "4"], mentionCooldown: 3_600_000 };
+
+		expect(savedInactiveValues(loaded, edited)).toEqual({ autoRole: [], mentionCooldown: null, noXpRoles: ["8", "9"] });
+	});
+
+	it("holds what remains of the inactive values of a setting whose value is as loaded", () => {
+		const edited = { ...loaded, inactive: { ...loaded.inactive, noXpRoles: ["9"] } };
+
+		expect(savedInactiveValues(loaded, edited)).toEqual({
+			autoRole: ["6", "7"],
+			mentionCooldown: 86_400_000,
+			noXpRoles: ["9"],
 		});
 	});
 });
