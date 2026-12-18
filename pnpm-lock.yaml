@@ -286,8 +286,8 @@ catalogs:
       specifier: ^18.0.0
       version: 18.0.0
     fumadocs-core:
-      specifier: ^16.20.4
-      version: 16.20.4
+      specifier: ^17.0.1
+      version: 17.0.1
     fumadocs-mdx:
       specifier: ^16.1.1
       version: 16.1.1
@@ -575,19 +575,19 @@ importers:
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       fumadocs-core:
         specifier: 'catalog:'
-        version: 16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
+        version: 17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7)
       fumadocs-mdx:
         specifier: 'catalog:'
-        version: 16.1.1(@oxc-project/types@0.161.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.12))))(react@19.3.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 16.1.1(@oxc-project/types@0.161.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.12))))(react@19.3.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       fumadocs-openapi:
         specifier: 'catalog:'
-        version: 12.6.14(@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1)))(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)
+        version: 12.6.14(24346a7b58036532564980820803d52d)
       fumadocs-ui:
         specifier: 'catalog:'
-        version: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
+        version: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
       fumapress:
         specifier: 'catalog:'
-        version: 2.1.0(714e351f718f14c58166356f09fc8835)
+        version: 2.1.0(a628e3015da12272ff0ef80bfff3dc36)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1799,6 +1799,9 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@pierre/highlights@0.7.0':
+    resolution: {integrity: sha512-ALiK8nPxIRwgJbQonY4xNxIpakVidT9WYsYZ55JQVlI9jGGdpWB/tvllzseU1TMQTxfmJhOT2UISFz2agL2fEw==}
 
   '@poppinss/colors@4.1.6':
     resolution: {integrity: sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg==}
@@ -3113,15 +3116,15 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  fumadocs-core@16.20.4:
-    resolution: {integrity: sha512-0Z29ZMyoUH+MiVNOceBzmZJY1PHPuRvXQaofBidhbNLPkKViyaVM/VCFKQCRPlwOfPq0hxulBDJxl4UnAxTk2Q==}
+  fumadocs-core@17.0.1:
+    resolution: {integrity: sha512-BVCF3XtDAaaxGtiiJp9S1lHtESXgmFThYhCoQffsjcaAPPtOrQWdgAXawiMf8tnhdRwmz1EfJfW0NiPwkJ6RWw==}
     peerDependencies:
+      '@fumari/oxc-wasm': 0.x.x
       '@mdx-js/mdx': '*'
       '@mixedbread/sdk': 0.x.x
       '@modelcontextprotocol/server': 2.x.x
       '@orama/core': 1.x.x
       '@oramacloud/client': 2.x.x
-      '@pierre/highlights': 0.x.x
       '@tanstack/react-router': 1.x.x
       '@types/estree-jsx': '*'
       '@types/hast': '*'
@@ -3135,9 +3138,12 @@ packages:
       react: ^19.2.0
       react-dom: ^19.2.0
       react-router: 7.x.x || 8.x.x
+      shiki: ^4.6.0
       waku: '*'
       zod: 4.x.x
     peerDependenciesMeta:
+      '@fumari/oxc-wasm':
+        optional: true
       '@mdx-js/mdx':
         optional: true
       '@mixedbread/sdk':
@@ -3147,8 +3153,6 @@ packages:
       '@orama/core':
         optional: true
       '@oramacloud/client':
-        optional: true
-      '@pierre/highlights':
         optional: true
       '@tanstack/react-router':
         optional: true
@@ -3175,6 +3179,8 @@ packages:
       react-dom:
         optional: true
       react-router:
+        optional: true
+      shiki:
         optional: true
       waku:
         optional: true
@@ -4862,14 +4868,14 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))':
+  '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fuma-translate/react': 1.0.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fumadocs/tailwind': 0.1.5(tailwindcss@4.3.5)
       class-variance-authority: 0.7.1
       cn: 0.5.2
-      fumadocs-core: 16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
+      fumadocs-core: 17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7)
       next-themes: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -4899,14 +4905,14 @@ snapshots:
     optionalDependencies:
       tailwindcss: 4.3.5
 
-  '@fumapress/core@0.3.0(@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1)))(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))':
+  '@fumapress/core@0.3.0(3dd72853d64a6b7b231f62e5e42bd433)':
     dependencies:
-      fumadocs-core: 16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
+      fumadocs-core: 17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7)
       react: 19.3.1
       xml-js: 1.6.11
     optionalDependencies:
       '@types/react': 19.3.3
-      fumadocs-ui: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
+      fumadocs-ui: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
       takumi-js: 2.23.0(csstype@3.2.4)(react@19.3.1)
 
   '@fumari/image-size@0.1.1': {}
@@ -5587,6 +5593,8 @@ snapshots:
 
   '@oxlint/binding-win32-x64-msvc@1.97.0':
     optional: true
+
+  '@pierre/highlights@0.7.0': {}
 
   '@poppinss/colors@4.1.6':
     dependencies:
@@ -6781,9 +6789,11 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7):
+  fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7):
     dependencies:
       '@fumari/image-size': 0.1.1
+      '@pierre/highlights': 0.7.0
+      '@shikijs/types': 4.6.1
       acorn: 8.19.2
       acorn-jsx: 5.3.2(acorn@8.19.2)
       estree-util-value-to-estree: 3.5.0
@@ -6798,13 +6808,13 @@ snapshots:
       remark-gfm: 4.0.1(supports-color@10.2.2)
       remark-rehype: 11.1.2
       scroll-into-view-if-needed: 3.2.1
-      shiki: 4.6.1
       tinyglobby: 0.2.17
       unified: 11.0.5
       vfile: 6.0.3
       yaml: 2.9.1
       zbsearch: 4.0.4
     optionalDependencies:
+      '@fumari/oxc-wasm': 0.1.0(@oxc-project/types@0.161.0)
       '@mdx-js/mdx': 3.1.1(supports-color@10.2.2)
       '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/estree-jsx': 1.0.5
@@ -6813,11 +6823,12 @@ snapshots:
       '@types/react': 19.3.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+      shiki: 4.6.1
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
 
-  fumadocs-mdx@16.1.1(@oxc-project/types@0.161.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.12))))(react@19.3.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+  fumadocs-mdx@16.1.1(@oxc-project/types@0.161.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.12))))(react@19.3.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@fumari/oxc-wasm': 0.1.0(@oxc-project/types@0.161.0)
       '@mdx-js/mdx': 3.1.1(supports-color@10.2.2)
@@ -6825,7 +6836,7 @@ snapshots:
       estree-util-build-jsx: 3.0.1
       estree-util-to-js: 2.0.0
       estree-util-value-to-estree: 3.5.0
-      fumadocs-core: 16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
+      fumadocs-core: 17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7)
       magic-string: 1.4.5
       picomatch: 4.0.7
       tinyexec: 1.5.1
@@ -6846,7 +6857,7 @@ snapshots:
       - '@oxc-project/types'
       - supports-color
 
-  fumadocs-openapi@12.6.14(@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1)))(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2):
+  fumadocs-openapi@12.6.14(24346a7b58036532564980820803d52d):
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fuma-translate/react': 1.0.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -6858,8 +6869,8 @@ snapshots:
       chokidar: 6.0.1
       class-variance-authority: 0.7.1
       cn: 0.5.2
-      fumadocs-core: 16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
-      fumadocs-ui: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
+      fumadocs-core: 17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7)
+      fumadocs-ui: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
       github-slugger: 2.0.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -6876,11 +6887,11 @@ snapshots:
       - date-fns
       - supports-color
 
-  fumapress@2.1.0(714e351f718f14c58166356f09fc8835):
+  fumapress@2.1.0(a628e3015da12272ff0ef80bfff3dc36):
     dependencies:
-      '@fumapress/core': 0.3.0(@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1)))(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))
-      fumadocs-core: 16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
-      fumadocs-ui: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
+      '@fumapress/core': 0.3.0(3dd72853d64a6b7b231f62e5e42bd433)
+      fumadocs-core: 17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7)
+      fumadocs-ui: '@fumadocs/base-ui@16.20.4(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(takumi-js@2.23.0(csstype@3.2.4)(react@19.3.1))'
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       takumi-js: 2.23.0(csstype@3.2.4)(react@19.3.1)
@@ -6889,7 +6900,7 @@ snapshots:
     optionalDependencies:
       '@types/mdx': 2.0.14
       '@types/react': 19.3.3
-      fumadocs-mdx: 16.1.1(@oxc-project/types@0.161.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.12))))(react@19.3.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(fumadocs-core@16.20.4(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      fumadocs-mdx: 16.1.1(@oxc-project/types@0.161.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.12))))(react@19.3.1)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.161.0))(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@10.2.2)(zod@4.6.7))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       hono: 4.13.24
       sharp: 0.35.5(@types/node@26.6.12)
     transitivePeerDependencies:
