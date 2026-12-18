@@ -43,7 +43,7 @@ catalog:
   fumadocs-core: ^16.20.4
   fumadocs-mdx: ^16.1.1
   fumadocs-openapi: 12.6.14
-  fumadocs-ui: "npm:@fumadocs/base-ui@^16.20.4"
+  fumadocs-ui: "npm:@fumadocs/base-ui@^17.0.1"
   fumapress: ^2.1.0
   husky: ^9.1.7
   isbot: ^5.2.5
