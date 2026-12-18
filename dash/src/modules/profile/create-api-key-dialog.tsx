@@ -1,6 +1,6 @@
 import { Button, Input, Label, ListBox, Modal, Select, TextField, toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useReducer } from "react";
 import { nonEmpty, object, parse, picklist, pipe, string, transform, trim } from "valibot";
 import Copy from "~icons/gravity-ui/copy";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
@@ -8,6 +8,11 @@ import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } fr
 import { API_KEY_PERMISSION_LABELS } from "@/modules/profile/api-key-permission.tsx";
 import { ApiKeyPermission, type NewApiKey } from "@/modules/profile/api-types.ts";
 import { createApiKey, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
+import {
+	canCreateApiKey,
+	createApiKeyFlowReducer,
+	initialCreateApiKeyFlow,
+} from "@/modules/profile/create-api-key-flow.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { Time } from "@/utils/time.ts";
 
@@ -41,37 +46,44 @@ const createApiKeySchema = pipe(
 	}),
 );
 
-export function CreateApiKeyDialog() {
+/** Stays mounted at the limit of keys, where only its button goes: the list refetching must not take the new key with it. */
+export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) {
 	const queryClient = useQueryClient();
-	const [isOpen, setIsOpen] = useState(false);
+	const [flow, dispatch] = useReducer(createApiKeyFlowReducer, initialCreateApiKeyFlow);
+	const isCreating = flow.step === "creating";
 
 	const create = useMutation({
 		mutationFn: createApiKey,
 		onError: (error) => {
+			dispatch({ type: "failed" });
 			console.error("Failed to create API key", error);
 			toast.danger(extractErrorMessage(error, "Failed to create API key."));
 		},
+		onSuccess: ({ key }) => {
+			dispatch({ key, type: "created" });
+			void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
+		},
 	});
-	const apiKey = create.data?.key ?? null;
 
 	const form = useAppForm({
 		defaultValues: DEFAULT_VALUES,
 		onSubmit: ({ value }) => {
-			if (!create.isPending) create.mutate(parse(createApiKeySchema, value));
+			if (flow.step !== "form") return;
+			dispatch({ type: "submit" });
+			create.mutate(parse(createApiKeySchema, value));
 		},
 		onSubmitInvalid: scrollToFirstError,
 		validationLogic: formValidationLogic,
 		validators: { onDynamic: createApiKeySchema },
 	});
 
-	function handleCloseDialog(open: boolean) {
-		setIsOpen(open);
-		if (!open) {
-			// Not before: a fifth key would hide the button, and this dialog with it, while it shows the new key
-			if (create.isSuccess) void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
-			create.reset();
-			form.reset();
-		}
+	function handleOpen() {
+		form.reset();
+		dispatch({ keyCount, type: "open" });
+	}
+
+	function handleClose() {
+		dispatch({ type: "close" });
 	}
 
 	async function handleCopyApiKey(key: string) {
@@ -81,24 +93,32 @@ export function CreateApiKeyDialog() {
 
 	return (
 		<>
-			<Button onPress={() => setIsOpen(true)} size="sm" variant="primary">
-				Create API Key
-			</Button>
+			{canCreateApiKey(keyCount) && (
+				<Button onPress={handleOpen} size="sm" variant="primary">
+					Create API Key
+				</Button>
+			)}
 
-			<Modal.Backdrop isOpen={isOpen} onOpenChange={handleCloseDialog}>
+			{/* No way out while creating: a key created after the dialog closed could never be shown */}
+			<Modal.Backdrop
+				isDismissable={!isCreating}
+				isKeyboardDismissDisabled={isCreating}
+				isOpen={flow.step !== "closed"}
+				onOpenChange={(open) => !open && handleClose()}
+			>
 				<Modal.Container placement="center">
 					<Modal.Dialog className="sm:max-w-md">
-						<Modal.CloseTrigger />
+						{!isCreating && <Modal.CloseTrigger />}
 						<Modal.Header>
 							<Modal.Heading>Create API Key</Modal.Heading>
 							<p className="text-sm text-muted">
-								{apiKey
+								{flow.step === "created"
 									? "Copy your API Key and save it securely. It will not be shown again."
 									: "Create a key to access Lurkr's API."}
 							</p>
 						</Modal.Header>
 
-						{apiKey ? (
+						{flow.step === "created" ? (
 							<>
 								<Modal.Body className="pt-4">
 									<div className="space-y-3">
@@ -107,12 +127,12 @@ export function CreateApiKeyDialog() {
 												aria-label="API Key"
 												className="flex-1 font-mono"
 												readOnly
-												value={apiKey}
+												value={flow.key}
 												variant="secondary"
 											/>
 											<Button
 												aria-label="Copy API Key to clipboard"
-												onPress={() => void handleCopyApiKey(apiKey)}
+												onPress={() => void handleCopyApiKey(flow.key)}
 												variant="secondary"
 											>
 												<Copy className="size-4" />
@@ -125,7 +145,7 @@ export function CreateApiKeyDialog() {
 									</div>
 								</Modal.Body>
 								<Modal.Footer>
-									<Button onPress={() => handleCloseDialog(false)} variant="secondary">
+									<Button onPress={handleClose} variant="secondary">
 										Close
 									</Button>
 								</Modal.Footer>
@@ -222,11 +242,11 @@ export function CreateApiKeyDialog() {
 									</div>
 								</Modal.Body>
 								<Modal.Footer>
-									<Button onPress={() => handleCloseDialog(false)} variant="secondary">
+									<Button isDisabled={isCreating} onPress={handleClose} variant="secondary">
 										Cancel
 									</Button>
-									<Button isDisabled={create.isPending} type="submit" variant="primary">
-										{create.isPending ? "Creating..." : "Create"}
+									<Button isDisabled={isCreating} type="submit" variant="primary">
+										{isCreating ? "Creating..." : "Create"}
 									</Button>
 								</Modal.Footer>
 							</form>
