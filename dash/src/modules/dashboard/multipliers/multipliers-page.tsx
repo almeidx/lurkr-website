@@ -90,6 +90,9 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 							</Text>
 
 							<TargetMultipliers channels={guild.channels} field={field} premium={guild.premium} savedIds={savedIds} />
+
+							{/* Either list edits the one setting, so the warning shows under both */}
+							<InactiveMultipliersWarning field={field} savedIds={savedIds} />
 						</Section>
 					</>
 				)}
