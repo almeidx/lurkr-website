@@ -36,6 +36,28 @@ standard limits as open and nonrestrictive as possible.
 | No Role Reward Roles                | 10 Roles            | **25 Roles** ✨             | Server           |
 | Mention Cooldown Max Duration       | 6 Hours             | **24 Hours** ✨             | Server           |
 
+## When Premium Ends
+
+When a server no longer has Lurkr Ultimate, it goes back to the standard limits. Lurkr does not delete anything you set
+up. It keeps every value and uses only the ones that fit the standard limit:
+
+- A list of roles, channels or prefixes uses its first entries, up to the standard limit.
+- Leveling role rewards use the 50 lowest levels, and each of them uses its first 3 roles.
+- Leveling multipliers use the first 5, channel multipliers before role multipliers and lower values before higher ones.
+  Each of them uses its first 30 roles or channels.
+- The mention cooldown is capped at 6 hours.
+
+The rest is **inactive**. The dashboard lists the inactive values under each setting, and
+[/config check](/config-commands/config/check) says how many each setting has. They are active again as soon as the
+server has Lurkr Ultimate again.
+
+Changing a setting replaces it, so its inactive values are removed. The dashboard warns you before you save, and
+[/config set](/config-commands/config/set) asks you to confirm. To clean up, you can remove inactive values one at a
+time on the dashboard without touching the active ones.
+
+When you delete a single role reward or multiplier with [/config delete](/config-commands/config/delete), the next
+inactive one takes its place. The bot tells you which one became active.
+
 ## Our Philosophy
 
 We do not want to create a Discord bot like MEE6 or others that lock the majority of its features behind a paywall.
