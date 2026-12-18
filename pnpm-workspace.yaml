@@ -8,7 +8,6 @@ allowBuilds:
 catalog:
   "@almeidx/version-check-react": ^1.1.0
   "@almeidx/version-check-vite": ^1.1.0
-  "@base-ui/react": ^1.9.0
   "@cloudflare/vite-plugin": ^2.0.3
   "@discord/markdown-react": ^0.13.0
   "@discord/markdown-wasm": ^0.17.1
@@ -40,11 +39,11 @@ catalog:
   clsx: ^2.1.1
   core-js: ^3.51.0
   emojibase-data: ^18.0.0
-  fumadocs-core: ^16.20.4
-  fumadocs-mdx: ^16.1.1
-  fumadocs-openapi: 12.6.14
-  fumadocs-ui: "npm:@fumadocs/base-ui@^16.20.4"
-  fumapress: ^2.1.0
+  fumadocs-core: ^17.0.2
+  fumadocs-mdx: ^16.1.5
+  fumadocs-openapi: 13.0.0
+  fumadocs-ui: ^17.0.2
+  fumapress: ^2.2.0
   husky: ^9.1.7
   isbot: ^5.2.5
   js-cookie: ^3.0.8
@@ -63,15 +62,16 @@ catalog:
   react-image-crop: ^11.1.2
   react: ^19.3.1
   recharts: ^3.11.3
-  shiki: ^4.6.1
   tailwindcss: ^4.3.5
   typescript: ~7.0.2
   unplugin-icons: ^24.0.0
   valibot: ^1.6.0
-  vite: ^8.4.2
+  vite: ^8.4.4
   vitest: ^5.1.2
 minimumReleaseAgeExclude:
-  - "@takumi-rs/core@2.23.0"
+  - fumadocs-core@17.0.2
+  - fumadocs-mdx@16.1.5
+  - fumadocs-ui@17.0.2
 overrides:
   react-is: ^19.3.1
 permissions:
