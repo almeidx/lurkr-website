@@ -8,10 +8,10 @@
   package dependency or a second copy.
 
 The docs deployment serves its static export under `/docs`. Waku's `basePath`
-prefixes every exported URL, and `docs/scripts/postbuild.mjs` moves the files
-into `dist/public/docs/` to match that mount point. Deploys upload the built
-`dist/public` (`cf deploy dist/public`): without the directory, `cf` runs
-`vite build`, which Fumapress rejects.
+prefixes every exported URL, while the files stay at the root of `dist/public`:
+`assets.basePath` in `docs/cloudflare.config.ts` mounts them at `/docs`. Deploys
+upload the built `dist/public` (`cf deploy dist/public`): without the directory,
+`cf` runs `vite build`, which Fumapress rejects.
 
 The dashboard is a TanStack Start app running on Cloudflare Workers. Its
 routes are the files under `dash/src/routes/`. `dash/src/routeTree.gen.ts` is
