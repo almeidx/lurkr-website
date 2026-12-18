@@ -1,6 +1,6 @@
 import { Alert, Button, toast } from "@heroui/react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { type ChangeEvent, lazy, Suspense, useRef, useState } from "react";
+import { type ChangeEvent, lazy, Suspense, useReducer, useRef } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
@@ -11,6 +11,7 @@ import {
 	uploadUserBackground,
 	userBackgroundQueryOptions,
 } from "@/modules/profile/api.ts";
+import { backgroundFlowReducer, initialBackgroundFlow } from "@/modules/profile/background-flow.ts";
 import { BackgroundHeader, BackgroundManagerSkeleton } from "@/modules/profile/background-manager-skeleton.tsx";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
@@ -24,9 +25,7 @@ const DeleteBackgroundDialog = lazy(async () =>
 	import("@/modules/profile/delete-background-dialog.tsx").then((mod) => ({ default: mod.DeleteBackgroundDialog })),
 );
 
-const MAX_FILE_SIZE = BACKGROUND_MAX_FILE_SIZE_MB * 1024 * 1024;
-const TYPE_NAMES = Object.values(BACKGROUND_TYPES);
-const UPLOAD_HINT = `${new Intl.ListFormat("en", { type: "disjunction" }).format(TYPE_NAMES)}. Max ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`;
+const UPLOAD_HINT = `${new Intl.ListFormat("en", { type: "disjunction" }).format(Object.values(BACKGROUND_TYPES))}. Max ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`;
 
 export function BackgroundManager({ user }: { readonly user: User }) {
 	const known = backgroundKnownFromUser(user);
@@ -82,58 +81,41 @@ function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
 
 function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | null }) {
 	const queryClient = useQueryClient();
-	const [error, setError] = useState<string | null>(null);
-	const [pendingFile, setPendingFile] = useState<File | null>(null);
-	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+	// The flow owns both requests' progress: the mutations only carry them and report how they settled
+	const [flow, dispatch] = useReducer(backgroundFlowReducer, initialBackgroundFlow);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const upload = useMutation({
-		mutationFn: uploadUserBackground,
-		// Returned, so the crop dialog stays open until the new background shows
-		onSuccess: async () => queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey }),
+		mutationFn: async (cropped: Promise<File>) => uploadUserBackground(await cropped),
+		onError: () => dispatch({ type: "uploadFailed" }),
+		onSuccess: async () => {
+			// Awaited, so the crop dialog stays open until the new background shows
+			await queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey });
+			dispatch({ type: "uploaded" });
+		},
 	});
 
 	const remove = useMutation({
 		mutationFn: deleteUserBackground,
-		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete background.")),
+		onError: (error) => {
+			toast.danger(extractErrorMessage(error, "Failed to delete background."));
+			dispatch({ type: "deleteFailed" });
+		},
 		onSuccess: () => {
 			queryClient.setQueryData(userBackgroundQueryOptions().queryKey, { status: "none" });
-			setDeleteModalOpen(false);
+			dispatch({ type: "deleted" });
 		},
 	});
 
-	function validateAndOpenCrop(file: File) {
-		if (!Object.hasOwn(BACKGROUND_TYPES, file.type)) {
-			setError(`Invalid file type. Supported: ${TYPE_NAMES.join(", ")}.`);
-			return;
-		}
-
-		if (file.size > MAX_FILE_SIZE) {
-			setError(`File too large. Maximum size is ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`);
-			return;
-		}
-
-		setError(null);
-		setPendingFile(file);
-	}
-
-	function closeCropModal() {
-		setPendingFile(null);
-		if (fileInputRef.current) fileInputRef.current.value = "";
-	}
-
-	async function handleCropConfirm(croppedFile: File) {
-		await upload.mutateAsync(croppedFile);
-		closeCropModal();
-	}
-
 	function handleFileInput(event: ChangeEvent<HTMLInputElement>) {
 		const file = event.target.files?.[0];
-		if (file) validateAndOpenCrop(file);
+		if (file) dispatch({ file, type: "filePicked" });
+		// Cleared, so picking the same file again after its dialog closed is still a change
+		event.target.value = "";
 	}
 
 	function handleFileDrop(file: File | null) {
-		if (file) validateAndOpenCrop(file);
+		if (file) dispatch({ file, type: "filePicked" });
 	}
 
 	return (
@@ -154,7 +136,7 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 							<Button
 								aria-label="Delete background"
 								isIconOnly
-								onPress={() => setDeleteModalOpen(true)}
+								onPress={() => dispatch({ type: "deleteRequested" })}
 								size="sm"
 								variant="danger"
 							>
@@ -197,18 +179,30 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 				</FileDropzone>
 			)}
 
-			<InlineError error={error} />
+			<InlineError error={flow.status === "idle" ? flow.error : null} />
 
 			<Suspense>
-				{pendingFile && (
-					<CropBackgroundDialog file={pendingFile} onClose={closeCropModal} onConfirm={handleCropConfirm} />
+				{(flow.status === "cropping" || flow.status === "uploading") && (
+					<CropBackgroundDialog
+						error={flow.status === "cropping" ? flow.error : null}
+						file={flow.file}
+						isUploading={flow.status === "uploading"}
+						onClose={() => dispatch({ type: "dismissed" })}
+						onConfirm={(cropped) => {
+							dispatch({ type: "uploadStarted" });
+							upload.mutate(cropped);
+						}}
+					/>
 				)}
 
-				{deleteModalOpen && (
+				{(flow.status === "confirmingDelete" || flow.status === "deleting") && (
 					<DeleteBackgroundDialog
-						isDeleting={remove.isPending}
-						onClose={() => setDeleteModalOpen(false)}
-						onConfirm={() => remove.mutate()}
+						isDeleting={flow.status === "deleting"}
+						onClose={() => dispatch({ type: "dismissed" })}
+						onConfirm={() => {
+							dispatch({ type: "deleteStarted" });
+							remove.mutate();
+						}}
 					/>
 				)}
 			</Suspense>
