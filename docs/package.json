@@ -17,15 +17,13 @@
 		"start": "fumapress start"
 	},
 	"dependencies": {
-		"@base-ui/react": "catalog:",
 		"fumadocs-core": "catalog:",
 		"fumadocs-mdx": "catalog:",
 		"fumadocs-openapi": "catalog:",
 		"fumadocs-ui": "catalog:",
 		"fumapress": "catalog:",
 		"react": "catalog:",
-		"react-dom": "catalog:",
-		"shiki": "catalog:"
+		"react-dom": "catalog:"
 	},
 	"devDependencies": {
 		"@tailwindcss/vite": "catalog:",
