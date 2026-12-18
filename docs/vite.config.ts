@@ -8,8 +8,8 @@ export default defineConfig({
 		press({
 			// The docs site is served under lurkr.gg/docs (the dashboard owns the root).
 			// On Workers Builds, Fumapress picks the Cloudflare adapter by default,
-			// whose bundle can't run static generation (a CJS `require("process")`
-			// in `yaml`). The site is fully static, so the Node.js adapter is safe.
+			// which builds a Worker and serves images through `/cdn-cgi/image`.
+			// The site is deployed as static files, so it uses the Node.js adapter.
 			adapter: "waku/adapters/node",
 			basePath: "/docs/",
 		}),
