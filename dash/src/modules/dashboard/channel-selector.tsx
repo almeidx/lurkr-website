@@ -4,6 +4,7 @@ import Megaphone from "~icons/gravity-ui/megaphone";
 import Volume from "~icons/gravity-ui/volume";
 import { MultiSelect, type SelectorProps } from "@/components/form/multi-select.tsx";
 import { groupChannelsByCategory } from "@/modules/dashboard/group-channels-by-category.ts";
+import type { InactiveItem } from "@/modules/dashboard/inactive-list.tsx";
 import { type Channel, ChannelType } from "@/utils/discord.ts";
 
 function channelIcon({ type }: Channel) {
@@ -30,6 +31,18 @@ export function ChannelSelector({ channels, ...props }: ChannelSelectorProps) {
 			sections={groupChannelsByCategory(channels)}
 		/>
 	);
+}
+
+/**
+ * How an inactive channel id is shown: as the channel of `channels`, or under a neutral name once the channel no
+ * longer exists, so that it can still be removed.
+ */
+export function channelItem(channels: readonly Channel[]) {
+	return (id: string): InactiveItem => {
+		const channel = channels.find((candidate) => candidate.id === id);
+
+		return channel ? { icon: channelIcon(channel), name: channel.name } : { name: "Unknown channel" };
+	};
 }
 
 interface ChannelSelectorProps extends SelectorProps {
