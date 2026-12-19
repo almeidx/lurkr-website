@@ -117,7 +117,7 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 			{children}
 
 			{hasMarkdown ? null : (
-				<p className="text-sm text-warning" role="alert">
+				<p className="text-sm text-warning-soft-foreground" role="alert">
 					Discord's formatting could not be loaded: the text is shown as it is written.
 				</p>
 			)}

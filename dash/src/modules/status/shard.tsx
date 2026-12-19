@@ -18,15 +18,17 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 		>
 			<span
 				className={clsx(
-					"flex h-14 w-full flex-col items-center justify-center rounded-lg border bg-surface transition-colors",
-					highlight ? "border-accent ring-2 ring-accent" : "border-border hover:bg-surface-secondary",
+					"flex h-19 w-full flex-col items-start justify-between rounded-2xl p-3 transition-[scale,background-color]",
+					highlight ? "z-10 scale-110 bg-brand-yellow text-navy shadow-lg" : "bg-surface hover:bg-surface-secondary",
 				)}
 			>
-				<span className={clsx("flex items-center gap-1.5 leading-tight font-bold", highlight && "text-accent")}>
-					<span className={clsx("size-2 shrink-0 rounded-full", dot)} />
+				<span className="flex w-full items-center justify-between font-display text-3xl leading-none font-black italic">
 					{shard.shardId}
+					<span className={clsx("size-2.5 shrink-0 rounded-full ring-1 ring-foreground/40", dot)} />
 				</span>
-				<span className={clsx("text-xs leading-tight tabular-nums", text)}>{detail}</span>
+				<span className={clsx("text-sm leading-none font-semibold tabular-nums", highlight ? "text-navy" : text)}>
+					{detail}
+				</span>
 			</span>
 		</ResponsiveTooltip>
 	);

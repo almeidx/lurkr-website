@@ -13,21 +13,16 @@ export function GuildListPageSkeleton() {
 
 export function GuildListFrame({ children, user }: { readonly children: ReactNode; readonly user?: User | undefined }) {
 	return (
-		<div className="flex flex-col items-center gap-2 py-4 text-foreground">
-			<header className="mt-3 flex gap-8 px-4 md:px-0">
+		<main className="container mx-auto flex flex-col gap-8 px-4 py-12 text-foreground">
+			<header className="flex items-center gap-6">
 				<Greeting heading="h1" user={user}>
-					<p className="text-base text-muted">
-						Which server would like to configure today? Below you can find a list of all of your servers you are able to
-						configure!
-					</p>
-
-					<p className="text-base text-muted">
-						Either invite Lurkr to one of them, or select a server with Lurkr already in it!
+					<p className="max-w-[60ch] text-lg">
+						Which server would you like to configure today? Select one that has Lurkr, or add Lurkr to another.
 					</p>
 				</Greeting>
 			</header>
 
 			{children}
-		</div>
+		</main>
 	);
 }

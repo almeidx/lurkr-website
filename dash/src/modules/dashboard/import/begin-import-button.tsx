@@ -1,6 +1,6 @@
 import { Tooltip } from "@heroui/react";
 import { useState } from "react";
-import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
+import SystemUpdate from "~icons/gravity-ui/arrow-down-to-square";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 
 export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportButtonProps) {

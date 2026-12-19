@@ -77,13 +77,13 @@ function ProfileHeader({ avatarUrl, user }: { readonly avatarUrl: string | null;
 					)}
 
 					{user.premium !== PremiumTier.None && (
-						<Chip className="bg-gradient-lurkr font-semibold text-black" size="sm">
+						<Chip className="bg-navy font-bold text-brand-yellow" size="sm">
 							{user.premium}
 						</Chip>
 					)}
 				</>
 			}
-			heading={<GreetingHeading as="h1" className="text-center sm:text-start" user={user} />}
+			heading={<GreetingHeading as="h1" user={user} />}
 		/>
 	);
 }

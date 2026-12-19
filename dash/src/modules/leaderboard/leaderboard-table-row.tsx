@@ -1,6 +1,7 @@
 import { Disclosure, Surface } from "@heroui/react";
 import clsx from "clsx";
 import type { CSSProperties, ReactNode } from "react";
+import { CutText } from "@/components/cut-text.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import type { Level } from "@/modules/leaderboard/api-types.ts";
 import { RadialProgressBar } from "@/modules/leaderboard/radial-progress-bar.tsx";
@@ -8,39 +9,45 @@ import { userAvatar } from "@/utils/discord-cdn.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { isSnowflake } from "@/utils/snowflake.ts";
 
+const PODIUM_RANK_STYLE = { "--cut-size": "2.6rem" } as CSSProperties;
+
 export function LeaderboardTableRow({ renderAdminActions, row, showDetails }: LeaderboardTableRowProps) {
+	const isOnPodium = row.rank <= 3;
+
 	return (
 		<Disclosure className="col-span-full grid grid-cols-subgrid" id={row.userId}>
 			<Disclosure.Heading className="col-span-full grid grid-cols-subgrid">
-				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1 text-left transition-colors hover:bg-default">
+				<Disclosure.Trigger
+					className={clsx(
+						"col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 text-left transition-colors hover:bg-default",
+						isOnPodium ? "bg-surface-secondary py-3" : "py-1.5",
+					)}
+				>
 					<div className="flex justify-center">
-						<div
-							className={clsx(
-								"flex h-8 items-center justify-center rounded-full font-bold",
-								row.rank > 3 && "text-shadow-regular",
-								row.rank > 999 ? "px-1 text-sm" : "w-8",
-							)}
-							style={getRankStyle(row.rank)}
-						>
-							{row.rank}
-						</div>
+						{isOnPodium ? (
+							<span className="cut-2" style={PODIUM_RANK_STYLE}>
+								<CutText>{`#${row.rank}`}</CutText>
+							</span>
+						) : (
+							<span className="text-lg font-bold tabular-nums">{row.rank}</span>
+						)}
 					</div>
 
 					<div className="flex min-w-0 items-center gap-4">
 						<ImageWithFallback
 							alt={`${row.user.username} avatar`}
-							className="size-8 shrink-0 rounded-full"
-							height={32}
-							src={userAvatar(row.userId, row.user.avatar, { format: "webp", size: 32 })}
-							width={32}
+							className={clsx("shrink-0 rounded-full", isOnPodium ? "size-11" : "size-8")}
+							height={44}
+							src={userAvatar(row.userId, row.user.avatar, { format: "webp", size: 64 })}
+							width={44}
 						/>
 
-						<p className="truncate">{row.user.username}</p>
+						<p className={clsx("truncate", isOnPodium ? "text-lg font-bold" : "font-semibold")}>{row.user.username}</p>
 					</div>
 
-					<div className="hidden text-center xs:block">{formatNumber(row.messageCount)}</div>
+					<div className="hidden text-center tabular-nums xs:block">{formatNumber(row.messageCount)}</div>
 
-					<div className="hidden text-center sm:block">{formatNumber(row.xp)}</div>
+					<div className="hidden text-center tabular-nums sm:block">{formatNumber(row.xp)}</div>
 
 					<div className="flex justify-center">
 						<RadialProgressBar color={row.user.accentColour} num={row.level} percentage={row.progress} />
@@ -50,8 +57,8 @@ export function LeaderboardTableRow({ renderAdminActions, row, showDetails }: Le
 
 			<Disclosure.Content className="col-span-full">
 				{showDetails && (
-					<div className="pt-2">
-						<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row">
+					<div className="py-1">
+						<Surface className="flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row" variant="secondary">
 							<div>
 								<p>
 									Experience: <span className="text-muted">{row.xp.toLocaleString("en")}</span>
@@ -81,15 +88,6 @@ export function LeaderboardTableRow({ renderAdminActions, row, showDetails }: Le
 			</Disclosure.Content>
 		</Disclosure>
 	);
-}
-
-function getRankStyle(rank: number): CSSProperties {
-	// The medals keep their colours in both modes, so their labels do too: the page's text colour would be under 4.5:1
-	// on gold and silver in dark mode and on bronze in light mode
-	if (rank === 1) return { backgroundColor: "#faa61a", color: "var(--eclipse)" };
-	if (rank === 2) return { backgroundColor: "#cad5db", color: "var(--eclipse)" };
-	if (rank === 3) return { backgroundColor: "#a54e00", color: "var(--snow)" };
-	return { backgroundColor: "var(--background)" };
 }
 
 interface LeaderboardTableRowProps {

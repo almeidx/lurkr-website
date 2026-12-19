@@ -1,20 +1,19 @@
-import { Surface } from "@heroui/react";
-import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
+import { CutHeading, CutText } from "@/components/cut-text.tsx";
 
 export function ErrorState({ statusCode, title, description, children }: ErrorStateProps) {
 	return (
-		<div className="flex flex-1 flex-col items-center justify-center px-4">
-			<Surface className="rounded-2xl px-8 py-12 text-center">
-				<div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-default">
-					<span className="text-4xl font-extrabold text-default-foreground">{statusCode}</span>
-				</div>
+		<div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+			<p aria-hidden className="cut-1">
+				<CutText>{String(statusCode)}</CutText>
+			</p>
 
-				<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "mb-3" })}>{title}</h2>
-				<p className="mx-auto mb-8 max-w-sm text-muted">{description}</p>
+			<CutHeading as="h2" size={2}>
+				{title}
+			</CutHeading>
+			<p className="mb-4 max-w-[46ch] text-xl font-medium">{description}</p>
 
-				{children}
-			</Surface>
+			{children}
 		</div>
 	);
 }

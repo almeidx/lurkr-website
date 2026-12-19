@@ -19,8 +19,8 @@ export function LeaderboardsPage() {
 			/>
 
 			{guilds ? null : (
-				<div className="mt-6 flex flex-col items-center gap-2 text-center text-base text-muted">
-					If you wish to see the servers you have access to, please login.
+				<div className="flex flex-col items-start gap-3 text-lg">
+					<p>If you wish to see the servers you have access to, please login.</p>
 					<SignInButton />
 				</div>
 			)}

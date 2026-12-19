@@ -22,7 +22,7 @@ export function MessageCounts({ data }: { readonly data: GetMyMonthlyProgressRes
 	}));
 
 	return (
-		<ResponsiveContainer className="max-h-96 w-full rounded-2xl bg-surface" height="100%" width="100%">
+		<ResponsiveContainer className="max-h-96 w-full rounded-3xl bg-surface" height="100%" width="100%">
 			<BarChart data={formattedData} margin={CHART_MARGIN}>
 				<CartesianGrid stroke="var(--separator-tertiary)" strokeDasharray="3 3" vertical={false} />
 
@@ -42,7 +42,7 @@ export function MessageCounts({ data }: { readonly data: GetMyMonthlyProgressRes
 					width={44}
 				/>
 				<Tooltip content={CustomTooltip} cursor={{ fill: "var(--default)" }} />
-				<Bar dataKey="updateCount" fill="var(--accent)" radius={[2, 2, 0, 0]} />
+				<Bar dataKey="updateCount" fill="var(--coral)" radius={[5, 5, 0, 0]} />
 			</BarChart>
 		</ResponsiveContainer>
 	);

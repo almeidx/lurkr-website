@@ -3,7 +3,7 @@ import openapiPlugin from "fumadocs-openapi/press";
 import { createOpenAPI } from "fumadocs-openapi/server";
 import { createPress, type HeadTag, recommendedPreset, type WakuAppShape, type WakuPlugin } from "fumapress";
 import { metaSchema, pageSchema } from "fumapress/schema";
-import logoSmall from "@/assets/logo-small.webp";
+import logo from "@/assets/logo.svg";
 import { ThemeCookie } from "@/components/ThemeCookie.tsx";
 import { OpenAPIPage } from "@/openapi.tsx";
 import { BASE_URL, GITHUB_REPOSITORY_NAME, GITHUB_REPOSITORY_OWNER } from "@/shared-links.ts";
@@ -85,7 +85,7 @@ export default app.config({
 			{ attrs: { crossorigin: "", href: "https://fonts.gstatic.com", rel: "preconnect" }, tag: "link" },
 			{
 				attrs: {
-					href: "https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap",
+					href: "https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@1..1000&family=Sofia+Sans+Semi+Condensed:ital,wght@1,1..1000&display=swap",
 					rel: "stylesheet",
 				},
 				tag: "link",
@@ -122,8 +122,8 @@ export default app.config({
 			nav: {
 				title: (
 					<>
-						<img alt="Lurkr" className="size-5" height={20} src={logoSmall} width={20} />
-						<span className="font-medium">Lurkr Docs</span>
+						<img alt="" className="h-9 w-auto" height={36} src={logo} width={31} />
+						<span className="font-heading text-lg font-extrabold italic">Lurkr Docs</span>
 					</>
 				),
 			},

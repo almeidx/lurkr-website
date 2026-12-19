@@ -103,8 +103,8 @@ Three rules keep it that way:
   `menu`, filled by the root route with the dashboard's mobile menu.
 - **Module dependencies run one way:** `calculator → xp`;
   `leaderboard → session, xp`; `dashboard → leaderboard, profile, session,
-  xp`; `premium → dashboard, session`; `profile`, `status` and `home` →
-  `session`. Never add the reverse of one.
+  xp`; `premium → dashboard, session`; `home → session, xp`; `profile` and
+  `status` → `session`. Never add the reverse of one.
 - **What a route references outside `component`, `errorComponent` and
   `notFoundComponent` is in the entry chunk, with every file it imports.** The
   router only splits those three (and `loader`, on the routes under `/guilds/`

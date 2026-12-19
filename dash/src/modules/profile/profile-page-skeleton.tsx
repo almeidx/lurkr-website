@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@heroui/react";
+import { Skeleton } from "@heroui/react";
 import type { ReactNode } from "react";
 import { AccentColorPickerSkeleton } from "@/modules/profile/accent-color-picker-skeleton.tsx";
 import { ApiKeysSkeleton } from "@/modules/profile/api-keys-skeleton.tsx";
@@ -19,10 +19,8 @@ export function ProfilePageSkeleton() {
 
 export function ProfileFrame({ accentColor, apiKeys, background, header, premiumGuild }: ProfileFrameProps) {
 	return (
-		<div className="container mx-auto w-full max-w-4xl space-y-6 px-4 py-8 text-foreground">
-			<Card>
-				<Card.Content className="p-4 sm:p-6">{header}</Card.Content>
-			</Card>
+		<main className="container mx-auto flex flex-col gap-4 px-4 py-12 text-foreground">
+			<div className="mb-4">{header}</div>
 
 			<SectionCard>
 				<div className="space-y-4">{background}</div>
@@ -34,15 +32,15 @@ export function ProfileFrame({ accentColor, apiKeys, background, header, premium
 				<div className="space-y-4">{premiumGuild}</div>
 			</SectionCard>
 			<SectionCard>{apiKeys}</SectionCard>
-		</div>
+		</main>
 	);
 }
 
 function SectionCard({ children }: { readonly children: ReactNode }) {
 	return (
-		<Card>
-			<Card.Content className="space-y-4 p-4 sm:p-6">{children}</Card.Content>
-		</Card>
+		<section className="section">
+			<div className="section__body">{children}</div>
+		</section>
 	);
 }
 
@@ -65,23 +63,23 @@ function ProfileHeaderSkeleton() {
 					<Skeleton className="h-6 w-20 rounded-full" />
 				</>
 			}
-			heading={<Skeleton className="mx-auto h-8 w-64 max-w-full rounded-lg sm:mx-0" />}
+			heading={<Skeleton className="h-10 w-64 max-w-full rounded-lg" />}
 		/>
 	);
 }
 
 export function ProfileHeaderFrame({ avatar, chips, heading }: ProfileHeaderFrameProps) {
 	return (
-		<div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+		<div className="flex items-center gap-6 max-sm:flex-col max-sm:items-start">
 			{avatar}
 
-			<div className="flex flex-1 flex-col items-center gap-3 pb-1 sm:items-start">
-				<div className="text-center sm:text-left">
+			<div className="flex flex-1 flex-col items-start gap-3">
+				<div>
 					{heading}
-					<p className="text-sm text-muted">Manage your profile settings and rank card customization.</p>
+					<p className="text-lg">Manage your profile settings and rank card customization.</p>
 				</div>
 
-				<div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">{chips}</div>
+				<div className="flex flex-wrap items-center gap-2">{chips}</div>
 			</div>
 		</div>
 	);

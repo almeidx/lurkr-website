@@ -1,30 +1,21 @@
 import { Skeleton } from "@heroui/react";
-import { typographyVariants } from "@heroui/styles";
 import type { ReactNode } from "react";
+import { PageHeader } from "@/components/page-header.tsx";
 
 export function MyProgressPageSkeleton() {
 	return (
 		<MyProgressFrame>
-			<Skeleton className="size-full max-h-96 rounded-2xl" />
+			<Skeleton className="size-full rounded-3xl" />
 		</MyProgressFrame>
 	);
 }
 
 export function MyProgressFrame({ children }: { readonly children: ReactNode }) {
 	return (
-		<div className="mx-auto my-4 max-w-7xl space-y-6 px-4 text-foreground">
-			<header className="space-y-2">
-				<h1 className={typographyVariants({ type: "h3" }).base()}>Leveling Progress</h1>
-				<p className="text-sm text-muted">
-					Below you can find your leveling progress in the [imagine a server name] server.
-				</p>
-			</header>
+		<main className="container mx-auto flex flex-col gap-10 px-4 py-12 text-foreground">
+			<PageHeader title="Your progress">Number of messages that qualified for experience points each day.</PageHeader>
 
-			<div className="mx-auto h-64 w-full">
-				<p className="mb-2 text-sm text-muted">Number of messages that qualified for experience points each day.</p>
-
-				{children}
-			</div>
-		</div>
+			<div className="h-96 w-full">{children}</div>
+		</main>
 	);
 }

@@ -87,7 +87,7 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 			{!isRateLimited && (startImport.isSuccess || startImport.isError || importStatus) ? (
 				<Section>
 					<div className="flex flex-wrap items-center gap-4">
-						<h3 className={typographyVariants({ type: "h5" }).base()}>Import Status</h3>
+						<h2 className={typographyVariants({ type: "h3" }).base()}>Import status</h2>
 
 						{importStatusCreatedAt && (
 							<ImportStatusTitle completedAt={importStatusCompletedAt} createdAt={importStatusCreatedAt} />

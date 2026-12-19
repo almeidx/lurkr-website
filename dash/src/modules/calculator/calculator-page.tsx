@@ -35,16 +35,14 @@ const FAQ: readonly FrequentQuestion[] = [
 
 export function CalculatorPage() {
 	return (
-		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
-			<PageHeader title="Level Calculator">
+		<main className="container mx-auto flex flex-col gap-14 px-4 py-12 text-foreground">
+			<PageHeader title="How long will it take?">
 				Calculate how much you need to chat instead of lurking in order to reach the level you want!
 			</PageHeader>
 
-			<main className="flex w-full max-w-5xl flex-col items-center justify-center gap-4">
-				<Calculator />
-			</main>
+			<Calculator />
 
 			<Faq questions={FAQ} />
-		</div>
+		</main>
 	);
 }

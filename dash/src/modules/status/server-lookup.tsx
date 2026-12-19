@@ -1,4 +1,5 @@
 import { Button, Card, Chip, SearchField } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { useQuery } from "@tanstack/react-query";
 import { useHydrated, useLocation, useNavigate } from "@tanstack/react-router";
 import clsx from "clsx";
@@ -70,7 +71,7 @@ export function ServerLookup({ lookup: { guildId, setTerm, term }, shards }: Ser
 	return (
 		<Card className="w-full gap-4 p-6">
 			<div className="flex flex-col gap-1">
-				<h2 className="text-lg font-bold">Check your server</h2>
+				<h2 className={typographyVariants({ type: "h2" }).base()}>Check your server</h2>
 				<p className="text-pretty text-muted">
 					Each server is handled by one shard.{" "}
 					{lurkrGuilds?.length ? "Pick a server or enter its ID" : "Enter a server ID"} to see the one yours is on.
@@ -195,7 +196,7 @@ function HealthDot({ health }: { readonly health: ShardHealth }) {
 
 	return (
 		<>
-			<span aria-hidden className={clsx("size-2 shrink-0 rounded-full ring-2 ring-background", dot)} />
+			<span aria-hidden className={clsx("size-2.5 shrink-0 rounded-full ring-1 ring-foreground/40", dot)} />
 			<span className="sr-only">{label}</span>
 		</>
 	);

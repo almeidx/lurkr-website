@@ -104,7 +104,7 @@ function SortableSection<Item extends { readonly id: string }>({
 function ValueRow({ children, value }: { readonly children: ReactNode; readonly value: number }) {
 	return (
 		<div className="contents">
-			<Chip className="w-full min-w-9 justify-center" color="accent" size="lg" variant="soft">
+			<Chip className="w-full min-w-9 justify-center bg-accent font-bold text-accent-foreground tabular-nums" size="lg">
 				{value}
 			</Chip>
 

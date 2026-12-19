@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from "react";
-import CheckCircle from "~icons/material-symbols/check-circle";
-import ErrorIcon from "~icons/material-symbols/error";
-import Warning from "~icons/material-symbols/warning";
+import CircleCheckFill from "~icons/gravity-ui/circle-check-fill";
+import CircleExclamationFill from "~icons/gravity-ui/circle-exclamation-fill";
+import TriangleExclamationFill from "~icons/gravity-ui/triangle-exclamation-fill";
 import type { ShardHealth } from "@/modules/status/shard-status.ts";
 
 function shardsThat(count: number, total: number) {
@@ -14,8 +14,8 @@ export const SHARD_HEALTH = {
 		color: "danger",
 		dot: "bg-danger",
 		headline: "Some servers are affected",
-		icon: ErrorIcon,
-		iconClassName: "text-danger",
+		icon: CircleExclamationFill,
+		iconClassName: "text-danger-soft-foreground",
 		inServer:
 			"Lurkr is offline in this server right now. It comes back on its own once the shard reconnects: nothing needs changing on your side.",
 		label: "Offline",
@@ -27,8 +27,8 @@ export const SHARD_HEALTH = {
 		color: "success",
 		dot: "bg-success",
 		headline: "All systems operational",
-		icon: CheckCircle,
-		iconClassName: "text-success",
+		icon: CircleCheckFill,
+		iconClassName: "text-success-soft-foreground",
 		inServer: "Lurkr is online and responding normally in this server.",
 		label: "Online",
 		summary: () => "Every shard is online and responding normally.",
@@ -38,8 +38,8 @@ export const SHARD_HEALTH = {
 		color: "warning",
 		dot: "bg-warning",
 		headline: "Slower than usual",
-		icon: Warning,
-		iconClassName: "text-warning",
+		icon: TriangleExclamationFill,
+		iconClassName: "text-warning-soft-foreground",
 		inServer: "Lurkr is online in this server, but responding slower than usual.",
 		label: "Slow",
 		summary: (count, total) =>

@@ -6,9 +6,9 @@ import { SidebarSectionSkeleton } from "@/modules/leaderboard/sidebar-section.ts
 export function LeaderboardPageSkeleton() {
 	return (
 		<LeaderboardFrame
-			description={<Skeleton className="h-6 w-96 max-w-[calc(100%-4rem)] rounded-lg" />}
-			heading={<Skeleton className="h-8 w-56 rounded-lg md:h-9" />}
-			icon={<Skeleton className="size-9 rounded-lg" />}
+			description={<Skeleton className="h-6 w-96 max-w-full rounded-lg" />}
+			heading={<Skeleton className="h-10 w-56 rounded-lg" />}
+			icon={<Skeleton className="size-20 rounded-3xl" />}
 			sidebar={
 				<>
 					<SidebarSectionSkeleton rows={3} />
@@ -24,23 +24,25 @@ export function LeaderboardPageSkeleton() {
 
 export function LeaderboardFrame({ children, description, heading, icon, sidebar }: LeaderboardFrameProps) {
 	return (
-		<div className="container mx-auto flex flex-col py-4 text-foreground">
-			<header className="flex flex-col items-center justify-center gap-6">
-				<div className="flex items-center gap-4">
-					{icon}
+		<main className="container mx-auto flex flex-col gap-8 px-4 py-12 text-foreground">
+			<header className="flex items-center gap-6 max-sm:flex-col max-sm:items-start">
+				{icon}
 
+				<div className="flex min-w-0 flex-col gap-1">
 					{heading}
-				</div>
 
-				{description}
+					{description}
+				</div>
 			</header>
 
-			<main className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-12 px-4 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_24rem]">
+			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
 				{children}
 
-				<div className="flex flex-col gap-5">{sidebar}</div>
-			</main>
-		</div>
+				<aside aria-label="How this server levels" className="flex flex-col gap-4">
+					{sidebar}
+				</aside>
+			</div>
+		</main>
 	);
 }
 

@@ -1,4 +1,5 @@
 import { Description, Disclosure, Surface, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { useMemo, useReducer, useState } from "react";
 import ArrowDown from "~icons/gravity-ui/arrow-down";
 import ArrowRight from "~icons/gravity-ui/arrow-right";
@@ -8,6 +9,7 @@ import Flag from "~icons/gravity-ui/flag";
 import SquareChartColumn from "~icons/gravity-ui/square-chart-column";
 import Stopwatch from "~icons/gravity-ui/stopwatch";
 import Thunderbolt from "~icons/gravity-ui/thunderbolt";
+import { CutHeading } from "@/components/cut-text.tsx";
 import {
 	calculate,
 	type CalculatorState,
@@ -73,8 +75,8 @@ export function Calculator() {
 	}
 
 	return (
-		<div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
-			<div className="flex min-w-0 flex-1 flex-col gap-4">
+		<div className="grid w-full items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+			<div className="flex min-w-0 flex-col gap-4">
 				<Surface className="rounded-3xl p-6 sm:p-8">
 					<div className="flex flex-col gap-6 sm:flex-row">
 						<CalculatorInput
@@ -155,7 +157,7 @@ export function Calculator() {
 						<Disclosure.Heading>
 							<Disclosure.Trigger className="flex w-full items-center justify-between gap-4 rounded-3xl p-6 text-left sm:p-8">
 								<span className="flex min-w-0 flex-col gap-1">
-									<span>Server settings</span>
+									<span className="text-lg font-bold">Server settings</span>
 									<span className="text-sm text-muted">
 										{curvePreset === "custom" ? "Custom" : XP_CURVE_PRESET_LABELS[curvePreset]} curve ·{" "}
 										{settings.xpPerMessageMin}–{settings.xpPerMessageMax} XP · {settings.xpGainInterval}s cooldown ·{" "}
@@ -236,7 +238,7 @@ export function Calculator() {
 								/>
 
 								{curveError !== null && (
-									<p className="text-sm text-danger" id={XP_CURVE_ERROR_ID}>
+									<p className="text-sm text-danger-soft-foreground" id={XP_CURVE_ERROR_ID}>
 										{curveError}
 									</p>
 								)}
@@ -246,29 +248,33 @@ export function Calculator() {
 				</Surface>
 			</div>
 
-			<div className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-8 lg:w-96">
-				<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-6 backdrop-blur-md">
-					<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
+			<section aria-labelledby="calculator-result" className="flex flex-col gap-6 lg:sticky lg:top-28">
+				<div className="flex flex-col gap-3">
+					<h2
+						className={typographyVariants({ type: "h3" }).base({ className: "flex items-center gap-2" })}
+						id="calculator-result"
+					>
 						{result ? `You'd reach level ${result.desiredLevel} in` : "Time to reach your level"}
 						<HelpTooltip about="Time" iconClassName="size-4">
 							How long it would take at the pace you picked. It counts only messages that earn XP, so a message sent
 							during the cooldown of the one before it doesn't bring the day any closer
 						</HelpTooltip>
+					</h2>
+
+					<div title={result ? `${result.days.toLocaleString("en")} days` : undefined}>
+						<CutHeading as="p" size={1}>
+							{result ? prettyDays(result.days) : "Pick a level"}
+						</CutHeading>
 					</div>
-					<div
-						className="bg-linear-to-br from-foreground to-foreground/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
-						title={result ? `${result.days.toLocaleString("en")} days` : undefined}
-					>
-						{result ? prettyDays(result.days) : "–"}
-					</div>
-					<p className="mt-2 text-muted">
+
+					<p className="text-xl font-medium">
 						{result
 							? describeArrival(result.days)
 							: state.desiredLevel === ""
 								? "Enter the level you want to reach"
 								: "These numbers don't add up to a result"}
 					</p>
-				</Surface>
+				</div>
 
 				<div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
 					<CalculatorResult
@@ -279,19 +285,15 @@ export function Calculator() {
 					/>
 
 					<CalculatorResult
-						label="XP Needed"
+						label="XP needed"
 						title={(result?.expRequired ?? 0).toString()}
 						tooltip="The total amount of exp. needed to get from the current level to the desired one, which is set by the XP curve"
 						value={formatNumber(result?.expRequired ?? 0)}
 					/>
 				</div>
 
-				{result && (
-					<p className="px-6 text-sm text-muted">
-						Fastest possible: {prettySeconds(result.fastestTime)} of nonstop chatting
-					</p>
-				)}
-			</div>
+				{result && <p>Fastest possible: {prettySeconds(result.fastestTime)} of nonstop chatting</p>}
+			</section>
 		</div>
 	);
 }

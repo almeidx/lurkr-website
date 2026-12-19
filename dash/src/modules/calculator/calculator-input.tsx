@@ -26,7 +26,7 @@ export function CalculatorInput({
 /** A calculator label and its help icon. Outside a field it is a `span`, which labels nothing by itself. */
 export function CalculatorLabel({ elementType = "label", label, tooltip }: CalculatorLabelProps) {
 	return (
-		<Label className="flex items-center gap-1.5 text-muted" elementType={elementType}>
+		<Label className="flex items-center gap-1.5" elementType={elementType}>
 			{label}
 			{tooltip && <HelpTooltip about={label}>{tooltip}</HelpTooltip>}
 		</Label>
@@ -37,7 +37,7 @@ export function CalculatorLabel({ elementType = "label", label, tooltip }: Calcu
 export function HelpTooltip({ about, children, iconClassName = "size-3.5" }: HelpTooltipProps) {
 	return (
 		<ResponsiveTooltip aria-label={`${about} help`} content={<div className="max-w-xs text-center">{children}</div>}>
-			<div className="cursor-help transition-colors hover:text-foreground">
+			<div className="cursor-help text-muted transition-colors hover:text-foreground">
 				<CircleQuestionFill className={`${iconClassName} fill-current`} />
 			</div>
 		</ResponsiveTooltip>

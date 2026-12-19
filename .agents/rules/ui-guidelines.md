@@ -11,27 +11,45 @@ must be available on touch devices, use the existing wrapper:
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 ```
 
+## Look
+
+The site wears the cut lettering of the logo. Colours are tokens in
+`dash/src/styles/theme.css`, each set for both schemes; the shapes are classes in
+`dash/src/styles/diecut.css`. `docs/src/app.css` repeats the tokens for the docs.
+
+- **Headings:** `CutHeading` sizes 1 and 2 for H1 and H2, HeroUI's
+  `typographyVariants` from H3 down. Cut lettering is for the site's own fixed
+  text: it sets everything in capitals and breaks emoji and other scripts, so
+  names of users and servers take `typographyVariants` at any level.
+- **Logo:** `LurkrMark` draws it. `palette` gives it a plan's colours.
+- **Icons:** the Gravity UI set (`~icons/gravity-ui/*`), as HeroUI does. Discord
+  keeps its own logo.
+- **Announcements and warnings:** `Announcement`, at the top of a page.
+- **Text on colour:** 4.5:1 in both schemes. Coral, yellow and mint are fills, not
+  text colours; use the `*-soft-foreground` tokens for coloured text.
+
+### Dashboard
+
+- A new page goes in `sections.ts` with one of the groups; both menus and the
+  overview follow from it.
+- A page is a stack of `Section`s that are siblings. Each takes a tint from its
+  place in the stack, and a `Separator` parts two options inside one.
+- A state is always told in words next to its icon and colour.
+- `SettingsForm` keeps its save button in the dock at the bottom of the window.
+
 ## Edge lines
 
-Set in the gridlines pass of 2026-12-05. Keep new rows on these lines and fix
-misses in the container's padding, not with a margin on one item.
+Keep new rows on these lines and fix misses in the container's padding, not with a
+margin on one item.
 
-- **Frame:** the navbar, the footer and the guild dashboard share the
-  container's 16px inset. The leaderboard is narrower on purpose (`max-w-6xl`),
-  so a row's name and numbers stay close. Measure ink, not boxes: the logo artwork
-  has empty space around it and is pulled out by `-ml-1.5`, and a ghost button
-  at the edge is pulled out by its own padding so its icon or label ends on
-  the line (the mobile menu button, the leaderboard sort button, the API key
-  row actions).
-- **Footer:** the logo, the column headings and the social links are centred
-  on the first row's line.
-- **Dashboard sidebar and mobile menu:** nav icons are centred on the server
-  picker's icon and labels start where its name starts (`pl-5`, `gap-5`). The
-  "Menu" heading and the section labels start on the icon column. The gutter
-  on either side of the sidebar's divider is 32px.
-- **Section cards:** text and full-width fields share the card padding (24px
-  on settings pages, 16px on leaderboard sidebar cards). Panels stacked in one
-  column share one padding (the calculator's result cards).
+- **Frame:** the navbar, the footer and every page share the container's 16px
+  inset. A ghost button at the edge is pulled out by its own padding so its icon or
+  label ends on the line (the mobile menu button, the leaderboard sort button, the
+  API key row actions).
+- **Dashboard sidebar:** the links, the picker and the premium button share the
+  card's 12px padding, and the group names start on the icon column.
+- **Section cards:** the section's name, its text and its full-width fields share
+  one start line.
 - **Side-by-side columns:** their first lines of text share a centre line
   (the leaderboard's column headings and the first sidebar card's title).
 - **Menus:** a dropdown opened from a trigger ends on the trigger's trailing

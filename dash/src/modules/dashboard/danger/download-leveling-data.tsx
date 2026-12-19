@@ -1,7 +1,7 @@
 import { Button, Spinner, toast } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import FileDownload from "~icons/material-symbols/download";
+import FileDownload from "~icons/gravity-ui/arrow-down-to-line";
 import { ExternalLink } from "@/components/external-link.tsx";
 import type { LevelingExport } from "@/modules/dashboard/danger/api-types.ts";
 import { createLevelingExport, levelingExportQueryOptions } from "@/modules/dashboard/danger/api.ts";

@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useLocation, useMatch } from "@tanstack/react-router";
 import clsx from "clsx";
-import ArrowBackIos from "~icons/material-symbols/arrow-back-ios";
+import ArrowLeft from "~icons/gravity-ui/arrow-left";
 import {
 	LINK_ACTIVE_CLASSES,
 	LINK_INACTIVE_CLASSES,
@@ -10,7 +10,7 @@ import {
 } from "@/components/layout/navbar.tsx";
 import { guildMetadataQueryOptions } from "@/modules/dashboard/api.ts";
 import { GuildPicker } from "@/modules/dashboard/guild-picker.tsx";
-import { DASHBOARD_SECTIONS } from "@/modules/dashboard/sections.ts";
+import { DASHBOARD_MENU } from "@/modules/dashboard/sections.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
 /**
@@ -39,26 +39,35 @@ function DashboardMobileMenu({ guildId }: { readonly guildId: Snowflake }) {
 			<ul className="flex flex-col gap-0.5">
 				<li>
 					<Link className={clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES)} to="/guilds">
-						<ArrowBackIos aria-hidden className="size-5 shrink-0" />
-						Back
+						<ArrowLeft aria-hidden className="size-5 shrink-0" />
+						All servers
 					</Link>
 				</li>
-				{DASHBOARD_SECTIONS.map(({ icon: Icon, label, to }) => (
-					<li key={to}>
-						<Link
-							activeOptions={{ exact: true }}
-							activeProps={{ className: LINK_ACTIVE_CLASSES }}
-							className={MOBILE_LINK_CLASSES}
-							inactiveProps={{ className: LINK_INACTIVE_CLASSES }}
-							params={{ guildId }}
-							to={to}
-						>
-							<Icon aria-hidden className="size-5 shrink-0" />
-							{label}
-						</Link>
-					</li>
-				))}
 			</ul>
+
+			{DASHBOARD_MENU.map(({ name, sections }) => (
+				<div className={name ? "mt-5" : undefined} key={name ?? "overview"}>
+					{name ? <MobileMenuHeading>{name}</MobileMenuHeading> : null}
+
+					<ul className="flex flex-col gap-0.5">
+						{sections.map(({ icon: Icon, label, to }) => (
+							<li key={to}>
+								<Link
+									activeOptions={{ exact: true }}
+									activeProps={{ className: LINK_ACTIVE_CLASSES }}
+									className={MOBILE_LINK_CLASSES}
+									inactiveProps={{ className: LINK_INACTIVE_CLASSES }}
+									params={{ guildId }}
+									to={to}
+								>
+									<Icon aria-hidden className="size-5 shrink-0" />
+									{label}
+								</Link>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
 		</>
 	);
 }

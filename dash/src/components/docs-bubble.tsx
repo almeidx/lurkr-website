@@ -1,5 +1,5 @@
 import { Focusable, Tooltip } from "@heroui/react";
-import Help from "~icons/material-symbols/help";
+import Help from "~icons/gravity-ui/circle-question";
 
 export function DocsBubble({ tooltip, path }: DocsBubbleProps) {
 	return (
@@ -12,7 +12,7 @@ export function DocsBubble({ tooltip, path }: DocsBubbleProps) {
 					target="_blank"
 				>
 					<span className="sr-only">Open documentation in a new tab</span>
-					<Help aria-hidden className="size-5 fill-icon-gradient-tertiary" />
+					<Help aria-hidden className="size-5" />
 				</a>
 			</Focusable>
 

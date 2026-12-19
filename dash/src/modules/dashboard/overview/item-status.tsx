@@ -1,71 +1,51 @@
-import { Popover } from "@heroui/react";
+import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
-import { type ReactNode, useId } from "react";
-import Check from "~icons/material-symbols/check";
-import Close from "~icons/material-symbols/close";
-import ShowChart from "~icons/material-symbols/show-chart";
-import { ITEM_STATUS_CLASS_NAME } from "@/modules/dashboard/overview/item-status-skeleton.tsx";
+import type { ComponentType, SVGProps } from "react";
+import Check from "~icons/gravity-ui/check";
+import ChevronRight from "~icons/gravity-ui/chevron-right";
+import Minus from "~icons/gravity-ui/minus";
+import TriangleExclamation from "~icons/gravity-ui/triangle-exclamation";
+import Xmark from "~icons/gravity-ui/xmark";
 import type { OverviewStatus } from "@/modules/dashboard/overview/overview-statuses.ts";
+import { dashboardSection } from "@/modules/dashboard/sections.ts";
+import type { Snowflake } from "@/utils/snowflake.ts";
 
-export function ItemStatus({ status }: { readonly status: OverviewStatus }) {
-	const { name, type } = status;
-	const icon =
-		type === "success" ? (
-			<Check className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-success-soft-foreground" />
-		) : type === "warning" ? (
-			<ShowChart
-				className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-warning-soft-foreground"
-				key={`warning-${name}`}
-			/>
-		) : type === "error" ? (
-			<Close className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-danger-soft-foreground" />
-		) : (
-			<ShowChart
-				className="absolute top-1/2 left-1/2 z-10 size-7 -translate-x-1/2 -translate-y-1/2 text-muted"
-				key={`disabled-${name}`}
-			/>
-		);
+// Each state has a word and an icon, so its colour is never all that tells it
+const STATES: Record<OverviewStatus["type"], StatePresentation> = {
+	disabled: { icon: Minus, iconClassName: "text-muted ring-[1.5px] ring-field-border ring-inset", label: "Off" },
+	error: { icon: Xmark, iconClassName: "bg-[#ff9a9f] text-navy", label: "Not working" },
+	success: { icon: Check, iconClassName: "bg-success text-success-foreground", label: "On" },
+	warning: { icon: TriangleExclamation, iconClassName: "bg-warning text-warning-foreground", label: "Check this" },
+};
+
+/** One system of the server: its state, what is wrong with it, and the way to the page that sets it up. */
+export function ItemStatus({ guildId, status }: { readonly guildId: Snowflake; readonly status: OverviewStatus }) {
+	const { description, name, section, type } = status;
+	const { icon: Icon, iconClassName, label } = STATES[type];
 
 	return (
-		<div className={ITEM_STATUS_CLASS_NAME}>
-			<div
-				className={clsx("relative size-9 rounded-xl", {
-					"before:absolute before:inset-2 before:rounded-xl before:blur-lg after:absolute after:inset-0 after:rounded-xl after:bg-default":
-						type !== "success",
-					"before:bg-danger": type === "error",
-					"before:bg-warning": type === "warning",
-					"bg-default": type === "success",
-				})}
-			>
-				{status.type === "success" ? (
-					<span className="contents">{icon}</span>
-				) : (
-					<StatusDetails description={status.description}>{icon}</StatusDetails>
-				)}
-			</div>
+		<Link
+			className="flex min-h-16 items-center gap-3 rounded-2xl bg-(--tint-row) px-3 py-2.5 transition-colors hover:bg-default"
+			params={{ guildId }}
+			to={dashboardSection(section).to}
+		>
+			<span className={clsx("flex size-9 shrink-0 items-center justify-center rounded-xl", iconClassName)}>
+				<Icon aria-hidden className="size-5" />
+			</span>
 
-			<p className="pr-6 text-sm font-medium">{name}</p>
-		</div>
+			<span className="min-w-0 flex-1">
+				<span className="block font-bold">{name}</span>
+				{description ? <span className="block text-sm text-muted">{description}</span> : null}
+			</span>
+
+			<span className={clsx("shrink-0 text-sm font-bold", type === "disabled" && "text-muted")}>{label}</span>
+			<ChevronRight aria-hidden className="shrink-0 text-muted max-sm:hidden" />
+		</Link>
 	);
 }
 
-function StatusDetails({ children, description }: { readonly children: ReactNode; readonly description: string }) {
-	const descriptionId = useId();
-
-	return (
-		<Popover>
-			<Popover.Trigger aria-label="Show status details" className="absolute inset-0 z-10 rounded-xl">
-				{children}
-			</Popover.Trigger>
-
-			<Popover.Content>
-				<Popover.Dialog aria-describedby={descriptionId} aria-label="Status details">
-					<Popover.Arrow />
-					<p className="max-w-[80vw] text-sm text-wrap" id={descriptionId}>
-						{description}
-					</p>
-				</Popover.Dialog>
-			</Popover.Content>
-		</Popover>
-	);
+interface StatePresentation {
+	readonly icon: ComponentType<SVGProps<SVGSVGElement>>;
+	readonly iconClassName: string;
+	readonly label: string;
 }

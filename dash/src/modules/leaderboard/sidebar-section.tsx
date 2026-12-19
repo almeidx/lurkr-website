@@ -1,4 +1,5 @@
 import { Card, Skeleton } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren, ReactNode } from "react";
 
 export function SidebarSection({ title, titleAction, children }: SidebarSectionProps) {
@@ -6,7 +7,7 @@ export function SidebarSection({ title, titleAction, children }: SidebarSectionP
 		<Card>
 			{/* As tall as a title action, so titles sit on one line with or without one */}
 			<Card.Header className="min-h-8 flex-row items-center justify-between">
-				<Card.Title>{title}</Card.Title>
+				<h2 className={typographyVariants({ type: "h3" }).base()}>{title}</h2>
 				{titleAction}
 			</Card.Header>
 

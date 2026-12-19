@@ -1,9 +1,9 @@
 import { RadioGroup } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import DoNotDisturbAlt from "~icons/material-symbols/block-outline";
-import Chat from "~icons/material-symbols/chat";
-import ChatBubble from "~icons/material-symbols/chat-bubble";
-import Topic from "~icons/material-symbols/topic";
+import Chat from "~icons/gravity-ui/at";
+import DoNotDisturbAlt from "~icons/gravity-ui/ban";
+import Topic from "~icons/gravity-ui/comment";
+import ChatBubble from "~icons/gravity-ui/hashtag";
 import { fieldAria, FieldError, singlePickProps } from "@/components/form/field-error.tsx";
 import { Radio } from "@/components/form/radio.tsx";
 import { XpAnnouncementChannelType } from "@/modules/dashboard/api-types.ts";
@@ -28,28 +28,28 @@ export function LevelUpMessageChannel({ channelField, channels, typeField }: Lev
 			>
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.Direct}>
 					<span className="flex items-center">
-						<Chat className="mr-2 fill-icon-gradient-tertiary" />
+						<Chat className="mr-2 text-muted" />
 						Direct messages
 					</span>
 				</Radio>
 
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.SameChannel}>
 					<span className="flex items-center">
-						<Topic className="mr-2 fill-icon-gradient-tertiary" />
+						<Topic className="mr-2 text-muted" />
 						The same channel
 					</span>
 				</Radio>
 
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.None}>
 					<span className="flex items-center">
-						<DoNotDisturbAlt className="mr-2 fill-icon-gradient-tertiary" />
+						<DoNotDisturbAlt className="mr-2 text-muted" />
 						None
 					</span>
 				</Radio>
 
 				<Radio controlPosition="end" value={XpAnnouncementChannelType.Custom}>
 					<span className="flex items-center">
-						<ChatBubble className="mr-2 fill-icon-gradient-tertiary" />
+						<ChatBubble className="mr-2 text-muted" />
 						Custom Channel
 					</span>
 				</Radio>

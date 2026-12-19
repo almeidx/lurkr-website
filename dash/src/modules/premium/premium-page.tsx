@@ -1,4 +1,4 @@
-import { linkVariants, typographyVariants } from "@heroui/styles";
+import { linkVariants } from "@heroui/styles";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Suspense } from "react";
@@ -6,6 +6,9 @@ import ArrowsExpand from "~icons/gravity-ui/arrows-expand";
 import Clock from "~icons/gravity-ui/clock";
 import LockOpen from "~icons/gravity-ui/lock-open";
 import Person from "~icons/gravity-ui/person";
+import Star from "~icons/gravity-ui/star";
+import { Announcement } from "@/components/announcement.tsx";
+import { CutHeading } from "@/components/cut-text.tsx";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { Faq, type FrequentQuestion } from "@/components/faq.tsx";
 import { PageHeader } from "@/components/page-header.tsx";
@@ -59,55 +62,57 @@ const FAQ: readonly FrequentQuestion[] = [
 
 export function PremiumPage() {
 	return (
-		<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
-			<PageHeader title="Support Lurkr Development">
+		<main className="container mx-auto flex flex-col gap-14 px-4 py-12 text-foreground">
+			<PageHeader title="Same features. Higher limits.">
 				All features are free, forever. Supporting us just gets you increased limits and helps keep Lurkr running.
 			</PageHeader>
 
-			{/* The plans are the same for everyone: only the badge of the user's plan waits for it */}
-			<Suspense fallback={<PremiumPlans current={null} />}>
-				<CurrentPremiumPlans />
-			</Suspense>
+			<Announcement icon={Star} title="Got Ultimate?" tone="tip">
+				It covers one server. Run <code className="rounded-md bg-navy/10 px-1.5 py-0.5">/activatepremium</code> in the
+				one that should get the higher limits.
+			</Announcement>
 
-			<p className="max-w-prose text-center text-sm text-balance text-muted">
-				Purchases are subject to our{" "}
-				<Link className={finePrintLinkClasses} to="/terms">
-					Terms of Service
-				</Link>{" "}
-				&{" "}
-				<Link className={finePrintLinkClasses} to="/privacy">
-					Privacy Policy
-				</Link>{" "}
-				and to the{" "}
-				<ExternalLink className={finePrintLinkClasses} href="https://www.patreon.com/policy/legal">
-					Terms of Service
-				</ExternalLink>{" "}
-				and{" "}
-				<ExternalLink
-					className={finePrintLinkClasses}
-					href="https://support.patreon.com/hc/articles/205032045-Patreon-s-refund-policy"
-				>
-					Refund Policy
-				</ExternalLink>{" "}
-				of Patreon, Inc.
-			</p>
+			<div className="flex flex-col gap-6">
+				{/* The plans are the same for everyone: only the badge of the user's plan waits for it */}
+				<Suspense fallback={<PremiumPlans current={null} />}>
+					<CurrentPremiumPlans />
+				</Suspense>
 
-			<div className="flex w-full flex-col items-center gap-8">
-				<div className="text-center">
-					<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "md:text-3xl" })}>
-						Compare Plans
-					</h2>
-					<p className="mt-2 text-muted">See the increased limits you get for supporting us</p>
-				</div>
-
-				<div className="flex w-full flex-col items-center gap-8">
-					<ComparisonTable features={configLimitFeatures} section="Configuration Limits" />
-					<ComparisonTable features={extraFeatures} section="Extras" />
-				</div>
+				<p className="max-w-[80ch] text-sm text-muted">
+					Purchases are subject to our{" "}
+					<Link className={finePrintLinkClasses} to="/terms">
+						Terms of Service
+					</Link>{" "}
+					&{" "}
+					<Link className={finePrintLinkClasses} to="/privacy">
+						Privacy Policy
+					</Link>{" "}
+					and to the{" "}
+					<ExternalLink className={finePrintLinkClasses} href="https://www.patreon.com/policy/legal">
+						Terms of Service
+					</ExternalLink>{" "}
+					and{" "}
+					<ExternalLink
+						className={finePrintLinkClasses}
+						href="https://support.patreon.com/hc/articles/205032045-Patreon-s-refund-policy"
+					>
+						Refund Policy
+					</ExternalLink>{" "}
+					of Patreon, Inc.
+				</p>
 			</div>
 
+			<section className="flex flex-col items-start gap-8">
+				<CutHeading as="h2" size={2}>
+					What you get
+				</CutHeading>
+
+				<ComparisonTable features={configLimitFeatures} section="Configuration limits" />
+				<ComparisonTable features={extraFeatures} section="Extras" />
+			</section>
+
 			<Faq questions={FAQ} />
-		</div>
+		</main>
 	);
 }
 
@@ -119,8 +124,7 @@ function CurrentPremiumPlans() {
 
 function PremiumPlans({ current }: { readonly current: PremiumTier | null }) {
 	return (
-		// The plans stretch to one height: their borders are not equally thick, so their own heights differ by 2px
-		<div className="grid w-full max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
+		<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 			{PLAN_CARDS.map((plan) => (
 				<PremiumPlan isCurrent={plan.tier === current} key={plan.tier} plan={plan} />
 			))}

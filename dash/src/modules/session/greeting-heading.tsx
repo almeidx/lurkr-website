@@ -7,7 +7,7 @@ export function GreetingHeading({ as: Heading, className, user }: GreetingHeadin
 	return (
 		// The server greets by the time where Cloudflare places the user, the browser by its own clock: the server's
 		// greeting stays when the two disagree
-		<Heading className={typographyVariants({ type: "h3" }).base({ className })} suppressHydrationWarning>
+		<Heading className={typographyVariants({ type: "h1" }).base({ className })} suppressHydrationWarning>
 			{greeting(user.globalName ?? user.username)}
 		</Heading>
 	);

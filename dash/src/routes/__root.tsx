@@ -1,4 +1,5 @@
-import latinFontUrl from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
+import displayFontUrl from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-italic.woff2?url";
+import textFontUrl from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
 import { Toast } from "@heroui/react";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
@@ -10,7 +11,6 @@ import { Footer } from "@/components/layout/footer.tsx";
 import { Navbar } from "@/components/layout/navbar.tsx";
 import { NavigationProgress } from "@/components/layout/navigation-progress.tsx";
 import { PreviewWarning } from "@/components/layout/preview-warning.tsx";
-import { SvgGradients } from "@/components/layout/svg-gradients.tsx";
 import { VersionChecker } from "@/components/layout/version-checker.tsx";
 import { NotFound, RootError } from "@/components/route-errors.tsx";
 import { BUILD_ID } from "@/lib/build-id.ts";
@@ -47,7 +47,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	head: () => ({
 		links: [
 			{ href: stylesheetUrl, rel: "stylesheet" },
-			{ as: "font", crossOrigin: "anonymous", href: latinFontUrl, rel: "preload", type: "font/woff2" },
+			{ as: "font", crossOrigin: "anonymous", href: textFontUrl, rel: "preload", type: "font/woff2" },
+			{ as: "font", crossOrigin: "anonymous", href: displayFontUrl, rel: "preload", type: "font/woff2" },
 			{ crossOrigin: "use-credentials", href: "/manifest.json", rel: "manifest" },
 			{ href: "/favicon.ico", rel: "icon", sizes: "48x48" },
 			{ href: "/icon.png", rel: "icon", sizes: "512x512", type: "image/png" },
@@ -103,7 +104,6 @@ function RootDocument({ children }: PropsWithChildren) {
 				{/* Above the cookie notice (z-100003), which is above modals */}
 				<Toast.Provider className="z-100004" placement="bottom end" />
 
-				<SvgGradients />
 				<Scripts />
 			</body>
 		</html>

@@ -26,7 +26,7 @@ export function RadialProgressBar({ color, percentage, num }: RadialProgressBarP
 			className={baseClassName}
 			// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<progress>` cannot hold the circle that draws it
 			role="progressbar"
-			style={{ "--progress-circle-stroke": color ?? "url(#percentual-gradient)" } as CSSProperties}
+			style={{ "--progress-circle-stroke": color ?? "var(--coral)" } as CSSProperties}
 		>
 			<svg className={trackClassName} fill="none" viewBox={`0 0 ${VIEW_BOX_SIZE} ${VIEW_BOX_SIZE}`}>
 				<circle className={trackCircleClassName} cx={CENTER} cy={CENTER} r={RADIUS} strokeWidth={STROKE_WIDTH} />

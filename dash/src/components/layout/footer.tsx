@@ -1,126 +1,96 @@
-import { Focusable, Separator, Tooltip } from "@heroui/react";
+import { Focusable, Tooltip } from "@heroui/react";
 import { buttonVariants, linkVariants } from "@heroui/styles";
 import { Link } from "@tanstack/react-router";
-import GitHub from "~icons/fa-brands/github";
 import Briefcase from "~icons/gravity-ui/briefcase";
+import LogoGithub from "~icons/gravity-ui/logo-github";
 import ThumbsUp from "~icons/gravity-ui/thumbs-up";
 import Discord from "~icons/simple-icons/discord";
-import logoImg from "@/assets/logo.webp";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { ColorSchemeSwitch } from "@/components/layout/color-scheme-switch.tsx";
+import { LurkrMark } from "@/components/lurkr-mark.tsx";
 import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/lib/shared-links.ts";
 
-const footerLinkClasses = linkVariants().base({ className: "text-muted no-underline hover:text-foreground" });
-const footerIconLinkClasses = buttonVariants({ className: "text-muted", isIconOnly: true, variant: "tertiary" });
+const footerLinkClasses = linkVariants().base({
+	className: "min-h-8 items-center font-semibold text-muted no-underline hover:text-foreground hover:underline",
+});
+const footerIconLinkClasses = buttonVariants({
+	className: "size-11 bg-white/10 text-foreground hover:bg-white/20 md:size-11",
+	isIconOnly: true,
+	variant: "ghost",
+});
+
+const SOCIAL_LINKS = [
+	{ href: SUPPORT_SERVER_INVITE, icon: Discord, label: "Support server on Discord" },
+	{ href: GITHUB_REPOSITORY_URL, icon: LogoGithub, label: "GitHub" },
+	{ href: `${TOPGG_URL}&utm_campaign=footer`, icon: ThumbsUp, label: "Vote on Top.gg" },
+	{ href: "https://forms.gle/CMBktm14LfnyekbQ9", icon: Briefcase, label: "Backend developer application" },
+];
 
 export function Footer() {
 	// Can't be top-level otherwise defaults to 1970 in workers
 	const currentYear = getCurrentYear();
 
 	return (
-		<footer className="border-t border-separator">
-			<div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10">
-				{/* The logo, the column headings and the social links share the first row's centre line */}
-				<div className="flex flex-col items-start justify-between gap-8 md:flex-row">
-					<div className="flex w-full flex-col items-start gap-4 md:w-auto">
-						<Link className="flex items-center gap-3 transition-opacity hover:opacity-80" to="/">
-							<img
-								alt="Lurkr logo"
-								className="-ml-1.5 size-10"
-								decoding="async"
-								height={40}
-								loading="lazy"
-								src={logoImg}
-								width={40}
-							/>
-							<span className="text-xl font-bold">Lurkr</span>
-						</Link>
-						<p className="max-w-xs text-left text-sm text-muted">
-							The ultimate Discord leveling bot. Track activity, reward engagement, and build thriving communities.
-						</p>
-					</div>
+		<footer className="panel">
+			<div className="container mx-auto flex flex-col gap-8 px-4 py-10">
+				<div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+					<Link className="w-fit shrink-0 rounded-xl" to="/">
+						<LurkrMark className="h-auto w-16" label="Lurkr home" />
+					</Link>
 
-					<div className="grid w-full grid-cols-2 gap-6 md:flex md:w-auto md:flex-row md:gap-12">
-						<div className="flex flex-col items-start gap-3">
-							<p className="text-sm font-semibold text-foreground md:flex md:h-10 md:items-center">Product</p>
-							<div className="flex flex-col gap-2 text-left md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-2">
+					<nav aria-label="Footer" className="mr-auto">
+						<ul className="flex flex-wrap gap-x-6 gap-y-1">
+							<li>
 								<ExternalLink className={footerLinkClasses} href={BOT_INVITE}>
 									Invite
 								</ExternalLink>
-								<a className={footerLinkClasses} href="/docs/changelog">
-									Changelog
-								</a>
+							</li>
+							<li>
 								<a className={footerLinkClasses} href="/docs">
 									Docs
 								</a>
+							</li>
+							<li>
+								<a className={footerLinkClasses} href="/docs/changelog">
+									Changelog
+								</a>
+							</li>
+							<li>
 								<Link className={footerLinkClasses} to="/status">
 									Status
 								</Link>
-							</div>
-						</div>
-
-						<div className="flex flex-col items-start gap-3">
-							<p className="text-sm font-semibold text-foreground md:flex md:h-10 md:items-center">Legal</p>
-							<div className="flex flex-col gap-2 text-left">
+							</li>
+							<li>
 								<Link className={footerLinkClasses} to="/privacy">
 									Privacy
 								</Link>
+							</li>
+							<li>
 								<Link className={footerLinkClasses} to="/terms">
 									Terms
 								</Link>
-							</div>
-						</div>
-					</div>
+							</li>
+						</ul>
+					</nav>
 
-					<div className="flex w-full items-center justify-start gap-3 md:h-10 md:w-auto">
-						<Tooltip>
-							<Focusable>
-								<ExternalLink
-									className={`${footerIconLinkClasses} hover:bg-blurple/20 hover:text-blurple`}
-									href={SUPPORT_SERVER_INVITE}
-								>
-									<Discord aria-label="Discord" className="size-5" />
-								</ExternalLink>
-							</Focusable>
-							<Tooltip.Content>Discord</Tooltip.Content>
-						</Tooltip>
-						<Tooltip>
-							<Focusable>
-								<ExternalLink className={`${footerIconLinkClasses} hover:text-foreground`} href={GITHUB_REPOSITORY_URL}>
-									<GitHub aria-label="GitHub" className="size-5" />
-								</ExternalLink>
-							</Focusable>
-							<Tooltip.Content>GitHub</Tooltip.Content>
-						</Tooltip>
-						<Tooltip>
-							<Focusable>
-								<ExternalLink
-									className={`${footerIconLinkClasses} hover:bg-topgg/20 hover:text-topgg`}
-									href={`${TOPGG_URL}&utm_campaign=footer`}
-								>
-									<ThumbsUp aria-label="Vote on Top.gg" className="size-5" />
-								</ExternalLink>
-							</Focusable>
-							<Tooltip.Content>Vote on Top.gg</Tooltip.Content>
-						</Tooltip>
-						<Tooltip>
-							<Focusable>
-								<ExternalLink
-									className={`${footerIconLinkClasses} hover:text-foreground`}
-									href="https://forms.gle/CMBktm14LfnyekbQ9"
-								>
-									<Briefcase aria-label="Backend developer application" className="size-5" />
-								</ExternalLink>
-							</Focusable>
-							<Tooltip.Content>Backend developer application</Tooltip.Content>
-						</Tooltip>
-					</div>
+					<ul className="flex items-center gap-2">
+						{SOCIAL_LINKS.map(({ href, icon: Icon, label }) => (
+							<li key={href}>
+								<Tooltip>
+									<Focusable>
+										<ExternalLink className={footerIconLinkClasses} href={href}>
+											<Icon aria-label={label} className="size-5" />
+										</ExternalLink>
+									</Focusable>
+									<Tooltip.Content>{label}</Tooltip.Content>
+								</Tooltip>
+							</li>
+						))}
+					</ul>
 				</div>
 
-				<Separator />
-
 				<div className="flex flex-col-reverse items-center gap-4 sm:flex-row sm:justify-between">
-					<p className="text-xs text-muted" suppressHydrationWarning>
+					<p className="text-sm text-muted" suppressHydrationWarning>
 						© {currentYear} Lurkr Team. All rights reserved.
 					</p>
 					<ColorSchemeSwitch />

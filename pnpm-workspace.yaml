@@ -11,7 +11,9 @@ catalog:
   "@cloudflare/vite-plugin": ^2.1.1
   "@discord/markdown-react": ^0.13.0
   "@discord/markdown-wasm": ^0.17.1
-  "@fontsource-variable/open-sans": ^5.3.1
+  "@fontsource-variable/sofia-sans": ^5.3.1
+  "@fontsource-variable/sofia-sans-extra-condensed": ^5.3.1
+  "@fontsource-variable/sofia-sans-semi-condensed": ^5.3.1
   "@heroui/react": 3.2.9
   "@heroui/styles": 3.2.9
   "@iconify-json/fa-brands": ^1.2.2
@@ -58,7 +60,6 @@ catalog:
   parse-duration: ^2.1.11
   pretty-ms: ^10.0.0
   react-dom: ^19.3.1
-  react-fast-marquee: ^1.6.5
   react-image-crop: ^11.1.2
   react: ^19.3.1
   recharts: ^3.11.3

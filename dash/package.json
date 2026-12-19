@@ -17,7 +17,9 @@
 		"@almeidx/version-check-react": "catalog:",
 		"@discord/markdown-react": "catalog:",
 		"@discord/markdown-wasm": "catalog:",
-		"@fontsource-variable/open-sans": "catalog:",
+		"@fontsource-variable/sofia-sans": "catalog:",
+		"@fontsource-variable/sofia-sans-extra-condensed": "catalog:",
+		"@fontsource-variable/sofia-sans-semi-condensed": "catalog:",
 		"@heroui/react": "catalog:",
 		"@heroui/styles": "catalog:",
 		"@internationalized/date": "catalog:",
@@ -38,7 +40,6 @@
 		"pretty-ms": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
-		"react-fast-marquee": "catalog:",
 		"react-image-crop": "catalog:",
 		"recharts": "catalog:",
 		"valibot": "catalog:"

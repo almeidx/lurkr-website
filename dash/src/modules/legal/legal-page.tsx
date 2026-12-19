@@ -1,23 +1,31 @@
+import { Surface } from "@heroui/react";
 import type { ReactNode } from "react";
+import { CutHeading } from "@/components/cut-text.tsx";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
 
 export function LegalPage({ children, dated, lastModified, title }: LegalPageProps) {
 	return (
-		<div className="mx-auto prose mt-5 px-4 text-muted md:px-0 lg:prose-lg prose-headings:text-foreground prose-a:text-link prose-strong:text-foreground prose-li:marker:text-muted">
-			<h1>{title}</h1>
+		<main className="container mx-auto flex flex-col gap-8 px-4 py-12">
+			<CutHeading as="h1" size={1}>
+				{title}
+			</CutHeading>
 
-			<p>
-				{dated}:{" "}
-				{lastModified.toLocaleDateString("en-GB", {
-					day: "numeric",
-					month: "long",
-					year: "numeric",
-				})}
-			</p>
+			<Surface className="w-full max-w-4xl rounded-3xl p-6 sm:p-10">
+				<div className="prose max-w-[70ch] text-foreground lg:prose-lg prose-headings:font-heading prose-headings:font-extrabold prose-headings:text-foreground prose-headings:italic prose-a:text-foreground prose-strong:text-foreground prose-li:marker:text-muted">
+					<p className="font-semibold">
+						{dated}:{" "}
+						{lastModified.toLocaleDateString("en-GB", {
+							day: "numeric",
+							month: "long",
+							year: "numeric",
+						})}
+					</p>
 
-			<main>{children}</main>
-		</div>
+					{children}
+				</div>
+			</Surface>
+		</main>
 	);
 }
 

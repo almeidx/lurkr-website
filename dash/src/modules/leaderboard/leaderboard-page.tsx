@@ -86,15 +86,17 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 
 	return (
 		<LeaderboardFrame
-			description={<p className="px-8 text-center md:px-0">{leaderboardDescription(guild.name)}</p>}
-			heading={<h1 className="text-2xl font-bold md:text-3xl">{guild.name}</h1>}
+			description={<p className="text-lg">{leaderboardDescription(guild.name)}</p>}
+			heading={
+				<h1 className={typographyVariants({ type: "h1" }).base({ className: "wrap-anywhere" })}>{guild.name}</h1>
+			}
 			icon={
 				<ImageWithFallback
 					alt={`${guild.name} guild icon`}
-					className="size-9 rounded-lg border"
-					height={36}
-					src={guildIcon(guild.id, guild.icon, { size: 64 })}
-					width={36}
+					className="size-20 shrink-0 rounded-3xl"
+					height={80}
+					src={guildIcon(guild.id, guild.icon)}
+					width={80}
 				/>
 			}
 			sidebar={
@@ -121,7 +123,7 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 		>
 			<div
 				aria-busy={isPlaceholderData}
-				className={clsx("space-y-4 transition-opacity", isPlaceholderData && "opacity-60")}
+				className={clsx("min-w-0 space-y-4 transition-opacity", isPlaceholderData && "opacity-60")}
 			>
 				{/* Keyed by the server: a member on two leaderboards would keep an open dialog, and what was typed in it, from
 				    one to the other, and save it to the wrong server */}
@@ -187,8 +189,8 @@ function NsfwConsentGate({ guildName }: { readonly guildName: string }) {
 
 	return (
 		<div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 py-8">
-			<Surface className="w-full max-w-xl rounded-xl p-6 text-center">
-				<h1 className={typographyVariants({ align: "center", type: "h3" }).base()}>Age-restricted leaderboard</h1>
+			<Surface className="w-full max-w-xl rounded-3xl p-8 text-center">
+				<h1 className={typographyVariants({ align: "center", type: "h2" }).base()}>Age-restricted leaderboard</h1>
 
 				<p className="mt-3">
 					{guildName} is flagged as an age-restricted (NSFW) server by Discord. You must be 18 or older to view its

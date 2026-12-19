@@ -10,9 +10,9 @@ export function SectionHeader({ action, description, icon: Icon, title }: Sectio
 			<div>
 				<div className="flex items-center gap-2">
 					<Icon className="size-5 text-muted" />
-					<h3 className={typographyVariants({ type: "h5" }).base()}>{title}</h3>
+					<h2 className={typographyVariants({ type: "h3" }).base()}>{title}</h2>
 				</div>
-				<p className="text-sm text-muted">{description}</p>
+				<p className="text-muted">{description}</p>
 			</div>
 
 			{action}

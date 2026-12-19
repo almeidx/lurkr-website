@@ -13,12 +13,13 @@ export function DashboardLayoutSkeleton({ guildId }: { readonly guildId: string 
 /** The menu beside the page, around a guild's dashboard and its skeleton. */
 export function DashboardFrame({ children, menu }: { readonly children: ReactNode; readonly menu: ReactNode }) {
 	return (
-		<div className="flex justify-center text-foreground">
-			<div className="relative container mt-5 flex">
-				<div className="hidden flex-col py-4 md:mr-4 md:flex md:border-r md:border-border">{menu}</div>
-
-				{children}
+		<div className="container mx-auto flex items-start gap-6 px-4 pt-6 pb-14 text-foreground">
+			{/* Under the navbar. On a short screen it scrolls by itself */}
+			<div className="sticky top-22 max-h-[calc(100dvh-6.5rem)] w-60 shrink-0 overflow-y-auto rounded-3xl max-md:hidden lg:w-68">
+				{menu}
 			</div>
+
+			<main className="min-w-0 flex-1">{children}</main>
 		</div>
 	);
 }

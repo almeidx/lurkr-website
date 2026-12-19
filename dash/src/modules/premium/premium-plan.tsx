@@ -4,70 +4,61 @@ import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
 import Check from "~icons/gravity-ui/check";
 import Xmark from "~icons/gravity-ui/xmark";
+import { CutHeading } from "@/components/cut-text.tsx";
 import { ExternalLink } from "@/components/external-link.tsx";
+import { LurkrMark } from "@/components/lurkr-mark.tsx";
 import { PATREON_URL } from "@/lib/shared-links.ts";
 import type { Plan } from "@/modules/premium/plans.ts";
 
-export function PremiumPlan({ isCurrent, plan }: PremiumPlanProps) {
-	const { buttonText, funny, gradient, img, isPopular, label, perks, price } = plan;
-	const name = `Lurkr ${label}`;
-	const buttonClasses = buttonVariants({
-		fullWidth: true,
-		size: "lg",
-		variant: isPopular ? "primary" : gradient ? "secondary" : "tertiary",
-	});
+const buttonClasses = buttonVariants({ fullWidth: true, size: "lg", variant: "primary" });
 
-	const card = (
-		<Card
-			className={gradient ? "h-full rounded-[calc(var(--radius-2xl)-2px)]" : "h-full border border-border-secondary"}
-		>
-			<Card.Header className="relative flex-col items-center gap-3 pt-6">
+export function PremiumPlan({ isCurrent, plan }: PremiumPlanProps) {
+	const { buttonText, funny, key, label, perks, price } = plan;
+
+	return (
+		<Card className={clsx("plan", `plan--${key}`)}>
+			<div className="plan__top">
+				<LurkrMark className="plan__mark h-36 w-auto drop-shadow-[0_5px_8px_#0523443d]" palette={key} />
 				{isCurrent ? (
-					<Chip className="absolute -top-1" color="accent" variant="primary">
-						Current Plan
-					</Chip>
-				) : isPopular ? (
-					// The wider padding keeps the label off the dark end of the gradient, where black text drops under 4.5:1
-					<Chip className="absolute -top-1 bg-gradient-lurkr-ultimate px-3 font-semibold text-black">
-						Increased Limits
+					<Chip className="absolute top-4 right-4 bg-navy text-paper" size="lg">
+						Current plan
 					</Chip>
 				) : null}
+			</div>
 
-				<img alt={`${name} premium plan`} className="size-28 md:size-32" height={128} src={img} width={128} />
-
-				<Card.Title className="text-center text-2xl font-bold md:text-3xl">{name}</Card.Title>
+			<Card.Header className="gap-3 px-6 pt-2">
+				<CutHeading as="h2" size={2}>
+					{label}
+				</CutHeading>
+				<p className="text-5xl leading-none font-extrabold tracking-tight tabular-nums">
+					${price}
+					<span className="ml-2 text-base font-semibold tracking-normal">a month</span>
+				</p>
+				<p className="text-muted">{price ? "Billed monthly via Patreon" : "Free forever"}</p>
 			</Card.Header>
 
-			<Card.Content className="flex flex-1 flex-col gap-8 px-6">
-				<div className="text-center">
-					<div className="flex items-baseline justify-center gap-1">
-						<span className="text-5xl font-bold tracking-tight">${price}</span>
-						<span className="text-lg text-muted">/month</span>
-					</div>
-					<p className="mt-1 text-sm text-muted">{gradient ? "Billed monthly via Patreon" : "Free forever"}</p>
-				</div>
-
-				<div className="flex-1 space-y-4">
+			<Card.Content className="flex-1 px-6 py-5">
+				<ul className="flex flex-col gap-2.5 text-base">
 					{perks.map((perk) => (
-						<div className="flex items-start gap-3" key={perk}>
-							<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success-soft">
-								<Check aria-hidden className="size-4 text-success-soft-foreground" />
-							</div>
-							<span className="py-0.5 text-sm">{perk}</span>
-						</div>
+						<li className="flex items-start gap-3" key={perk}>
+							<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-(--tick) text-navy">
+								<Check aria-hidden />
+							</span>
+							{perk}
+						</li>
 					))}
 
-					<div className="flex items-start gap-3">
-						<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-default">
-							<Xmark aria-hidden className="size-4 text-muted" />
-						</div>
-						<span className="py-0.5 text-sm text-muted">{funny}</span>
-					</div>
-				</div>
+					<li className="flex items-start gap-3 text-muted">
+						<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-default">
+							<Xmark aria-label="Not included:" />
+						</span>
+						{funny}
+					</li>
+				</ul>
 			</Card.Content>
 
-			<Card.Footer className="px-6 pt-4 pb-6">
-				{gradient ? (
+			<Card.Footer className="px-6 pb-6">
+				{price ? (
 					<ExternalLink aria-disabled={isCurrent} className={buttonClasses} href={PATREON_URL}>
 						{buttonText}
 					</ExternalLink>
@@ -78,22 +69,6 @@ export function PremiumPlan({ isCurrent, plan }: PremiumPlanProps) {
 				)}
 			</Card.Footer>
 		</Card>
-	);
-
-	return (
-		<div className={clsx("relative flex-1", isPopular && "md:-mt-4 md:mb-4")}>
-			{gradient ? (
-				<>
-					{/* Gradient glow behind card */}
-					<div className={clsx("absolute -inset-1 -z-10 rounded-3xl opacity-50 blur-md", gradient.background)} />
-
-					{/* Gradient border wrapper */}
-					<div className={clsx("h-full overflow-hidden rounded-2xl p-0.5", gradient.background)}>{card}</div>
-				</>
-			) : (
-				card
-			)}
-		</div>
 	);
 }
 

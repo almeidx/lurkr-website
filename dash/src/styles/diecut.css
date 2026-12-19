@@ -1,0 +1,587 @@
+/* The die-cut look, for what HeroUI has no component for: the lettering, and the pieces cut on the logo's 10 degree slant */
+
+/* ---- Type: H1 and H2 are cut lettering, H3 and below are solid letters that keep the slant ---- */
+
+.cut-1,
+.cut-2 {
+	font: italic 900 var(--cut-size) / 0.92 var(--font-display);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+.cut-1 {
+	--cut-size: clamp(3.2rem, 7.6vw, 7.2rem);
+	--cut-offset: 0.085em;
+	letter-spacing: -0.004em;
+	word-spacing: 0.07em;
+}
+
+.cut-2 {
+	--cut-size: clamp(2.5rem, 4.9vw, 4.3rem);
+	--cut-offset: 0.07em;
+	word-spacing: 0.14em;
+}
+
+.cut-1.cut-compact {
+	--cut-size: clamp(2.6rem, 4.4vw, 3.8rem);
+}
+
+/* The letters carry the logo's fade. Their depth is a copy of the text, so it is drawn by a pseudo-element with no
+   alternative text: the page and screen readers have the words once. */
+.cut {
+	position: relative;
+	display: inline-block;
+	margin-left: -0.09em;
+	padding: 0.05em 0.1em 0.04em 0.09em;
+	overflow-wrap: anywhere;
+
+	&::before {
+		content: attr(data-text);
+		content: attr(data-text) / "";
+		position: absolute;
+		inset: 0.05em 0.1em 0.04em 0.09em;
+		color: var(--cut-depth);
+		pointer-events: none;
+		-webkit-text-stroke: 0.055em var(--cut-depth);
+		paint-order: stroke;
+		text-shadow:
+			calc(var(--cut-offset) * -0.2) calc(var(--cut-offset) * 0.2) var(--cut-depth),
+			calc(var(--cut-offset) * -0.4) calc(var(--cut-offset) * 0.4) var(--cut-depth),
+			calc(var(--cut-offset) * -0.6) calc(var(--cut-offset) * 0.6) var(--cut-depth),
+			calc(var(--cut-offset) * -0.8) calc(var(--cut-offset) * 0.8) var(--cut-depth),
+			calc(var(--cut-offset) * -1) var(--cut-offset) var(--cut-depth);
+	}
+
+	> span {
+		position: relative;
+		display: block;
+		margin-right: -0.08em;
+		padding-right: 0.08em;
+		background: var(--cut-fill, linear-gradient(#ffe87c 12%, #ffb36f 52%, #ff7077 88%));
+		background-clip: text;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+		color: transparent;
+	}
+}
+
+.typography--h1,
+.typography--h2,
+.typography--h3,
+.typography--h4,
+.typography--h5,
+.typography--h6,
+.heading,
+.alert__title,
+.card__title,
+.modal__heading,
+.alert-dialog__heading,
+.drawer__heading {
+	font-family: var(--font-heading);
+	font-style: italic;
+	font-weight: 800;
+	letter-spacing: -0.004em;
+	text-wrap: balance;
+}
+
+@media (forced-colors: active) {
+	.cut::before {
+		display: none;
+	}
+
+	.cut > span {
+		color: CanvasText;
+	}
+}
+
+/* ---- HeroUI in the brand's colours ---- */
+
+.button {
+	font-weight: 750;
+}
+
+.progress-bar__fill {
+	background: var(--coral);
+}
+
+.slider__thumb::after {
+	background: var(--yellow);
+}
+
+.toggle-button {
+	--toggle-button-bg-selected: var(--accent);
+	--toggle-button-bg-selected-hover: var(--accent);
+	--toggle-button-bg-selected-pressed: var(--accent);
+	--toggle-button-fg-selected: var(--accent-foreground);
+}
+
+/* A switch that is off is told apart from its surface by an edge, not by its fill alone */
+.switch:not([data-selected="true"]) .switch__control {
+	box-shadow: inset 0 0 0 1.5px var(--field-border);
+}
+
+.switch[data-selected="true"] .switch__thumb {
+	background: light-dark(var(--yellow), var(--navy));
+}
+
+/* ---- The areas on navy ---- */
+
+.panel {
+	--foreground: var(--paper);
+	--muted: #b9d6d0;
+	--focus: var(--yellow);
+	--default: #ffffff1f;
+	--default-hover: #ffffff33;
+	--default-foreground: var(--paper);
+	--accent: var(--yellow);
+	--accent-foreground: var(--navy);
+	--cut-depth: var(--cut-depth-panel);
+	background: var(--panel);
+	color: var(--paper);
+}
+
+/* ---- The announcement banner: a navy title piece, cut on the slant, on the colour of its tone ---- */
+
+.announcement {
+	--tone: var(--yellow);
+	position: relative;
+	align-items: stretch;
+	gap: 0;
+	min-height: 4.5rem;
+	padding: 0;
+	overflow: clip;
+	background: var(--tone);
+	color: var(--navy);
+}
+
+.announcement--tip {
+	--tone: var(--paper);
+}
+
+.announcement--warning {
+	--tone: #ff9a9f;
+}
+
+.announcement__title {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.75rem 2.75rem 0.75rem 1.25rem;
+	background: var(--navy);
+	clip-path: polygon(0 0, 100% 0, calc(100% - 1.25rem) 100%, 0 100%);
+	color: var(--paper);
+
+	svg {
+		width: 1.5rem;
+		height: 1.5rem;
+		color: var(--tone);
+	}
+}
+
+.announcement .close-button {
+	background: #05234417;
+	color: var(--navy);
+}
+
+@media (max-width: 700px) {
+	.announcement {
+		flex-wrap: wrap;
+	}
+
+	.announcement__title {
+		width: 100%;
+		padding: 0.6rem 3.5rem 1.1rem 1.1rem;
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.6rem), 0 100%);
+	}
+
+	.announcement .close-button {
+		background: #ffffff26;
+		color: var(--white);
+	}
+}
+
+/* ---- A feature of the homepage: the words on paper, the result on a coloured stage, parted by the slant ---- */
+
+.feature {
+	--lean: 4.5rem;
+	--direction: -1;
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+	gap: 0;
+	min-height: 27rem;
+	padding: 0;
+	overflow: clip;
+
+	&:nth-of-type(even) {
+		--direction: 1;
+		grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+
+		.feature__words {
+			order: 1;
+		}
+
+		.feature__stage {
+			--shape: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+			padding-right: calc(var(--lean) + 1.5rem);
+			padding-left: clamp(1.25rem, 3vw, 2.75rem);
+
+			&::before,
+			&::after {
+				inset: -2rem 0 0 -2.5rem;
+			}
+		}
+	}
+}
+
+.feature__words {
+	display: grid;
+	align-content: center;
+	gap: 0.9rem;
+	padding: clamp(1.4rem, 3.4vw, 3.25rem);
+}
+
+.feature__stage {
+	--shape: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+	--stage: var(--panel);
+	--peek: var(--coral);
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	align-items: center;
+	padding: clamp(1.4rem, 3vw, 2.75rem) clamp(1.25rem, 3vw, 2.75rem) clamp(1.4rem, 3vw, 2.75rem)
+		calc(var(--lean) + 1.5rem);
+
+	&::before,
+	&::after {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: 0 -2.5rem -2rem 0;
+		background: var(--stage);
+		clip-path: var(--shape);
+	}
+
+	/* The sliver that shows when the stage slides */
+	&::before {
+		background: var(--peek);
+	}
+
+	> * {
+		justify-self: center;
+		width: 100%;
+		max-width: 32rem;
+	}
+}
+
+.feature--coral .feature__stage {
+	--stage: #ff8a8f;
+	--peek: var(--panel);
+}
+
+.feature--yellow .feature__stage {
+	--stage: var(--yellow);
+	--peek: var(--panel);
+}
+
+.feature--mint .feature__stage {
+	--stage: #7fc2a6;
+	--peek: var(--panel);
+}
+
+@media (max-width: 980px) {
+	.feature,
+	.feature:nth-of-type(even) {
+		--lean: 2.75rem;
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+
+		.feature__words {
+			order: 0;
+		}
+
+		.feature__stage {
+			--shape: polygon(0 var(--lean), 100% 0, 100% 100%, 0 100%);
+			padding: calc(var(--lean) + 1.25rem) clamp(0.9rem, 4vw, 2.5rem) 1.75rem;
+
+			&::before,
+			&::after {
+				inset: 0 0 -2rem;
+			}
+		}
+	}
+}
+
+/* ---- The loose pieces beside the homepage's title ---- */
+
+.piece {
+	position: absolute;
+	cursor: grab;
+	filter: drop-shadow(0 3px 3px #05234433);
+	touch-action: none;
+	user-select: none;
+
+	&:active {
+		cursor: grabbing;
+	}
+}
+
+/* ---- A plan: its palette is the top of the card, cut on the slant, and the whole card is its link ---- */
+
+.plan {
+	--palette: var(--palette-free);
+	--tick: #ffe08a;
+	position: relative;
+	gap: 0;
+	height: 100%;
+	padding: 0;
+	overflow: clip;
+
+	.button {
+		position: static;
+
+		/* HeroUI's resting transform would keep this area inside the button */
+		transform: none;
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+		}
+	}
+}
+
+.plan--max {
+	--palette: var(--palette-max);
+	--tick: #b5ebc9;
+	--cut-fill: linear-gradient(95deg, #aad6c6 8%, #fa9079 50%, #74da9c 92%);
+
+	.button {
+		--button-bg: #74da9c;
+		--button-bg-hover: #8ae5ae;
+		--button-bg-pressed: #8ae5ae;
+		--button-fg: var(--navy);
+	}
+}
+
+.plan--ultimate {
+	--palette: var(--palette-ultimate);
+	--tick: #fbc9ff;
+	--cut-fill: linear-gradient(95deg, #a2fbec 6%, #f985ff 48%, #8086ff 96%);
+
+	.button {
+		--button-bg: #4d54fe;
+		--button-bg-hover: #3f46ee;
+		--button-bg-pressed: #3f46ee;
+		--button-fg: #fff;
+	}
+}
+
+.plan__top {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	place-items: center;
+	height: 12.5rem;
+	clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.1rem), 0 100%);
+
+	&::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: 0 -14%;
+		background: var(--palette);
+	}
+}
+
+/* ---- The dashboard's layers ---- */
+
+/* Each section has one tint: strong in its header, lighter behind its options, which are on near-white rows. The tints
+   go round by position, so a new section gets one by itself. None is red: that is kept for problems. */
+.section {
+	--tint: #ffd94f;
+	--tint-top: color-mix(in oklab, var(--tint) calc(36% * var(--layer-strength)), var(--layer));
+	--tint-body: color-mix(in oklab, var(--tint) calc(18% * var(--layer-strength)), var(--layer));
+	--tint-row: color-mix(in oklab, var(--tint) 3%, var(--layer-row));
+	--separator: color-mix(in oklab, var(--tint) calc(40% * var(--layer-strength)), var(--border));
+	gap: 0;
+	padding: 0.6rem;
+	border-radius: 1.5rem;
+	background: var(--tint-body);
+
+	&:has(> .section__top) {
+		padding-top: 0;
+	}
+
+	&:nth-of-type(6n + 2) {
+		--tint: #74bdf0;
+	}
+
+	&:nth-of-type(6n + 3) {
+		--tint: #bd9bf0;
+	}
+
+	&:nth-of-type(6n + 4) {
+		--tint: #5fcf9f;
+	}
+
+	&:nth-of-type(6n + 5) {
+		--tint: #ffab6b;
+	}
+
+	&:nth-of-type(6n) {
+		--tint: #9fb4bb;
+	}
+}
+
+.section__top {
+	display: flex;
+	align-items: center;
+	margin: 0 -0.6rem 0.6rem;
+	padding: 0.85rem 1.5rem;
+	border-radius: 1.5rem 1.5rem 0 0;
+	background: var(--tint-top);
+}
+
+.section__body {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	min-width: 0;
+	padding: 1.15rem 0.9rem;
+	border-radius: 1rem;
+	background: var(--tint-row);
+
+	/* Between two options, the body is cut through to the tint */
+	> .separator {
+		align-self: stretch;
+		width: auto;
+		height: 0.6rem;
+		margin: 0.25rem -0.9rem;
+		background: var(--tint-body);
+	}
+}
+
+/* The save button stays in reach at the bottom of a settings form */
+.dock {
+	position: sticky;
+	z-index: 30;
+	bottom: 0.9rem;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.75rem 1rem;
+	padding: 0.7rem 0.8rem 0.7rem 1.25rem;
+	border-radius: 1.5rem;
+	background: color-mix(in srgb, var(--surface) 94%, transparent);
+	box-shadow: 0 2px 14px #05234433;
+	backdrop-filter: blur(14px);
+}
+
+/* ---- Hover. Transitions, so leaving half-way turns the motion around; movement only with a real pointer ---- */
+
+.lift,
+.plan {
+	transition:
+		scale 0.24s var(--ease-out-quint),
+		box-shadow 0.24s ease,
+		background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+	.lift:hover,
+	.plan:is(:hover, :has(:focus-visible)) {
+		box-shadow: 0 10px 30px #05234433;
+	}
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.lift:hover {
+		scale: 1.015;
+	}
+
+	.plan {
+		.plan__mark {
+			transition: transform 0.3s var(--ease-out-quint);
+		}
+
+		.plan__top::before {
+			transition: transform 0.36s var(--ease-out-quint);
+		}
+
+		&:is(:hover, :has(:focus-visible)) {
+			z-index: 2;
+			scale: 1.02;
+
+			.plan__mark {
+				transform: translateY(-4px) rotate(-4deg) scale(1.08);
+			}
+
+			.plan__top::before {
+				transform: translateX(9%);
+			}
+		}
+
+		&:active {
+			scale: 0.99;
+			transition-duration: 0.12s;
+		}
+	}
+
+	.feature__stage::before,
+	.feature__stage::after {
+		transition: transform 0.3s var(--ease-out-quint);
+	}
+
+	.feature:is(:hover, :focus-within) {
+		.feature__stage::before {
+			transform: translateX(calc(var(--direction) * 30px));
+		}
+
+		.feature__stage::after {
+			transform: translateX(calc(var(--direction) * 14px));
+		}
+	}
+
+	@media (max-width: 980px) {
+		.feature:is(:hover, :focus-within) {
+			.feature__stage::before {
+				transform: translateY(-18px);
+			}
+
+			.feature__stage::after {
+				transform: translateY(-8px);
+			}
+		}
+	}
+
+	.nudge svg:first-child {
+		transition: transform 0.2s var(--ease-out-quint);
+	}
+
+	.nudge:hover svg:first-child {
+		transform: translateY(-3px) rotate(-8deg) scale(1.12);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lift,
+	.plan {
+		transition: none;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.dock {
+		background: var(--surface);
+		backdrop-filter: none;
+	}
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--muted: var(--foreground);
+		--field-border: var(--foreground);
+	}
+}

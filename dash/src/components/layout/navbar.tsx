@@ -2,31 +2,32 @@ import { Button, Drawer, Separator } from "@heroui/react";
 import { Link, useLocation } from "@tanstack/react-router";
 import clsx from "clsx";
 import { type ReactNode, useEffect, useState } from "react";
-import AutoStories from "~icons/material-symbols/auto-stories";
-import Calculate from "~icons/material-symbols/calculate";
-import Dashboard from "~icons/material-symbols/dashboard";
-import Menu from "~icons/material-symbols/menu";
-import SignalCellular3Bar from "~icons/material-symbols/signal-cellular-3-bar";
-import TrendingUp from "~icons/material-symbols/trending-up";
-import WorkspacePremium from "~icons/material-symbols/workspace-premium";
-import logoSmallImg from "@/assets/logo-small.webp";
+import Bars from "~icons/gravity-ui/bars";
+import BookOpen from "~icons/gravity-ui/book-open";
+import Calculator from "~icons/gravity-ui/calculator";
+import ChartLineArrowUp from "~icons/gravity-ui/chart-line-arrow-up";
+import LayoutCells from "~icons/gravity-ui/layout-cells";
+import Signal from "~icons/gravity-ui/signal";
+import Star from "~icons/gravity-ui/star";
+import { LurkrMark } from "@/components/lurkr-mark.tsx";
 
 const NAV_LINKS = [
-	{ icon: Dashboard, label: "Dashboard", to: "/guilds" },
-	{ icon: TrendingUp, label: "Levels", to: "/levels" },
-	{ icon: Calculate, label: "Calculator", to: "/levels/calculator" },
-	{ icon: SignalCellular3Bar, label: "Status", to: "/status" },
-	{ icon: WorkspacePremium, label: "Premium", to: "/premium" },
+	{ icon: LayoutCells, label: "Dashboard", to: "/guilds" },
+	{ icon: ChartLineArrowUp, label: "Levels", to: "/levels" },
+	{ icon: Calculator, label: "Calculator", to: "/levels/calculator" },
+	{ icon: Signal, label: "Status", to: "/status" },
+	{ icon: Star, label: "Premium", to: "/premium" },
 ] as const;
 
 const DOCS_HREF = "/docs";
 
-const DESKTOP_LINK_CLASSES = "rounded-xl px-2 py-1.5 text-sm transition-colors lg:px-3";
+const DESKTOP_LINK_CLASSES = "flex min-h-11 items-center rounded-full px-3 font-bold transition-colors lg:px-3.5";
 // A row of the mobile menu, for what is slotted into it too. Icons sit 20px into the row and labels 20px after them,
 // which puts both on the server picker's icon and name
-export const MOBILE_LINK_CLASSES = "flex items-center gap-5 rounded-xl py-2.5 pr-3 pl-5 text-sm transition-colors";
-export const LINK_ACTIVE_CLASSES = "bg-default text-foreground";
-export const LINK_INACTIVE_CLASSES = "text-muted hover:bg-default hover:text-foreground";
+export const MOBILE_LINK_CLASSES =
+	"flex min-h-11 items-center gap-5 rounded-2xl py-2 pr-3 pl-5 font-semibold transition-colors";
+export const LINK_ACTIVE_CLASSES = "bg-accent text-accent-foreground";
+export const LINK_INACTIVE_CLASSES = "text-foreground hover:bg-default";
 
 function getActiveNavLink(pathname: string): string | undefined {
 	return NAV_LINKS.filter(({ to }) => pathname === to || pathname.startsWith(`${to}/`)).sort(
@@ -61,13 +62,11 @@ export function Navbar({ children, menu }: NavbarProps) {
 
 	return (
 		<>
-			<header className="sticky top-0 z-50 border-b border-separator bg-background/80 backdrop-blur-lg">
+			<header className="sticky top-0 z-50 bg-background/90 backdrop-blur-lg contrast-more:bg-background">
 				{/* The links are only centred once there is room for that and for the user's name on either side of them */}
-				<div className="container mx-auto flex items-center justify-between gap-3 px-4 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-					<Link className="flex w-fit shrink-0 items-center gap-2.5" to="/">
-						{/* The artwork has 5px of empty space on each side: the pull puts its ink on the page's edge line */}
-						<img alt="Lurkr logo" className="-ml-1.5 size-9" height={36} src={logoSmallImg} width={36} />
-						<span className="text-lg font-semibold">Lurkr</span>
+				<div className="container mx-auto flex items-center justify-between gap-3 px-4 py-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+					<Link className="w-fit shrink-0 rounded-xl" to="/">
+						<LurkrMark className="h-auto w-28" label="Lurkr home" shape="word" />
 					</Link>
 
 					<nav className="hidden shrink-0 md:block">
@@ -104,7 +103,7 @@ export function Navbar({ children, menu }: NavbarProps) {
 							onPress={() => setMenuOpen(true)}
 							variant="ghost"
 						>
-							<Menu aria-hidden className="size-5" />
+							<Bars aria-hidden className="size-5" />
 						</Button>
 					</div>
 				</div>
@@ -152,7 +151,7 @@ function MobileNavLinks({ activeNavLink }: { activeNavLink: string | undefined }
 			))}
 			<li>
 				<a className={clsx(MOBILE_LINK_CLASSES, LINK_INACTIVE_CLASSES)} href={DOCS_HREF}>
-					<AutoStories aria-hidden className="size-5 shrink-0" />
+					<BookOpen aria-hidden className="size-5 shrink-0" />
 					Docs
 				</a>
 			</li>
@@ -162,7 +161,7 @@ function MobileNavLinks({ activeNavLink }: { activeNavLink: string | undefined }
 
 /** The name of a group of rows of the mobile menu, starting on the icon column. */
 export function MobileMenuHeading({ children }: { readonly children: ReactNode }) {
-	return <p className="mb-2 px-5 text-xs font-medium tracking-wider text-muted uppercase">{children}</p>;
+	return <p className="mb-2 px-5 text-sm font-bold text-muted">{children}</p>;
 }
 
 interface NavbarProps {

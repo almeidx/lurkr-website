@@ -1,4 +1,5 @@
 import { Card } from "@heroui/react";
+import { typographyVariants } from "@heroui/styles";
 import { useHydrated } from "@tanstack/react-router";
 import clsx from "clsx";
 import { useEffect, useReducer } from "react";
@@ -18,7 +19,7 @@ export function StatusSummary({ summary, totalShards }: StatusSummaryProps) {
 				<Icon aria-hidden className={clsx("size-10 shrink-0", iconClassName)} />
 
 				<div className="flex min-w-0 flex-col gap-1">
-					<h2 className="text-xl font-bold text-balance">{headline}</h2>
+					<h2 className={typographyVariants({ type: "h2" }).base()}>{headline}</h2>
 					<p className="text-pretty text-muted">{describe(summary.counts[health], totalShards)}</p>
 				</div>
 			</div>
@@ -42,7 +43,7 @@ function Stat({ label, value }: { readonly label: string; readonly value: string
 	return (
 		<div className="flex flex-col-reverse">
 			<dt className="text-sm text-muted">{label}</dt>
-			<dd className="text-2xl font-bold tabular-nums">{value}</dd>
+			<dd className="text-2xl font-extrabold tabular-nums">{value}</dd>
 		</div>
 	);
 }

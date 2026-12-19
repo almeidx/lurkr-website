@@ -1,34 +1,34 @@
 import { Accordion } from "@heroui/react";
-import { typographyVariants } from "@heroui/styles";
 import type { ComponentType, ReactNode, SVGProps } from "react";
+import { CutHeading } from "@/components/cut-text.tsx";
 
 /** The frequently asked questions of a page, each opening its answer. */
 export function Faq({ questions }: { readonly questions: readonly FrequentQuestion[] }) {
 	return (
-		<div className="flex w-full max-w-3xl flex-col items-center gap-6">
-			<h2 className={typographyVariants({ align: "center", type: "h3" }).base({ className: "md:text-3xl" })}>
-				Frequently Asked Questions
-			</h2>
+		<section className="flex w-full flex-col items-start gap-6">
+			<CutHeading as="h2" size={2}>
+				Questions
+			</CutHeading>
 
-			<Accordion className="w-full">
+			<Accordion className="w-full" variant="surface">
 				{questions.map(({ answer, icon: Icon, id, question }) => (
 					<Accordion.Item id={id} key={question}>
 						<Accordion.Heading>
-							<Accordion.Trigger>
-								<div className="flex items-center gap-3">
-									<Icon className="text-muted" />
+							<Accordion.Trigger className="text-base font-bold">
+								<div className="flex items-center gap-3 text-left">
+									<Icon aria-hidden className="shrink-0 text-muted" />
 									{question}
 								</div>
 								<Accordion.Indicator />
 							</Accordion.Trigger>
 						</Accordion.Heading>
 						<Accordion.Panel>
-							<Accordion.Body>{answer}</Accordion.Body>
+							<Accordion.Body className="max-w-[70ch] text-base">{answer}</Accordion.Body>
 						</Accordion.Panel>
 					</Accordion.Item>
 				))}
 			</Accordion>
-		</div>
+		</section>
 	);
 }
 

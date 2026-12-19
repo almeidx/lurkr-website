@@ -30,7 +30,7 @@ describe("resolveOverviewStatuses", () => {
 		expect(new Set(statuses.map((status) => status.name)).size).toBe(statuses.length);
 
 		for (const status of statuses) {
-			expect(status).toEqual({ name: status.name, type: "success" });
+			expect(status).toEqual({ name: status.name, section: expect.any(String), type: "success" });
 		}
 	});
 
@@ -38,6 +38,7 @@ describe("resolveOverviewStatuses", () => {
 		expect(statusOf({ ...healthy, autoRole: "DISABLED" }, "On Join Roles")).toEqual({
 			description: "The system is disabled",
 			name: "On Join Roles",
+			section: "roles",
 			type: "disabled",
 		});
 	});

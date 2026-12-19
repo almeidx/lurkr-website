@@ -1,7 +1,7 @@
 import { Button, Description, Link } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import type { ReactNode } from "react";
-import RestartAlt from "~icons/material-symbols/restart-alt";
+import RestartAlt from "~icons/gravity-ui/arrow-rotate-left";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label, labelId } from "@/components/form/label.tsx";
 import { MessageEditor } from "@/modules/dashboard/messages/editor/message-editor.tsx";

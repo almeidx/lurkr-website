@@ -1,5 +1,3 @@
-import { Surface } from "@heroui/react";
-import MarqueeModule from "react-fast-marquee";
 import discoverableSvg from "@/assets/guild-badges/discoverable.svg";
 import partnerSvg from "@/assets/guild-badges/partner.svg";
 import verifiedSvg from "@/assets/guild-badges/verified.svg";
@@ -7,57 +5,42 @@ import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import type { FeaturedGuild } from "@/modules/home/api-types.ts";
 import { formatToNearestOrderOfMagnitude } from "@/modules/home/format-to-nearest-order-of-magnitude.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
+import { formatNumber } from "@/utils/format-number.ts";
 
-const Marquee = (MarqueeModule as { default?: typeof MarqueeModule }).default ?? MarqueeModule;
-
-export function FeaturedGuilds({ guilds, direction = "left", speed }: FeaturedGuildsProps) {
+/** The servers Lurkr is in that people may know, with their sizes. */
+export function FeaturedGuilds({ guilds }: { readonly guilds: readonly FeaturedGuild[] }) {
 	return (
-		<div className="relative">
-			<Marquee direction={direction} gradient gradientColor="var(--background)" play speed={speed}>
-				{guilds.map((guild, idx) => (
-					<FeaturedGuild index={idx} key={guild.id} {...guild} />
-				))}
-			</Marquee>
-
-			<div className="absolute inset-y-0 right-[90%] left-0 z-10 bg-linear-to-l from-transparent to-background" />
-			<div className="absolute inset-y-0 right-0 left-[90%] z-10 bg-linear-to-r from-transparent to-background" />
-		</div>
+		<ul className="flex flex-wrap gap-2.5">
+			{guilds.map((guild) => (
+				<FeaturedGuildTag key={guild.id} {...guild} />
+			))}
+		</ul>
 	);
 }
 
-function FeaturedGuild({ id, icon, name, memberCount, partner, verified, index }: FeaturedGuild & { index: number }) {
-	const iconSrc = verified ? verifiedSvg : partner ? partnerSvg : discoverableSvg;
-	const alt = verified ? "Verified guild badge" : partner ? "Partner guild badge" : "Discoverable guild badge";
+function FeaturedGuildTag({ icon, id, memberCount, name, partner, verified }: FeaturedGuild) {
+	const badge = verified
+		? { label: "Verified server", src: verifiedSvg }
+		: partner
+			? { label: "Partnered server", src: partnerSvg }
+			: { label: "Discoverable server", src: discoverableSvg };
 
 	return (
-		<Surface className="flex items-center gap-4 rounded-lg px-3 py-2 select-none md:gap-6">
+		<li className="flex max-w-full items-center gap-2.5 rounded-2xl bg-paper py-1.5 pr-4 pl-1.5 text-navy">
 			<ImageWithFallback
-				alt={`${name}'s icon`}
-				className="size-14 rounded-full no-drag md:size-16"
-				height={64}
-				loading={index < 4 ? "eager" : "lazy"}
+				alt=""
+				className="size-9 rounded-full no-drag"
+				height={36}
+				loading="lazy"
 				src={guildIcon(id, icon, { format: "webp", size: 64 })}
-				width={64}
+				width={36}
 			/>
-
-			<div className="flex flex-col">
-				<p
-					className="flex max-w-[70%] items-center gap-2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap sm:max-w-64 sm:text-xl md:max-w-64 lg:text-2xl"
-					title={name}
-				>
-					<img alt={alt} className="size-5 rounded-full no-drag" height={20} src={iconSrc} width={20} />
-					{name}
-				</p>
-				<p className="text-muted md:text-lg">
-					{formatToNearestOrderOfMagnitude(memberCount).toLocaleString("en")} members
-				</p>
-			</div>
-		</Surface>
+			<img alt={badge.label} className="size-4.5 shrink-0 no-drag" height={18} src={badge.src} width={18} />
+			<span className="truncate font-bold">{name}</span>
+			<span className="shrink-0 text-[#31536a]">
+				{formatNumber(formatToNearestOrderOfMagnitude(memberCount))}
+				<span className="sr-only"> members</span>
+			</span>
+		</li>
 	);
-}
-
-interface FeaturedGuildsProps {
-	readonly guilds: readonly FeaturedGuild[];
-	readonly speed: number;
-	readonly direction?: "left" | "right";
 }

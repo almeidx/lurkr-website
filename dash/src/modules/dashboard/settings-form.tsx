@@ -90,26 +90,33 @@ function FormElement({ children, saved, settingId }: FormElementProps) {
 		// `noValidate`: the schema is the only validator, and reports its errors under the fields. The browser's own checks
 		// would cancel the submit before it runs.
 		<form className={PAGE_BODY_CLASS_NAME} noValidate onSubmit={submitHandler(form)}>
-			<div className="flex flex-col gap-3 md:flex-row md:items-center">
-				{settingId ? (
-					<SubField<boolean> name={settingId}>
-						{(field) => (
-							<ToggleSurface
-								checked={field.state.value}
-								id={settingId}
-								label={<Label htmlFor={settingId}>Turn this system on or off</Label>}
-								onChange={field.handleChange}
-							/>
-						)}
-					</SubField>
-				) : null}
+			{settingId ? (
+				<SubField<boolean> name={settingId}>
+					{(field) => (
+						<ToggleSurface
+							checked={field.state.value}
+							id={settingId}
+							label={<Label htmlFor={settingId}>Turn this system on or off</Label>}
+							onChange={field.handleChange}
+						/>
+					)}
+				</SubField>
+			) : null}
+
+			{children}
+
+			{/* In reach from everywhere in a long form */}
+			<div className="dock">
+				<form.Subscribe selector={(state) => state.isDefaultValue}>
+					{(isDefaultValue) => (
+						<output className="font-semibold">{isDefaultValue ? null : "You have unsaved changes"}</output>
+					)}
+				</form.Subscribe>
 
 				<form.Subscribe selector={(state) => state.isSubmitting}>
 					{(isSubmitting) => <SaveButton pending={isSubmitting} success={saved} />}
 				</form.Subscribe>
 			</div>
-
-			{children}
 		</form>
 	);
 }

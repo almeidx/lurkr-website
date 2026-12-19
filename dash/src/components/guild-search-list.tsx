@@ -1,9 +1,8 @@
-import { Focusable, Tooltip } from "@heroui/react";
 import { buttonVariants, inputVariants } from "@heroui/styles";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { matchSorter } from "match-sorter";
 import { type ChangeEvent, type ComponentProps, type SubmitEvent, useRef, useState } from "react";
-import Send from "~icons/material-symbols/send";
+import ArrowRight from "~icons/gravity-ui/arrow-right";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
@@ -37,10 +36,10 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 
 	return (
 		<>
-			<form className="mt-12 flex max-w-full items-center gap-4 px-4" onSubmit={handleSubmit}>
+			<form className="flex w-full max-w-xl items-center gap-3" onSubmit={handleSubmit}>
 				<input
 					aria-label="Search servers"
-					className={inputVariants({ className: "w-72 min-w-0 md:w-96" })}
+					className={inputVariants({ className: "h-12 min-w-0 flex-1 text-base" })}
 					onChange={handleTermChange}
 					placeholder={
 						direct
@@ -54,7 +53,7 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 				/>
 
 				<GuildAnchor
-					className={buttonVariants({ isIconOnly: true, variant: "primary" })}
+					className={buttonVariants({ className: "size-12 shrink-0 md:size-12", isIconOnly: true, variant: "primary" })}
 					disabled={!target}
 					link={target ?? CURRENT_PAGE}
 					ref={targetRef}
@@ -62,41 +61,39 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 					<span className="sr-only">
 						{target?.invite ? "Add Lurkr to the searched server" : "Go to the searched server"}
 					</span>
-					<Send />
+					<ArrowRight aria-hidden />
 				</GuildAnchor>
 			</form>
 
 			{guilds.length ? (
-				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
-					{filteredGuilds.map((guild, idx) => (
-						<Tooltip closeDelay={0} delay={0} key={guild.id}>
-							<Focusable>
-								<GuildAnchor className="flex w-20 flex-col items-center gap-2 rounded-2xl" link={link(guild)}>
-									<span className="flex size-20 items-center justify-center rounded-2xl border border-border bg-surface">
-										<ImageWithFallback
-											alt={`${guild.name} server icon`}
-											className="size-19 rounded-full"
-											height={76}
-											loading={idx < 25 ? "eager" : "lazy"}
-											src={guildIcon(guild.id, guild.icon)}
-											width={76}
-										/>
-									</span>
+				<ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
+					{filteredGuilds.map((guild, idx) => {
+						const guildLink = link(guild);
 
-									{/* Nothing hovers on a touch screen to show the tooltip: the full name is under the icon there instead */}
-									<span aria-hidden className="hidden text-center text-xs break-words any-pointer-coarse:block">
-										{guild.name}
+						return (
+							<li key={guild.id}>
+								<GuildAnchor
+									className="lift flex h-full min-h-20 items-center gap-4 rounded-3xl bg-surface p-3 pr-5 hover:bg-overlay"
+									link={guildLink}
+								>
+									<ImageWithFallback
+										alt=""
+										className="size-14 shrink-0 rounded-2xl"
+										height={56}
+										loading={idx < 25 ? "eager" : "lazy"}
+										src={guildIcon(guild.id, guild.icon)}
+										width={56}
+									/>
+
+									<span className="min-w-0">
+										<span className="line-clamp-2 font-bold wrap-anywhere">{guild.name}</span>
+										{guildLink.invite ? <span className="text-sm text-muted">Add Lurkr</span> : null}
 									</span>
 								</GuildAnchor>
-							</Focusable>
-
-							<Tooltip.Content className="max-w-40" placement="top" showArrow>
-								<Tooltip.Arrow />
-								<p className="truncate">{guild.name}</p>
-							</Tooltip.Content>
-						</Tooltip>
-					))}
-				</div>
+							</li>
+						);
+					})}
+				</ul>
 			) : null}
 		</>
 	);

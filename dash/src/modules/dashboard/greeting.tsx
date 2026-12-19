@@ -15,20 +15,20 @@ export function Greeting({ children, heading, user }: GreetingProps) {
 			{user ? (
 				<ImageWithFallback
 					alt="Your profile picture"
-					className="hidden size-28 rounded-full md:block"
-					height={112}
+					className="hidden size-24 shrink-0 rounded-full sm:block"
+					height={96}
 					src={userAvatar(user.id, user.avatar)}
-					width={112}
+					width={96}
 				/>
 			) : (
-				<Skeleton className="hidden size-28 shrink-0 rounded-full md:block" />
+				<Skeleton className="hidden size-24 shrink-0 rounded-full sm:block" />
 			)}
 
 			<div>
 				{user ? (
-					<GreetingHeading as={heading} className="mb-4" user={user} />
+					<GreetingHeading as={heading} className="mb-2" user={user} />
 				) : (
-					<Skeleton className="mb-4 h-8 w-72 max-w-full rounded-lg" />
+					<Skeleton className="mb-2 h-10 w-72 max-w-full rounded-lg" />
 				)}
 
 				{children}

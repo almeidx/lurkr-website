@@ -1,8 +1,8 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { is } from "valibot";
-import Check from "~icons/material-symbols/check";
-import Close from "~icons/material-symbols/close";
+import Check from "~icons/gravity-ui/check";
+import Close from "~icons/gravity-ui/xmark";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";

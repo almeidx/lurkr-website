@@ -1,22 +1,28 @@
-import { Card } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
-import type { PropsWithChildren } from "react";
+import { type PropsWithChildren, useId } from "react";
 import { DocsBubble, type DocsPath } from "@/components/docs-bubble.tsx";
 
+/**
+ * A card of a dashboard page, in a tint of its own that comes from its place among the sections beside it. A
+ * `Separator` between two of its options parts them.
+ */
 export function Section(props: SectionProps) {
 	const { children, id, name } = props;
+	const headingId = useId();
 
 	return (
-		<Card className="gap-4 px-6 py-8" id={id}>
+		<section aria-labelledby={name ? headingId : undefined} className="section" id={id}>
 			{name && (
-				<h3 className={typographyVariants({ type: "h5" }).base({ className: "flex items-center" })}>
-					{name}
+				<div className="section__top">
+					<h2 className={typographyVariants({ type: "h3" }).base()} id={headingId}>
+						{name}
+					</h2>
 					{props.docsPath !== undefined && <DocsBubble path={props.docsPath} tooltip={props.tooltip} />}
-				</h3>
+				</div>
 			)}
 
-			{children}
-		</Card>
+			<div className="section__body">{children}</div>
+		</section>
 	);
 }
 
