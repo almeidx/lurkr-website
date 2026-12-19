@@ -37,7 +37,7 @@ export function CalculatorLabel({ elementType = "label", label, tooltip }: Calcu
 export function HelpTooltip({ about, children, iconClassName = "size-3.5" }: HelpTooltipProps) {
 	return (
 		<ResponsiveTooltip aria-label={`${about} help`} content={<div className="max-w-xs text-center">{children}</div>}>
-			<div className="cursor-help text-muted transition-colors hover:text-foreground">
+			<div className="touch-target relative cursor-help text-muted transition-colors hover:text-foreground">
 				<CircleQuestionFill className={`${iconClassName} fill-current`} />
 			</div>
 		</ResponsiveTooltip>

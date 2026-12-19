@@ -35,10 +35,7 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 						>
 							<span className="whitespace-normal">
 								Allow users that vote for Lurkr on{" "}
-								<ExternalLink
-									className="transition-colors hover:text-blurple"
-									href={`${TOPGG_URL}&utm_campaign=multipliers`}
-								>
+								<ExternalLink className="underline underline-offset-2" href={`${TOPGG_URL}&utm_campaign=multipliers`}>
 									top.gg
 								</ExternalLink>{" "}
 								to gain 20% more experience?{" "}

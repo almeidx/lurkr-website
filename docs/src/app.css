@@ -26,7 +26,7 @@
 	--color-fd-secondary-foreground: #052344;
 	--color-fd-accent: #cfe6dc;
 	--color-fd-accent-foreground: #052344;
-	--color-fd-ring: #b3122c;
+	--color-fd-ring: #ff7077;
 }
 
 .dark {
@@ -45,7 +45,14 @@
 	--color-fd-secondary-foreground: #f3fff9;
 	--color-fd-accent: #1f4465;
 	--color-fd-accent-foreground: #f3fff9;
-	--color-fd-ring: #ffe87c;
+	--color-fd-ring: #ff7077;
+}
+
+/* As on the site: coral with a navy line inside it, which stands out on the light pages */
+:where(a, button, [tabindex]):focus-visible {
+	outline: 2px solid var(--color-fd-ring);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 2px #052344;
 }
 
 #nd-sidebar,

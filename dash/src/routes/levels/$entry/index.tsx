@@ -31,8 +31,14 @@ export const Route = createFileRoute("/levels/$entry/")({
 	head: ({ loaderData, match }) => loaderData ?? (match.status === "notFound" ? LEADERBOARD_NOT_FOUND_HEAD : {}),
 	component: Leaderboard,
 	notFoundComponent: LeaderboardNotFound,
-	pendingComponent: LeaderboardPageSkeleton,
+	pendingComponent: LeaderboardPending,
 });
+
+function LeaderboardPending() {
+	const { page = 1 } = Route.useSearch();
+
+	return <LeaderboardPageSkeleton hasPodium={page === 1} />;
+}
 
 function Leaderboard() {
 	const { entry } = Route.useParams();

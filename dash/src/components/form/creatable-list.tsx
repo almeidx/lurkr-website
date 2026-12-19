@@ -81,7 +81,7 @@ export function CreatableList({ children, field, inputId, max, placeholder }: Cr
 							<TagGroup.List>
 								{values.map((value) => (
 									<Tag className="max-w-full" id={value} key={value} textValue={value}>
-										<span className="truncate whitespace-pre">{value}</span>
+										<span className="tag__name truncate whitespace-pre">{value}</span>
 										<Tag.RemoveButton aria-label="Remove" />
 									</Tag>
 								))}

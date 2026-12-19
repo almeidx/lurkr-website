@@ -74,7 +74,7 @@ function SortableSection<Item extends { readonly id: string }>({
 	const sortButton =
 		data.length > 0 ? (
 			<Button
-				aria-label={`Sort ${sortAscending ? "descending" : "ascending"}`}
+				aria-label={sortAscending ? `Asc, sort ${title} descending` : `Desc, sort ${title} ascending`}
 				// A ghost button has no box at rest: pulled out by its padding, its label ends on the card's text line
 				className="-mr-3"
 				onPress={toggleSort}
@@ -119,7 +119,7 @@ function RoleDisplay({ name, color }: Role) {
 	return (
 		<Chip className="max-w-full shrink">
 			<span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: hex }} />
-			<Chip.Label className="truncate">{name}</Chip.Label>
+			<Chip.Label className="tag__name truncate">{name}</Chip.Label>
 		</Chip>
 	);
 }
@@ -150,7 +150,7 @@ function ChannelDisplay({ name, type }: Channel) {
 				className="size-3 shrink-0 bg-current mask-contain mask-center mask-no-repeat"
 				style={{ maskImage: `url("${channelIcon}")` }}
 			/>
-			<Chip.Label className="truncate">{name}</Chip.Label>
+			<Chip.Label className="tag__name truncate">{name}</Chip.Label>
 		</Chip>
 	);
 }

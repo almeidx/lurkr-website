@@ -24,7 +24,7 @@ export function FileDropzone({ children, className, onFileDrop, onPress }: FileD
 	return (
 		<Button
 			className={clsx(
-				"h-auto w-full rounded-2xl border-2 border-dashed font-normal whitespace-normal",
+				"h-auto w-full rounded-field border-2 border-dashed font-normal whitespace-normal",
 				isDragging ? "border-accent bg-accent-soft" : "border-field-border hover:border-field-border-hover",
 				className,
 			)}

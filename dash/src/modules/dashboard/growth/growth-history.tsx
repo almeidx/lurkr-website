@@ -67,9 +67,9 @@ export function GrowthHistory({
 
 			{status === "loading" && (
 				<ChartSections
-					changes={<Skeleton className="size-full rounded-2xl" />}
+					changes={<Skeleton className="size-full rounded-field" />}
 					granularity={granularity}
-					members={<Skeleton className="size-full rounded-2xl" />}
+					members={<Skeleton className="size-full rounded-field" />}
 				/>
 			)}
 
@@ -190,7 +190,7 @@ function ChartSections({ changes, granularity, members }: ChartSectionsProps) {
 function ChartFrame({ children }: { readonly children: ReactNode }) {
 	return (
 		<div className="h-72 min-w-0">
-			<Suspense fallback={<div className="size-full rounded-2xl bg-surface-secondary" />}>{children}</Suspense>
+			<Suspense fallback={<div className="size-full rounded-field bg-surface-secondary" />}>{children}</Suspense>
 		</div>
 	);
 }

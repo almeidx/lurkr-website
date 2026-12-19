@@ -8,6 +8,8 @@ import {
 	Input,
 	Label,
 	ProgressBar,
+	Radio,
+	RadioGroup,
 	Slider,
 	Switch,
 	TextField,
@@ -15,12 +17,19 @@ import {
 import { linkVariants } from "@heroui/styles";
 import clsx from "clsx";
 import { type CSSProperties, type ReactNode, useState } from "react";
+import Check from "~icons/gravity-ui/check";
 import PaperPlane from "~icons/gravity-ui/paper-plane";
 import Discord from "~icons/simple-icons/discord";
+import auroraImg from "@/assets/rank-backgrounds/aurora.svg";
+import cityImg from "@/assets/rank-backgrounds/city.svg";
+import forestImg from "@/assets/rank-backgrounds/forest.svg";
+import plainImg from "@/assets/rank-backgrounds/plain.svg";
+import sunsetImg from "@/assets/rank-backgrounds/sunset.svg";
 import { CutText } from "@/components/cut-text.tsx";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { LurkrMark } from "@/components/lurkr-mark.tsx";
 import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
+import { RankCard } from "@/modules/home/rank-card.tsx";
 import { XP_CURVE_PRESETS, xpForLevel } from "@/modules/xp/xp-curve.ts";
 
 const CURVE = XP_CURVE_PRESETS.lurkr;
@@ -260,25 +269,40 @@ const BAR_COLORS = [
 	{ color: "#BEBEBE", name: "Grey" },
 ];
 
+const BACKGROUNDS = [
+	{ name: "Forest at night", src: forestImg },
+	{ name: "Sunset", src: sunsetImg },
+	{ name: "Aurora", src: auroraImg },
+	{ name: "City", src: cityImg },
+	{ name: "No picture", src: plainImg },
+];
+
 export function RankCardDemo() {
+	const [background, setBackground] = useState(BACKGROUNDS[0]!.src);
 	const [color, setColor] = useState(BAR_COLORS[0]!.color);
 
 	return (
 		<Card className={DEMO_CARD_CLASS_NAME}>
-			<div className="panel flex items-center gap-4 rounded-2xl p-5">
-				<Avatar className="size-16 bg-white/15">
-					<Avatar.Fallback className="bg-transparent text-2xl font-extrabold text-white">N</Avatar.Fallback>
-				</Avatar>
-				<div className="flex-1">
-					<p className="text-xl leading-tight font-extrabold">nightowl</p>
-					<p>Rank #1, level 32</p>
-					<ProgressBar aria-label="On the way to level 33" className="mt-2" value={64}>
-						<ProgressBar.Track className="h-3.5 bg-white/20">
-							<ProgressBar.Fill className="transition-colors" style={{ background: color }} />
-						</ProgressBar.Track>
-					</ProgressBar>
+			<RankCard background={background} color={color} />
+
+			<RadioGroup onChange={setBackground} value={background}>
+				<Label>Picture</Label>
+
+				<div className="mt-2 grid grid-cols-5 gap-2.5">
+					{BACKGROUNDS.map(({ name, src }) => (
+						<Radio
+							aria-label={name}
+							className="mt-0 h-12 w-full rounded-lg ring-offset-2 ring-offset-surface data-[selected=true]:ring-3 data-[selected=true]:ring-accent"
+							key={name}
+							value={src}
+						>
+							<Radio.Content className="size-full rounded-lg data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-offset-6 data-[focus-visible=true]:outline-focus data-[focus-visible=true]:outline-solid">
+								<img alt="" className="size-full rounded-lg object-cover" src={src} />
+							</Radio.Content>
+						</Radio>
+					))}
 				</div>
-			</div>
+			</RadioGroup>
 
 			<div className="flex flex-col gap-2">
 				<p className="label" id="bar-color">
@@ -342,8 +366,9 @@ function ChatLine({ author, content, earned }: Omit<ChatMessage, "id">) {
 			<div className="min-w-0 flex-1">
 				<span className="font-extrabold">{author}</span>
 				{isBot ? (
-					<Chip className="ml-2 bg-[#4752c4] text-white" size="sm">
-						App
+					<Chip className="ml-2 gap-0.5 bg-[#4752c4] font-bold text-white" size="sm">
+						<Check aria-label="Verified" className="size-3.5" />
+						APP
 					</Chip>
 				) : null}
 				{earned ? (

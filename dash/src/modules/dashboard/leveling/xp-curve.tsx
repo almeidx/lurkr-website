@@ -45,7 +45,7 @@ export function XpCurve({ field }: { readonly field: AnyFieldApi }) {
 						{/* Mounted on first open, so the chart library is only downloaded when someone looks at it */}
 						{hasOpenedChart && (
 							<Suspense
-								fallback={<div className="rounded-2xl bg-surface-secondary" style={{ height: CHART_HEIGHT }} />}
+								fallback={<div className="rounded-field bg-surface-secondary" style={{ height: CHART_HEIGHT }} />}
 							>
 								<XpCurveChart coefficients={coefficients} height={CHART_HEIGHT} isInvalid={validationError !== null} />
 							</Suspense>

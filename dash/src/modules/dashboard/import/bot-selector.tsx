@@ -41,7 +41,7 @@ export function BotSelector({ field }: { readonly field: AnyFieldApi }) {
 				<div className="mt-2 grid gap-2 lg:grid-cols-3">
 					{bots.map(({ disabledReason, icon, label, name }) => (
 						<Radio
-							className="mt-0 w-full rounded-2xl bg-field px-4 py-3 ring-1 ring-field-border ring-inset data-[disabled=true]:bg-transparent data-[disabled=true]:text-muted data-[disabled=true]:ring-separator data-[disabled=true]:[--disabled-opacity:1] data-[selected=true]:ring-[3px] data-[selected=true]:ring-accent data-[disabled=true]:[&_img]:opacity-60 data-[disabled=true]:[&_img]:grayscale"
+							className="mt-0 w-full justify-center rounded-field bg-field px-4 py-3 ring-1 ring-field-border ring-inset data-[disabled=true]:bg-transparent data-[disabled=true]:text-muted data-[disabled=true]:ring-separator data-[disabled=true]:[--disabled-opacity:1] data-[selected=true]:ring-[3px] data-[selected=true]:ring-accent data-[disabled=true]:[&_img]:opacity-60 data-[disabled=true]:[&_img]:grayscale"
 							isDisabled={disabledReason !== undefined}
 							key={name}
 							value={name}

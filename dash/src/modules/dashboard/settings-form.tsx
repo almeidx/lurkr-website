@@ -3,6 +3,8 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
 import { type ComponentType, type PropsWithChildren, type ReactNode, useState } from "react";
 import { type GenericSchema, parse } from "valibot";
+import CircleCheck from "~icons/gravity-ui/circle-check";
+import Pencil from "~icons/gravity-ui/pencil";
 import { SubField } from "@/components/form/sub-field.tsx";
 import { ToggleSurface } from "@/components/form/toggle-surface.tsx";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm, useFormContext } from "@/lib/form.ts";
@@ -107,14 +109,28 @@ function FormElement({ children, saved, settingId }: FormElementProps) {
 
 			{/* In reach from everywhere in a long form */}
 			<div className="dock">
-				<form.Subscribe selector={(state) => state.isDefaultValue}>
-					{(isDefaultValue) => (
-						<output className="font-semibold">{isDefaultValue ? null : "You have unsaved changes"}</output>
-					)}
-				</form.Subscribe>
+				<form.Subscribe selector={(state) => [state.isDefaultValue, state.isSubmitting] as const}>
+					{([isDefaultValue, isSubmitting]) => (
+						<>
+							<output className="mr-auto flex min-w-0 items-center gap-2.5 font-semibold">
+								{isDefaultValue ? (
+									<CircleCheck aria-hidden className="size-5 shrink-0 text-success-soft-foreground" />
+								) : (
+									<Pencil aria-hidden className="size-5 shrink-0 text-warning-soft-foreground" />
+								)}
+								{isDefaultValue ? "All changes saved" : "Unsaved changes"}
+							</output>
 
-				<form.Subscribe selector={(state) => state.isSubmitting}>
-					{(isSubmitting) => <SaveButton pending={isSubmitting} success={saved} />}
+							{isDefaultValue ? null : (
+								<Button isDisabled={isSubmitting} onPress={() => form.reset()} variant="secondary">
+									Discard
+								</Button>
+							)}
+
+							{/* An edit after a save is not saved yet */}
+							<SaveButton pending={isSubmitting} success={saved && !isDefaultValue ? null : saved} />
+						</>
+					)}
 				</form.Subscribe>
 			</div>
 		</form>
@@ -128,7 +144,7 @@ function SaveButton({ pending, success }: SaveButtonProps) {
 
 	return (
 		<Button
-			className="w-40"
+			className="w-40 max-sm:w-32"
 			isDisabled={!hydrated}
 			isPending={pending}
 			type="submit"

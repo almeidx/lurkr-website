@@ -19,7 +19,7 @@ export function ProfilePageSkeleton() {
 
 export function ProfileFrame({ accentColor, apiKeys, background, header, premiumGuild }: ProfileFrameProps) {
 	return (
-		<main className="container mx-auto flex flex-col gap-4 px-4 py-12 text-foreground">
+		<main id="content" className="container mx-auto flex flex-col gap-4 px-4 py-12 text-foreground">
 			<div className="mb-4">{header}</div>
 
 			<SectionCard>

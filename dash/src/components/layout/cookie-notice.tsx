@@ -27,24 +27,29 @@ export function CookieNotice({ defaultHasConsented }: { readonly defaultHasConse
 	}
 
 	return (
-		<Card className="fixed right-4 bottom-4 left-4 z-100003 gap-4 p-6 shadow-overlay sm:left-auto sm:max-w-md">
-			<Card.Header>
-				<Card.Title className="text-xl">Cookies</Card.Title>
-				<Card.Description className="text-base text-foreground">
-					We use functional cookies to provide you with the best experience on our website. For more information, please
-					refer to our{" "}
-					<Link className={linkClasses} to="/privacy">
-						Privacy Policy
-					</Link>
-					.
-				</Card.Description>
-			</Card.Header>
+		<section
+			aria-label="Cookies"
+			className="cookie-notice fixed right-4 bottom-4 left-4 z-100003 sm:left-auto sm:max-w-md"
+		>
+			<Card className="gap-4 p-6 shadow-overlay">
+				<Card.Header>
+					<Card.Title className="text-xl">Cookies</Card.Title>
+					<Card.Description className="text-base text-foreground">
+						We use functional cookies to provide you with the best experience on our website. For more information,
+						please refer to our{" "}
+						<Link className={linkClasses} to="/privacy">
+							Privacy Policy
+						</Link>
+						.
+					</Card.Description>
+				</Card.Header>
 
-			<Card.Footer>
-				<Button onPress={acceptCookies} size="sm">
-					Accept cookies
-				</Button>
-			</Card.Footer>
-		</Card>
+				<Card.Footer>
+					<Button onPress={acceptCookies} size="sm">
+						Accept cookies
+					</Button>
+				</Card.Footer>
+			</Card>
+		</section>
 	);
 }

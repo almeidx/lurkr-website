@@ -6,7 +6,7 @@ export function DocsBubble({ tooltip, path }: DocsBubbleProps) {
 		<Tooltip delay={100}>
 			<Focusable>
 				<a
-					className="ml-2 inline-flex shrink-0 rounded-full"
+					className="touch-target relative ml-2 inline-flex shrink-0 rounded-full"
 					href={`/docs${path}`}
 					rel="noopener noreferrer"
 					target="_blank"

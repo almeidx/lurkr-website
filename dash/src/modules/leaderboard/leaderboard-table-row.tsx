@@ -1,7 +1,5 @@
 import { Disclosure, Surface } from "@heroui/react";
-import clsx from "clsx";
-import type { CSSProperties, ReactNode } from "react";
-import { CutText } from "@/components/cut-text.tsx";
+import type { ReactNode } from "react";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import type { Level } from "@/modules/leaderboard/api-types.ts";
 import { RadialProgressBar } from "@/modules/leaderboard/radial-progress-bar.tsx";
@@ -9,40 +7,23 @@ import { userAvatar } from "@/utils/discord-cdn.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { isSnowflake } from "@/utils/snowflake.ts";
 
-const PODIUM_RANK_STYLE = { "--cut-size": "2.6rem" } as CSSProperties;
-
 export function LeaderboardTableRow({ renderAdminActions, row, showDetails }: LeaderboardTableRowProps) {
-	const isOnPodium = row.rank <= 3;
-
 	return (
 		<Disclosure className="col-span-full grid grid-cols-subgrid" id={row.userId}>
 			<Disclosure.Heading className="col-span-full grid grid-cols-subgrid">
-				<Disclosure.Trigger
-					className={clsx(
-						"col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 text-left transition-colors hover:bg-default",
-						isOnPodium ? "bg-surface-secondary py-3" : "py-1.5",
-					)}
-				>
-					<div className="flex justify-center">
-						{isOnPodium ? (
-							<span className="cut-2" style={PODIUM_RANK_STYLE}>
-								<CutText>{`#${row.rank}`}</CutText>
-							</span>
-						) : (
-							<span className="text-lg font-bold tabular-nums">{row.rank}</span>
-						)}
-					</div>
+				<Disclosure.Trigger className="col-span-full grid grid-cols-subgrid items-center rounded-2xl px-2 py-1.5 text-left transition-colors hover:bg-default">
+					<div className="text-center text-lg font-bold tabular-nums">{row.rank}</div>
 
 					<div className="flex min-w-0 items-center gap-4">
 						<ImageWithFallback
 							alt={`${row.user.username} avatar`}
-							className={clsx("shrink-0 rounded-full", isOnPodium ? "size-11" : "size-8")}
-							height={44}
+							className="size-8 shrink-0 rounded-full"
+							height={32}
 							src={userAvatar(row.userId, row.user.avatar, { format: "webp", size: 64 })}
-							width={44}
+							width={32}
 						/>
 
-						<p className={clsx("truncate", isOnPodium ? "text-lg font-bold" : "font-semibold")}>{row.user.username}</p>
+						<p className="truncate font-semibold">{row.user.username}</p>
 					</div>
 
 					<div className="hidden text-center tabular-nums xs:block">{formatNumber(row.messageCount)}</div>

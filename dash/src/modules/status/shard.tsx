@@ -12,10 +12,7 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 	const detail = health === "offline" ? label : (ping ?? "—");
 
 	return (
-		<ResponsiveTooltip
-			aria-label={`Shard ${shard.shardId}: ${health === "offline" ? label : `${label}, ${ping ?? "no ping yet"}`}`}
-			content={<ShardDetails shard={shard} />}
-		>
+		<ResponsiveTooltip content={<ShardDetails shard={shard} />}>
 			<span
 				className={clsx(
 					"flex h-19 w-full flex-col items-start justify-between rounded-2xl p-3 transition-[scale,background-color]",
@@ -23,9 +20,11 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 				)}
 			>
 				<span className="flex w-full items-center justify-between font-display text-3xl leading-none font-black italic">
+					<span className="sr-only">Shard </span>
 					{shard.shardId}
 					<span className={clsx("size-2.5 shrink-0 rounded-full ring-1 ring-foreground/40", dot)} />
 				</span>
+				{health === "offline" ? null : <span className="sr-only">{ping ? label : `${label}, no ping yet`}</span>}
 				<span className={clsx("text-sm leading-none font-semibold tabular-nums", highlight ? "text-navy" : text)}>
 					{detail}
 				</span>

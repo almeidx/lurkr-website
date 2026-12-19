@@ -1,4 +1,4 @@
-import { Description, Disclosure, Surface, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Description, Disclosure, Label, Slider, Surface, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
 import { useMemo, useReducer, useState } from "react";
 import ArrowDown from "~icons/gravity-ui/arrow-down";
@@ -55,6 +55,9 @@ const PACE_LABELS: Record<Pace, string> = {
 const XP_RANGE_TOOLTIP =
 	"The range of base XP earned per valid message. Whenever a user sends a message (after the cooldown), they gain a random amount of XP between the Min and Max values inclusive";
 
+/** The slider covers the levels most people ask about; any other is typed in the box. */
+const SLIDER_MAX_LEVEL = 100;
+
 /** Past this many days, the day it lands on says nothing. */
 const MAX_DATED_DAYS = 100 * 365;
 
@@ -69,6 +72,7 @@ export function Calculator() {
 
 	const paceDescription = describePace(pace, paceInfo, settings.xpGainInterval);
 	const curvePreset = detectPreset(xpCurve);
+	const sliderMax = Math.min(SLIDER_MAX_LEVEL, maxLevel ?? MAX_LEVEL);
 
 	function getUpdaterForField(field: keyof CalculatorState) {
 		return (value: string) => dispatch({ field, value });
@@ -77,7 +81,22 @@ export function Calculator() {
 	return (
 		<div className="grid w-full items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
 			<div className="flex min-w-0 flex-col gap-4">
-				<Surface className="rounded-3xl p-6 sm:p-8">
+				<Surface className="flex flex-col gap-6 rounded-3xl p-6 sm:p-8">
+					<Slider
+						maxValue={sliderMax}
+						minValue={1}
+						onChange={(value) => dispatch({ field: "desiredLevel", value: String(value) })}
+						value={Math.min(Math.max(Number.parseInt(state.desiredLevel, 10) || 1, 1), sliderMax)}
+					>
+						<Label>Level you want</Label>
+						{/* What is typed below can be past the end of the slider */}
+						<Slider.Output className="text-lg font-bold tabular-nums">{state.desiredLevel || "–"}</Slider.Output>
+						<Slider.Track>
+							<Slider.Fill />
+							<Slider.Thumb />
+						</Slider.Track>
+					</Slider>
+
 					<div className="flex flex-col gap-6 sm:flex-row">
 						<CalculatorInput
 							className="min-w-0 flex-1"
@@ -154,7 +173,7 @@ export function Calculator() {
 
 				<Surface className="rounded-3xl">
 					<Disclosure>
-						<Disclosure.Heading>
+						<Disclosure.Heading level={2}>
 							<Disclosure.Trigger className="flex w-full items-center justify-between gap-4 rounded-3xl p-6 text-left sm:p-8">
 								<span className="flex min-w-0 flex-col gap-1">
 									<span className="text-lg font-bold">Server settings</span>

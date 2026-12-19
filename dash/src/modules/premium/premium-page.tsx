@@ -62,7 +62,7 @@ const FAQ: readonly FrequentQuestion[] = [
 
 export function PremiumPage() {
 	return (
-		<main className="container mx-auto flex flex-col gap-14 px-4 py-12 text-foreground">
+		<main id="content" className="container mx-auto flex flex-col gap-14 px-4 py-12 text-foreground">
 			<PageHeader title="Same features. Higher limits.">
 				All features are free, forever. Supporting us just gets you increased limits and helps keep Lurkr running.
 			</PageHeader>

@@ -6,6 +6,9 @@
 	--mint: #a5d3bf;
 	--paper: #f3fff9;
 
+	/* Too light for the mint page and for paper: `focus-ring` draws a navy line inside it, which is what stands out there */
+	--focus: var(--coral);
+
 	/* The three cuts of a plan's colours, on the slant of the logo */
 	--palette-free: linear-gradient(100deg, #ffe87c 0 34%, #ffac79 34% 67%, #ff7077 67%);
 	--palette-max: linear-gradient(100deg, #aad6c6 0 34%, #fa9079 34% 67%, #74da9c 67%);
@@ -50,8 +53,6 @@
 	--accent-soft-foreground: var(--navy);
 	--success-soft-foreground: #0d5c36;
 	--warning-soft-foreground: #6b4400;
-	/* The focus ring is on the mint page, on paper and on white: the brand's coral is too light for all three */
-	--focus: #b3122c;
 
 	--danger: #c3122f;
 	--danger-foreground: var(--white);
@@ -64,18 +65,16 @@
 	--field-placeholder: var(--muted);
 	/* 3:1 against the surfaces and overlays a field sits on */
 	--field-border: #5f7f8c;
-	/* The focused border takes the colour of the focus ring, so that the two read as one ring */
-	--field-border-focus: var(--focus);
+	/* The focus ring of a field has no navy line inside it: the border is that line */
+	--field-border-focus: var(--navy);
 
 	/* The navy areas: the footer, the numbers band, the stages */
 	--panel: var(--navy);
 	/* The depth under the cut lettering, and under it where the letters sit on a panel */
 	--cut-depth: var(--navy);
 	--cut-depth-panel: #01101f;
-	/* What a tint is mixed into for the layers of a dashboard section */
-	--layer: #fdfdfb;
-	--layer-row: #ffffff;
-	--layer-strength: 1;
+	/* The rows of options on a dashboard section */
+	--layer-row: var(--white);
 }
 
 .dark,
@@ -104,7 +103,6 @@
 	--accent-soft-foreground: var(--yellow);
 	--success-soft-foreground: #8fe0b4;
 	--warning-soft-foreground: var(--yellow);
-	--focus: var(--yellow);
 
 	--danger: #d02a44;
 	--danger-foreground: var(--white);
@@ -123,7 +121,5 @@
 	--panel: #031226;
 	--cut-depth: #010b17;
 	--cut-depth-panel: #000711;
-	--layer: #0d2848;
 	--layer-row: #12314f;
-	--layer-strength: 0.5;
 }

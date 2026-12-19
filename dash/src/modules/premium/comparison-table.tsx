@@ -1,4 +1,4 @@
-import { Chip, Surface, Tabs } from "@heroui/react";
+import { Chip, Surface, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
 import clsx from "clsx";
 import { useId, useState } from "react";
@@ -23,18 +23,24 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 			</h3>
 
 			<div className="mb-4 md:hidden">
-				<Tabs onSelectionChange={(key) => setSelectedTier(key as PremiumTier)} selectedKey={selectedTier}>
-					<Tabs.ListContainer>
-						<Tabs.List aria-label="Plan to compare" className="w-full">
-							{PLAN_COLUMNS.map((plan) => (
-								<Tabs.Tab className="flex-1" id={plan.tier} key={plan.tier}>
-									{plan.label}
-									<Tabs.Indicator />
-								</Tabs.Tab>
-							))}
-						</Tabs.List>
-					</Tabs.ListContainer>
-				</Tabs>
+				<ToggleButtonGroup
+					aria-label="Plan to compare"
+					disallowEmptySelection
+					fullWidth
+					isDetached
+					onSelectionChange={(keys) => {
+						const [tier] = keys;
+						if (tier) setSelectedTier(tier as PremiumTier);
+					}}
+					selectedKeys={[selectedTier]}
+					selectionMode="single"
+				>
+					{PLAN_COLUMNS.map((plan) => (
+						<ToggleButton id={plan.tier} key={plan.tier}>
+							{plan.label}
+						</ToggleButton>
+					))}
+				</ToggleButtonGroup>
 			</div>
 
 			<Surface className="overflow-hidden rounded-3xl">
@@ -82,7 +88,9 @@ function PlanHeading({ className, plan }: { readonly className: string; readonly
 			className={clsx(
 				HEADING_CLASS_NAME,
 				"w-44 text-center",
-				plan.key === "ultimate" && "bg-linear-100 from-[#a2fbec] to-[#f7b6fb] text-navy",
+				plan.key === "ultimate" &&
+					// Starts under the column before it, so the colour comes in with no edge
+					"relative isolate text-navy before:absolute before:inset-y-0 before:right-0 before:-left-18 before:-z-1 before:bg-linear-to-r before:from-transparent before:via-[#a2fbec] before:via-45% before:to-[#f7b6fb]",
 				className,
 			)}
 			scope="col"

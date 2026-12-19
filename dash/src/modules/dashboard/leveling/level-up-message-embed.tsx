@@ -39,7 +39,7 @@ export function LevelUpMessageEmbed({ actions, emojis, roles }: LevelUpMessageEm
 			<Disclosure.Content className={hasErrors ? "transition-none" : undefined}>
 				{/* The body is padded: pulled back out, the editor shares the edges of the button that opens it */}
 				<Disclosure.Body className="-mx-2">
-					<Surface className="rounded-2xl border border-border p-4" variant="transparent">
+					<Surface className="rounded-field border border-border p-4" variant="transparent">
 						<Suspense>
 							<EmbedBuilder
 								actions={actions}

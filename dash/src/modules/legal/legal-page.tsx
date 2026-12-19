@@ -6,7 +6,7 @@ import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
 
 export function LegalPage({ children, dated, lastModified, title }: LegalPageProps) {
 	return (
-		<main className="container mx-auto flex flex-col gap-8 px-4 py-12">
+		<main id="content" className="container mx-auto flex flex-col gap-8 px-4 py-12">
 			<CutHeading as="h1" size={1}>
 				{title}
 			</CutHeading>

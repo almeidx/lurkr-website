@@ -29,7 +29,7 @@ export function OverviewPageSkeleton() {
 
 export function OverviewFrame({ children, intro, notices, user }: OverviewFrameProps) {
 	return (
-		<div className={PAGE_CLASS_NAME}>
+		<main id="content" className={PAGE_CLASS_NAME}>
 			<header className="flex items-center gap-5">
 				<Greeting heading="h1" user={user}>
 					{intro}
@@ -39,7 +39,7 @@ export function OverviewFrame({ children, intro, notices, user }: OverviewFrameP
 			{notices}
 
 			<div className="flex flex-col gap-4">{children}</div>
-		</div>
+		</main>
 	);
 }
 
@@ -54,7 +54,7 @@ export function OverviewGroup({ children, count, name }: OverviewGroupProps) {
 					{name}
 				</h2>
 				{typeof count === "string" ? (
-					<Chip className="bg-(--tint-row) font-bold tabular-nums" size="lg">
+					<Chip className="bg-(--layer-row) font-bold text-foreground tabular-nums" size="lg">
 						{count}
 					</Chip>
 				) : (

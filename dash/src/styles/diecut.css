@@ -92,6 +92,16 @@
 	.cut > span {
 		color: CanvasText;
 	}
+
+	/* Their state is told by fills, which a contrast theme would remove */
+	.switch__control,
+	.radio__control,
+	.checkbox__control,
+	.slider__track,
+	.toggle-button,
+	.tabs__indicator {
+		forced-color-adjust: none;
+	}
 }
 
 /* ---- HeroUI in the brand's colours ---- */
@@ -115,13 +125,31 @@
 	--toggle-button-fg-selected: var(--accent-foreground);
 }
 
-/* A switch that is off is told apart from its surface by an edge, not by its fill alone */
-.switch:not([data-selected="true"]) .switch__control {
+/* The capitals of Sofia Sans sit above the middle of their line, which shows beside the icons of a tag: the box of the
+   name is its capitals, with the same room above and below them */
+@supports (text-box: trim-both cap alphabetic) {
+	.tag__name {
+		padding-block: 0.36em;
+		text-box: trim-both cap alphabetic;
+	}
+}
+
+/* A switch is told apart from its surface by an edge, not by its fill alone */
+.switch .switch__control {
 	box-shadow: inset 0 0 0 1.5px var(--field-border);
 }
 
-.switch[data-selected="true"] .switch__thumb {
-	background: light-dark(var(--yellow), var(--navy));
+.switch[data-selected="true"] {
+	--switch-control-bg-checked: var(--coral);
+	--switch-control-bg-checked-hover: #ff878d;
+
+	.switch__control {
+		box-shadow: inset 0 0 0 1.5px light-dark(var(--navy), var(--coral));
+	}
+
+	.switch__thumb {
+		background: var(--navy);
+	}
 }
 
 /* ---- The areas on navy ---- */
@@ -129,7 +157,6 @@
 .panel {
 	--foreground: var(--paper);
 	--muted: #b9d6d0;
-	--focus: var(--yellow);
 	--default: #ffffff1f;
 	--default-hover: #ffffff33;
 	--default-foreground: var(--paper);
@@ -397,51 +424,48 @@
 
 /* ---- The dashboard's layers ---- */
 
-/* Each section has one tint: strong in its header, lighter behind its options, which are on near-white rows. The tints
-   go round by position, so a new section gets one by itself. None is red: that is kept for problems. */
+/* Each section is one solid colour. Down a page they step through the fade of the logo, from yellow to coral and back,
+   by position, so a new section gets its colour by itself. The options are on rows of their own. */
 .section {
-	--tint: #ffd94f;
-	--tint-top: color-mix(in oklab, var(--tint) calc(36% * var(--layer-strength)), var(--layer));
-	--tint-body: color-mix(in oklab, var(--tint) calc(18% * var(--layer-strength)), var(--layer));
-	--tint-row: color-mix(in oklab, var(--tint) 3%, var(--layer-row));
-	--separator: color-mix(in oklab, var(--tint) calc(40% * var(--layer-strength)), var(--border));
+	--tint: #ffe87c;
+	/* The card's less the padding around the row, so that the two curves run parallel */
+	--row-radius: calc(var(--radius-3xl) - 0.6rem);
 	gap: 0;
 	padding: 0.6rem;
-	border-radius: 1.5rem;
-	background: var(--tint-body);
+	border-radius: var(--radius-3xl);
+	background: var(--tint);
 
-	&:has(> .section__top) {
-		padding-top: 0;
+	&:nth-of-type(8n + 2),
+	&:nth-of-type(8n) {
+		--tint: #ffcf76;
 	}
 
-	&:nth-of-type(6n + 2) {
-		--tint: #74bdf0;
+	/* A section after a form goes on from the ones in it */
+	form + &,
+	&:nth-of-type(8n + 3),
+	&:nth-of-type(8n + 7) {
+		--tint: #ffb36f;
 	}
 
-	&:nth-of-type(6n + 3) {
-		--tint: #bd9bf0;
+	&:nth-of-type(8n + 4),
+	&:nth-of-type(8n + 6) {
+		--tint: #ff9273;
 	}
 
-	&:nth-of-type(6n + 4) {
-		--tint: #5fcf9f;
-	}
-
-	&:nth-of-type(6n + 5) {
-		--tint: #ffab6b;
-	}
-
-	&:nth-of-type(6n) {
-		--tint: #9fb4bb;
+	&:nth-of-type(8n + 5) {
+		--tint: var(--coral);
 	}
 }
 
 .section__top {
 	display: flex;
 	align-items: center;
-	margin: 0 -0.6rem 0.6rem;
-	padding: 0.85rem 1.5rem;
-	border-radius: 1.5rem 1.5rem 0 0;
-	background: var(--tint-top);
+	padding: 0.25rem 0.9rem 0.85rem;
+	color: var(--navy);
+
+	> h2 {
+		color: inherit;
+	}
 }
 
 .section__body {
@@ -450,16 +474,50 @@
 	gap: 1rem;
 	min-width: 0;
 	padding: 1.15rem 0.9rem;
-	border-radius: 1rem;
-	background: var(--tint-row);
+	border-radius: var(--row-radius);
+	background: var(--layer-row);
 
-	/* Between two options, the body is cut through to the tint */
+	/* A box among the options has the corners of the fields beside it */
+	.alert {
+		border-radius: var(--field-radius);
+	}
+
+	/* Between two options, the body is cut through to the colour of the section, with the corners of a row on both sides */
 	> .separator {
+		--corner: #0000 var(--row-radius), var(--tint) calc(var(--row-radius) + 0.5px);
+		position: relative;
 		align-self: stretch;
+		overflow: visible;
 		width: auto;
 		height: 0.6rem;
 		margin: 0.25rem -0.9rem;
-		background: var(--tint-body);
+		border-radius: 0;
+		background: var(--tint);
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			/* A pixel over the edges, which can fall between two pixels of the screen */
+			inset-inline: -1px;
+			height: calc(var(--row-radius) + 1px);
+			background-repeat: no-repeat;
+			background-size: calc(var(--row-radius) + 1px) 100%;
+			pointer-events: none;
+		}
+
+		&::before {
+			bottom: calc(100% - 1px);
+			background-image: radial-gradient(circle at 100% 0, var(--corner)), radial-gradient(circle at 0 0, var(--corner));
+			background-position: left, right;
+		}
+
+		&::after {
+			top: calc(100% - 1px);
+			background-image:
+				radial-gradient(circle at 100% 100%, var(--corner)), radial-gradient(circle at 0 100%, var(--corner));
+			background-position: left, right;
+		}
 	}
 }
 
@@ -470,10 +528,9 @@
 	bottom: 0.9rem;
 	display: flex;
 	align-items: center;
-	justify-content: flex-end;
-	gap: 0.75rem 1rem;
-	padding: 0.7rem 0.8rem 0.7rem 1.25rem;
-	border-radius: 1.5rem;
+	gap: 0.75rem;
+	padding: 0.6rem 0.6rem 0.6rem 1.5rem;
+	border-radius: var(--radius-3xl);
 	background: color-mix(in srgb, var(--surface) 94%, transparent);
 	box-shadow: 0 2px 14px #05234433;
 	backdrop-filter: blur(14px);
@@ -584,4 +641,10 @@
 		--muted: var(--foreground);
 		--field-border: var(--foreground);
 	}
+}
+
+/* hero ui: 21px wide, under the 24px a target needs */
+.autocomplete__clear-button {
+	min-width: 1.5rem;
+	min-height: 1.5rem;
 }

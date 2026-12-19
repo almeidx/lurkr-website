@@ -28,7 +28,7 @@ const AUTO_DOMAIN = ["auto", "auto"];
 
 export function MemberCountChart({ granularity, points }: MemberCountChartProps) {
 	return (
-		<ResponsiveContainer className="rounded-2xl bg-surface-secondary" height="100%" width="100%">
+		<ResponsiveContainer className="rounded-field bg-surface-secondary" height="100%" width="100%">
 			<AreaChart data={points} margin={CHART_MARGIN}>
 				<defs>
 					<linearGradient id="memberCountGradient" x1="0" x2="0" y1="0" y2="1">
@@ -114,7 +114,7 @@ export function GrowthChangeChart({ buckets, granularity }: GrowthChangeChartPro
 	}));
 
 	return (
-		<ResponsiveContainer className="rounded-2xl bg-surface-secondary" height="100%" width="100%">
+		<ResponsiveContainer className="rounded-field bg-surface-secondary" height="100%" width="100%">
 			<BarChart data={data} margin={CHART_MARGIN}>
 				<CartesianGrid stroke="var(--separator-tertiary)" strokeDasharray="3 3" vertical={false} />
 

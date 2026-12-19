@@ -7,12 +7,14 @@ import prettyMilliseconds from "pretty-ms";
 import { lazy, Suspense } from "react";
 import { ErrorState } from "@/components/error-state.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
+import type { Level } from "@/modules/leaderboard/api-types.ts";
 import { invalidateLeaderboards, leaderboardQueryOptions, LeaderboardView } from "@/modules/leaderboard/api.ts";
 import { leaderboardDescription } from "@/modules/leaderboard/head.ts";
 import { LeaderboardFrame, LeaderboardPageSkeleton } from "@/modules/leaderboard/leaderboard-page-skeleton.tsx";
 import { LeaderboardTable } from "@/modules/leaderboard/leaderboard-table.tsx";
 import { giveNsfwConsent } from "@/modules/leaderboard/nsfw-consent.ts";
 import { PageSelector } from "@/modules/leaderboard/page-selector.tsx";
+import { Podium } from "@/modules/leaderboard/podium.tsx";
 import { SortableMultipliers, SortableRoleRewards } from "@/modules/leaderboard/rewards-and-multipliers.tsx";
 import { leaderboardSearch } from "@/modules/leaderboard/search.ts";
 import { SidebarSection } from "@/modules/leaderboard/sidebar-section.tsx";
@@ -22,6 +24,8 @@ import { guildIcon } from "@/utils/discord-cdn.ts";
 const MemberAdminActions = lazy(async () =>
 	import("@/modules/leaderboard/member-admin-actions.tsx").then((mod) => ({ default: mod.MemberAdminActions })),
 );
+
+const PODIUM_PLACES = 3;
 
 export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 	const { data, isPlaceholderData } = useQuery({
@@ -33,7 +37,7 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 
 	// Only for a query the cache dropped: the loader fetched the first page shown, and another keeps the last one shown
 	if (!data) {
-		return <LeaderboardPageSkeleton />;
+		return <LeaderboardPageSkeleton hasPodium={page === 1} />;
 	}
 
 	// The route's loader redirects a leaderboard that had moved when it ran. This one moved since: the query loaded
@@ -84,6 +88,17 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 		xpPerMessageMin,
 	} = data.leaderboard;
 
+	const podium = levels.filter((member) => member.rank <= PODIUM_PLACES);
+	const rest = levels.filter((member) => member.rank > PODIUM_PLACES);
+
+	const renderAdminActions = isManager
+		? (member: Level) => (
+				<Suspense>
+					<MemberAdminActions guildId={guild.id} member={member} xpCurve={xpCurve} />
+				</Suspense>
+			)
+		: undefined;
+
 	return (
 		<LeaderboardFrame
 			description={<p className="text-lg">{leaderboardDescription(guild.name)}</p>}
@@ -98,6 +113,14 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 					src={guildIcon(guild.id, guild.icon)}
 					width={80}
 				/>
+			}
+			podium={
+				podium.length > 0 ? (
+					// Keyed for the same reason as the table
+					<div className={clsx("transition-opacity", isPlaceholderData && "opacity-60")} key={guild.id}>
+						<Podium members={podium} renderAdminActions={renderAdminActions} />
+					</div>
+				) : null
 			}
 			sidebar={
 				<>
@@ -127,19 +150,9 @@ export function LeaderboardPage({ entry, page }: LeaderboardPageProps) {
 			>
 				{/* Keyed by the server: a member on two leaderboards would keep an open dialog, and what was typed in it, from
 				    one to the other, and save it to the wrong server */}
-				<LeaderboardTable
-					data={levels}
-					key={guild.id}
-					renderAdminActions={
-						isManager
-							? (member) => (
-									<Suspense>
-										<MemberAdminActions guildId={guild.id} member={member} xpCurve={xpCurve} />
-									</Suspense>
-								)
-							: undefined
-					}
-				/>
+				{rest.length > 0 ? (
+					<LeaderboardTable data={rest} key={guild.id} renderAdminActions={renderAdminActions} />
+				) : null}
 
 				{levels.length === 0 ? (
 					page > 2 ? (
@@ -188,7 +201,7 @@ function NsfwConsentGate({ guildName }: { readonly guildName: string }) {
 	}
 
 	return (
-		<div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 py-8">
+		<main id="content" className="container mx-auto flex min-h-[60vh] items-center justify-center px-4 py-8">
 			<Surface className="w-full max-w-xl rounded-3xl p-8 text-center">
 				<h1 className={typographyVariants({ align: "center", type: "h2" }).base()}>Age-restricted leaderboard</h1>
 
@@ -205,7 +218,7 @@ function NsfwConsentGate({ guildName }: { readonly guildName: string }) {
 					<BackToLeaderboards variant="secondary" />
 				</div>
 			</Surface>
-		</div>
+		</main>
 	);
 }
 

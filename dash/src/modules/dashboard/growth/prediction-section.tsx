@@ -95,7 +95,7 @@ function PaceForecast({ averagePerDay, memberCount, today }: PaceForecastProps) 
 					<Separator />
 
 					<div className="flex flex-col gap-3">
-						<h4 className="text-sm text-muted">Upcoming Targets</h4>
+						<h3 className="text-sm text-muted">Upcoming Targets</h3>
 						<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2">
 							{targets.map((upcoming) => (
 								<Fragment key={upcoming}>
@@ -113,7 +113,7 @@ function PaceForecast({ averagePerDay, memberCount, today }: PaceForecastProps) 
 			<Separator />
 
 			<div className="flex flex-col gap-3">
-				<h4 className="text-sm text-muted">Expected Members</h4>
+				<h3 className="text-sm text-muted">Expected Members</h3>
 				<dl className="grid gap-6 sm:grid-cols-3">
 					{PROJECTIONS.map(({ days, label }) => {
 						const projected = projectedCount(memberCount, averagePerDay, days);

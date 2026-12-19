@@ -25,6 +25,13 @@ The site wears the cut lettering of the logo. Colours are tokens in
 - **Icons:** the Gravity UI set (`~icons/gravity-ui/*`), as HeroUI does. Discord
   keeps its own logo.
 - **Announcements and warnings:** `Announcement`, at the top of a page.
+- **Page content:** every page, its skeleton and its error render their own
+  `<main id="content">`, the target of the "Skip to content" link. In the dashboard
+  that is `DashboardPage`, not the frame around it. Something new that sticks to an
+  edge of the window needs its room in the `scroll-padding` of `globals.css`, or it
+  covers what gets the focus.
+- **Focus:** `focus-ring` is coral with a navy line inside it. Coral alone does not
+  stand out on the light pages.
 - **Text on colour:** 4.5:1 in both schemes. Coral, yellow and mint are fills, not
   text colours; use the `*-soft-foreground` tokens for coloured text.
 
@@ -32,8 +39,11 @@ The site wears the cut lettering of the logo. Colours are tokens in
 
 - A new page goes in `sections.ts` with one of the groups; both menus and the
   overview follow from it.
-- A page is a stack of `Section`s that are siblings. Each takes a tint from its
-  place in the stack, and a `Separator` parts two options inside one.
+- A page is a stack of `Section`s that are siblings. Each is one solid colour of
+  the logo's fade, from its place in the stack, and a `Separator` parts two options
+  inside one.
+- **Corners:** `rounded-3xl` for a card, `--row-radius` for a row on a section, and
+  `rounded-field` for a box among the options of a row.
 - A state is always told in words next to its icon and colour.
 - `SettingsForm` keeps its save button in the dock at the bottom of the window.
 

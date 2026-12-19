@@ -19,7 +19,7 @@ export function DashboardFrame({ children, menu }: { readonly children: ReactNod
 				{menu}
 			</div>
 
-			<main className="min-w-0 flex-1">{children}</main>
+			<div className="flex min-w-0 flex-1 flex-col">{children}</div>
 		</div>
 	);
 }

@@ -51,7 +51,7 @@ export function XpCurveChart({ coefficients, height, isInvalid }: XpCurveChartPr
 				{showComparison ? "Hide" : "Compare"} presets
 			</Button>
 
-			<ResponsiveContainer className="rounded-2xl bg-surface-secondary" height={height} width="100%">
+			<ResponsiveContainer className="rounded-field bg-surface-secondary" height={height} width="100%">
 				<ComposedChart data={chartData} margin={{ bottom: 20, left: 50, right: 20, top: 20 }}>
 					<defs>
 						<linearGradient id="xpGradient" x1="0" x2="0" y1="0" y2="1">

@@ -37,7 +37,7 @@ const secondaryLinkClassName = buttonVariants({
 
 export function HomePage({ wrappedNoticeYear }: HomePageProps) {
 	return (
-		<main className="flex flex-col">
+		<main id="content" className="flex flex-col">
 			<LoginFailureNotice />
 
 			{wrappedNoticeYear === null ? null : <WrappedNotice year={wrappedNoticeYear} />}

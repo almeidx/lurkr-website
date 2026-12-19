@@ -107,7 +107,7 @@ export function MultiSelect<Option extends BaseOption>({
 									{values.map((value) => (
 										<Tag className="max-w-full" id={value.id} key={value.id} textValue={value.name}>
 											{icon(value)}
-											<span className="truncate">{value.name}</span>
+											<span className="tag__name truncate">{value.name}</span>
 											<Tag.RemoveButton aria-label="Remove" />
 										</Tag>
 									))}

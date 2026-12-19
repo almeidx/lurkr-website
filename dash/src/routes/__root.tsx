@@ -1,6 +1,7 @@
 import displayFontUrl from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-italic.woff2?url";
 import textFontUrl from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
 import { Toast } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
@@ -116,6 +117,13 @@ function RootLayout() {
 
 	return (
 		<>
+			<a
+				className={buttonVariants({ className: "fixed top-3 left-4 z-60 -translate-y-24 focus:translate-y-0" })}
+				href="#content"
+			>
+				Skip to content
+			</a>
+
 			{isPreview && <PreviewWarning />}
 			<div className="flex flex-1 flex-col">
 				<Navbar menu={dashboardMenu}>

@@ -94,10 +94,11 @@ export function Slider({
 
 	return (
 		// The margin is where the scale under the track is drawn
-		<div className={clsx("flex max-w-lg items-center gap-4", steps.length > 0 && "mb-3")}>
+		<div className={clsx("flex max-w-lg items-start gap-4", steps.length > 0 && "mb-3")}>
 			<HeroSlider
 				aria-labelledby={labelledBy}
-				className="flex-1"
+				// The box beside it is taller than the track: their middles share a line, and the scale hangs below
+				className="mt-1.25 flex-1"
 				id={id}
 				maxValue={max}
 				minValue={min}

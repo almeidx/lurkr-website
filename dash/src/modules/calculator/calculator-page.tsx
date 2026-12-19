@@ -35,7 +35,7 @@ const FAQ: readonly FrequentQuestion[] = [
 
 export function CalculatorPage() {
 	return (
-		<main className="container mx-auto flex flex-col gap-14 px-4 py-12 text-foreground">
+		<main id="content" className="container mx-auto flex flex-col gap-14 px-4 py-12 text-foreground">
 			<PageHeader title="How long will it take?">
 				Calculate how much you need to chat instead of lurking in order to reach the level you want!
 			</PageHeader>

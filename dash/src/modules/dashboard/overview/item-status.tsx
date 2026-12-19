@@ -25,7 +25,7 @@ export function ItemStatus({ guildId, status }: { readonly guildId: Snowflake; r
 
 	return (
 		<Link
-			className="flex min-h-16 items-center gap-3 rounded-2xl bg-(--tint-row) px-3 py-2.5 transition-colors hover:bg-default"
+			className="flex min-h-16 items-center gap-3 rounded-(--row-radius) bg-(--layer-row) px-3 py-2.5 transition-colors hover:bg-default"
 			params={{ guildId }}
 			to={dashboardSection(section).to}
 		>

@@ -12,7 +12,7 @@ export function LeaderboardsPageSkeleton() {
 
 export function LeaderboardsFrame({ children }: { readonly children: ReactNode }) {
 	return (
-		<main className="container mx-auto flex flex-col gap-8 px-4 py-12 text-foreground">
+		<main id="content" className="container mx-auto flex flex-col gap-8 px-4 py-12 text-foreground">
 			<PageHeader title="Leaderboards">
 				View the leveling leaderboard of any Lurkr-enabled server including insights and information how best to level
 				up!

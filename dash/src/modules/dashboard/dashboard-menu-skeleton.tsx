@@ -45,9 +45,9 @@ export function MenuFrame({ guildId, picker, premium }: MenuFrameProps) {
 						</ul>
 					</div>
 				))}
-			</nav>
 
-			{premium}
+				{premium}
+			</nav>
 		</div>
 	);
 }

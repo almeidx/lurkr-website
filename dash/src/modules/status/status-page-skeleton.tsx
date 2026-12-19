@@ -16,7 +16,7 @@ export function StatusPageSkeleton() {
 
 export function StatusFrame({ children }: { readonly children: ReactNode }) {
 	return (
-		<main className="container mx-auto flex flex-col gap-10 px-4 py-12 text-foreground">
+		<main id="content" className="container mx-auto flex flex-col gap-10 px-4 py-12 text-foreground">
 			<PageHeader title="Is Lurkr online?">Check if the bot is online or having issues in your server!</PageHeader>
 
 			<div className="flex w-full flex-col gap-10">{children}</div>

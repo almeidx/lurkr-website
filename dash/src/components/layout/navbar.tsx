@@ -69,7 +69,7 @@ export function Navbar({ children, menu }: NavbarProps) {
 						<LurkrMark className="h-auto w-28" label="Lurkr home" shape="word" />
 					</Link>
 
-					<nav className="hidden shrink-0 md:block">
+					<nav aria-label="Main" className="hidden shrink-0 md:block">
 						<ul className="flex items-center gap-0.5 lg:gap-1">
 							{NAV_LINKS.map(({ label, to }) => (
 								<li key={to}>
@@ -125,7 +125,9 @@ export function Navbar({ children, menu }: NavbarProps) {
 									<MobileMenuHeading>Navigation</MobileMenuHeading>
 								</>
 							) : null}
-							<MobileNavLinks activeNavLink={activeNavLink} />
+							<nav aria-label="Main">
+								<MobileNavLinks activeNavLink={activeNavLink} />
+							</nav>
 						</Drawer.Body>
 						<Drawer.Footer className="block">{children}</Drawer.Footer>
 					</Drawer.Dialog>

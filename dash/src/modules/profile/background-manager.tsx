@@ -174,7 +174,7 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 			/>
 
 			{backgroundUrl ? (
-				<div className="overflow-hidden rounded-2xl border border-border">
+				<div className="overflow-hidden rounded-field border border-border">
 					<img
 						alt="Your rank card background"
 						className="aspect-4/1 w-full object-cover"

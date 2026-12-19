@@ -8,7 +8,7 @@ const SECTIONS = [3, 2, 4];
 export function DashboardPageSkeleton() {
 	return (
 		// The navigation progress bar announces the loading page
-		<div aria-busy className={PAGE_CLASS_NAME}>
+		<main id="content" aria-busy className={PAGE_CLASS_NAME}>
 			<div className="space-y-3">
 				<Skeleton className="h-14 w-64 rounded-lg" />
 				<Skeleton className="h-6 w-80 max-w-full rounded-lg" />
@@ -26,6 +26,6 @@ export function DashboardPageSkeleton() {
 					))}
 				</Section>
 			))}
-		</div>
+		</main>
 	);
 }

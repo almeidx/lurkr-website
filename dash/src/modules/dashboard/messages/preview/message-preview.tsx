@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { isHTTPError } from "ky";
 import { type PropsWithChildren, use, useId, useState } from "react";
+import Check from "~icons/gravity-ui/check";
 import logoSmallImg from "@/assets/logo-small.webp";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
@@ -139,7 +140,7 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 				<div
 					aria-busy={isFetching}
 					className={clsx(
-						"message-preview @container rounded-2xl border border-border bg-(--discord-background) p-3 text-(--discord-text) transition-opacity sm:p-4",
+						"message-preview @container rounded-field border border-border bg-(--discord-background) p-3 text-(--discord-text) transition-opacity sm:p-4",
 						message !== data && "opacity-60",
 					)}
 				>
@@ -156,7 +157,8 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 
 							<div className="flex items-center gap-1.5 leading-[1.375rem]">
 								<span className="font-medium text-(--discord-strong)">Lurkr</span>
-								<span className="rounded-sm bg-blurple px-1 text-[0.625rem] leading-[0.9375rem] font-semibold text-white">
+								<span className="flex items-center gap-0.5 rounded-sm bg-[#4752c4] px-1 text-[0.625rem] leading-[0.9375rem] font-semibold text-white">
+									<Check aria-label="Verified" className="size-2.5" />
 									APP
 								</span>
 							</div>

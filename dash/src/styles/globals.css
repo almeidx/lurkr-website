@@ -27,6 +27,16 @@
 	:root {
 		--reveal-delay: 200ms;
 		font-size: 106.25%;
+		/* What gets the focus, or is linked to, is not scrolled under the navbar or the save bar of a form */
+		scroll-padding-top: 5.5rem;
+	}
+
+	:root:has(.dock) {
+		scroll-padding-bottom: 5.5rem;
+	}
+
+	:root:has(.cookie-notice) {
+		scroll-padding-bottom: 15rem;
 	}
 
 	body {
@@ -134,6 +144,24 @@
 		.toast[data-frontmost="true"]:not([data-exiting="true"]) .toast__close-button {
 			@apply pointer-events-auto opacity-100;
 		}
+	}
+}
+
+/* Adds to HeroUI's utility: the gap between an element and its ring is a navy line */
+@utility focus-ring {
+	--tw-ring-offset-color: var(--navy);
+
+	/* A ring is a shadow, which Windows' contrast themes remove */
+	@media (forced-colors: active) {
+		outline: 2px solid Highlight !important;
+		outline-offset: 2px;
+	}
+}
+
+@utility focus-field-ring {
+	@media (forced-colors: active) {
+		outline: 2px solid Highlight !important;
+		outline-offset: 2px;
 	}
 }
 
