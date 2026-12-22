@@ -16,7 +16,7 @@ export function StatusPageSkeleton() {
 
 export function StatusFrame({ children }: { readonly children: ReactNode }) {
 	return (
-		<div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-10 px-4 py-12 text-foreground">
+		<div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-12 px-4 py-12 text-foreground">
 			<PageHeader title="Bot Status">Check if the bot is online or having issues in your server!</PageHeader>
 
 			<div className="flex w-full flex-col items-center gap-8">{children}</div>

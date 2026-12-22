@@ -13,8 +13,8 @@ export function GuildListPageSkeleton() {
 
 export function GuildListFrame({ children, user }: { readonly children: ReactNode; readonly user?: User | undefined }) {
 	return (
-		<div className="flex flex-col items-center gap-2 py-4 text-foreground">
-			<header className="mt-3 flex gap-8 px-4 md:px-0">
+		<div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-12 px-4 py-12 text-foreground">
+			<header className="flex gap-8">
 				<Greeting heading="h1" user={user}>
 					<p className="text-base text-muted">
 						Which server would like to configure today? Below you can find a list of all of your servers you are able to
@@ -27,7 +27,7 @@ export function GuildListFrame({ children, user }: { readonly children: ReactNod
 				</Greeting>
 			</header>
 
-			{children}
+			<div className="flex w-full flex-col items-center">{children}</div>
 		</div>
 	);
 }

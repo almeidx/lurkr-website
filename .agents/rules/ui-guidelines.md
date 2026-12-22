@@ -11,6 +11,15 @@ must be available on touch devices, use the existing wrapper:
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
 ```
 
+## Page headers
+
+A page reached from the navbar is one column on one rhythm:
+`gap-12 px-4 py-12`, so every title starts on the same line and its content
+starts 48px under its header. A public page opens with `PageHeader`
+(`@/components/page-header.tsx`): never a hand-built `h1`. The list of the
+user's servers greets them with `Greeting` instead, on the same rhythm. What a
+page holds keeps no top margin of its own: the page's gap places it.
+
 ## Edge lines
 
 Set in the gridlines pass of 2026-12-05. Keep new rows on these lines and fix

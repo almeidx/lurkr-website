@@ -37,7 +37,7 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 
 	return (
 		<>
-			<form className="mt-12 flex max-w-full items-center gap-4 px-4" onSubmit={handleSubmit}>
+			<form className="flex max-w-full items-center gap-4" onSubmit={handleSubmit}>
 				<input
 					aria-label="Search servers"
 					className={inputVariants({ className: "w-72 min-w-0 md:w-96" })}
@@ -67,7 +67,7 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 			</form>
 
 			{guilds.length ? (
-				<div className="my-7 flex max-w-2xl flex-wrap justify-center gap-12">
+				<div className="mt-7 flex max-w-2xl flex-wrap justify-center gap-12">
 					{filteredGuilds.map((guild, idx) => (
 						<Tooltip closeDelay={0} delay={0} key={guild.id}>
 							<Focusable>
