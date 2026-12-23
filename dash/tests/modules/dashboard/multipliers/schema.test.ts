@@ -21,6 +21,7 @@ const values: MultipliersValues = {
 	prioritiseMultiplierRoleHierarchy: true,
 	voteBoostedXp: true,
 	xpGlobalMultiplier: 1.25,
+	xpMultiplierMode: "Additive",
 	xpMultipliers: [channelMultiplier, roleMultiplier],
 };
 
@@ -70,6 +71,7 @@ describe("multipliers schema", () => {
 			prioritiseMultiplierRoleHierarchy: false,
 			voteBoostedXp: false,
 			xpGlobalMultiplier: 1.25,
+			xpMultiplierMode: "Additive",
 			xpMultipliers: [],
 		});
 	});
@@ -90,6 +92,10 @@ describe("multipliers schema", () => {
 			expect(parse({ xpGlobalMultiplier }).success).toBe(false);
 		},
 	);
+
+	it("rejects an unknown multiplier mode", () => {
+		expect(parse({ xpMultiplierMode: "Lowest" as MultipliersValues["xpMultiplierMode"] }).success).toBe(false);
+	});
 
 	it.each([
 		["0.01", 0.01],

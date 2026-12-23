@@ -96,6 +96,7 @@ export interface GuildSettings {
 	xpPerMessageMin: number;
 	xpPerMessageMax: number;
 	xpMessageEmbed: Embed | null;
+	xpMultiplierMode: XpMultiplierMode;
 	xpMultipliers: XpMultiplier[];
 	xpRoleRewards: XpRoleReward[];
 	syncRoleRewardsOnJoin: boolean;
@@ -132,6 +133,18 @@ export const XpMultiplierType = {
 } as const;
 
 export type XpMultiplierType = (typeof XpMultiplierType)[keyof typeof XpMultiplierType];
+
+/** How the global, channel and role multipliers that apply to a message become one. */
+export const XpMultiplierMode = {
+	Additive: "Additive",
+	ChannelFirst: "ChannelFirst",
+	Highest: "Highest",
+	Multiplicative: "Multiplicative",
+	OverrideGlobal: "OverrideGlobal",
+	RoleFirst: "RoleFirst",
+} as const;
+
+export type XpMultiplierMode = (typeof XpMultiplierMode)[keyof typeof XpMultiplierMode];
 
 export const LeaderboardVisibility = {
 	ManagersOnly: "ManagersOnly",
