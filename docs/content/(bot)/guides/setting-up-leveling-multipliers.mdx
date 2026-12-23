@@ -39,12 +39,16 @@ will take away XP.**
 ## Understanding the Hierarchy
 
 Lurkr supports three types of multipliers: **global**, **channel**, and **role**. When a user sends a message, at most
-one multiplier of each type can apply. These multipliers **stack by multiplication**, meaning the final XP gained is:
+one multiplier of each type can apply. **By default** these multipliers **stack by multiplication**, meaning the final
+XP gained is:
 
 `gained_xp × vote_boost × global_multiplier × channel_multiplier × role_multiplier`
 
 If a multiplier type has no active value, it defaults to x1 (no effect). The vote boost is x1.2 for members with an
 active vote and x1 for everyone else — see [Toggling Vote Boosting Leveling](#toggling-vote-boosting-leveling).
+
+Multiplication is only the default. You can choose a different way of combining the three types — see
+[Changing How Multipliers Combine](#changing-how-multipliers-combine).
 
 ### How Each Type Is Resolved
 
@@ -66,7 +70,8 @@ Let's say we have these multipliers configured:
 | x0.75      | Channel | #Channel-B  |
 | x2.0       | Role    | @Booster    |
 
-A user with the @Booster role sends a message and would normally gain `34` XP. Here is what happens in each channel:
+A user with the @Booster role sends a message and would normally gain `34` XP. Here is what happens in each channel with
+the default way of combining multipliers:
 
 - **#Channel-A:** `34 × 1.1 × 1.5 × 2.0 ≈ 112 XP` — all three multiplier types stack.
 - **#Channel-B:** `34 × 1.1 × 0.75 × 2.0 ≈ 56 XP` — the channel multiplier is below 1, but it still stacks with the
@@ -76,8 +81,9 @@ A user with the @Booster role sends a message and would normally gain `34` XP. H
 <Callout type="default">
 **Important to Remember!**
 
-Multipliers of different types (global, channel, role) **stack with each other** by multiplication. Within the same
-type, only the single highest-priority multiplier is used.
+By default, multipliers of different types (global, channel, role) **stack with each other** by multiplication. You can
+[change how they combine](#changing-how-multipliers-combine). Within the same type, only the single highest-priority
+multiplier is used.
 
 The final XP value is always **rounded down** (floored), and the minimum XP gain per message is **1** — even if
 multipliers would reduce it below 1.
@@ -163,6 +169,116 @@ This only applies to situations where one user has 2 roles at the same time that
 </Callout>
 
 To toggle role hierarchy prioritization, use the `/config toggle` command for role hierarchy.
+
+---
+
+## Changing How Multipliers Combine
+
+By default the global, channel and role multipliers that apply to a message are multiplied together, as explained in
+[Understanding the Hierarchy](#understanding-the-hierarchy). If that doesn't fit your server, you can pick one of six
+ways of combining them:
+
+| Mode            | What it does                                                                           |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Multiply        | The multipliers that apply are multiplied together. This is the default                |
+| Add             | Each multiplier adds its bonus to the base x1 instead of multiplying                   |
+| Highest only    | Only the highest multiplier that applies is used                                       |
+| Override global | Channel and role multipliers replace the global multiplier instead of stacking with it |
+| Channel first   | In a channel with a multiplier, only that multiplier is used                           |
+| Role first      | For a member with a multiplier role, only that multiplier is used                      |
+
+To change it, head to the [Lurkr Dashboard](/../guilds), pick your server and choose a mode under **Combining
+Multipliers** on the **Multipliers** page. You can also use the `/config set` command with the option **Multiplier
+Mode**.
+
+<Callout type="info">
+	The mode only decides how the three types are combined. Which channel or role multiplier is picked within its own type
+	works the same in every mode — see [How Each Type Is Resolved](#how-each-type-is-resolved).
+</Callout>
+
+### Comparing The Modes
+
+Let's take the multipliers from [the example above](#example) again: x1.1 global, x1.5 in #Channel-A, x0.75 in
+#Channel-B and x2.0 for @Booster. A user with the @Booster role sends a message that would normally gain `34` XP.
+#Channel-C has no channel multiplier.
+
+| Mode            | #Channel-A | #Channel-B | #Channel-C |
+| --------------- | ---------: | ---------: | ---------: |
+| Multiply        |     112 XP |      56 XP |      74 XP |
+| Add             |      88 XP |      62 XP |      71 XP |
+| Highest only    |      68 XP |      68 XP |      68 XP |
+| Override global |     102 XP |      51 XP |      68 XP |
+| Channel first   |      51 XP |      25 XP |      74 XP |
+| Role first      |      68 XP |      68 XP |      68 XP |
+
+Here is how each mode gets to its numbers.
+
+#### Multiply
+
+Every multiplier that applies is multiplied with the others. x2 and x3 give x6.
+
+- **#Channel-A:** `34 × 1.1 × 1.5 × 2.0 ≈ 112 XP`
+- **#Channel-B:** `34 × 1.1 × 0.75 × 2.0 ≈ 56 XP`
+- **#Channel-C:** `34 × 1.1 × 2.0 ≈ 74 XP`
+
+#### Add
+
+Each multiplier adds its bonus to the base x1: a x1.5 multiplier adds 0.5, and a x0.75 multiplier takes away 0.25. x2
+and x3 give x4 instead of x6, so large multipliers grow more slowly. The total can never go below x0.
+
+- **#Channel-A:** `1 + 0.1 + 0.5 + 1.0 = x2.6`, so `34 × 2.6 ≈ 88 XP`
+- **#Channel-B:** `1 + 0.1 − 0.25 + 1.0 = x1.85`, so `34 × 1.85 ≈ 62 XP`
+- **#Channel-C:** `1 + 0.1 + 1.0 = x2.1`, so `34 × 2.1 ≈ 71 XP`
+
+#### Highest only
+
+Only the highest of the multipliers that apply is used, and the others are ignored. Here that is always the x2.0 of
+@Booster:
+
+- **#Channel-A, #Channel-B and #Channel-C:** `34 × 2.0 = 68 XP`
+
+A user without the @Booster role would get x1.5 in #Channel-A (`51 XP`) and the x1.1 global multiplier in #Channel-B and
+#Channel-C (`37 XP`), because x1.1 is higher than x0.75.
+
+<Callout type="info">
+	A global multiplier of x1 counts as not set. With the global multiplier at x1, a user without the @Booster role would
+	get the x0.75 of #Channel-B there. Any other global multiplier takes part in the comparison.
+</Callout>
+
+#### Override global
+
+Channel and role multipliers replace the global multiplier instead of stacking with it. A channel and a role multiplier
+still multiply with each other. The global multiplier is only used when neither of the other two applies.
+
+- **#Channel-A:** `34 × 1.5 × 2.0 = 102 XP`
+- **#Channel-B:** `34 × 0.75 × 2.0 = 51 XP`
+- **#Channel-C:** `34 × 2.0 = 68 XP`
+
+A user without the @Booster role in #Channel-C has no channel or role multiplier, so they get the global one:
+`34 × 1.1 ≈ 37 XP`.
+
+#### Channel first
+
+In a channel that has a multiplier, only that multiplier is used: the global and role multipliers are ignored there.
+Everywhere else the global and role multipliers are multiplied.
+
+- **#Channel-A:** `34 × 1.5 = 51 XP`
+- **#Channel-B:** `34 × 0.75 ≈ 25 XP`
+- **#Channel-C:** `34 × 1.1 × 2.0 ≈ 74 XP`
+
+#### Role first
+
+For a member who has a role with a multiplier, only that multiplier is used: the global and channel multipliers are
+ignored for them. For everyone else the global and channel multipliers are multiplied.
+
+- **#Channel-A, #Channel-B and #Channel-C:** `34 × 2.0 = 68 XP`
+
+A user without the @Booster role in #Channel-A would get `34 × 1.1 × 1.5 ≈ 56 XP`.
+
+<Callout type="default">
+	The vote boost is not part of the mode: it always multiplies the result. The final XP value is still rounded down, and
+	a message always gives at least **1** XP.
+</Callout>
 
 ---
 
