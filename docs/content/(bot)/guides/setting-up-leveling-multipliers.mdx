@@ -52,7 +52,8 @@ Multiplication is only the default. You can choose a different way of combining 
 
 ### How Each Type Is Resolved
 
-- **Global multiplier:** There is only one global multiplier for the entire server. If set, it always applies.
+- **Global multiplier:** There is only one global multiplier for the entire server. If set, it applies to every message,
+  unless the [mode you chose](#changing-how-multipliers-combine) leaves it out.
 - **Channel multiplier:** If the message is sent in a channel that has a multiplier, that multiplier is used. If
   multiple channel multipliers could apply, the one with the highest value is used.
 - **Role multiplier:** If a user has multiple roles with multipliers, by default the role with the **highest multiplier
@@ -96,10 +97,10 @@ A single multiplier can be at most **x5**.
 
 ## Setting Global Multipliers
 
-Global multipliers, as the name suggests, apply to the entire server regardless of role, channel, permissions, etc. They
-can be useful when you want to regulate the total leveling gain on your server, for example if you find that your
-members are gaining levels a bit too quickly, introducing a global multiplier that is less than 1 will lower the amount
-of levels gained globally.
+Global multipliers, as the name suggests, apply to the entire server by default, regardless of role, channel,
+permissions, etc. They can be useful when you want to regulate the total leveling gain on your server, for example if
+you find that your members are gaining levels a bit too quickly, introducing a global multiplier that is less than 1
+will lower the amount of levels gained globally.
 
 To set the global multiplier, head to the [Lurkr Dashboard](/../guilds), pick your server and open the **Multipliers**
 page.
