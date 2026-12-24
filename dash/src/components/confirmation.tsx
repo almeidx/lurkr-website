@@ -21,6 +21,11 @@ export function Confirmation({
 	}
 
 	function handleConfirm() {
+		// The dialog still takes presses while it fades out: closing it, confirmed or not, is final until it opens again.
+		if (!isOpen) {
+			return;
+		}
+
 		setIsOpen(false);
 
 		void onConfirm?.();
@@ -51,7 +56,7 @@ export function Confirmation({
 								Cancel
 							</Button>
 
-							<Button onPress={handleConfirm} variant="danger">
+							<Button isDisabled={disabled} onPress={handleConfirm} variant="danger">
 								Confirm
 							</Button>
 						</Modal.Footer>
