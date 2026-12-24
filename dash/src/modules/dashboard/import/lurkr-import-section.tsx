@@ -1,5 +1,5 @@
 import { Description, Spinner } from "@heroui/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { isHTTPError } from "ky";
 import { useReducer, useRef } from "react";
 import Done from "~icons/material-symbols/check";
@@ -8,6 +8,7 @@ import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import Upload from "~icons/material-symbols/upload";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
 import { Label } from "@/components/form/label.tsx";
+import { queryKeys } from "@/lib/query-keys.ts";
 import { importLurkrBackup } from "@/modules/dashboard/import/api.ts";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 import { initialLurkrImportState, lurkrImportReducer } from "@/modules/dashboard/import/lurkr-import-state.ts";
@@ -20,10 +21,13 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const queryClient = useQueryClient();
 	const file = "file" in state ? state.file : null;
-	const isUploading = state.status === "uploading";
+	const mutationKey = [...queryKeys.guild(guildId), "lurkr-import"];
+	// An upload outlives the page: after leaving and coming back the state is new, but the upload can still be running
+	const isUploading = useIsMutating({ mutationKey }) > 0 || state.status === "uploading";
 	// Only the transport: the state of the flow is the reducer's
 	const upload = useMutation({
 		mutationFn: async (backup: File) => importLurkrBackup(guildId, backup),
+		mutationKey,
 		onError: (error) => dispatch({ message: uploadErrorMessage(error), type: "uploadFailed" }),
 		onSuccess: ({ count }) => {
 			dispatch({ count, type: "uploaded" });
@@ -32,16 +36,21 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 		},
 	});
 
+	function handlePick(picked: File) {
+		if (!isUploading) dispatch({ file: picked, type: "pick" });
+	}
+
 	function handleInputChange(event: React.ChangeEvent<HTMLInputElement>) {
 		const picked = event.target.files?.[0];
-		if (picked) dispatch({ file: picked, type: "pick" });
+		if (picked) handlePick(picked);
 		// The state holds the pick: the browser reports no change for a pick of the file the input still holds
 		event.target.value = "";
 	}
 
 	function handleImport() {
-		// The dialog can still be clicked while it fades out, so a double click on its button confirms twice
-		if (!file || isUploading) {
+		// The dialog can still be clicked while it fades out, so a double click on its button confirms twice. Asked of the
+		// cache, which knows of the first before the next render
+		if (!file || queryClient.isMutating({ mutationKey })) {
 			return;
 		}
 
@@ -54,11 +63,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 			<Label sub="Restore leveling data from a previous export">Upload your Lurkr export file</Label>
 
 			<div className="mt-2 flex flex-col gap-4">
-				<FileDropzone
-					className="p-6"
-					onFileDrop={(dropped) => dispatch({ file: dropped, type: "pick" })}
-					onPress={() => inputRef.current?.click()}
-				>
+				<FileDropzone className="p-6" onFileDrop={handlePick} onPress={() => inputRef.current?.click()}>
 					<span className="flex flex-col items-center gap-3">
 						<Upload className="m-0 size-8 text-muted" />
 
