@@ -40,6 +40,14 @@ describe("the wait before a retry", () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
+	it.each([401, 404])("never comes for a %i, which is asked once", async (status) => {
+		const { fetch, outcome } = requestRefusedOnce(status, {});
+		await vi.advanceTimersByTimeAsync(5_000);
+
+		await expect(outcome).resolves.toMatchObject({ message: `${status}: Slow down` });
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
 	it("is as long as the API asks for when that is short", async () => {
 		const { fetch, outcome } = requestRefusedOnce(429, { "Retry-After": "2" });
 
