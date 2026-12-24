@@ -1,5 +1,5 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
-import { isNotFound, notFound } from "@tanstack/react-router";
+import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { parse } from "valibot";
@@ -72,26 +72,13 @@ export async function getOptionalLevelingResource<Data>(guildId: string, resourc
 	}
 }
 
-// A failure here would be caught above the dashboard, so the layout handles its own failures: all but the guild not
-// existing or not being the user's to configure.
 const getGuildMetadata = createServerFn()
 	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => {
-		try {
-			return await getGuildResource<GuildMetadata>(guildId, "/metadata");
-		} catch (error) {
-			if (isNotFound(error)) {
-				throw error;
-			}
-
-			console.error("Failed to fetch guild metadata", error);
-			return null;
-		}
-	});
+	.handler(async ({ data: guildId }) => getGuildResource<GuildMetadata>(guildId, "/metadata"));
 
 /**
- * The guild of a dashboard: its name, icon and premium status, or `null` when they failed to load. The layout waits for
- * it, which makes an unknown guild a 404, and the server pickers read it.
+ * The guild of a dashboard: its name, icon and premium status. The layout's route waits for it, which makes an unknown
+ * guild a 404 and one that can't be read the route's error, and the server pickers read it.
  */
 export function guildMetadataQueryOptions(guildId: string) {
 	return queryOptions({

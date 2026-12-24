@@ -66,5 +66,5 @@ function DashboardMobileMenu({ guildId }: { readonly guildId: Snowflake }) {
 function DashboardGuildPicker({ guildId }: { readonly guildId: Snowflake }) {
 	const { data: guild } = useSuspenseQuery(guildMetadataQueryOptions(guildId));
 
-	return guild ? <GuildPicker className="mb-2" guild={guild} /> : null;
+	return <GuildPicker className="mb-2" guild={guild} />;
 }
