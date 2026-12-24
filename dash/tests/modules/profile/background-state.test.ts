@@ -51,10 +51,18 @@ describe("backgroundReducer", () => {
 	it("does not let a request that settles late close another file's dialog", () => {
 		const croppingSecond: BackgroundState = { error: null, file: second, status: "cropping" };
 
-		for (const type of ["uploaded", "uploadFailed", "deleted", "deleteFailed"] as const) {
+		for (const type of ["uploaded", "uploadFailed", "refreshed", "deleted", "deleteFailed"] as const) {
 			expect(run(croppingSecond, { type })).toBe(croppingSecond);
 			expect(run(initialBackgroundState, { type })).toBe(initialBackgroundState);
 		}
+	});
+
+	it("does not go back to the replaced background before the new one is read", () => {
+		const refreshing = run({ file: first, status: "uploading" }, { type: "uploaded" });
+
+		expect(refreshing).toEqual({ status: "refreshing" });
+		expect(run(refreshing, { file: second, type: "filePicked" })).toBe(refreshing);
+		expect(run(refreshing, { type: "refreshed" })).toBe(initialBackgroundState);
 	});
 
 	it("returns a failed upload to cropping the same file, where it can be retried", () => {

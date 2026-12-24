@@ -11,7 +11,11 @@ import {
 	uploadUserBackground,
 	userBackgroundQueryOptions,
 } from "@/modules/profile/api.ts";
-import { BackgroundHeader, BackgroundManagerSkeleton } from "@/modules/profile/background-manager-skeleton.tsx";
+import {
+	BackgroundHeader,
+	BackgroundManagerSkeleton,
+	BackgroundPreviewSkeleton,
+} from "@/modules/profile/background-manager-skeleton.tsx";
 import { backgroundReducer, initialBackgroundState } from "@/modules/profile/background-state.ts";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
@@ -98,6 +102,8 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 	const queryClient = useQueryClient();
 	// Holds both requests' progress: the mutations only carry them and report how they settled
 	const [state, dispatch] = useReducer(backgroundReducer, initialBackgroundState);
+	const shown = state.status === "refreshing" ? state : background;
+	const isRefreshing = shown.status === "refreshing";
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const upload = useMutation({
@@ -106,9 +112,9 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 		networkMode: "always",
 		onError: () => dispatch({ type: "uploadFailed" }),
 		onSuccess: async () => {
-			// Awaited, so the crop dialog stays open until the new background shows
-			await queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey });
 			dispatch({ type: "uploaded" });
+			await queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey });
+			dispatch({ type: "refreshed" });
 		},
 	});
 
@@ -145,6 +151,7 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 						<div className="flex gap-2">
 							<Button
 								className="font-medium"
+								isPending={isRefreshing}
 								onPress={() => fileInputRef.current?.click()}
 								size="sm"
 								variant="secondary"
@@ -155,6 +162,7 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 							<Button
 								aria-label="Delete background"
 								isIconOnly
+								isPending={isRefreshing}
 								onPress={() => dispatch({ type: "deleteRequested" })}
 								size="sm"
 								variant="danger"
@@ -174,19 +182,21 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 				type="file"
 			/>
 
-			{background.status === "set" && (
+			{isRefreshing && <BackgroundPreviewSkeleton />}
+
+			{shown.status === "set" && (
 				<div className="overflow-hidden rounded-2xl border border-border">
 					<img
 						alt="Your rank card background"
 						className="aspect-4/1 w-full object-cover"
 						height={240}
-						src={background.url}
+						src={shown.url}
 						width={960}
 					/>
 				</div>
 			)}
 
-			{background.status === "none" && (
+			{shown.status === "none" && (
 				<FileDropzone
 					className="aspect-4/2 sm:aspect-4/1"
 					onFileDrop={handleFileDrop}
@@ -200,7 +210,7 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 				</FileDropzone>
 			)}
 
-			{background.status === "unreadable" && <BackgroundUnreadable />}
+			{shown.status === "unreadable" && <BackgroundUnreadable />}
 
 			<InlineError error={state.status === "idle" ? state.error : null} />
 

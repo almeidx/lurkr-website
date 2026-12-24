@@ -7,6 +7,8 @@ export type BackgroundState =
 	/** `error` is why the last upload of `file` failed. */
 	| { readonly status: "cropping"; readonly file: File; readonly error: string | null }
 	| { readonly status: "uploading"; readonly file: File }
+	/** The upload is done and the new background is being read: until then the page only knows the one it replaced. */
+	| { readonly status: "refreshing" }
 	| { readonly status: "confirmingDelete" }
 	| { readonly status: "deleting" };
 
@@ -16,6 +18,7 @@ export type BackgroundEvent =
 	| { readonly type: "uploadStarted" }
 	| { readonly type: "uploaded" }
 	| { readonly type: "uploadFailed" }
+	| { readonly type: "refreshed" }
 	| { readonly type: "deleteRequested" }
 	| { readonly type: "deleteStarted" }
 	| { readonly type: "deleted" }
@@ -40,10 +43,13 @@ export function backgroundReducer(state: BackgroundState, event: BackgroundEvent
 			return event.type === "dismissed" ? initialBackgroundState : state;
 
 		case "uploading":
-			if (event.type === "uploaded") return initialBackgroundState;
+			if (event.type === "uploaded") return { status: "refreshing" };
 			return event.type === "uploadFailed"
 				? { error: "Failed to upload background.", file: state.file, status: "cropping" }
 				: state;
+
+		case "refreshing":
+			return event.type === "refreshed" ? initialBackgroundState : state;
 
 		case "confirmingDelete":
 			if (event.type === "deleteStarted") return { status: "deleting" };

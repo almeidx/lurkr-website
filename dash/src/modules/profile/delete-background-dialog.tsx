@@ -21,7 +21,7 @@ export function DeleteBackgroundDialog({ isDeleting, onClose, onConfirm }: Delet
 						<Button isDisabled={isDeleting} onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={isDeleting} onPress={onConfirm} variant="danger">
+						<Button isPending={isDeleting} onPress={onConfirm} variant="danger">
 							{isDeleting ? "Deleting..." : "Delete"}
 						</Button>
 					</Modal.Footer>

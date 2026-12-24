@@ -70,7 +70,7 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 						<Button isDisabled={isUploading} onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={isUploading || !completedCrop} onPress={handleConfirm} variant="primary">
+						<Button isDisabled={!completedCrop} isPending={isUploading} onPress={handleConfirm} variant="primary">
 							{isUploading ? "Uploading..." : "Crop & Upload"}
 						</Button>
 					</Modal.Footer>
