@@ -16,6 +16,7 @@ import {
 } from "@/modules/dashboard/api.ts";
 import { DashboardPage, PAGE_BODY_CLASS_NAME } from "@/modules/dashboard/dashboard-page.tsx";
 import {
+	loadedSettings,
 	savedInactiveValues,
 	type SettingsFormValues,
 	settingsFormValues,
@@ -28,9 +29,9 @@ import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 /**
  * A form over the settings of a guild. `values` maps the saved settings to the form's values, and `schema` (for the
  * guild's premium status) checks those values and turns them into the settings to save. The form also holds, under
- * `inactive`, the inactive values of the tiered settings among its values (`SettingsFormValues`), which a save keeps
- * or deletes as `settingsPatch` decides. After a save the form is reset to the settings as saved. Render it in a
- * `SettingsForm`, which takes what this returns as its `state`.
+ * `inactive`, the inactive values of the tiered settings among its values (`SettingsFormValues`). A save sends the
+ * edited settings and leaves the others alone (`settingsPatch`), and then resets the form to the settings as saved.
+ * Render it in a `SettingsForm`, which takes what this returns as its `state`.
  */
 export function useSettingsForm<Values extends object>({ guildId, schema, values }: SettingsFormOptions<Values>) {
 	const queryClient = useQueryClient();
@@ -45,14 +46,28 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 	// The settings the form was filled from, which are what its edits are told by: the cached ones move on when a refetch
 	// brings another admin's changes, and the form then keeps its values
 	const [filled, setFilled] = useState({ data, values: defaultValues });
+	// The settings of saves that got no answer. The API may have stored them, so the next save sends them whatever they
+	// were loaded as
+	const [unanswered, setUnanswered] = useState<Partial<Record<keyof GuildSettings, undefined>>>({});
 
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ formApi, value }) => {
-			// A request that never reached the server fails like one the API refused
-			const result = await patchGuildSettings({
-				data: { guildId, settings: settingsPatch(parse(settingsSchema, value), filled.values, value) },
-			}).catch((error: unknown): SaveResult => ({ error: extractErrorMessage(error, "Please try again."), ok: false }));
+			const loaded = {
+				...loadedSettings(schema(filled.data.guild.premium), filled.values, filled.data.settings),
+				...unanswered,
+			};
+			const patch = settingsPatch(loaded, parse(settingsSchema, value), filled.values.inactive, value.inactive);
+			// The API refuses an empty patch. With nothing edited everything is saved already, and what is left to do is to show
+			// what others changed meanwhile
+			const isEdited = Object.keys(patch).length > 0;
+			const result: SaveResult = isEdited
+				? await patchGuildSettings({ data: { guildId, settings: patch } }).catch((error: unknown) => {
+						// A request without an answer fails like one the API refused
+						setUnanswered({ ...unanswered, ...Object.fromEntries(Object.keys(patch).map((key) => [key, undefined])) });
+						return { error: extractErrorMessage(error, "Please try again."), ok: false };
+					})
+				: { ok: true, untrackedMentionedRoleIds: [] };
 
 			if (!result.ok) {
 				// A failed save keeps the edits, for the retry
@@ -68,24 +83,29 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 
 			const { untrackedMentionedRoleIds } = result;
 			setLastSave({ status: "saved", untrackedMentionedRoleIds, values: value });
-			invalidateGuildSettings(queryClient, guildId);
+			setUnanswered({});
+			if (isEdited) {
+				invalidateGuildSettings(queryClient, guildId);
+			}
 
 			const settings = guildSettingsQueryOptions(guildId);
 			// Read from the cache, which keeps the objects that did not change: the embed's fields have their keys by object,
 			// and with those of the answer itself the form would not hold the values it is given on the next render
-			const fresh = await queryClient.query({ ...settings, staleTime: 0 }).then(
+			// `always`: without a connection it fails, instead of leaving the button on "Saving…" until there is one
+			const fresh = await queryClient.query({ ...settings, networkMode: "always", staleTime: 0 }).then(
 				() => queryClient.getQueryData(settings.queryKey),
 				() => null,
 			);
 			if (fresh) {
 				const saved = settingsFormValues(values(fresh.settings, fresh.guild), fresh.inactive);
 				setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
+				setFilled({ data: fresh, values: saved });
 				formApi.reset(saved);
 			} else {
 				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
 				// cached settings, which are older, are asked for once more. The save deleted the inactive values of each
 				// setting it changed, so those leave the form too
-				const inactive = savedInactiveValues(filled.values, value);
+				const inactive = savedInactiveValues(patch, value.inactive);
 				const saved = { ...value, inactive };
 				setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
 				setFilled({ data, values: saved });
