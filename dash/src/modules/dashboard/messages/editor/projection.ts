@@ -28,6 +28,7 @@ import {
 } from "lexical";
 import { markdownCss } from "@/modules/dashboard/messages/editor/markdown-css.ts";
 import { MessageTokenNode } from "@/modules/dashboard/messages/editor/message-token-node.tsx";
+import { initialUndoState, joinsUndoStep, undoReducer } from "@/modules/dashboard/messages/editor/undo-state.ts";
 import type { MessageFormat } from "@/modules/dashboard/messages/message-format.ts";
 import { type MessagePiece, messagePieces } from "@/modules/dashboard/messages/message-markdown.ts";
 import {
@@ -119,10 +120,8 @@ export function $selectOffsets(anchor: number, focus = anchor): RangeSelection |
 }
 
 export function registerProjection(editor: LexicalEditor, options: ProjectionOptions, onText: (text: string) => void) {
-	let committed = editor.getEditorState().read(() => ({ caret: $caret(), text: $messageText() }));
-	let last = { kind: "other" as ChangeKind, restyled: false, time: 0 };
-	let pending: { kind: ChangeKind; restyled: boolean } | null = null;
-	// The transform runs again on what it changed, which is the same text
+	let undo = initialUndoState(editor.getEditorState().read(() => ({ caret: $caret(), text: $messageText() })));
+	// Only a cache: the transform runs again on what it changed, which is the same text
 	let projected: { pieces: MessagePiece[]; text: string } | null = null;
 
 	return mergeRegister(
@@ -140,82 +139,27 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 			const changed = $project(paragraph, projected.pieces);
 			if ($hasUpdateTag(COMPOSITION_END_TAG)) return;
 
-			if (text === committed.text) {
-				$addUpdateTag(HISTORY_MERGE_TAG);
-				return;
-			}
+			undo = undoReducer(undo, {
+				caret: $caret(),
+				restyled: changed === "styles",
+				separate:
+					changed === "tokens" || $hasUpdateTag(PASTE_TAG) || $hasUpdateTag(CUT_TAG) || $hasUpdateTag(HISTORY_PUSH_TAG),
+				text,
+				type: "changed",
+			});
 
-			// When the transform runs again the tokens are in place, and a code completing looks like one character typed
-			const kind =
-				pending?.kind === "other" ||
-				changed === "tokens" ||
-				$hasUpdateTag(PASTE_TAG) ||
-				$hasUpdateTag(CUT_TAG) ||
-				$hasUpdateTag(HISTORY_PUSH_TAG)
-					? "other"
-					: changeKind(committed.text, committed.caret, text, $caret());
-			const restyled = changed === "styles" || (pending?.restyled ?? false);
-			pending = { kind, restyled };
-
-			// Lexical's history merges two updates that each insert, or each delete, one character: it tells by the nodes
-			// they changed, so one that also restyled, and the one after it, would each start an undo step
-			if (
-				(restyled || last.restyled) &&
-				kind !== "other" &&
-				kind === last.kind &&
-				Date.now() < last.time + MERGE_DELAY
-			) {
-				$addUpdateTag(HISTORY_MERGE_TAG);
-			}
+			if (joinsUndoStep(undo, text, Date.now())) $addUpdateTag(HISTORY_MERGE_TAG);
 		}),
 		editor.registerUpdateListener(({ dirtyElements, dirtyLeaves, editorState }) => {
 			const isDirty = dirtyElements.size > 0 || dirtyLeaves.size > 0;
 			const caret = editorState.read($caret);
-			const text = isDirty ? editorState.read($messageText) : committed.text;
+			const text = isDirty ? editorState.read($messageText) : undo.committed.text;
 
-			last = {
-				kind: pending && text !== committed.text ? pending.kind : "other",
-				restyled: pending?.restyled ?? false,
-				time: Date.now(),
-			};
-			pending = null;
-			committed = { caret, text };
+			undo = undoReducer(undo, { caret, text, type: "committed", until: Date.now() + MERGE_DELAY });
 
 			if (isDirty) onText(text);
 		}),
 	);
-}
-
-type ChangeKind = "delete-after" | "delete-before" | "insert" | "other";
-
-function changeKind(previous: string, previousCaret: number | null, next: string, caret: number | null): ChangeKind {
-	if (previousCaret === null || caret === null) return "other";
-
-	// A line break is a node of its own, which Lexical does not count as typing
-	if (
-		next.length === previous.length + 1 &&
-		caret === previousCaret + 1 &&
-		next[previousCaret] !== "\n" &&
-		next === previous.slice(0, previousCaret) + next[previousCaret] + previous.slice(previousCaret)
-	) {
-		return "insert";
-	}
-
-	if (next.length !== previous.length - 1) return "other";
-
-	if (
-		caret === previousCaret - 1 &&
-		previous[caret] !== "\n" &&
-		next === previous.slice(0, caret) + previous.slice(previousCaret)
-	) {
-		return "delete-before";
-	}
-
-	return caret === previousCaret &&
-		previous[caret] !== "\n" &&
-		next === previous.slice(0, caret) + previous.slice(caret + 1)
-		? "delete-after"
-		: "other";
 }
 
 // Line by line, so that a line break is never replaced by another: to a single-line editor that is a pasted one
