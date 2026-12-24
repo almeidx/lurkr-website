@@ -386,8 +386,9 @@ function registerPlainTextClipboard(editor: LexicalEditor) {
 }
 
 function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
-	// Lexical runs the listeners of each priority in an update of their own, and drops its tags if it changes nothing.
-	// Only right before the editor's own listener, which inserts, is the tag on the update of the insertion
+	// For a command sent outside an update, as a paste is, Lexical runs the listeners of each priority in an update of
+	// their own, and drops its tags if it changes nothing. Right before the editor's own listener, which inserts, the tag
+	// is always on the update of the insertion
 	const $markInsertion = () => {
 		$addUpdateTag(INSERTION_TAG);
 		return false;
