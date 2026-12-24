@@ -46,6 +46,10 @@ describe("picker state", () => {
 		expect(moved).toEqual({ position: at(0, 5), query: "h", status: "grid" });
 	});
 
+	it.each(["moved", "pointed"] as const)("%s to the same index of another section is a new position", (type) => {
+		expect(after({ position: at(1, 0), type }).position).toEqual(at(1, 0));
+	});
+
 	it.each(["moved", "pointed"] as const)("is the same state when it %s to where it is", (type) => {
 		const state = after({ position: at(1, 3), type: "moved" });
 
