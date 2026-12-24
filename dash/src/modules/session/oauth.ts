@@ -3,7 +3,8 @@ import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server
 import { publicApi } from "@/lib/api.ts";
 import { PUBLIC_URL } from "@/lib/site.ts";
 import { clearToken, setToken } from "@/lib/token-cookie.ts";
-import { isProtectedPath, RETURN_PATH_COOKIE } from "@/modules/session/protected-routes.ts";
+import { RETURN_PATH_PARAM } from "@/modules/session/protected-routes.ts";
+import { getReturnUrl, parseSignInAttempt, serializeSignInAttempt } from "@/modules/session/sign-in-attempt.ts";
 import { LOGIN_FAILURE_PARAM } from "@/modules/session/sign-in.ts";
 
 // The handlers of the sign-in's two server routes: `SIGN_IN_URL` (`routes/api/auth/login.ts`) sends the visitor to
@@ -11,8 +12,8 @@ import { LOGIN_FAILURE_PARAM } from "@/modules/session/sign-in.ts";
 
 const CALLBACK_PATH = "/api/auth/callback";
 
-const STATE_COOKIE = "oauthState";
-const STATE_MAX_AGE_SECONDS = 600;
+const ATTEMPT_COOKIE = "oauthState";
+const ATTEMPT_MAX_AGE_SECONDS = 600;
 
 const clientId = import.meta.env.VITE_DISCORD_CLIENT_ID ?? "";
 if (!clientId) {
@@ -28,15 +29,17 @@ discordAuthorizeUrl.searchParams.set("prompt", "none");
 
 const AUTHORIZE_URL_WITHOUT_STATE = discordAuthorizeUrl.href;
 
-export function startSignIn() {
+export function startSignIn({ request }: { readonly request: Request }) {
+	const url = new URL(request.url);
+	const { pathname: returnPath } = getReturnUrl(url.searchParams.get(RETURN_PATH_PARAM), url.origin);
 	const state = generateState();
 
 	const authorizeUrl = new URL(AUTHORIZE_URL_WITHOUT_STATE);
 	authorizeUrl.searchParams.set("state", state);
 
-	setCookie(STATE_COOKIE, state, {
+	setCookie(ATTEMPT_COOKIE, serializeSignInAttempt({ returnPath, state }), {
 		httpOnly: true,
-		maxAge: STATE_MAX_AGE_SECONDS,
+		maxAge: ATTEMPT_MAX_AGE_SECONDS,
 		path: CALLBACK_PATH,
 		sameSite: "lax",
 		secure: true,
@@ -52,8 +55,8 @@ export async function finishSignIn({ request }: { readonly request: Request }) {
 	const url = new URL(request.url);
 	const homeUrl = new URL("/", url);
 
-	const expectedState = getCookie(STATE_COOKIE);
-	deleteCookie(STATE_COOKIE, { path: CALLBACK_PATH });
+	const attempt = parseSignInAttempt(getCookie(ATTEMPT_COOKIE) ?? "");
+	deleteCookie(ATTEMPT_COOKIE, { path: CALLBACK_PATH });
 
 	if (url.searchParams.get("error") === "access_denied") {
 		return redirectTo(homeUrl);
@@ -62,7 +65,7 @@ export async function finishSignIn({ request }: { readonly request: Request }) {
 	const failureUrl = new URL(homeUrl);
 	failureUrl.searchParams.set(LOGIN_FAILURE_PARAM, "1");
 
-	if (!isMatchingState(url.searchParams.get("state"), expectedState)) {
+	if (!isMatchingState(url.searchParams.get("state"), attempt.state)) {
 		return redirectTo(failureUrl);
 	}
 
@@ -70,8 +73,6 @@ export async function finishSignIn({ request }: { readonly request: Request }) {
 	if (!code) {
 		return redirectTo(failureUrl);
 	}
-
-	const returnUrl = getReturnUrl(url.origin);
 
 	const registration = await publicApi
 		.post("auth/register", {
@@ -91,18 +92,7 @@ export async function finishSignIn({ request }: { readonly request: Request }) {
 
 	setToken(registration.token, registration.maxAge);
 
-	return redirectTo(returnUrl ?? homeUrl);
-}
-
-/** Where the sign-in goes back to: the protected page `requireSignIn` kept, or `null`. */
-function getReturnUrl(origin: string) {
-	const returnPath = getCookie(RETURN_PATH_COOKIE);
-	if (!returnPath?.startsWith("/")) {
-		return null;
-	}
-
-	const url = URL.parse(returnPath, origin);
-	return url?.origin === origin && isProtectedPath(url.pathname) ? url : null;
+	return redirectTo(getReturnUrl(attempt.returnPath, url.origin));
 }
 
 function generateState() {
@@ -113,7 +103,7 @@ function redirectTo(url: URL) {
 	return new Response(null, { headers: { Location: url.href }, status: 307 });
 }
 
-function isMatchingState(state: string | null, expectedState: string | undefined) {
+function isMatchingState(state: string | null, expectedState: string) {
 	if (!state || !expectedState) {
 		return false;
 	}
