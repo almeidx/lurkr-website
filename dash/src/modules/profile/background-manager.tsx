@@ -11,8 +11,8 @@ import {
 	uploadUserBackground,
 	userBackgroundQueryOptions,
 } from "@/modules/profile/api.ts";
-import { backgroundFlowReducer, initialBackgroundFlow } from "@/modules/profile/background-flow.ts";
 import { BackgroundHeader, BackgroundManagerSkeleton } from "@/modules/profile/background-manager-skeleton.tsx";
+import { backgroundReducer, initialBackgroundState } from "@/modules/profile/background-state.ts";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
 import type { User } from "@/modules/session/api-types.ts";
@@ -81,8 +81,8 @@ function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
 
 function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | null }) {
 	const queryClient = useQueryClient();
-	// The flow owns both requests' progress: the mutations only carry them and report how they settled
-	const [flow, dispatch] = useReducer(backgroundFlowReducer, initialBackgroundFlow);
+	// Holds both requests' progress: the mutations only carry them and report how they settled
+	const [state, dispatch] = useReducer(backgroundReducer, initialBackgroundState);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const upload = useMutation({
@@ -179,14 +179,14 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 				</FileDropzone>
 			)}
 
-			<InlineError error={flow.status === "idle" ? flow.error : null} />
+			<InlineError error={state.status === "idle" ? state.error : null} />
 
 			<Suspense>
-				{(flow.status === "cropping" || flow.status === "uploading") && (
+				{(state.status === "cropping" || state.status === "uploading") && (
 					<CropBackgroundDialog
-						error={flow.status === "cropping" ? flow.error : null}
-						file={flow.file}
-						isUploading={flow.status === "uploading"}
+						error={state.status === "cropping" ? state.error : null}
+						file={state.file}
+						isUploading={state.status === "uploading"}
 						onClose={() => dispatch({ type: "dismissed" })}
 						onConfirm={(cropped) => {
 							dispatch({ type: "uploadStarted" });
@@ -195,9 +195,9 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 					/>
 				)}
 
-				{(flow.status === "confirmingDelete" || flow.status === "deleting") && (
+				{(state.status === "confirmingDelete" || state.status === "deleting") && (
 					<DeleteBackgroundDialog
-						isDeleting={flow.status === "deleting"}
+						isDeleting={state.status === "deleting"}
 						onClose={() => dispatch({ type: "dismissed" })}
 						onConfirm={() => {
 							dispatch({ type: "deleteStarted" });
