@@ -29,6 +29,19 @@ describe("tooltipReducer", () => {
 		expect(after("entered", "delayPassed", "left", "dismissed")).toBe("closed");
 	});
 
+	it("does not open under a press that started before it, so that the end of the press opens it", () => {
+		expect(after("entered", "pressStarted", "delayPassed")).toBe("closed");
+		expect(after("entered", "pressStarted", "delayPassed", "shown")).toBe("open");
+	});
+
+	it("stays open while pressed, for the end of the press to close it or a press on the content to keep it", () => {
+		expect(after("shown", "pressStarted")).toBe("open");
+	});
+
+	it("stays open when the mouse comes over a tooltip the keyboard opened", () => {
+		expect(after("shown", "entered")).toBe("open");
+	});
+
 	it("ignores a delay that ends after something else settled it", () => {
 		expect(after("entered", "dismissed", "delayPassed")).toBe("closed");
 		expect(after("entered", "delayPassed", "left", "entered", "delayPassed")).toBe("open");

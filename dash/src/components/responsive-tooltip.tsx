@@ -17,6 +17,7 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 	const id = useId();
 	const [{ status }, dispatch] = useReducer(tooltipReducer, initialTooltipState);
 	const open = status === "open" || status === "closing";
+	const active = status !== "closed";
 
 	useEffect(() => {
 		if (status !== "opening" && status !== "closing") return;
@@ -30,12 +31,11 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 	// So is Escape, wherever the focus is: a hover opens the tooltip without moving the focus to the trigger.
 	// Either also calls off a tooltip that is about to open.
 	useEffect(() => {
-		if (status === "closed") return;
+		if (!active) return;
 
 		function closeOnPress(event: globalThis.PointerEvent) {
 			const inside = event.target instanceof Element && event.target.closest(`[data-responsive-tooltip="${id}"]`);
-			// A press on the trigger toggles the tooltip when it ends: one about to open must not open under it first
-			if (!inside || status === "opening") dispatch({ type: "dismissed" });
+			dispatch({ type: inside ? "pressStarted" : "dismissed" });
 		}
 
 		function closeOnEscape(event: globalThis.KeyboardEvent) {
@@ -48,7 +48,7 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 			document.removeEventListener("pointerdown", closeOnPress, true);
 			document.removeEventListener("keydown", closeOnEscape, true);
 		};
-	}, [id, status]);
+	}, [id, active]);
 
 	// Only a mouse hovers: a touch fires these around its tap too, and the press is what opens it there
 	const hoverProps = {

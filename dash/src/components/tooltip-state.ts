@@ -12,6 +12,8 @@ export type TooltipEvent =
 	/** Asked for outright, by a press or the keyboard's focus */
 	| { readonly type: "shown" }
 	| { readonly type: "dismissed" }
+	/** On the trigger or the content. A press on the trigger toggles the tooltip only when it ends */
+	| { readonly type: "pressStarted" }
 	/** The time to spend `opening` or `closing` is over */
 	| { readonly type: "delayPassed" };
 
@@ -32,6 +34,10 @@ export function tooltipReducer(state: TooltipState, event: TooltipEvent): Toolti
 
 		case "dismissed":
 			return state.status === "closed" ? state : { status: "closed" };
+
+		case "pressStarted":
+			// Opening under the press would have its end close the tooltip again
+			return state.status === "opening" ? { status: "closed" } : state;
 
 		case "delayPassed":
 			if (state.status === "opening") return { status: "open" };
