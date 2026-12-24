@@ -63,6 +63,15 @@ export function useResolvedColorScheme(preference: ColorSchemePreference): Color
 	return preference === "system" ? system : preference;
 }
 
+/**
+ * Root effect: hydration keeps the class the head script set, which is stale if the cookie changed since. It reads the
+ * browser instead of taking the rendered scheme, which at hydration is still the server's.
+ */
+export function applySavedColorScheme() {
+	const preference = readColorSchemePreference();
+	document.documentElement.className = preference === "system" ? getSystemColorScheme() : preference;
+}
+
 export function setColorSchemePreference(preference: ColorSchemePreference) {
 	if (preference === "system") {
 		Cookies.remove(COLOR_SCHEME_COOKIE);
