@@ -21,6 +21,9 @@ describe("tooltipReducer", () => {
 		expect(after("shown")).toBe("open");
 		expect(after("entered", "shown")).toBe("open");
 		expect(after("entered", "delayPassed", "left", "shown")).toBe("open");
+		expect(after("focused")).toBe("held");
+		expect(after("entered", "focused")).toBe("held");
+		expect(after("entered", "delayPassed", "left", "focused", "delayPassed")).toBe("held");
 	});
 
 	it("closes at once when dismissed, whatever the mouse had started", () => {
@@ -38,8 +41,18 @@ describe("tooltipReducer", () => {
 		expect(after("shown", "pressStarted")).toBe("open");
 	});
 
-	it("stays open when the mouse comes over a tooltip the keyboard opened", () => {
-		expect(after("shown", "entered")).toBe("open");
+	it("stays open when the mouse passes over a trigger with the keyboard's focus", () => {
+		expect(after("focused", "entered", "left", "delayPassed")).toBe("held");
+		expect(after("entered", "delayPassed", "focused", "left", "delayPassed")).toBe("held");
+	});
+
+	it("closes when the focus moves on or on Escape, though the mouse rests on the trigger", () => {
+		expect(after("focused", "entered", "dismissed")).toBe("closed");
+	});
+
+	it("closes when the mouse leaves a tooltip that hover or a press opened", () => {
+		expect(after("shown", "entered", "left", "delayPassed")).toBe("closed");
+		expect(after("focused", "dismissed", "entered", "delayPassed", "left", "delayPassed")).toBe("closed");
 	});
 
 	it("ignores a delay that ends after something else settled it", () => {
