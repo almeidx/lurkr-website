@@ -16,7 +16,7 @@ interface Run {
 }
 
 interface Update {
-	/** The runs of the projection in this update. None: it only moved the caret, or was undo or a composition. */
+	/** The runs of the projection in this update. None: it only moved the caret, or was a composition. */
 	readonly runs?: readonly Run[];
 	readonly at: number;
 	readonly to: string;
@@ -123,7 +123,7 @@ describe("undo steps", () => {
 		).toEqual([false, false, false]);
 	});
 
-	it("starts a step after an undo or a composition, which the projection does not report", () => {
+	it("starts a step after a composition, which the projection does not report", () => {
 		expect(joined("*|", [change(0, "*a|"), { at: 50, to: "*に|" }, change(100, "*に*|", { restyled: true })])).toEqual([
 			false,
 			false,
