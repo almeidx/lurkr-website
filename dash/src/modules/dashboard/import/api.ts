@@ -4,7 +4,7 @@ import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { getOptionalLevelingResource } from "@/modules/dashboard/api.ts";
+import { getOptionalLevelingResource, type OptionalResource } from "@/modules/dashboard/api.ts";
 import {
 	type GetImportStatusResponse,
 	StartImportError,
@@ -52,10 +52,7 @@ export async function startBotImport(guildId: Snowflake, values: ImportValues): 
 	return result.error === StartImportError.RateLimited ? "rateLimited" : "failed";
 }
 
-/**
- * The guild's latest leveling import. The status is secondary to the import form, so a failure to read it only hides
- * it.
- */
+/** The guild's latest leveling import. */
 const getImportStatus = createServerFn()
 	.validator((guildId: string) => guildId)
 	.handler(async ({ data: guildId }) =>
@@ -64,14 +61,26 @@ const getImportStatus = createServerFn()
 
 /**
  * The guild's latest leveling import, polled while it runs. From a `start` on the page, it is also polled until it
- * shows up, whether there was none yet or it could not be read.
+ * shows up, and after a read that failed until one succeeds.
  */
 export function importStatusQueryOptions(guildId: string, start: ImportStart = null) {
 	return queryOptions({
-		queryFn: async () => getImportStatus({ data: guildId }),
+		queryFn: async ({ client, queryKey }) => {
+			const latest = await getImportStatus({ data: guildId });
+			const known = client.getQueryData<OptionalResource<GetImportStatusResponse>>(queryKey);
+
+			// The query keeps what it knows when a read throws. The first read answers instead, for the page to show
+			if (latest === "unreadable" && known !== undefined && known !== "unreadable") {
+				throw new Error("Failed to read the leveling import status");
+			}
+
+			return latest;
+		},
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
-		refetchInterval: ({ state: { data, dataUpdatedAt } }) =>
-			data !== undefined && isImportPolled(botImportState(start, data, dataUpdatedAt)) ? STATUS_POLL_INTERVAL : false,
+		refetchInterval: ({ state: { data, dataUpdatedAt, status } }) =>
+			data !== undefined && (status === "error" || isImportPolled(botImportState(start, data, dataUpdatedAt)))
+				? STATUS_POLL_INTERVAL
+				: false,
 	});
 }
 

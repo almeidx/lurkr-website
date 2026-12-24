@@ -18,8 +18,13 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 		mutationFn: async (values: ImportValues) => startBotImport(guildId, values),
 		onSuccess: async (outcome) => {
 			if (outcome === "started") {
+				const { queryKey } = importStatusQueryOptions(guildId);
+
+				// What is known is the import before this one. Kept, it would allow another start if the new one can't be read
+				await queryClient.cancelQueries({ queryKey });
+				queryClient.setQueryData(queryKey, "unreadable");
 				// Shows the new import, and polls it until it completes
-				await queryClient.invalidateQueries({ queryKey: importStatusQueryOptions(guildId).queryKey });
+				await queryClient.invalidateQueries({ queryKey });
 			}
 		},
 	});
