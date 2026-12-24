@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useMatch } from "@tanstack/react-router";
 import clsx from "clsx";
 import ArrowBackIos from "~icons/material-symbols/arrow-back-ios";
@@ -64,7 +64,9 @@ function DashboardMobileMenu({ guildId }: { readonly guildId: Snowflake }) {
 }
 
 function DashboardGuildPicker({ guildId }: { readonly guildId: Snowflake }) {
-	const { data: guild } = useSuspenseQuery(guildMetadataQueryOptions(guildId));
+	// Only what the layout loaded, which the cache can have dropped since: the menu then goes without the picker. The
+	// navbar is outside the dashboard's boundaries, so a read that waits or fails here would replace the whole site.
+	const { data: guild } = useQuery({ ...guildMetadataQueryOptions(guildId), enabled: false });
 
-	return <GuildPicker className="mb-2" guild={guild} />;
+	return guild ? <GuildPicker className="mb-2" guild={guild} /> : null;
 }
