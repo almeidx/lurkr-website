@@ -1,8 +1,8 @@
 import { Table } from "@heroui/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import type { ApiKeyAction } from "@/modules/profile/api-key-actions.ts";
+import { useReducer } from "react";
 import { ApiKeyPermissionChip } from "@/modules/profile/api-key-permission.tsx";
+import { initialRowActionState, rowActionReducer } from "@/modules/profile/api-key-row-actions-state.ts";
 import { ApiKeyRowActions } from "@/modules/profile/api-key-row-actions.tsx";
 import { ApiKeysHeader, ApiKeysSkeleton } from "@/modules/profile/api-keys-skeleton.tsx";
 import { userApiKeysQueryOptions } from "@/modules/profile/api.ts";
@@ -36,12 +36,15 @@ function ApiKeysError() {
 
 function ApiKeysTable() {
 	const { data: keys } = useSuspenseQuery(userApiKeysQueryOptions());
-	const [dialog, setDialog] = useState<{ action: ApiKeyAction; keyId: string } | null>(null);
+	const [rowAction, dispatch] = useReducer(rowActionReducer, initialRowActionState);
 
-	const dialogKey = dialog && keys.find((key) => key.id === dialog.keyId);
+	const actionKey = rowAction.status === "idle" ? undefined : keys.find((key) => key.id === rowAction.keyId);
+	if (rowAction.status !== "idle" && !actionKey) dispatch({ type: "key-left" });
+
+	const dialog = rowAction.status === "dialog" ? rowAction : null;
 
 	function closeDialog() {
-		setDialog(null);
+		if (dialog) dispatch({ dialog, type: "dialog-closed" });
 	}
 
 	return (
@@ -82,7 +85,11 @@ function ApiKeysTable() {
 										</span>
 									</Table.Cell>
 									<Table.Cell className="text-right">
-										<ApiKeyRowActions onAction={(action) => setDialog({ action, keyId: item.id })} />
+										<ApiKeyRowActions
+											onAction={(action) => dispatch({ action, keyId: item.id, type: "action-chosen" })}
+											onMenuClosed={() => dispatch({ keyId: item.id, type: "menu-closed" })}
+											onMenuOpened={() => dispatch({ type: "menu-opened" })}
+										/>
 									</Table.Cell>
 								</Table.Row>
 							))}
@@ -91,11 +98,11 @@ function ApiKeysTable() {
 				</Table.ScrollContainer>
 			</Table>
 
-			{dialogKey && dialog?.action === "guild-access" && (
-				<GuildAccessApiKeyDialog apiKey={dialogKey} onClose={closeDialog} />
+			{actionKey && dialog?.action === "guild-access" && (
+				<GuildAccessApiKeyDialog apiKey={actionKey} onClose={closeDialog} />
 			)}
 
-			{dialogKey && dialog?.action === "delete" && <DeleteApiKeyDialog apiKey={dialogKey} onClose={closeDialog} />}
+			{actionKey && dialog?.action === "delete" && <DeleteApiKeyDialog apiKey={actionKey} onClose={closeDialog} />}
 		</>
 	);
 }
