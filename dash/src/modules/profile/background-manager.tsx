@@ -102,6 +102,8 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 
 	const upload = useMutation({
 		mutationFn: async (cropped: Promise<File>) => uploadUserBackground(await cropped),
+		// Offline the request fails, instead of waiting for the connection in a dialog that can't be closed
+		networkMode: "always",
 		onError: () => dispatch({ type: "uploadFailed" }),
 		onSuccess: async () => {
 			// Awaited, so the crop dialog stays open until the new background shows
@@ -112,6 +114,8 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 
 	const remove = useMutation({
 		mutationFn: deleteUserBackground,
+		// Offline the request fails, instead of waiting for the connection in a dialog that can't be closed
+		networkMode: "always",
 		onError: (error) => {
 			toast.danger(extractErrorMessage(error, "Failed to delete background."));
 			dispatch({ type: "deleteFailed" });
