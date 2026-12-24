@@ -116,7 +116,7 @@ function TokenTooltip({ children, content, description }: TokenTooltipProps) {
 				aria-description={description}
 				className="inline"
 				data-token-tooltip={id}
-				// A mouse always opens it here: its press has just closed what the hover opened
+				// A mouse's press has already closed what its hover opened, so its click normally opens it again
 				onClick={() => setIsOpen((isOpen) => !isOpen)}
 				// Not the default button: a token is read as text, and is not a tab stop
 				render={({ onPointerDown, role: _role, tabIndex: _tabIndex, ...props }) => (
