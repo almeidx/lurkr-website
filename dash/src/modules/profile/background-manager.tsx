@@ -1,6 +1,7 @@
 import { Alert, Button, toast } from "@heroui/react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { type ChangeEvent, lazy, Suspense, useReducer, useRef } from "react";
+import { flushSync } from "react-dom";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
@@ -102,8 +103,8 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 	const queryClient = useQueryClient();
 	// Holds both requests' progress: the mutations only carry them and report how they settled
 	const [state, dispatch] = useReducer(backgroundReducer, initialBackgroundState);
-	const shown = state.status === "refreshing" ? state : background;
-	const isRefreshing = shown.status === "refreshing";
+	const isRefreshing = state.status === "refreshing";
+	const shown = isRefreshing ? state : background;
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const upload = useMutation({
@@ -112,7 +113,8 @@ function BackgroundEditor({ background }: BackgroundEditorProps) {
 		networkMode: "always",
 		onError: () => dispatch({ type: "uploadFailed" }),
 		onSuccess: async () => {
-			dispatch({ type: "uploaded" });
+			// Flushed, so the page is no longer inert in the next frame, when the closed dialog gives the focus back to it
+			flushSync(() => dispatch({ type: "uploaded" }));
 			await queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey });
 			dispatch({ type: "refreshed" });
 		},
