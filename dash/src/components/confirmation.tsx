@@ -1,5 +1,5 @@
 import { Button, type ButtonProps, Modal, Spinner } from "@heroui/react";
-import { type PropsWithChildren, type ReactNode, useId, useRef, useState } from "react";
+import { type ComponentProps, type PropsWithChildren, type ReactNode, useId, useRef, useState } from "react";
 
 export function Confirmation({
 	children,
@@ -7,6 +7,7 @@ export function Confirmation({
 	onConfirm,
 	disabled = false,
 	isPending = false,
+	restoreFocus,
 	size,
 	useSubmitButton,
 	variant,
@@ -56,7 +57,7 @@ export function Confirmation({
 				{buttonText}
 			</Button>
 
-			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
+			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} restoreFocus={restoreFocus} variant="blur">
 				<Modal.Container placement="top">
 					<Modal.Dialog aria-describedby={descriptionId}>
 						<Modal.Header>
@@ -81,12 +82,14 @@ export function Confirmation({
 	);
 }
 
-type ConfirmationProps = ConfirmationAction &
+export type ConfirmationProps = ConfirmationAction &
 	PropsWithChildren<{
 		readonly buttonText: ReactNode;
 		readonly disabled?: boolean;
 		/** Whether the confirmed action is running. Unlike a disabled button, a pending one can take the focus back. */
 		readonly isPending?: boolean;
+		/** What takes the focus when the dialog closes, for a button that can be disabled by then. The button if not set. */
+		readonly restoreFocus?: ComponentProps<typeof Modal.Backdrop>["restoreFocus"];
 		readonly size?: ButtonProps["size"];
 		readonly variant: ButtonProps["variant"];
 	}>;
