@@ -28,7 +28,7 @@ export const guildKeys = {
  */
 export function assertGuildId(guildId: string) {
 	if (!isSnowflake(guildId)) {
-		throw notFound();
+		throw notFound({ routeId: "/guilds/$guildId" });
 	}
 }
 
@@ -36,7 +36,9 @@ const GUILD_UNAVAILABLE_STATUSES = new Set([401, 403, 404]);
 
 /**
  * Reads `path` of a guild's dashboard (`""` for the guild itself), for the server function of a page's query. A guild
- * that does not exist, or is not the user's to configure, is a 404 for every page of the dashboard.
+ * that does not exist, or is not the user's to configure, is a 404 for every page of the dashboard, which the layout's
+ * route shows. The 404 has to name that route: thrown by a section's page it would be taken for the section's own, which
+ * has no `notFoundComponent`, and no boundary above would show it.
  */
 export async function getGuildResource<Data>(guildId: string, path: "" | `/${string}`, searchParams?: SearchParams) {
 	assertGuildId(guildId);
@@ -45,7 +47,7 @@ export async function getGuildResource<Data>(guildId: string, path: "" | `/${str
 		return await api.get(`guilds/${guildId}${path}`, { searchParams }).json<Data>();
 	} catch (error) {
 		if (isHTTPError(error) && GUILD_UNAVAILABLE_STATUSES.has(error.response.status)) {
-			throw notFound();
+			throw notFound({ routeId: "/guilds/$guildId" });
 		}
 
 		throw error;
