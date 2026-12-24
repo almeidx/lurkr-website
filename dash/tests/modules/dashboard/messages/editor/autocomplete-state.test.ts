@@ -17,19 +17,23 @@ const dismiss = (message: string): AutocompleteEvent => ({ message, type: "dismi
 const after = (...events: AutocompleteEvent[]) => events.reduce(autocompleteReducer, initialAutocompleteState);
 
 describe("a dismissed menu", () => {
-	const dismissed = after(at("a {gu|"), dismiss("a {gu"));
+	const dismissedAt = (marked: string) => after(at(marked), dismiss(marked.replace("|", "")));
+	const dismissed = dismissedAt("a {gu|");
 
 	it.each([
 		["the caret moves inside the query", [at("a {g|u"), at("a {gu|")]],
+		["the caret was inside the query and moves", [at("a {gu|"), at("a {|gu")], "a {g|u"],
 		["the caret leaves the query and comes back", [at("|a {gu"), at("a {gu|")]],
 		["the editor is blurred and focused", [{ type: "blurred" }, at("a {gu|")]],
 		["the message goes on after the query", [at("a {gu b|"), at("a {gu| b")]],
-	] satisfies [string, AutocompleteEvent[]][])("stays away when %s", (_, events) => {
-		for (const event of events) expect(autocompleteReducer(dismissed, event)).toBe(dismissed);
+	] satisfies [string, AutocompleteEvent[], string?][])("stays away when %s", (_, events, start = "a {gu|") => {
+		const state = dismissedAt(start);
+		for (const event of events) expect(autocompleteReducer(state, event)).toBe(state);
 	});
 
 	it.each([
 		["the query is typed on", [at("a {gui|")]],
+		["a query with a dot is typed on", [at("a {user.t|"), dismiss("a {user.t"), at("a {user.ta|")]],
 		["the query is shortened", [at("a {g|")]],
 		["the query is edited before its end", [at("a {gx|u")]],
 		["the query moves", [at("ab| {gu"), at("ab {gu|")]],
