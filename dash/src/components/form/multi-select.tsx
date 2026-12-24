@@ -23,6 +23,7 @@ export function MultiSelect<Option extends BaseOption>({
 	disabled,
 	icon,
 	inputId,
+	item,
 	max,
 	noun,
 	onBlur,
@@ -37,18 +38,17 @@ export function MultiSelect<Option extends BaseOption>({
 	const { contains } = useFilter({ sensitivity: "base" });
 
 	const options = sections.flatMap(({ items }) => items);
-	// The ids of options that no longer exist, such as a deleted channel, aren't shown, and the next change drops them
-	const values = value.flatMap((id) => options.find((option) => option.id === id) ?? []);
-	const ids = values.map(({ id }) => id);
+	// Also the ids without an option, such as a deleted channel's: they are saved with the others, so they are shown too
+	const values = value.map((id) => ({ ...item(id), id }));
 	// A picker of one value is never full: a pick replaces its value
 	const isFull = max > 1 && values.length >= max;
 
-	function select(newValues: readonly Option[]) {
+	function select(newValues: readonly { readonly id: string }[]) {
 		onChange(newValues.map(({ id }) => id));
 	}
 
 	function handleChange(keys: Key[]) {
-		const newValues = reconcileSelection(values, keys, options, max);
+		const newValues = reconcileSelection<{ readonly id: string }>(values, keys, options, max);
 
 		setSearch("");
 
@@ -61,7 +61,7 @@ export function MultiSelect<Option extends BaseOption>({
 		return (
 			<ListBox.Item
 				id={option.id}
-				isDisabled={isFull && !ids.includes(option.id)}
+				isDisabled={isFull && !value.includes(option.id)}
 				key={option.id}
 				textValue={option.name}
 			>
@@ -88,7 +88,7 @@ export function MultiSelect<Option extends BaseOption>({
 				setSearch("");
 			}}
 			selectionMode="multiple"
-			value={ids}
+			value={value}
 			variant="secondary"
 		>
 			{children}
@@ -104,10 +104,10 @@ export function MultiSelect<Option extends BaseOption>({
 								variant="surface"
 							>
 								<TagGroup.List>
-									{values.map((value) => (
-										<Tag className="max-w-full" id={value.id} key={value.id} textValue={value.name}>
-											{icon(value)}
-											<span className="truncate">{value.name}</span>
+									{values.map(({ icon, id, name }) => (
+										<Tag className="max-w-full" id={id} key={id} textValue={name}>
+											{icon}
+											<span className="truncate">{name}</span>
 											<Tag.RemoveButton aria-label="Remove" />
 										</Tag>
 									))}
@@ -184,8 +184,10 @@ export interface SelectorProps extends PropsWithChildren {
 }
 
 interface MultiSelectProps<Option extends BaseOption> extends SelectorProps {
-	/** Shown before the name of an option, in the list and in its tag. */
+	/** Shown before the name of an option, in the list. */
 	icon(option: Option): ReactNode;
+	/** How the picked id is shown in its tag, also when it is not the id of an option. */
+	item(id: string): { readonly icon?: ReactNode; readonly name: string };
 	/** What is being picked, in the plural, e.g. `"roles"`. */
 	readonly noun: string;
 	readonly placeholder: string;
