@@ -18,18 +18,15 @@ function anImport(age: number, overrides: Partial<GetImportStatusResponse> = {})
 	const createdAt = new Date(NOW - age).toISOString();
 
 	return {
-		data: {
-			bot: "Mee6",
-			completedAt: createdAt,
-			createdAt,
-			error: null,
-			progress: 10,
-			rewardsCount: 0,
-			updatedAt: createdAt,
-			...overrides,
-		},
-		status: "found",
-	} satisfies OptionalResource<GetImportStatusResponse>;
+		bot: "Mee6",
+		completedAt: createdAt,
+		createdAt,
+		error: null,
+		progress: 10,
+		rewardsCount: 0,
+		updatedAt: createdAt,
+		...overrides,
+	} satisfies GetImportStatusResponse;
 }
 
 const running = { completedAt: null };
@@ -43,10 +40,10 @@ const latest = {
 	"failed and never marked completed": anImport(OLD, failedAndOpen),
 	"failed within the hour": anImport(RECENT, failed),
 	"failed within the hour and never marked completed": anImport(RECENT, failedAndOpen),
-	none: { status: "none" },
+	none: null,
 	running: anImport(OLD, running),
 	"running within the hour": anImport(RECENT, running),
-	unreadable: { status: "unreadable" },
+	unreadable: "unreadable",
 } satisfies Record<string, OptionalResource<GetImportStatusResponse>>;
 
 type Row = [

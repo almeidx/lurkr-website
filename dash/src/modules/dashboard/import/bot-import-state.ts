@@ -45,7 +45,7 @@ export function botImportState(
 	latest: OptionalResource<GetImportStatusResponse>,
 	readAt: number,
 ): BotImportState {
-	const latestImport = latest.status === "found" ? latest.data : null;
+	const latestImport = latest === "unreadable" ? null : latest;
 	const dates = latestImport && importDates(latestImport);
 	const isRunning = !!latestImport && !latestImport.error && !latestImport.completedAt;
 	const isWithinHour = !!dates && readAt - dates.createdAt.getTime() < Time.Hours;

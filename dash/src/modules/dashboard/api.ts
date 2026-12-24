@@ -54,11 +54,8 @@ export async function getGuildResource<Data>(guildId: string, path: "" | `/${str
 
 type SearchParams = Record<string, boolean | number | string | undefined>;
 
-export type OptionalResource<Data> =
-	| { readonly status: "found"; readonly data: Data }
-	| { readonly status: "none" }
-	/** It could not be loaded: there may be one or not. */
-	| { readonly status: "unreadable" };
+/** `null` when there is none, and `"unreadable"` when it could not be loaded: there may be one or not. */
+export type OptionalResource<Data> = Data | "unreadable" | null;
 
 /**
  * Reads `resource` of a guild's leveling data for a page that works without it. A failure to load it is logged as
@@ -72,14 +69,14 @@ export async function getOptionalLevelingResource<Data>(
 	assertGuildId(guildId);
 
 	try {
-		return { data: await api.get(`levels/${guildId}/${resource}`).json<Data>(), status: "found" };
+		return await api.get(`levels/${guildId}/${resource}`).json<Data>();
 	} catch (error) {
 		if (isHTTPError(error) && error.response.status === 404) {
-			return { status: "none" };
+			return null;
 		}
 
 		console.error(`Failed to fetch ${what}`, error);
-		return { status: "unreadable" };
+		return "unreadable";
 	}
 }
 

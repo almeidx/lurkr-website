@@ -20,9 +20,9 @@ export function levelingExportState(
 		return { status: "disabled" };
 	}
 
-	if (levelingExport.status === "found") {
-		return { status: "ready", url: levelingExport.data.url };
+	if (levelingExport && levelingExport !== "unreadable") {
+		return { status: "ready", url: levelingExport.url };
 	}
 
-	return { status: isCreating ? "creating" : levelingExport.status };
+	return { status: isCreating ? "creating" : (levelingExport ?? "none") };
 }

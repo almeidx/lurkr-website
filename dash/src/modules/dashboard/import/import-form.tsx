@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { Label } from "@/components/form/label.tsx";
 import { ToggleField } from "@/components/form/toggle-field.tsx";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
-import { importBotData, importStatusQueryOptions } from "@/modules/dashboard/import/api.ts";
+import { importStatusQueryOptions, startBotImport } from "@/modules/dashboard/import/api.ts";
 import { BeginImportButton } from "@/modules/dashboard/import/begin-import-button.tsx";
 import { botImportState, importBlock } from "@/modules/dashboard/import/bot-import-state.ts";
 import { BotSelector } from "@/modules/dashboard/import/bot-selector.tsx";
@@ -15,7 +15,7 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 export function ImportForm({ guildId }: { guildId: Snowflake }) {
 	const queryClient = useQueryClient();
 	const startImport = useMutation({
-		mutationFn: async (values: ImportValues) => importBotData({ data: { guildId, values } }),
+		mutationFn: async (values: ImportValues) => startBotImport(guildId, values),
 		onSuccess: async (outcome) => {
 			if (outcome === "started") {
 				// Shows the new import, and polls it until it completes

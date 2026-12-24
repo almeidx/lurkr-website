@@ -5,7 +5,11 @@ import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { getOptionalLevelingResource } from "@/modules/dashboard/api.ts";
-import type { GetImportStatusResponse, StartImportOutcome } from "@/modules/dashboard/import/api-types.ts";
+import {
+	type GetImportStatusResponse,
+	StartImportError,
+	type StartImportOutcome,
+} from "@/modules/dashboard/import/api-types.ts";
 import { botImportState, type ImportStart, isImportPolled } from "@/modules/dashboard/import/bot-import-state.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
@@ -14,19 +18,18 @@ import { Time } from "@/utils/time.ts";
 
 const STATUS_POLL_INTERVAL = 5 * Time.Seconds;
 
-export const importBotData = createServerFn({ method: "POST" })
+const importBotData = createServerFn({ method: "POST" })
 	.validator((data: { guildId: string; values: ImportValues }) => ({
 		guildId: parse(requiredSnowflake, data.guildId),
 		options: parse(importBotDataSchema, data.values),
 	}))
-	.handler(async ({ data: { guildId, options } }): Promise<StartImportOutcome> => {
+	.handler(async ({ data: { guildId, options } }) => {
 		try {
-			await api.post(`levels/${guildId}/import`, { json: options });
-			return "started";
+			return await api.post(`levels/${guildId}/import`, { json: options }).json<{ id: string }>();
 		} catch (error) {
 			if (isHTTPError(error)) {
 				if (error.response.status === 429) {
-					return "rateLimited";
+					return { error: StartImportError.RateLimited };
 				}
 
 				console.error("Failed to start leveling import", error.response.status, error.data);
@@ -34,9 +37,20 @@ export const importBotData = createServerFn({ method: "POST" })
 				console.error("Failed to start leveling import", error);
 			}
 
-			return "failed";
+			return { error: StartImportError.Unknown };
 		}
 	});
+
+/** Starts an import of the levels from another bot. The server answers with the API's response, or why it failed. */
+export async function startBotImport(guildId: Snowflake, values: ImportValues): Promise<StartImportOutcome> {
+	const result = await importBotData({ data: { guildId, values } });
+
+	if (!("error" in result)) {
+		return "started";
+	}
+
+	return result.error === StartImportError.RateLimited ? "rateLimited" : "failed";
+}
 
 /**
  * The guild's latest leveling import. The status is secondary to the import form, so a failure to read it only hides
@@ -57,7 +71,7 @@ export function importStatusQueryOptions(guildId: string, start: ImportStart = n
 		queryFn: async () => getImportStatus({ data: guildId }),
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
 		refetchInterval: ({ state: { data, dataUpdatedAt } }) =>
-			data && isImportPolled(botImportState(start, data, dataUpdatedAt)) ? STATUS_POLL_INTERVAL : false,
+			data !== undefined && isImportPolled(botImportState(start, data, dataUpdatedAt)) ? STATUS_POLL_INTERVAL : false,
 	});
 }
 
