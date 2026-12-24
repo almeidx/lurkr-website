@@ -1,6 +1,7 @@
 import { Button, Input, Label, ListBox, Modal, Select, TextField, toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useReducer } from "react";
+import { flushSync } from "react-dom";
 import { nonEmpty, object, parse, picklist, pipe, string, transform, trim } from "valibot";
 import Copy from "~icons/gravity-ui/copy";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
@@ -50,6 +51,8 @@ export function CreateApiKeyDialog({ canCreate }: { readonly canCreate: boolean 
 
 	const create = useMutation({
 		mutationFn: createApiKey,
+		// Offline it fails at once: waiting for the connection would hold the user in a dialog that does not close
+		networkMode: "always",
 		onError: (error) => {
 			dispatch({ type: "failed" });
 			console.error("Failed to create API key", error);
@@ -65,7 +68,8 @@ export function CreateApiKeyDialog({ canCreate }: { readonly canCreate: boolean 
 		defaultValues: DEFAULT_VALUES,
 		onSubmit: ({ value }) => {
 			if (state.status !== "form") return;
-			dispatch({ type: "submit" });
+			// Rendered at once, for a second submit right behind this one to see it: it would create a key that is never shown
+			flushSync(() => dispatch({ type: "submit" }));
 			create.mutate(parse(createApiKeySchema, value));
 		},
 		onSubmitInvalid: scrollToFirstError,
