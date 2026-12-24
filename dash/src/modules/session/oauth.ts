@@ -3,9 +3,9 @@ import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server
 import { publicApi } from "@/lib/api.ts";
 import { PUBLIC_URL } from "@/lib/site.ts";
 import { clearToken, setToken } from "@/lib/token-cookie.ts";
-import { RETURN_PATH_PARAM } from "@/modules/session/protected-routes.ts";
 import { getReturnUrl, parseSignInAttempt, serializeSignInAttempt } from "@/modules/session/sign-in-attempt.ts";
 import { LOGIN_FAILURE_PARAM } from "@/modules/session/sign-in.ts";
+import { RETURN_PATH_PARAM } from "@/modules/session/signed-in-pages.ts";
 
 // The handlers of the sign-in's two server routes: `SIGN_IN_URL` (`routes/api/auth/login.ts`) sends the visitor to
 // Discord, which sends them back to the callback (`routes/api/auth/callback.ts`).

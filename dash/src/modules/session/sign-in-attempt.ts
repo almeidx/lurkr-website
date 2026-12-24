@@ -1,4 +1,4 @@
-import { isProtectedPath } from "@/modules/session/protected-routes.ts";
+import { isProtectedPath } from "@/modules/session/signed-in-pages.ts";
 
 // A sign-in is one value, kept in one cookie: the state Discord has to send back, then the path to go back to. The path
 // lives as long as the sign-in it was asked for, and starting another one replaces both.
