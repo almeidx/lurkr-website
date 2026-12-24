@@ -22,6 +22,7 @@ import {
 	settingsPatch,
 } from "@/modules/dashboard/inactive-settings.ts";
 import type { DashboardSectionId } from "@/modules/dashboard/sections.ts";
+import { type LastSave, saveStatus, type SaveStatus } from "@/modules/dashboard/settings-save-state.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 /**
@@ -34,7 +35,7 @@ import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 export function useSettingsForm<Values extends object>({ guildId, schema, values }: SettingsFormOptions<Values>) {
 	const queryClient = useQueryClient();
 	const { data } = useSuspenseQuery(guildSettingsQueryOptions(guildId));
-	const [lastSave, setLastSave] = useState<SaveResult | null>(null);
+	const [lastSave, setLastSave] = useState<LastSave | null>(null);
 	// An object schema ignores the keys it doesn't name, here `inactive`, which nothing edits but to remove values
 	const settingsSchema = schema(data.guild.premium) as GenericSchema<
 		SettingsFormValues<Values>,
@@ -49,28 +50,43 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 			const result = await patchGuildSettings({
 				data: { guildId, settings: settingsPatch(parse(settingsSchema, value), defaultValues, value) },
 			}).catch((error: unknown): SaveResult => ({ error: extractErrorMessage(error, "Please try again."), ok: false }));
-			setLastSave(result);
 
 			if (!result.ok) {
 				// A failed save keeps the edits, for the retry
+				setLastSave((previous) => ({
+					status: "failed",
+					untrackedMentionedRoleIds: previous?.untrackedMentionedRoleIds ?? [],
+					values: value,
+				}));
 				console.error("Failed to save settings", result.error);
 				toast.danger("Failed to save settings", { description: result.error });
 				return;
 			}
 
+			const { untrackedMentionedRoleIds } = result;
+			setLastSave({ status: "saved", untrackedMentionedRoleIds, values: value });
 			invalidateGuildSettings(queryClient, guildId);
 
 			const settings = guildSettingsQueryOptions(guildId);
-			const fresh = await queryClient.query({ ...settings, staleTime: 0 }).catch(() => null);
+			// Read from the cache, which keeps the objects that did not change: the embed's fields have their keys by object,
+			// and with those of the answer itself the form would not hold the values it is given on the next render
+			const fresh = await queryClient.query({ ...settings, staleTime: 0 }).then(
+				() => queryClient.getQueryData(settings.queryKey),
+				() => null,
+			);
 			if (fresh) {
-				formApi.reset(settingsFormValues(values(fresh.settings, fresh.guild), fresh.inactive));
+				const saved = settingsFormValues(values(fresh.settings, fresh.guild), fresh.inactive);
+				setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
+				formApi.reset(saved);
 			} else {
 				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
 				// cached settings, which are older, are asked for once more. The save deleted the inactive values of each
 				// setting it changed, so those leave the form too
+				const inactive = savedInactiveValues(defaultValues, value);
+				const saved = { ...value, inactive };
+				setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
 				// The cast names the type of the `inactive` field: a generic form cannot work out the type at a field's path
-				const inactive = savedInactiveValues(defaultValues, value) as DeepValue<SettingsFormValues<Values>, "inactive">;
-				formApi.setFieldValue("inactive", inactive);
+				formApi.setFieldValue("inactive", inactive as DeepValue<SettingsFormValues<Values>, "inactive">);
 				void queryClient.invalidateQueries({ exact: true, queryKey: settings.queryKey });
 			}
 		},
@@ -93,7 +109,7 @@ export function SettingsForm<Values>({ children, description, section, settingId
 	return (
 		<state.form.AppForm>
 			<DashboardPage description={description} section={section}>
-				<FormElement saved={state.lastSave?.ok ?? null} settingId={settingId}>
+				<FormElement lastSave={state.lastSave} settingId={settingId}>
 					{children}
 				</FormElement>
 			</DashboardPage>
@@ -101,7 +117,7 @@ export function SettingsForm<Values>({ children, description, section, settingId
 	);
 }
 
-function FormElement({ children, saved, settingId }: FormElementProps) {
+function FormElement({ children, lastSave, settingId }: FormElementProps) {
 	const form = useFormContext();
 
 	return (
@@ -122,8 +138,8 @@ function FormElement({ children, saved, settingId }: FormElementProps) {
 					</SubField>
 				) : null}
 
-				<form.Subscribe selector={(state) => state.isSubmitting}>
-					{(isSubmitting) => <SaveButton pending={isSubmitting} success={saved} />}
+				<form.Subscribe selector={(state) => saveStatus(state, lastSave)}>
+					{(status) => <SaveButton status={status} />}
 				</form.Subscribe>
 			</div>
 
@@ -132,7 +148,9 @@ function FormElement({ children, saved, settingId }: FormElementProps) {
 	);
 }
 
-function SaveButton({ pending, success }: SaveButtonProps) {
+const SAVE_LABELS = { failed: "Failed", idle: "Save settings", saved: "Saved!" };
+
+function SaveButton({ status }: { readonly status: SaveStatus }) {
 	// Before hydration the browser would submit the form itself, with the settings in the URL. As the form's default
 	// button, a disabled one also keeps Enter in a field from submitting it.
 	const hydrated = useHydrated();
@@ -141,21 +159,17 @@ function SaveButton({ pending, success }: SaveButtonProps) {
 		<Button
 			className="w-40"
 			isDisabled={!hydrated}
-			isPending={pending}
+			isPending={status === "saving"}
 			type="submit"
-			variant={success === false ? "danger" : "primary"}
+			variant={status === "failed" ? "danger" : "primary"}
 		>
-			{pending ? (
+			{status === "saving" ? (
 				<>
 					<Spinner color="current" size="sm" />
 					Saving…
 				</>
-			) : success === null ? (
-				"Save settings"
-			) : success ? (
-				"Saved!"
 			) : (
-				"Failed"
+				SAVE_LABELS[status]
 			)}
 		</Button>
 	);
@@ -173,8 +187,8 @@ interface SettingsFormProps<Values> {
 			readonly AppForm: ComponentType<PropsWithChildren>;
 			readonly state: { readonly values: Values };
 		};
-		/** The answer to the last save, `null` before the first one. */
-		readonly lastSave: SaveResult | null;
+		/** How the last save went, `null` before the first one. */
+		readonly lastSave: LastSave | null;
 	};
 }
 
@@ -184,12 +198,6 @@ type BooleanFieldName<Values> = {
 
 interface FormElementProps {
 	readonly children: ReactNode;
-	readonly saved: boolean | null;
+	readonly lastSave: LastSave | null;
 	readonly settingId: string | undefined;
-}
-
-interface SaveButtonProps {
-	readonly pending: boolean;
-	/** Whether the last save went through, `null` before the first one. */
-	readonly success: boolean | null;
 }

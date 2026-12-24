@@ -40,8 +40,8 @@ return (
 
 `settingId` names the boolean field that turns the section's system on or off;
 its switch then sits in the heading. `useSettingsForm` also returns `settings`
-(the saved settings) and `lastSave` (the answer to the last save, for what a
-save reports beyond success).
+(the saved settings) and `lastSave` (how the last save went, for what a save
+reports beyond success).
 
 The section's `schema.ts` exports:
 
@@ -56,7 +56,8 @@ The section's `schema.ts` exports:
   that field.
 
 After a save the form resets to the settings as the API stored them. A failed
-save keeps the edits and shows a toast.
+save keeps the edits and shows a toast. The save button says how the last save
+went only while the form holds the values of that save (`saveStatus`).
 
 ### Inactive values
 
