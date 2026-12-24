@@ -8,7 +8,7 @@ import {
 	ToggleButton,
 	ToggleButtonGroup,
 } from "@heroui/react";
-import { parseDate, toCalendarDate } from "@internationalized/date";
+import { parseDate } from "@internationalized/date";
 import { useState } from "react";
 import { LOCALE } from "@/modules/dashboard/growth/format.ts";
 import {
@@ -16,8 +16,8 @@ import {
 	GROWTH_PRESETS,
 	type GrowthPreset,
 	type GrowthRange,
-	type IsoDate,
 } from "@/modules/dashboard/growth/growth.ts";
+import { initialRangePickerState, rangePickerReducer } from "@/modules/dashboard/growth/range-picker-state.ts";
 
 const PRESET_LABELS: Record<GrowthPreset, string> = {
 	"1y": "1 year",
@@ -50,7 +50,7 @@ export function RangeFilter({ bounds, onChange, range, span }: RangeFilterProps)
 				))}
 			</ToggleButtonGroup>
 
-			<CustomRangePicker bounds={bounds} onChange={onChange} span={span} />
+			<CustomRangePicker bounds={bounds} onChange={onChange} range={range} span={span} />
 		</div>
 	);
 }
@@ -59,31 +59,19 @@ export function RangeFilter({ bounds, onChange, range, span }: RangeFilterProps)
  * Shows the applied days and applies a range once both of its days are complete and within `bounds`. While a year is
  * typed, the field holds days such as `0002-12-01`, which stay in it until the year is done.
  */
-function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
+function CustomRangePicker({ bounds, onChange, range, span }: RangeFilterProps) {
 	const minValue = parseDate(bounds.from);
 	const maxValue = parseDate(bounds.to);
-	const [draft, setDraft] = useState<DateRange | null>(() => spanValue(span));
-	const [syncedSpan, setSyncedSpan] = useState(span);
+	const applied = { bounds, range, span };
+	const [stored, setStored] = useState(() => initialRangePickerState(applied));
 
-	if (span.from !== syncedSpan.from || span.to !== syncedSpan.to) {
-		setSyncedSpan(span);
-		setDraft(spanValue(span));
-	}
+	const state = rangePickerReducer(stored, { applied, type: "applied" });
+	if (state !== stored) setStored(state);
 
-	function changeDraft(next: DateRange | null) {
-		setDraft(next);
-		if (
-			!next ||
-			next.start.compare(minValue) < 0 ||
-			next.end.compare(maxValue) > 0 ||
-			next.start.compare(next.end) > 0
-		) {
-			return;
-		}
-
-		const from = toCalendarDate(next.start).toString() as IsoDate;
-		const to = toCalendarDate(next.end).toString() as IsoDate;
-		if (from !== span.from || to !== span.to) onChange({ from, kind: "custom", to });
+	function changeDraft(draft: DateRange | null) {
+		const next = rangePickerReducer(state, { draft, type: "edited" });
+		setStored(next);
+		if (next.status === "applying") onChange(next.range);
 	}
 
 	// React Aria renders `en-US` on the server and the browser's language after hydration: one locale keeps the field
@@ -91,10 +79,11 @@ function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
 		<I18nProvider locale={LOCALE}>
 			<DateRangePicker
 				className="w-full max-w-80"
+				key={state.fieldsKey}
 				maxValue={maxValue}
 				minValue={minValue}
 				onChange={changeDraft}
-				value={draft}
+				value={state.value}
 			>
 				<Label>Custom range</Label>
 				<DateField.Group fullWidth variant="secondary">
@@ -136,20 +125,10 @@ function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
 	);
 }
 
-function spanValue({ from, to }: DateSpan): DateRange | null {
-	return from <= to ? { end: parseDate(to), start: parseDate(from) } : null;
-}
-
 interface RangeFilterProps {
 	/** The first recorded day and today, which a custom range stays within. */
 	readonly bounds: DateSpan;
 	onChange(range: GrowthRange): void;
 	readonly range: GrowthRange;
-	readonly span: DateSpan;
-}
-
-interface CustomRangePickerProps {
-	readonly bounds: DateSpan;
-	onChange(range: GrowthRange): void;
 	readonly span: DateSpan;
 }
