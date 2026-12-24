@@ -6,8 +6,10 @@ import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 export function DeleteApiKeyDialog({ apiKey, onClose }: DeleteApiKeyDialogProps) {
 	const queryClient = useQueryClient();
+	const mutationKey = [...userApiKeysQueryOptions().queryKey, apiKey.id, "delete"];
 	const deletion = useMutation({
 		mutationFn: async () => deleteApiKey(apiKey.id),
+		mutationKey,
 		// Offline the request fails, instead of waiting for the connection in a dialog that can't be closed
 		networkMode: "always",
 		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete API key.")),
@@ -22,6 +24,9 @@ export function DeleteApiKeyDialog({ apiKey, onClose }: DeleteApiKeyDialogProps)
 	});
 
 	function handleDelete() {
+		// Asked of the cache: the second click of a double click can come before `isPending` has rendered
+		if (queryClient.isMutating({ mutationKey })) return;
+
 		// Passed here, `onSuccess` is skipped once this dialog is gone, which it is when the list loses the key first:
 		// another key's dialog may be open by then
 		deletion.mutate(undefined, { onSuccess: onClose });
