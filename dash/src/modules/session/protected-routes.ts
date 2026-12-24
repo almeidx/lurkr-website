@@ -3,6 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, setCookie } from "@tanstack/react-start/server";
 import { isBot } from "isbot";
 import { getToken } from "@/lib/token-cookie.ts";
+import { currentUserQueryOptions } from "@/modules/session/api.ts";
+import { currentSession } from "@/modules/session/session-state.ts";
 import { SIGN_IN_URL } from "@/modules/session/sign-in.ts";
 
 // Pathnames that require a signed-in user. Their routes call `requireSignIn` before loading, and a sign-in only sends
@@ -39,16 +41,22 @@ const redirectSignedOut = createServerFn()
 	});
 
 /**
- * Sends signed-out visitors to sign in. Only the server can read the token cookie, but in the browser the root route
- * has already loaded the user for the navbar (`loadSessionUser`): a signed-in user is let through without asking the
- * server again. The routes' own server functions are what enforce access.
+ * Sends signed-out visitors to sign in. Only the server can read the token cookie, but in the browser the session is
+ * already loaded for the navbar (`loadSession`): a signed-in user is let through without asking the server again. The
+ * routes' own server functions are what enforce access.
  *
  * Call it from a `beforeLoad` annotated to return `Promise<void>`: inferring that from this call would make the
  * route's type depend on itself, through `matches`.
  */
 export async function requireSignIn({ location, matches, preload }: RequireSignInOptions): Promise<void> {
 	for (const match of matches) {
-		if (match.routeId === rootRouteId && (await match.loaderData?.user)) {
+		if (match.routeId !== rootRouteId || !match.loaderData) {
+			continue;
+		}
+
+		const loaded = await match.loaderData.session;
+		const user = match.context.queryClient.getQueryData(currentUserQueryOptions().queryKey);
+		if (currentSession(user, loaded).status === "signedIn") {
 			return;
 		}
 	}
