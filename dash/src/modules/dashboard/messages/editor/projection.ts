@@ -15,6 +15,7 @@ import {
 	COMPOSITION_END_TAG,
 	CUT_TAG,
 	type ElementNode,
+	HISTORIC_TAG,
 	HISTORY_MERGE_TAG,
 	HISTORY_PUSH_TAG,
 	type LexicalEditor,
@@ -142,8 +143,13 @@ export function registerProjection(editor: LexicalEditor, options: ProjectionOpt
 			undo = undoReducer(undo, {
 				caret: $caret(),
 				restyled: changed === "styles",
+				// Undo and redo too: an edit merged into the state they restore would replace it, and keep what can be redone
 				separate:
-					changed === "tokens" || $hasUpdateTag(PASTE_TAG) || $hasUpdateTag(CUT_TAG) || $hasUpdateTag(HISTORY_PUSH_TAG),
+					changed === "tokens" ||
+					$hasUpdateTag(PASTE_TAG) ||
+					$hasUpdateTag(CUT_TAG) ||
+					$hasUpdateTag(HISTORIC_TAG) ||
+					$hasUpdateTag(HISTORY_PUSH_TAG),
 				text,
 				type: "changed",
 			});
