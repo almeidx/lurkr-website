@@ -35,7 +35,7 @@ const getUserBackground = createServerFn().handler(async (): Promise<UserBackgro
 		}
 
 		console.error("Failed to fetch the user's background", error);
-		return { status: "none" };
+		return { status: "unreadable" };
 	}
 });
 

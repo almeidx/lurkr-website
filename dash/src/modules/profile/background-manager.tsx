@@ -1,5 +1,5 @@
 import { Alert, Button, toast } from "@heroui/react";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { type ChangeEvent, lazy, Suspense, useReducer, useRef } from "react";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import TrashBin from "~icons/gravity-ui/trash-bin";
@@ -15,6 +15,7 @@ import { BackgroundHeader, BackgroundManagerSkeleton } from "@/modules/profile/b
 import { backgroundReducer, initialBackgroundState } from "@/modules/profile/background-state.ts";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
+import { SectionError } from "@/modules/profile/section.tsx";
 import type { User } from "@/modules/session/api-types.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -50,7 +51,7 @@ function Background({ background }: { readonly background: UserBackground }) {
 		return <BackgroundBlacklistNotice until={background.until} />;
 	}
 
-	return <BackgroundEditor backgroundUrl={background.status === "set" ? background.url : null} />;
+	return <BackgroundEditor background={background} />;
 }
 
 function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
@@ -79,7 +80,21 @@ function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
 	);
 }
 
-function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | null }) {
+function BackgroundUnreadable() {
+	const { isFetching, refetch } = useQuery(userBackgroundQueryOptions());
+
+	return (
+		<>
+			<SectionError description="Try again to see or change it." title="Your background could not be loaded" />
+			<Button isPending={isFetching} onPress={() => void refetch()} size="sm" variant="danger">
+				Try again
+			</Button>
+		</>
+	);
+}
+
+/** Stays mounted when a refetch cannot read the background, so that a file being cropped or uploaded is not lost. */
+function BackgroundEditor({ background }: BackgroundEditorProps) {
 	const queryClient = useQueryClient();
 	// Holds both requests' progress: the mutations only carry them and report how they settled
 	const [state, dispatch] = useReducer(backgroundReducer, initialBackgroundState);
@@ -122,7 +137,7 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 		<>
 			<BackgroundHeader
 				action={
-					backgroundUrl && (
+					background.status === "set" && (
 						<div className="flex gap-2">
 							<Button
 								className="font-medium"
@@ -155,17 +170,19 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 				type="file"
 			/>
 
-			{backgroundUrl ? (
+			{background.status === "set" && (
 				<div className="overflow-hidden rounded-2xl border border-border">
 					<img
 						alt="Your rank card background"
 						className="aspect-4/1 w-full object-cover"
 						height={240}
-						src={backgroundUrl}
+						src={background.url}
 						width={960}
 					/>
 				</div>
-			) : (
+			)}
+
+			{background.status === "none" && (
 				<FileDropzone
 					className="aspect-4/2 sm:aspect-4/1"
 					onFileDrop={handleFileDrop}
@@ -178,6 +195,8 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 					</span>
 				</FileDropzone>
 			)}
+
+			{background.status === "unreadable" && <BackgroundUnreadable />}
 
 			<InlineError error={state.status === "idle" ? state.error : null} />
 
@@ -208,4 +227,8 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 			</Suspense>
 		</>
 	);
+}
+
+interface BackgroundEditorProps {
+	readonly background: Exclude<UserBackground, { status: "blacklisted" }>;
 }
