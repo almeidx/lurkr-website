@@ -60,9 +60,9 @@ export function PremiumGuildManager({ premium, premiumGuild }: PremiumGuildManag
 function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuild }) {
 	const queryClient = useQueryClient();
 	const { data: guilds } = useSuspenseQuery(userAdminGuildsQueryOptions());
-	const { edited, error, fail, start, succeed, work } = useSectionWork<"removing" | "saving">();
+	const { claimField, edited, error, fail, startWrite, write } = useSectionWork<"removing" | "saving">();
 
-	const write = useMutation({
+	const mutation = useMutation({
 		mutationFn: async (guildId: Snowflake | null) => {
 			if (guildId) return assignPremiumGuild(guildId);
 
@@ -78,11 +78,12 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 		defaultValues: { guildId: premiumGuild?.id ?? null },
 		onSubmit: ({ value }) => {
 			const { guildId } = parse(premiumGuildSchema, value);
-			if (!start("saving")) return;
+			const task = startWrite("saving");
+			if (!task) return;
 
-			write.mutate(guildId, {
-				onError: (error) => fail(error, "Failed to assign premium guild."),
-				onSuccess: showSaved,
+			mutation.mutate(guildId, {
+				onError: (error) => fail(task, error, "Failed to assign premium guild."),
+				onSuccess: (saved) => showSaved(task, saved),
 			});
 		},
 		onSubmitInvalid: scrollToFirstError,
@@ -91,22 +92,23 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 	});
 
 	/** Resets the form to what was saved. A server picked during the write stays selected, to be saved next. */
-	function showSaved(saved: PremiumGuild) {
+	function showSaved(task: symbol, saved: PremiumGuild) {
 		// After the query's own notification: a render with the old saved value would put that back in the field first
 		notifyManager.schedule(() => {
 			const picked = form.state.values.guildId;
 
 			form.reset({ guildId: saved?.id ?? null });
-			if (succeed()) form.setFieldValue("guildId", picked);
+			if (!claimField(task)) form.setFieldValue("guildId", picked);
 		});
 	}
 
 	function handleRemove() {
-		if (!start("removing")) return;
+		const task = startWrite("removing");
+		if (!task) return;
 
-		write.mutate(null, {
-			onError: (error) => fail(error, "Failed to remove premium guild."),
-			onSuccess: showSaved,
+		mutation.mutate(null, {
+			onError: (error) => fail(task, error, "Failed to remove premium guild."),
+			onSuccess: (saved) => showSaved(task, saved),
 		});
 	}
 
@@ -159,15 +161,15 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 					<form.Subscribe selector={(state) => !state.isDefaultValue && state.values.guildId !== null}>
 						{(canSave) =>
 							canSave ? (
-								<Button isDisabled={work !== null} type="submit" variant="primary">
-									{work === "saving" ? "Saving..." : "Save"}
+								<Button isDisabled={write !== null} type="submit" variant="primary">
+									{write === "saving" ? "Saving..." : "Save"}
 								</Button>
 							) : null
 						}
 					</form.Subscribe>
 					{premiumGuild && (
-						<Button isDisabled={work !== null} onPress={handleRemove} variant="danger">
-							{work === "removing" ? "Removing..." : "Remove"}
+						<Button isDisabled={write !== null} onPress={handleRemove} variant="danger">
+							{write === "removing" ? "Removing..." : "Remove"}
 						</Button>
 					)}
 				</div>

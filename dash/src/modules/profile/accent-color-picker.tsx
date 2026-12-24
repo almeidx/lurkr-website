@@ -22,9 +22,11 @@ interface AccentColorPickerProps {
 
 export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerProps) {
 	const queryClient = useQueryClient();
-	const { edited, error, fail, start, succeed, work } = useSectionWork<"inferring" | "resetting" | "saving">();
+	const { claimField, edited, error, fail, isReading, startRead, startWrite, write } = useSectionWork<
+		"resetting" | "saving"
+	>();
 
-	const write = useMutation({
+	const mutation = useMutation({
 		mutationFn: async (accentColour: string | null) => saveAccentColour(accentColour),
 		onSuccess: (_, accentColour) => setCurrentUser(queryClient, { accentColour }),
 		// A write outlives the page: one started after coming back waits for it
@@ -34,11 +36,12 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 	const form = useAppForm({
 		defaultValues: { accentColour: (savedColor ?? DEFAULT_ACCENT_COLOR).toLowerCase() },
 		onSubmit: ({ value: { accentColour } }) => {
-			if (!start("saving")) return;
+			const task = startWrite("saving");
+			if (!task) return;
 
-			write.mutate(accentColour, {
-				onError: (error) => fail(error, "Failed to update accent color."),
-				onSuccess: () => showSaved(accentColour),
+			mutation.mutate(accentColour, {
+				onError: (error) => fail(task, error, "Failed to update accent color."),
+				onSuccess: () => showSaved(task, accentColour),
 			});
 		},
 		onSubmitInvalid: scrollToFirstError,
@@ -47,33 +50,35 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 	});
 
 	/** Resets the form to what was saved. A colour picked during the write stays in the field, to be saved next. */
-	function showSaved(accentColour: string) {
+	function showSaved(task: symbol, accentColour: string) {
 		// After the query's own notification: a render with the old saved value would put that back in the field first
 		notifyManager.schedule(() => {
 			const picked = form.state.values.accentColour;
 
 			form.reset({ accentColour });
-			if (succeed()) form.setFieldValue("accentColour", picked);
+			if (!claimField(task)) form.setFieldValue("accentColour", picked);
 		});
 	}
 
 	function handleReset() {
-		if (!start("resetting")) return;
+		const task = startWrite("resetting");
+		if (!task) return;
 
-		write.mutate(null, {
-			onError: (error) => fail(error, "Failed to reset accent color."),
-			onSuccess: () => showSaved(DEFAULT_ACCENT_COLOR),
+		mutation.mutate(null, {
+			onError: (error) => fail(task, error, "Failed to reset accent color."),
+			onSuccess: () => showSaved(task, DEFAULT_ACCENT_COLOR),
 		});
 	}
 
 	async function handleInferFromAvatar() {
-		if (!avatarUrl || !start("inferring")) return;
+		const task = avatarUrl && startRead();
+		if (!task) return;
 
 		try {
 			const average = await averageImageColor(avatarUrl);
-			if (!succeed()) form.setFieldValue("accentColour", average);
+			if (claimField(task)) form.setFieldValue("accentColour", average);
 		} catch (error) {
-			fail(error, "Failed to get average color from avatar.");
+			fail(task, error, "Failed to get average color from avatar.");
 		}
 	}
 
@@ -106,20 +111,20 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 						<form.Subscribe selector={(state) => state.isDefaultValue}>
 							{(isDefaultValue) =>
 								isDefaultValue ? null : (
-									<Button isDisabled={work !== null} type="submit" variant="primary">
-										{work === "saving" ? "Saving..." : "Save"}
+									<Button isDisabled={write !== null} type="submit" variant="primary">
+										{write === "saving" ? "Saving..." : "Save"}
 									</Button>
 								)
 							}
 						</form.Subscribe>
 						{savedColor && (
-							<Button isDisabled={work !== null} onPress={handleReset} variant="danger">
-								{work === "resetting" ? "Resetting..." : "Reset"}
+							<Button isDisabled={write !== null} onPress={handleReset} variant="danger">
+								{write === "resetting" ? "Resetting..." : "Reset"}
 							</Button>
 						)}
 						{avatarUrl && (
-							<Button isDisabled={work !== null} onPress={handleInferFromAvatar} variant="secondary">
-								{work === "inferring" ? "Calculating..." : "Use Average Avatar Color"}
+							<Button isDisabled={isReading || write !== null} onPress={handleInferFromAvatar} variant="secondary">
+								{isReading ? "Calculating..." : "Use Average Avatar Color"}
 							</Button>
 						)}
 					</div>
