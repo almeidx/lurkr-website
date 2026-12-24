@@ -1,14 +1,15 @@
 import { Button, ListBox, Select, Skeleton, Surface } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { notifyManager, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { object, parse } from "valibot";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
 import { assignPremiumGuild, removePremiumGuild } from "@/modules/profile/api.ts";
-import { InlineError, useInlineError } from "@/modules/profile/inline-error.tsx";
+import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { PremiumGuildHeader } from "@/modules/profile/premium-guild-manager-skeleton.tsx";
 import { AdminGuildsError, SectionBoundary } from "@/modules/profile/section.tsx";
+import { useSectionWork } from "@/modules/profile/use-section-work.ts";
 import { PremiumTier, type User } from "@/modules/session/api-types.ts";
 import { setCurrentUser, userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
@@ -59,33 +60,55 @@ export function PremiumGuildManager({ premium, premiumGuild }: PremiumGuildManag
 function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuild }) {
 	const queryClient = useQueryClient();
 	const { data: guilds } = useSuspenseQuery(userAdminGuildsQueryOptions());
-	const { error, reportTo, setError } = useInlineError();
+	const { edited, error, fail, start, succeed, work } = useSectionWork<"removing" | "saving">();
 
-	const assign = useMutation({
-		mutationFn: assignPremiumGuild,
-		...reportTo("Failed to assign premium guild."),
+	const write = useMutation({
+		mutationFn: async (guildId: Snowflake | null) => {
+			if (guildId) return assignPremiumGuild(guildId);
+
+			await removePremiumGuild();
+			return null;
+		},
 		onSuccess: (premiumGuild) => setCurrentUser(queryClient, { premiumGuild }),
+		// A write outlives the page: one started after coming back waits for it
+		scope: { id: "premium-guild" },
 	});
 
 	const form = useAppForm({
 		defaultValues: { guildId: premiumGuild?.id ?? null },
-		onSubmit: ({ formApi, value }) =>
-			assign.mutate(parse(premiumGuildSchema, value).guildId, {
-				onSuccess: (guild) => formApi.reset({ guildId: guild.id }),
-			}),
+		onSubmit: ({ value }) => {
+			const { guildId } = parse(premiumGuildSchema, value);
+			if (!start("saving")) return;
+
+			write.mutate(guildId, {
+				onError: (error) => fail(error, "Failed to assign premium guild."),
+				onSuccess: showSaved,
+			});
+		},
 		onSubmitInvalid: scrollToFirstError,
 		validationLogic: formValidationLogic,
 		validators: { onDynamic: premiumGuildSchema },
 	});
 
-	const remove = useMutation({
-		mutationFn: removePremiumGuild,
-		...reportTo("Failed to remove premium guild."),
-		onSuccess: () => {
-			setCurrentUser(queryClient, { premiumGuild: null });
-			form.reset({ guildId: null });
-		},
-	});
+	/** Resets the form to what was saved. A server picked during the write stays selected, to be saved next. */
+	function showSaved(saved: PremiumGuild) {
+		// After the query's own notification: a render with the old saved value would put that back in the field first
+		notifyManager.schedule(() => {
+			const picked = form.state.values.guildId;
+
+			form.reset({ guildId: saved?.id ?? null });
+			if (succeed()) form.setFieldValue("guildId", picked);
+		});
+	}
+
+	function handleRemove() {
+		if (!start("removing")) return;
+
+		write.mutate(null, {
+			onError: (error) => fail(error, "Failed to remove premium guild."),
+			onSuccess: showSaved,
+		});
+	}
 
 	if (!guilds) {
 		return <GuildsError />;
@@ -106,7 +129,7 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 								onChange={(key) => {
 									if (key) {
 										field.handleChange(key as Snowflake);
-										setError(null);
+										edited();
 									}
 								}}
 								placeholder="Select a server"
@@ -136,15 +159,15 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 					<form.Subscribe selector={(state) => !state.isDefaultValue && state.values.guildId !== null}>
 						{(canSave) =>
 							canSave ? (
-								<Button isDisabled={assign.isPending} type="submit" variant="primary">
-									{assign.isPending ? "Saving..." : "Save"}
+								<Button isDisabled={work !== null} type="submit" variant="primary">
+									{work === "saving" ? "Saving..." : "Save"}
 								</Button>
 							) : null
 						}
 					</form.Subscribe>
 					{premiumGuild && (
-						<Button isDisabled={remove.isPending} onPress={() => remove.mutate()} variant="danger">
-							{remove.isPending ? "Removing..." : "Remove"}
+						<Button isDisabled={work !== null} onPress={handleRemove} variant="danger">
+							{work === "removing" ? "Removing..." : "Remove"}
 						</Button>
 					)}
 				</div>
