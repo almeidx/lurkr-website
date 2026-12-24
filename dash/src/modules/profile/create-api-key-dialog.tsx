@@ -8,11 +8,7 @@ import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } fr
 import { API_KEY_PERMISSION_LABELS } from "@/modules/profile/api-key-permission.tsx";
 import { ApiKeyPermission, type NewApiKey } from "@/modules/profile/api-types.ts";
 import { createApiKey, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
-import {
-	canCreateApiKey,
-	createApiKeyFlowReducer,
-	initialCreateApiKeyFlow,
-} from "@/modules/profile/create-api-key-flow.ts";
+import { createApiKeyReducer, initialCreateApiKeyState } from "@/modules/profile/create-api-key-state.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 import { Time } from "@/utils/time.ts";
 
@@ -47,10 +43,10 @@ const createApiKeySchema = pipe(
 );
 
 /** Stays mounted at the limit of keys, where only its button goes: the list refetching must not take the new key with it. */
-export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) {
+export function CreateApiKeyDialog({ canCreate }: { readonly canCreate: boolean }) {
 	const queryClient = useQueryClient();
-	const [flow, dispatch] = useReducer(createApiKeyFlowReducer, initialCreateApiKeyFlow);
-	const isCreating = flow.step === "creating";
+	const [state, dispatch] = useReducer(createApiKeyReducer, initialCreateApiKeyState);
+	const isCreating = state.status === "creating";
 
 	const create = useMutation({
 		mutationFn: createApiKey,
@@ -68,7 +64,7 @@ export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) 
 	const form = useAppForm({
 		defaultValues: DEFAULT_VALUES,
 		onSubmit: ({ value }) => {
-			if (flow.step !== "form") return;
+			if (state.status !== "form") return;
 			dispatch({ type: "submit" });
 			create.mutate(parse(createApiKeySchema, value));
 		},
@@ -79,7 +75,7 @@ export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) 
 
 	function handleOpen() {
 		form.reset();
-		dispatch({ keyCount, type: "open" });
+		dispatch({ type: "open" });
 	}
 
 	function handleClose() {
@@ -93,7 +89,7 @@ export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) 
 
 	return (
 		<>
-			{canCreateApiKey(keyCount) && (
+			{canCreate && (
 				<Button onPress={handleOpen} size="sm" variant="primary">
 					Create API Key
 				</Button>
@@ -103,7 +99,7 @@ export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) 
 			<Modal.Backdrop
 				isDismissable={!isCreating}
 				isKeyboardDismissDisabled={isCreating}
-				isOpen={flow.step !== "closed"}
+				isOpen={state.status !== "closed"}
 				onOpenChange={(open) => !open && handleClose()}
 			>
 				<Modal.Container placement="center">
@@ -112,13 +108,13 @@ export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) 
 						<Modal.Header>
 							<Modal.Heading>Create API Key</Modal.Heading>
 							<p className="text-sm text-muted">
-								{flow.step === "created"
+								{state.status === "created"
 									? "Copy your API Key and save it securely. It will not be shown again."
 									: "Create a key to access Lurkr's API."}
 							</p>
 						</Modal.Header>
 
-						{flow.step === "created" ? (
+						{state.status === "created" ? (
 							<>
 								<Modal.Body className="pt-4">
 									<div className="space-y-3">
@@ -127,12 +123,12 @@ export function CreateApiKeyDialog({ keyCount }: { readonly keyCount: number }) 
 												aria-label="API Key"
 												className="flex-1 font-mono"
 												readOnly
-												value={flow.key}
+												value={state.key}
 												variant="secondary"
 											/>
 											<Button
 												aria-label="Copy API Key to clipboard"
-												onPress={() => void handleCopyApiKey(flow.key)}
+												onPress={() => void handleCopyApiKey(state.key)}
 												variant="secondary"
 											>
 												<Copy className="size-4" />

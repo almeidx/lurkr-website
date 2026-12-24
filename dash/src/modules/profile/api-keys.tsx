@@ -9,6 +9,7 @@ import { userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { CreateApiKeyDialog } from "@/modules/profile/create-api-key-dialog.tsx";
 import { DeleteApiKeyDialog } from "@/modules/profile/delete-api-key-dialog.tsx";
 import { GuildAccessApiKeyDialog } from "@/modules/profile/guild-access-api-key-dialog.tsx";
+import { MAX_API_KEYS } from "@/modules/profile/limits.ts";
 import { SectionBoundary, SectionError } from "@/modules/profile/section.tsx";
 
 export function ApiKeys() {
@@ -45,7 +46,7 @@ function ApiKeysTable() {
 
 	return (
 		<>
-			<ApiKeysHeader action={<CreateApiKeyDialog keyCount={keys.length} />} />
+			<ApiKeysHeader action={<CreateApiKeyDialog canCreate={keys.length < MAX_API_KEYS} />} />
 
 			<Table>
 				<Table.ScrollContainer>
