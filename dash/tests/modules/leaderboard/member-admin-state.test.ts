@@ -7,21 +7,31 @@ import {
 
 const EVENTS: MemberAdminEvent["type"][] = ["close", "open", "reset", "resetSettled", "save", "saved", "saveFailed"];
 
-/** The events that change `state`. */
-function eventsOf(state: MemberAdminState) {
-	return EVENTS.filter((type) => memberAdminReducer(state, { type }) !== state);
+/** What each event that applies to `status` leads to. The others must return the same object: nothing is sent for them. */
+function transitions(status: MemberAdminState["status"]) {
+	const state: MemberAdminState = { status };
+
+	return Object.fromEntries(
+		EVENTS.map((type) => [type, memberAdminReducer(state, { type })] as const)
+			.filter(([, next]) => next !== state)
+			.map(([type, next]) => [type, next.status]),
+	);
 }
 
 describe("member admin state", () => {
-	it("keeps the dialog open until the save is answered", () => {
-		expect(eventsOf({ status: "saving" })).toEqual(["saved", "saveFailed"]);
+	it("saves nothing without an open dialog", () => {
+		expect(transitions("idle")).toEqual({ open: "editing", reset: "resetting" });
 	});
 
-	it("keeps a refused edit open", () => {
-		expect(memberAdminReducer({ status: "saving" }, { type: "saveFailed" })).toEqual({ status: "editing" });
+	it("doesn't close an open dialog, or reset next to it, for the answer to an earlier request", () => {
+		expect(transitions("editing")).toEqual({ close: "idle", save: "saving" });
+	});
+
+	it("keeps the dialog open until the save is answered, and after a refusal", () => {
+		expect(transitions("saving")).toEqual({ saved: "idle", saveFailed: "editing" });
 	});
 
 	it("starts nothing else while the level is being reset", () => {
-		expect(eventsOf({ status: "resetting" })).toEqual(["resetSettled"]);
+		expect(transitions("resetting")).toEqual({ resetSettled: "idle" });
 	});
 });

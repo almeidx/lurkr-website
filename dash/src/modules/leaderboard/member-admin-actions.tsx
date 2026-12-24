@@ -1,16 +1,20 @@
 import { Button, Input, Label, Modal, Spinner, TextField, toast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useReducer, useRef } from "react";
+import { useRef, useState } from "react";
 import { parse, safeParse } from "valibot";
 import { Confirmation } from "@/components/confirmation.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Slider } from "@/components/form/slider.tsx";
 import { Text } from "@/components/form/text.tsx";
 import type { ActionResult } from "@/lib/action-result.ts";
-import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
+import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
 import type { Level } from "@/modules/leaderboard/api-types.ts";
 import { invalidateLeaderboards, resetUserLevel, updateUserXp } from "@/modules/leaderboard/api.ts";
-import { initialMemberAdminState, memberAdminReducer } from "@/modules/leaderboard/member-admin-state.ts";
+import {
+	initialMemberAdminState,
+	type MemberAdminEvent,
+	memberAdminReducer,
+} from "@/modules/leaderboard/member-admin-state.ts";
 import {
 	MAX_PROGRESS,
 	memberEditSchema,
@@ -23,10 +27,23 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 /** What a manager of the server can do to a member of its leaderboard: edit their level, or reset it. */
 export function MemberAdminActions({ guildId, member, xpCurve }: MemberAdminActionsProps) {
 	const queryClient = useQueryClient();
-	const [{ status }, dispatch] = useReducer(memberAdminReducer, initialMemberAdminState);
-	const isSaving = status === "saving";
-	const isResetting = status === "resetting";
+	const [state, setState] = useState(initialMemberAdminState);
+	// The state as of the last event, which `state` only is once React has rendered it: a second press can come first
+	const stateRef = useRef(initialMemberAdminState);
+	const isSaving = state.status === "saving";
+	const isResetting = state.status === "resetting";
 	const triggerRef = useRef<HTMLButtonElement>(null);
+
+	/** Returns whether `event` applied: a request is only sent for one that did, so there is never a second to answer. */
+	function dispatch(event: MemberAdminEvent) {
+		const next = memberAdminReducer(stateRef.current, event);
+		const applied = next !== stateRef.current;
+
+		stateRef.current = next;
+		setState(next);
+
+		return applied;
+	}
 
 	function handleOpen() {
 		// Safari does not focus a clicked button, and the modal returns focus to the focused element when it closes.
@@ -35,7 +52,11 @@ export function MemberAdminActions({ guildId, member, xpCurve }: MemberAdminActi
 	}
 
 	async function handleSave(xp: number) {
-		dispatch({ type: "save" });
+		// The dialog still takes Enter and presses while it fades out
+		if (!dispatch({ type: "save" })) {
+			return;
+		}
+
 		const result = await saved("edit level", updateUserXp({ data: { guildId, userId: member.userId, xp } }));
 
 		if (!result) {
@@ -52,7 +73,10 @@ export function MemberAdminActions({ guildId, member, xpCurve }: MemberAdminActi
 	}
 
 	async function handleResetLevelConfirm() {
-		dispatch({ type: "reset" });
+		if (!dispatch({ type: "reset" })) {
+			return;
+		}
+
 		const result = await saved("reset level", resetUserLevel({ data: { guildId, userId: member.userId } }));
 
 		if (result) {
@@ -72,7 +96,7 @@ export function MemberAdminActions({ guildId, member, xpCurve }: MemberAdminActi
 			<Modal.Backdrop
 				isDismissable={!isSaving}
 				isKeyboardDismissDisabled={isSaving}
-				isOpen={status === "editing" || isSaving}
+				isOpen={state.status === "editing" || isSaving}
 				onOpenChange={(open) => !open && dispatch({ type: "close" })}
 				variant="blur"
 			>
@@ -130,20 +154,9 @@ function EditMemberForm({ isSaving, member, onSave, xpCurve }: EditMemberFormPro
 		validators: { onDynamic: schema },
 	});
 
-	function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		event.stopPropagation();
-
-		// Enter in the level box submits again while a save is pending. TanStack Form stops a form that is already
-		// submitting only on its first attempt, which a second Enter never is
-		if (!form.state.isSubmitting) {
-			void form.handleSubmit();
-		}
-	}
-
 	return (
 		// `noValidate`: the schema is the only validator, and reports its errors under the fields
-		<form noValidate onSubmit={handleSubmit}>
+		<form noValidate onSubmit={submitHandler(form)}>
 			<Modal.Body className="overflow-visible pt-4">
 				<div className="space-y-4">
 					<form.Field name="level">
