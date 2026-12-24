@@ -1,5 +1,5 @@
-import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { onlineManager, QueryClient, QueryObserver } from "@tanstack/react-query";
+import { afterEach, describe, expect, it } from "vitest";
 import type { RenderedMessage } from "@/modules/dashboard/messages/preview/api-types.ts";
 import { messagePreviewState } from "@/modules/dashboard/messages/preview/message-preview-state.ts";
 
@@ -43,6 +43,8 @@ function render() {
 }
 
 describe("messagePreviewState", () => {
+	afterEach(() => onlineManager.setOnline(true));
+
 	it("keeps the last message while another loads, and when it fails", async () => {
 		const { ask, shown } = render();
 
@@ -60,6 +62,14 @@ describe("messagePreviewState", () => {
 
 		await second.answer(own);
 		expect(shown(last)).toEqual({ message: own, status: "ready" });
+	});
+
+	it("does not take the last message for the one asked for while the request waits for the connection", () => {
+		const { ask, shown } = render();
+
+		onlineManager.setOnline(false);
+		ask();
+		expect(shown(last)).toEqual({ message: last, status: "replacing" });
 	});
 
 	it("does not take the message for an old one while it is asked for again, or when that fails", async () => {
