@@ -27,6 +27,7 @@ import {
 	type PickerEvent,
 	pickerReducer,
 } from "@/modules/dashboard/messages/editor/picker-state.ts";
+import { hasPointerMoved } from "@/modules/dashboard/messages/editor/pointer-move.ts";
 import {
 	findEmojis,
 	serverEmoji,
@@ -97,7 +98,9 @@ function EmojiSection({
 						key={cell.key}
 						onClick={(event) => onPick(cell.insert, event.shiftKey)}
 						onPointerMove={() => {
-							if (index !== activeIndex) dispatch({ position: { index, section: sectionIndex }, type: "pointed" });
+							if (index !== activeIndex && hasPointerMoved()) {
+								dispatch({ position: { index, section: sectionIndex }, type: "pointed" });
+							}
 						}}
 						// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an `<option>` cannot hold an image
 						role="option"

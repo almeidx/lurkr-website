@@ -7,6 +7,7 @@ import {
 	type SkinTone,
 	type StandardEmoji,
 } from "@/modules/dashboard/messages/editor/emoji-data.ts";
+import { hasPointerMoved } from "@/modules/dashboard/messages/editor/pointer-move.ts";
 import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/emoji-image.tsx";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
@@ -158,7 +159,7 @@ export function SuggestionList({ activeIndex, id, label, onActiveChange, onPick,
 					key={suggestion.key}
 					onClick={(event) => onPick(suggestion, event.shiftKey)}
 					onPointerMove={() => {
-						if (index === activeIndex) return;
+						if (index === activeIndex || !hasPointerMoved()) return;
 
 						pointedIndex.current = index;
 						onActiveChange(index);
