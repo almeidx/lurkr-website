@@ -104,10 +104,10 @@ export function MultiSelect<Option extends BaseOption>({
 								variant="surface"
 							>
 								<TagGroup.List>
-									{values.map(({ icon, id, name }) => (
-										<Tag className="max-w-full" id={id} key={id} textValue={name}>
-											{icon}
-											<span className="truncate">{name}</span>
+									{values.map((picked) => (
+										<Tag className="max-w-full" id={picked.id} key={picked.id} textValue={picked.name}>
+											{picked.icon}
+											<span className="truncate">{picked.name}</span>
 											<Tag.RemoveButton aria-label="Remove" />
 										</Tag>
 									))}
