@@ -39,6 +39,7 @@ describe("tooltipReducer", () => {
 
 	it("stays open while pressed, for the end of the press to close it or a press on the content to keep it", () => {
 		expect(after("shown", "pressStarted")).toBe("open");
+		expect(after("focused", "pressStarted")).toBe("held");
 	});
 
 	it("stays open when the mouse passes over a trigger with the keyboard's focus", () => {
