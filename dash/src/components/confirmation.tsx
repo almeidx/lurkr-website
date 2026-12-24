@@ -28,6 +28,11 @@ export function Confirmation({
 
 		setIsOpen(false);
 
+		// The action can become unavailable under the open dialog. Disabling Confirm would drop the focus out of it.
+		if (disabled) {
+			return;
+		}
+
 		if (useSubmitButton) {
 			// The modal is rendered outside of the surrounding form, so it has to be submitted through the trigger.
 			triggerRef.current?.form?.requestSubmit();
@@ -56,7 +61,7 @@ export function Confirmation({
 								Cancel
 							</Button>
 
-							<Button isDisabled={disabled} onPress={handleConfirm} variant="danger">
+							<Button onPress={handleConfirm} variant="danger">
 								Confirm
 							</Button>
 						</Modal.Footer>
