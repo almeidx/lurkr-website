@@ -176,7 +176,10 @@ interface SliderProps {
 	readonly min: number;
 	readonly mobileStepsToHide?: number[];
 	onBlur?(): void;
-	/** Called with the new value, kept within `min` and `max` and on a step. */
+	/**
+	 * Called with the new value, kept within `min` and `max` and on a step.
+	 * `value` must then be this very number, or the text being typed is replaced.
+	 */
 	onChange(value: number): void;
 	readonly step: number;
 	readonly steps: number[] | string[];
