@@ -1,6 +1,6 @@
 import { Tooltip } from "@heroui/react";
 import { chipVariants } from "@heroui/styles";
-import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, useState } from "react";
+import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, useId, useState } from "react";
 import { loadEmojiData, useEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { EmojiImage, INLINE_EMOJI_CLASS_NAME, UnicodeEmoji } from "@/modules/dashboard/messages/emoji-image.tsx";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
@@ -89,6 +89,7 @@ function UnicodeEmojiName({ emoji }: { readonly emoji: string }) {
 }
 
 function TokenTooltip({ children, content, description }: TokenTooltipProps) {
+	const id = useId();
 	const [isOpen, setIsOpen] = useState(false);
 
 	useEffect(() => {
@@ -96,14 +97,17 @@ function TokenTooltip({ children, content, description }: TokenTooltipProps) {
 
 		// The token cannot take focus, which is what closes a tooltip opened by a tap
 		const close = () => setIsOpen(false);
+		const closeOnOutsidePress = (event: PointerEvent) => {
+			if (!(event.target instanceof Element && event.target.closest(`[data-token-tooltip="${id}"]`))) close();
+		};
 		document.addEventListener("keydown", close, true);
-		document.addEventListener("pointerdown", close, true);
+		document.addEventListener("pointerdown", closeOnOutsidePress, true);
 
 		return () => {
 			document.removeEventListener("keydown", close, true);
-			document.removeEventListener("pointerdown", close, true);
+			document.removeEventListener("pointerdown", closeOnOutsidePress, true);
 		};
-	}, [isOpen]);
+	}, [id, isOpen]);
 
 	return (
 		<Tooltip isOpen={isOpen} onOpenChange={setIsOpen}>
@@ -111,9 +115,19 @@ function TokenTooltip({ children, content, description }: TokenTooltipProps) {
 				// The caret does not open the tooltip: a screen reader gets the explanation here
 				aria-description={description}
 				className="inline"
-				onClick={() => setIsOpen(true)}
+				data-token-tooltip={id}
+				// A mouse always opens it here: its press has just closed what the hover opened
+				onClick={() => setIsOpen((isOpen) => !isOpen)}
 				// Not the default button: a token is read as text, and is not a tab stop
-				render={({ role: _role, tabIndex: _tabIndex, ...props }) => <span {...props} />}
+				render={({ onPointerDown, role: _role, tabIndex: _tabIndex, ...props }) => (
+					<span
+						{...props}
+						onPointerDown={(event) => {
+							// React Aria closes the tooltip on a press. A tap would then find it closed, and open it again.
+							if (event.pointerType !== "touch") onPointerDown?.(event);
+						}}
+					/>
+				)}
 			>
 				{children}
 			</Tooltip.Trigger>
