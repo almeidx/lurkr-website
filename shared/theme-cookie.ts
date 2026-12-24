@@ -3,7 +3,8 @@
  * Returns the function that stops it.
  */
 export function subscribeToThemeCookie(onChange: () => void) {
-	// Another tab, of either site. Browsers from before 2025 may lack it: there, the tab catches up once it is looked at
+	// Another tab, of either site. Browsers from before mid-2025 may lack it: there, a tab catches up when it is next shown
+	// after being hidden, so one that stays in view does not
 	const store = "cookieStore" in window ? window.cookieStore : null;
 	store?.addEventListener("change", onChange);
 	document.addEventListener("visibilitychange", onChange);

@@ -4,7 +4,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
-import { type PropsWithChildren, useEffect } from "react";
+import type { PropsWithChildren } from "react";
 import { COOKIE_NOTICE_ACK, COOKIE_NOTICE_COOKIE, CookieNotice } from "@/components/layout/cookie-notice.tsx";
 import { Footer } from "@/components/layout/footer.tsx";
 import { Navbar } from "@/components/layout/navbar.tsx";
@@ -86,11 +86,6 @@ function RootDocument({ children }: PropsWithChildren) {
 	const preference = useColorSchemePreference(Route.useLoaderData({ select: (data) => data?.colorScheme ?? "system" }));
 	const colorScheme = useResolvedColorScheme(preference);
 
-	// Hydration keeps the class the head script set, which is stale if the cookie changed since
-	useEffect(() => {
-		document.documentElement.className = colorScheme;
-	}, [colorScheme]);
-
 	return (
 		// The head script may replace the class before React hydrates
 		<html className={colorScheme} lang="en" suppressHydrationWarning>
@@ -112,7 +107,7 @@ function RootDocument({ children }: PropsWithChildren) {
 }
 
 function RootLayout() {
-	const { buildId, colorScheme, hasAcceptedCookies } = Route.useLoaderData();
+	const { buildId, colorScheme: serverPreference, hasAcceptedCookies } = Route.useLoaderData();
 	const dashboardMenu = useDashboardMobileMenu();
 
 	return (
@@ -125,7 +120,7 @@ function RootLayout() {
 				<Outlet />
 			</div>
 
-			<Footer colorScheme={colorScheme} />
+			<Footer serverPreference={serverPreference} />
 
 			<CookieNotice defaultHasConsented={hasAcceptedCookies} />
 

@@ -14,7 +14,7 @@ import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } f
 const footerLinkClasses = linkVariants().base({ className: "text-muted no-underline hover:text-foreground" });
 const footerIconLinkClasses = buttonVariants({ className: "text-muted", isIconOnly: true, variant: "tertiary" });
 
-export function Footer({ colorScheme }: { readonly colorScheme: ColorSchemePreference }) {
+export function Footer({ serverPreference }: { readonly serverPreference: ColorSchemePreference }) {
 	// Can't be top-level otherwise defaults to 1970 in workers
 	const currentYear = getCurrentYear();
 
@@ -124,7 +124,7 @@ export function Footer({ colorScheme }: { readonly colorScheme: ColorSchemePrefe
 					<p className="text-xs text-muted" suppressHydrationWarning>
 						© {currentYear} Lurkr Team. All rights reserved.
 					</p>
-					<ColorSchemeSwitch serverPreference={colorScheme} />
+					<ColorSchemeSwitch serverPreference={serverPreference} />
 				</div>
 			</div>
 		</footer>
