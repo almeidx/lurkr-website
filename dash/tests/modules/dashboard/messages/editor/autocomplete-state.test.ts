@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import {
+	type AutocompleteEvent,
+	autocompleteReducer,
+	initialAutocompleteState,
+} from "@/modules/dashboard/messages/editor/autocomplete-state.ts";
+import { findAutocompleteQuery } from "@/modules/dashboard/messages/message-tokens.ts";
+
+// An editor update, with the caret at the `|`
+function at(marked: string): AutocompleteEvent {
+	const caret = marked.indexOf("|");
+	const message = marked.replace("|", "");
+	return { message, query: findAutocompleteQuery(message.slice(0, caret)), type: "updated" };
+}
+
+const dismiss = (message: string): AutocompleteEvent => ({ message, type: "dismissed" });
+const after = (...events: AutocompleteEvent[]) => events.reduce(autocompleteReducer, initialAutocompleteState);
+
+describe("a dismissed menu", () => {
+	const dismissed = after(at("a {gu|"), dismiss("a {gu"));
+
+	it.each([
+		["the caret moves inside the query", [at("a {g|u"), at("a {gu|")]],
+		["the caret leaves the query and comes back", [at("|a {gu"), at("a {gu|")]],
+		["the editor is blurred and focused", [{ type: "blurred" }, at("a {gu|")]],
+		["the message goes on after the query", [at("a {gu b|"), at("a {gu| b")]],
+	] satisfies [string, AutocompleteEvent[]][])("stays away when %s", (_, events) => {
+		for (const event of events) expect(autocompleteReducer(dismissed, event)).toBe(dismissed);
+	});
+
+	it.each([
+		["the query is typed on", [at("a {gui|")]],
+		["the query is shortened", [at("a {g|")]],
+		["the query is edited before its end", [at("a {gx|u")]],
+		["the query moves", [at("ab| {gu"), at("ab {gu|")]],
+		["the caret goes to another query", [at("a {gu {gu|")]],
+		["the query is removed and typed again", [at("a |"), at("a {gu|")]],
+	] satisfies [string, AutocompleteEvent[]][])("comes back when %s", (_, events) => {
+		expect(events.reduce(autocompleteReducer, dismissed)).toMatchObject({ index: 0, status: "open" });
+	});
+
+	it("comes back for a role's name typed on after a space", () => {
+		const role = after(at("@Role |"), dismiss("@Role "));
+
+		expect(autocompleteReducer(role, at("@Rol|e "))).toBe(role);
+		expect(autocompleteReducer(role, at("@Role B|")).status).toBe("open");
+	});
+
+	it("does not take the keys of a menu that is gone", () => {
+		expect(autocompleteReducer(dismissed, { count: 5, step: 1, type: "moved" })).toBe(dismissed);
+		expect(autocompleteReducer(dismissed, { index: 1, type: "hovered" })).toBe(dismissed);
+	});
+});
+
+describe("the active suggestion", () => {
+	const last = after(at("{|"), { count: 10, step: -1, type: "moved" });
+
+	it("wraps around both ends", () => {
+		expect(last).toMatchObject({ index: 9 });
+		expect(autocompleteReducer(last, { count: 10, step: 1, type: "moved" })).toMatchObject({ index: 0 });
+	});
+
+	it("moves from the last one shown when the list has shrunk", () => {
+		expect(autocompleteReducer(last, { count: 3, step: -1, type: "moved" })).toMatchObject({ index: 1 });
+	});
+
+	it("stays through an update that leaves the query alone, and starts over with another query", () => {
+		expect(autocompleteReducer(last, at("{|"))).toBe(last);
+		expect(autocompleteReducer(last, at("{u|"))).toMatchObject({ index: 0 });
+	});
+});
+
+it("closes on a blur, and opens again with the caret still in the query", () => {
+	const blurred = after(at("{gu|"), { type: "blurred" });
+
+	expect(blurred.status).toBe("closed");
+	expect(autocompleteReducer(blurred, at("{gu|")).status).toBe("open");
+});
+
+it("keeps the same state for what is typed outside a query, which renders nothing", () => {
+	expect(autocompleteReducer(initialAutocompleteState, at("hello|"))).toBe(initialAutocompleteState);
+});
