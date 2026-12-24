@@ -101,6 +101,45 @@ export interface GuildSettings {
 	syncRoleRewardsOnJoin: boolean;
 }
 
+/** The settings whose limits Premium raises. A guild without Premium gets only the free allowance of each. */
+export const TIERED_SETTINGS = [
+	"autoPublishChannels",
+	"autoRole",
+	"mentionCooldown",
+	"milestonesRoles",
+	"noRoleRewardRoles",
+	"noTopXpRoles",
+	"noXpRoles",
+	"xpChannels",
+	"xpDisallowedPrefixes",
+	"xpMultipliers",
+	"xpRoleRewards",
+] as const satisfies readonly (keyof GuildSettings)[];
+
+export type TieredSetting = (typeof TIERED_SETTINGS)[number];
+
+/**
+ * The stored values of the tiered settings past what a guild without Premium gets, which it does not see in its
+ * settings: the items after the active ones, the mention cooldown above the free maximum (otherwise `null`), and the
+ * role rewards and multipliers holding inactive values. Such a row whose id is not among the active rows is wholly
+ * inactive; otherwise its `roleIds` or `targets` are only the active row's inactive ones. Empty for a premium guild.
+ */
+export type InactiveSettings = Pick<GuildSettings, TieredSetting>;
+
+/** `GET /guilds/:guildId`. */
+export interface GuildWithSettings {
+	guild: Guild;
+	inactive: InactiveSettings;
+	settings: GuildSettings;
+}
+
+/**
+ * The body of `PATCH /guilds/:guildId`. A tiered setting sent with another value than the guild sees replaces the
+ * stored value whole, inactive values included. `inactive` holds, for a tiered setting not being changed, the inactive
+ * values to keep: those left out are deleted.
+ */
+export type GuildSettingsPatch = Partial<GuildSettings> & { inactive?: Partial<InactiveSettings> };
+
 export const XpAnnouncementChannelType = {
 	Custom: "Custom",
 	Direct: "Direct",

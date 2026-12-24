@@ -6,7 +6,7 @@ import { parse } from "valibot";
 import { type ActionResult, refusalAsData } from "@/lib/action-result.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import type { Guild, GuildMetadata, GuildSettings } from "@/modules/dashboard/api-types.ts";
+import type { GuildMetadata, GuildSettingsPatch, GuildWithSettings } from "@/modules/dashboard/api-types.ts";
 import { invalidateLeaderboards } from "@/modules/leaderboard/api.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
@@ -102,7 +102,7 @@ export function guildMetadataQueryOptions(guildId: string) {
 
 const getGuildSettings = createServerFn()
 	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => getGuildResource<{ guild: Guild; settings: GuildSettings }>(guildId, ""));
+	.handler(async ({ data: guildId }) => getGuildResource<GuildWithSettings>(guildId, ""));
 
 /** A guild with its settings. Every page of a guild's dashboard reads the same query, and a save refetches it. */
 export function guildSettingsQueryOptions(guildId: string) {
@@ -119,7 +119,7 @@ export type SaveResult = ActionResult<{
 
 /** Saves some of a guild's settings. Follow a save that went through with `invalidateGuildSettings`. */
 export const patchGuildSettings = createServerFn({ method: "POST" })
-	.validator((data: { guildId: string; settings: Partial<GuildSettings> }) => ({
+	.validator((data: { guildId: string; settings: GuildSettingsPatch }) => ({
 		guildId: parse(requiredSnowflake, data.guildId),
 		settings: data.settings,
 	}))
