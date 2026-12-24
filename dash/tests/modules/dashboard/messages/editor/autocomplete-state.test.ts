@@ -9,7 +9,7 @@ import { findAutocompleteQuery } from "@/modules/dashboard/messages/message-toke
 // An editor update, with the caret at the `|`
 function at(marked: string): AutocompleteEvent {
 	const caret = marked.indexOf("|");
-	const message = marked.replace("|", "");
+	const message = marked.replaceAll("|", "");
 	return { message, query: findAutocompleteQuery(message.slice(0, caret)), type: "updated" };
 }
 
@@ -17,7 +17,7 @@ const dismiss = (message: string): AutocompleteEvent => ({ message, type: "dismi
 const after = (...events: AutocompleteEvent[]) => events.reduce(autocompleteReducer, initialAutocompleteState);
 
 describe("a dismissed menu", () => {
-	const dismissedAt = (marked: string) => after(at(marked), dismiss(marked.replace("|", "")));
+	const dismissedAt = (marked: string) => after(at(marked), dismiss(marked.replaceAll("|", "")));
 	const dismissed = dismissedAt("a {gu|");
 
 	it.each([
