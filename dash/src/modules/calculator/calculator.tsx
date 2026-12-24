@@ -27,7 +27,7 @@ import {
 	MIN_XP_MULTIPLIER_VALUE,
 	MIN_XP_PER_MESSAGE,
 } from "@/modules/xp/limits.ts";
-import { ControlledXpCurvePicker, useXpCurveSelection } from "@/modules/xp/xp-curve-picker.tsx";
+import { useXpCurveSelection, XpCurvePicker } from "@/modules/xp/xp-curve-picker.tsx";
 import { MAX_LEVEL, XP_CURVE_PRESET_LABELS, XP_CURVE_PRESETS, xpCurveError } from "@/modules/xp/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
@@ -214,7 +214,7 @@ export function Calculator() {
 									/>
 								</div>
 
-								<ControlledXpCurvePicker
+								<XpCurvePicker
 									inputProps={
 										curveError === null ? undefined : { "aria-describedby": XP_CURVE_ERROR_ID, "aria-invalid": true }
 									}

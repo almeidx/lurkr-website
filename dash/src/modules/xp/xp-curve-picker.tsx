@@ -51,21 +51,16 @@ export function useXpCurveSelection(value: XpCurve): XpCurveSelection {
 }
 
 /**
- * Picks an XP curve: one of the presets, or the coefficients of a custom one. It doesn't check the curve; show
- * `xpCurveError` next to it.
+ * Picks an XP curve: one of the presets, or the coefficients of a custom one. `selection` is `useXpCurveSelection` of
+ * the same `value`. It doesn't check the curve; show `xpCurveError` next to it.
  */
-export function XpCurvePicker(props: XpCurvePickerProps) {
-	return <ControlledXpCurvePicker {...props} selection={useXpCurveSelection(props.value)} />;
-}
-
-/** An `XpCurvePicker` for a parent that shows the selected option too, and so calls `useXpCurveSelection` itself. */
-export function ControlledXpCurvePicker({
+export function XpCurvePicker({
 	inputProps,
 	label,
 	onChange,
 	selection: { selected, setCustomCurve },
 	value,
-}: ControlledXpCurvePickerProps) {
+}: XpCurvePickerProps) {
 	function handlePresetChange(preset: XpCurvePresetName | "custom") {
 		// Custom starts from the curve picked last
 		if (preset === "custom") {
@@ -189,11 +184,8 @@ interface XpCurvePickerProps {
 	/** Shown above the presets. */
 	readonly label: ReactNode;
 	onChange(curve: number[]): void;
-	readonly value: XpCurve;
-}
-
-interface ControlledXpCurvePickerProps extends XpCurvePickerProps {
 	readonly selection: XpCurveSelection;
+	readonly value: XpCurve;
 }
 
 interface CoefficientInputProps {
