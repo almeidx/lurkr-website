@@ -37,8 +37,8 @@ export const importBotData = createServerFn({ method: "POST" })
 	});
 
 /**
- * The guild's latest leveling import, or `null` if there is none or it can't be loaded. The status is secondary to
- * the import form, so a failure only hides it.
+ * The guild's latest leveling import. The status is secondary to the import form, so a failure to read it only hides
+ * it.
  */
 const getImportStatus = createServerFn()
 	.validator((guildId: string) => guildId)
@@ -47,15 +47,15 @@ const getImportStatus = createServerFn()
 	);
 
 /**
- * The guild's latest leveling import, polled while it runs. A status that could not be read is `null` too: after an
- * import `started` from the page, it is polled until it shows up.
+ * The guild's latest leveling import, polled while it runs. After an import `started` from the page, it is
+ * polled until it shows up, whether there was none yet or it could not be read.
  */
 export function importStatusQueryOptions(guildId: string, started = false) {
 	return queryOptions({
 		queryFn: async () => getImportStatus({ data: guildId }),
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
 		refetchInterval: ({ state: { data } }) =>
-			(data ? data.completedAt === null : started) ? STATUS_POLL_INTERVAL : false,
+			(data?.status === "found" ? data.data.completedAt === null : started) ? STATUS_POLL_INTERVAL : false,
 	});
 }
 

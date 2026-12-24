@@ -47,7 +47,8 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 	const startFailed = startImport.isError || (!!startResult && "error" in startResult);
 	const started = startImport.isSuccess && !startFailed;
 	// `dataUpdatedAt` dates the status, and is the same on the server and in the browser
-	const { data: importStatus, dataUpdatedAt } = useSuspenseQuery(importStatusQueryOptions(guildId, started));
+	const { data: lastImport, dataUpdatedAt } = useSuspenseQuery(importStatusQueryOptions(guildId, started));
+	const importStatus = lastImport.status === "found" ? lastImport.data : null;
 
 	const importStatusCreatedAt = importStatus ? new Date(importStatus.createdAt) : null;
 	const importStatusCompletedAt = importStatus?.completedAt ? new Date(importStatus.completedAt) : null;

@@ -25,10 +25,7 @@ const getLevelingExport = createServerFn()
 		getOptionalLevelingResource<LevelingExport>(guildId, "export", "the leveling data export"),
 	);
 
-/**
- * The guild's leveling data export, or `null` if there is none or it can't be loaded: either way the page offers to
- * create one.
- */
+/** The guild's leveling data export. The page offers to create one when there is none, and when it could not be read. */
 export function levelingExportQueryOptions(guildId: string) {
 	return queryOptions({
 		queryFn: async () => getLevelingExport({ data: guildId }),

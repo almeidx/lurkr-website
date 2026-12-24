@@ -28,7 +28,7 @@ export function DangerPage({ guildId }: { readonly guildId: string }) {
 
 					<DownloadLevelingData
 						guildId={guildId}
-						levelingExport={levelingExport}
+						levelingExport={levelingExport.status === "found" ? levelingExport.data : null}
 						levelingSystemEnabled={guildSettings.settings.levels}
 					/>
 
