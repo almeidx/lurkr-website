@@ -45,8 +45,8 @@ export function Navbar({ children, menu }: NavbarProps) {
 	const pathname = useLocation({ select: (location) => location.pathname });
 	const activeNavLink = getActiveNavLink(pathname);
 
-	// Any navigation closes the mobile menu: a link in it, the server picker, Back. The router also announces one to the
-	// page already open, which a look at the location would miss.
+	// Any router navigation closes the mobile menu: a router link in it, the server picker, Back. The router also
+	// announces one to the page already open, which a look at the location would miss.
 	useEffect(() => router.subscribe("onBeforeNavigate", () => setMenuOpen(false)), [router]);
 
 	useEffect(() => {
