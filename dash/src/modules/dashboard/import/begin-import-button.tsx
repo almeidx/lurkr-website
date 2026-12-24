@@ -10,18 +10,26 @@ export function BeginImportButton({ state }: { readonly state: BotImportState })
 	const block = importBlock(state);
 	const isBlocked = block !== null;
 
-	const hasStartFailed = state.status === "startFailed";
+	const isStarting = state.status === "starting";
 
-	// Once enabled, the button takes over the focus of the wrapper that stood in for it. After a start that failed it also
-	// takes a focus that is nowhere, for the retry: the dialog could not give it back to the button, disabled by then
+	// Once enabled, the button takes over the focus of the wrapper that stood in for it. When a start has just failed it
+	// also takes a focus that is nowhere, for the retry: the dialog could not give it back to a button that was disabled
 	useEffect(() => {
 		const container = containerRef.current;
-		const focused = document.activeElement;
 
-		if (!isBlocked && (container?.contains(focused) || (hasStartFailed && focused === document.body))) {
-			container?.querySelector("button")?.focus({ preventScroll: true });
+		if (!isBlocked || !container) {
+			return;
 		}
-	}, [hasStartFailed, isBlocked]);
+
+		return () => {
+			const focused = document.activeElement;
+
+			// Does nothing while the button is still disabled, such as when the start turns into a running import
+			if (container.contains(focused) || (isStarting && focused === document.body)) {
+				container.querySelector("button")?.focus({ preventScroll: true });
+			}
+		};
+	}, [isBlocked, isStarting]);
 
 	// Only a blocked button has something to explain. Left open, the tooltip would come back with the next block
 	if (!block && isTooltipOpen) {
