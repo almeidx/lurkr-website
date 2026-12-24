@@ -133,10 +133,15 @@ function rank<Item extends object>(
 // The focus stays in the editor or the search field, which points here with `aria-activedescendant`
 export function SuggestionList({ activeIndex, id, label, onActiveChange, onPick, suggestions }: SuggestionListProps) {
 	const listRef = useRef<HTMLDivElement>(null);
+	// The option that the pointer made active, until the effect has seen it. It is under the pointer: scrolling to it would
+	// move the list away from there
+	const pointedIndex = useRef<number>(null);
 	const keys = suggestions.map((suggestion) => suggestion.key).join("\n");
 
 	useLayoutEffect(() => {
-		listRef.current?.children[activeIndex]?.scrollIntoView({ block: "nearest" });
+		const isPointed = pointedIndex.current === activeIndex;
+		pointedIndex.current = null;
+		if (!isPointed) listRef.current?.children[activeIndex]?.scrollIntoView({ block: "nearest" });
 		// oxlint-disable-next-line react/exhaustive-effect-dependencies -- other results under the same index scroll too
 	}, [activeIndex, keys]);
 
@@ -153,7 +158,10 @@ export function SuggestionList({ activeIndex, id, label, onActiveChange, onPick,
 					key={suggestion.key}
 					onClick={(event) => onPick(suggestion, event.shiftKey)}
 					onPointerMove={() => {
-						if (index !== activeIndex) onActiveChange(index);
+						if (index === activeIndex) return;
+
+						pointedIndex.current = index;
+						onActiveChange(index);
 					}}
 					// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an `<option>` cannot hold an icon and a description
 					role="option"
