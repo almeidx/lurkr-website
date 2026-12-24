@@ -29,6 +29,12 @@ describe("section work", () => {
 		expect(sectionWorkReducer(saving, readStarted)).toBe(saving);
 	});
 
+	it("doesn't start a second read while one runs", () => {
+		const reading = after(readStarted);
+
+		expect(sectionWorkReducer(reading, { task: Symbol("read"), type: "readStarted" })).toBe(reading);
+	});
+
 	it("keeps an edit made while a write runs, and forgets it for the next write", () => {
 		expect(mayFillField(after(saveStarted), save)).toBe(true);
 		expect(mayFillField(after(saveStarted, { type: "edited" }), save)).toBe(false);
