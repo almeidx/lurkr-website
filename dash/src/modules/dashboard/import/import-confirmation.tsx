@@ -14,4 +14,8 @@ export function ImportConfirmation(props: ImportConfirmationProps) {
 	);
 }
 
-type ImportConfirmationProps = ConfirmationAction & { readonly buttonText: ReactNode; readonly disabled?: boolean };
+type ImportConfirmationProps = ConfirmationAction & {
+	readonly buttonText: ReactNode;
+	readonly disabled?: boolean;
+	readonly isPending?: boolean;
+};
