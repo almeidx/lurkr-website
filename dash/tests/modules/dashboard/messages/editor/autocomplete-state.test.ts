@@ -65,6 +65,12 @@ describe("a dismissed menu", () => {
 		expect(autocompleteReducer(role, at("@Role B|")).status).toBe("open");
 	});
 
+	it("comes back when the query was deleted from another one and pasted again", () => {
+		const pasted = [at("{us| {gu"), at("{us|"), at("{us {gu|")].reduce(autocompleteReducer, dismissedAt("{us {gu|"));
+
+		expect(pasted.status).toBe("open");
+	});
+
 	it("comes back when the query was edited while the caret is in another", () => {
 		const edited = [at("{gu {us|"), at("{gx {us|"), at("{gx| {us")].reduce(autocompleteReducer, dismissedAt("{gu|"));
 

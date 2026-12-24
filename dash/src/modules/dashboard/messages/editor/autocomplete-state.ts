@@ -18,9 +18,11 @@ export function autocompleteReducer(state: AutocompleteState, event: Autocomplet
 				return state.status === "closed" && state.dismissed === dismissed ? state : { dismissed, status: "closed" };
 			}
 
-			return state.status === "open" && isSameQuery(state.query, query)
-				? state
-				: { dismissed, index: 0, isPointed: false, query, status: "open" };
+			if (state.status === "open" && isSameQuery(state.query, query)) {
+				return state.dismissed === dismissed ? state : { ...state, dismissed };
+			}
+
+			return { dismissed, index: 0, isPointed: false, query, status: "open" };
 		}
 
 		case "moved": {
