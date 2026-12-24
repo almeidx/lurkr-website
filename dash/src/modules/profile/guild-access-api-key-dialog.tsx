@@ -39,7 +39,7 @@ export function GuildAccessApiKeyDialog({ apiKey, onClose }: GuildAccessApiKeyDi
 							resetKey={apiKey.id}
 							what="the user's guilds"
 						>
-							<GuildAccessList apiKey={apiKey} />
+							<GuildAccessList keyId={apiKey.id} />
 						</SectionBoundary>
 					</Modal.Body>
 					<Modal.Footer>
@@ -53,36 +53,57 @@ export function GuildAccessApiKeyDialog({ apiKey, onClose }: GuildAccessApiKeyDi
 	);
 }
 
-function GuildAccessList({ apiKey }: { readonly apiKey: ApiKey }) {
+function GuildAccessList({ keyId }: { readonly keyId: string }) {
 	const queryClient = useQueryClient();
 	const { data: guilds } = useSuspenseQuery(userAdminGuildsQueryOptions());
 	const { queryKey } = userApiKeysQueryOptions();
-	const mutationKey = [...queryKey, apiKey.id, "guild-access"];
+	const mutationKey = [...queryKey, keyId, "guild-access"];
 
+	// Both read here, not passed down: a write that is saved leaves the one as it enters the other, and a render with only
+	// one of them up to date would show the server without its access
+	const { data: saved } = useSuspenseQuery({
+		...userApiKeysQueryOptions(),
+		select: (keys) => keys.find((key) => key.id === keyId)?.guildAccess ?? [],
+	});
 	// Each checkbox saves on its own, so several requests can run at once, and outlive the dialog. They are read from the
 	// cache, which still has them when the dialog is opened again
 	const writes = useMutationState({
 		filters: { mutationKey, status: "pending" },
 		select: (mutation) => mutation.state.variables as GuildAccessWrite,
 	});
-	const statuses = guildAccessStatuses(apiKey.guildAccess, writes);
+	const statuses = guildAccessStatuses(saved, writes);
 
-	// The hook's callbacks run for every one of them, whether or not the dialog is still open
+	// The hook's callbacks run for every one of them, whether or not the dialog is still open. Each first drops a list that
+	// is still on its way: it may have been read before the write, and would undo it
 	const access = useMutation({
-		mutationFn: async ({ guildId, hasAccess }: GuildAccessWrite) => setApiKeyGuildAccess(apiKey.id, guildId, hasAccess),
+		mutationFn: async ({ guildId, hasAccess }: GuildAccessWrite) => setApiKeyGuildAccess(keyId, guildId, hasAccess),
 		mutationKey,
-		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to update guild access")),
-		// After a failure too: the API may have saved the change and only its answer been lost
-		onSettled: (_, __, { guildId }) => {
-			void queryClient.invalidateQueries({ queryKey });
-			invalidateGuildsOfApiKey(queryClient, [guildId]);
-		},
-		onSuccess: async (_, write) => {
-			// A list that is still on its way may have been read before this write, and would undo it
+		onError: async (error) => {
+			toast.danger(extractErrorMessage(error, "Failed to update guild access"));
 			await queryClient.cancelQueries({ queryKey });
-			queryClient.setQueryData(queryKey, (keys) => keys && withGuildAccess(keys, apiKey.id, write));
+		},
+		onSettled: (_, __, { guildId }) => invalidateGuildsOfApiKey(queryClient, [guildId]),
+		onSuccess: async (_, write) => {
+			await queryClient.cancelQueries({ queryKey });
+			queryClient.setQueryData(queryKey, (keys) => keys && withGuildAccess(keys, keyId, write));
 		},
 	});
+
+	async function handleChange(write: GuildAccessWrite) {
+		// Asked of the cache: a second press can come before the first has disabled the checkbox
+		const isSaving = queryClient.isMutating({
+			mutationKey,
+			predicate: ({ state }) => (state.variables as GuildAccessWrite).guildId === write.guildId,
+		});
+		if (isSaving) return;
+
+		// `onError` reports a failure
+		await access.mutateAsync(write).catch(() => {});
+
+		// Once for all the writes that ran together, by the last. After a failure too: the API may have saved the change and
+		// only its answer been lost
+		if (!queryClient.isMutating({ mutationKey })) void queryClient.invalidateQueries({ queryKey });
+	}
 
 	if (!guilds) {
 		return <GuildsError />;
@@ -99,7 +120,7 @@ function GuildAccessList({ apiKey }: { readonly apiKey: ApiKey }) {
 						isDisabled={status === "turningOn" || status === "turningOff"}
 						isSelected={status === "on" || status === "turningOn"}
 						key={guild.id}
-						onChange={(hasAccess) => access.mutate({ guildId: guild.id, hasAccess })}
+						onChange={(hasAccess) => void handleChange({ guildId: guild.id, hasAccess })}
 					>
 						<Checkbox.Content>
 							<Checkbox.Control>

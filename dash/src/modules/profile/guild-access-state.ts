@@ -1,7 +1,7 @@
 import type { ApiKey } from "@/modules/profile/api-types.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
-export type GuildAccessStatus = "off" | "on" | "turningOff" | "turningOn";
+type GuildAccessStatus = "off" | "on" | "turningOff" | "turningOn";
 
 /** A change to a key's access to one server. */
 export interface GuildAccessWrite {
