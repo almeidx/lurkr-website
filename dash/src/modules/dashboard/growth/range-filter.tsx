@@ -8,7 +8,7 @@ import {
 	ToggleButton,
 	ToggleButtonGroup,
 } from "@heroui/react";
-import { parseDate } from "@internationalized/date";
+import { parseDate, toCalendarDate } from "@internationalized/date";
 import { useState } from "react";
 import { LOCALE } from "@/modules/dashboard/growth/format.ts";
 import {
@@ -16,8 +16,9 @@ import {
 	GROWTH_PRESETS,
 	type GrowthPreset,
 	type GrowthRange,
+	type IsoDate,
 } from "@/modules/dashboard/growth/growth.ts";
-import { initialRangePickerState, rangePickerReducer } from "@/modules/dashboard/growth/range-picker-state.ts";
+import { followApplied, initialPickerFields } from "@/modules/dashboard/growth/range-picker-state.ts";
 
 const PRESET_LABELS: Record<GrowthPreset, string> = {
 	"1y": "1 year",
@@ -63,15 +64,25 @@ function CustomRangePicker({ bounds, onChange, range, span }: RangeFilterProps) 
 	const minValue = parseDate(bounds.from);
 	const maxValue = parseDate(bounds.to);
 	const applied = { bounds, range, span };
-	const [stored, setStored] = useState(() => initialRangePickerState(applied));
+	const [stored, setStored] = useState(() => initialPickerFields(applied));
 
-	const state = rangePickerReducer(stored, { applied, type: "applied" });
-	if (state !== stored) setStored(state);
+	const fields = followApplied(stored, applied);
+	if (fields !== stored) setStored(fields);
 
-	function changeDraft(draft: DateRange | null) {
-		const next = rangePickerReducer(state, { draft, type: "edited" });
-		setStored(next);
-		if (next.status === "applying") onChange(next.range);
+	function changeDraft(next: DateRange | null) {
+		setStored({ ...fields, value: next });
+		if (
+			!next ||
+			next.start.compare(minValue) < 0 ||
+			next.end.compare(maxValue) > 0 ||
+			next.start.compare(next.end) > 0
+		) {
+			return;
+		}
+
+		const from = toCalendarDate(next.start).toString() as IsoDate;
+		const to = toCalendarDate(next.end).toString() as IsoDate;
+		if (from !== span.from || to !== span.to) onChange({ from, kind: "custom", to });
 	}
 
 	// React Aria renders `en-US` on the server and the browser's language after hydration: one locale keeps the field
@@ -79,11 +90,11 @@ function CustomRangePicker({ bounds, onChange, range, span }: RangeFilterProps) 
 		<I18nProvider locale={LOCALE}>
 			<DateRangePicker
 				className="w-full max-w-80"
-				key={state.fieldsKey}
+				key={fields.key}
 				maxValue={maxValue}
 				minValue={minValue}
 				onChange={changeDraft}
-				value={state.value}
+				value={fields.value}
 			>
 				<Label>Custom range</Label>
 				<DateField.Group fullWidth variant="secondary">
