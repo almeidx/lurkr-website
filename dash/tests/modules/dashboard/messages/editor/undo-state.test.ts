@@ -24,7 +24,7 @@ interface Update {
 
 function snapshot(marked: string) {
 	const caret = marked.indexOf("|");
-	return { caret: caret === -1 ? null : caret, text: marked.replace("|", "") };
+	return { caret: caret === -1 ? null : caret, text: marked.replaceAll("|", "") };
 }
 
 // For each update, whether it was merged into the step before it
