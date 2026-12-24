@@ -26,9 +26,23 @@ describe("a dismissed menu", () => {
 		["the caret leaves the query and comes back", [at("|a {gu"), at("a {gu|")]],
 		["the editor is blurred and focused", [{ type: "blurred" }, at("a {gu|")]],
 		["the message goes on after the query", [at("a {gu b|"), at("a {gu| b")]],
+		["a dot ends an emoji's name", [at("a :so.|"), at("a :so|.")], "a :so|"],
+		["a space after a bare @ ends it", [at("a @ |"), at("a @| ")], "a @|"],
 	] satisfies [string, AutocompleteEvent[], string?][])("stays away when %s", (_, events, start = "a {gu|") => {
 		const state = dismissedAt(start);
 		for (const event of events) expect(autocompleteReducer(state, event)).toBe(state);
+	});
+
+	it.each([
+		["text after an @, which has no suggestions", "@here {gu|", "@here |{gu", "@here {gu|"],
+		["an @ on the line above", "@here\n{gu|", "@he|re\n{gu", "@here\n{gu|"],
+		["a query after it, which is typed on", "{gu|", "{gu {us|", "{gu| {us"],
+	])("stays away when the caret comes back from %s", (_, start, elsewhere, back) => {
+		const through = autocompleteReducer(dismissedAt(start), at(elsewhere));
+
+		expect(through.status).toBe("open");
+		expect(autocompleteReducer(through, at(back)).status).toBe("closed");
+		expect([{ type: "blurred" } as const, at(back)].reduce(autocompleteReducer, through).status).toBe("closed");
 	});
 
 	it.each([
@@ -48,6 +62,12 @@ describe("a dismissed menu", () => {
 
 		expect(autocompleteReducer(role, at("@Rol|e "))).toBe(role);
 		expect(autocompleteReducer(role, at("@Role B|")).status).toBe("open");
+	});
+
+	it("comes back when the query was edited while the caret is in another", () => {
+		const edited = [at("{gu {us|"), at("{gx {us|"), at("{gx| {us")].reduce(autocompleteReducer, dismissedAt("{gu|"));
+
+		expect(edited.status).toBe("open");
 	});
 
 	it("does not take the keys of a menu that is gone", () => {

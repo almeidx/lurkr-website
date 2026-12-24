@@ -1,27 +1,26 @@
 import type { AutocompleteQuery } from "@/modules/dashboard/messages/message-tokens.ts";
 
-// The trigger character and what can continue its query, on both sides of the caret
-const QUERY_TEXT = /^(?:@.*|[:{][\w.]*)/;
+// A query with what can continue it after the caret. As `findAutocompleteQuery` has it: another trigger ends each, a dot
+// is only in the name of a placeholder, and a space only inside the name of a role
+const QUERY_TEXT = /^(?::\w*|\{[\w.]*|@(?:[^\s:@{][^\n:@{]*)?)/;
 
-export const initialAutocompleteState: AutocompleteState = { status: "closed" };
+export const initialAutocompleteState: AutocompleteState = { dismissed: null, status: "closed" };
 
 export function autocompleteReducer(state: AutocompleteState, event: AutocompleteEvent): AutocompleteState {
 	switch (event.type) {
 		case "updated": {
 			const { message, query } = event;
+			// Wherever the caret is, also in another query: only an edit of the dismissed one ends its dismissal
+			const dismissed =
+				state.dismissed && queryText(message, state.dismissed.start) === state.dismissed.text ? state.dismissed : null;
 
-			// A query ends at the caret: the text around it tells an edit from a move of the caret, even out of the query
-			if (
-				state.status === "dismissed" &&
-				(!query || query.start === state.start) &&
-				queryText(message, state.start) === state.text
-			) {
-				return state;
+			if (!query || query.start === dismissed?.start) {
+				return state.status === "closed" && state.dismissed === dismissed ? state : { dismissed, status: "closed" };
 			}
 
-			if (!query) return initialAutocompleteState;
-
-			return state.status === "open" && isSameQuery(state.query, query) ? state : { index: 0, query, status: "open" };
+			return state.status === "open" && isSameQuery(state.query, query)
+				? state
+				: { dismissed, index: 0, query, status: "open" };
 		}
 
 		case "moved": {
@@ -38,11 +37,11 @@ export function autocompleteReducer(state: AutocompleteState, event: Autocomplet
 			if (state.status !== "open") return state;
 
 			const { start } = state.query;
-			return { start, status: "dismissed", text: queryText(event.message, start) };
+			return { dismissed: { start, text: queryText(event.message, start) }, status: "closed" };
 		}
 
 		case "blurred":
-			return state.status === "open" ? initialAutocompleteState : state;
+			return state.status === "open" ? { dismissed: state.dismissed, status: "closed" } : state;
 	}
 }
 
@@ -54,12 +53,22 @@ function queryText(message: string, start: number): string {
 	return QUERY_TEXT.exec(message.slice(start))?.[0] ?? "";
 }
 
-// `start` is an offset in the whole message: the node the trigger character is in is replaced when its style changes.
-// `open` says that the caret is in a query: the menu shows once there are suggestions for it, and they can load late.
+// `open` says that the caret is in a query that is not dismissed: the menu shows once there are suggestions for it, and
+// they can load late. The last dismissal is held in both, as the caret can go through other queries and come back.
 export type AutocompleteState =
-	| { readonly index: number; readonly query: AutocompleteQuery; readonly status: "open" }
-	| { readonly start: number; readonly status: "dismissed"; readonly text: string }
-	| { readonly status: "closed" };
+	| {
+			readonly dismissed: DismissedQuery | null;
+			readonly index: number;
+			readonly query: AutocompleteQuery;
+			readonly status: "open";
+	  }
+	| { readonly dismissed: DismissedQuery | null; readonly status: "closed" };
+
+// `start` is an offset in the whole message: the node the trigger character is in is replaced when its style changes
+interface DismissedQuery {
+	readonly start: number;
+	readonly text: string;
+}
 
 export type AutocompleteEvent =
 	| { readonly count: number; readonly step: number; readonly type: "moved" }
