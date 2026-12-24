@@ -28,25 +28,27 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 
 	// The popover is non-modal, so the page stays usable under it: closing it on a press elsewhere is then up to this.
 	// So is Escape, wherever the focus is: a hover opens the tooltip without moving the focus to the trigger.
+	// Either also calls off a tooltip that is about to open.
 	useEffect(() => {
-		if (!open) return;
+		if (status === "closed") return;
 
-		function closeOnOutsidePress(event: globalThis.PointerEvent) {
+		function closeOnPress(event: globalThis.PointerEvent) {
 			const inside = event.target instanceof Element && event.target.closest(`[data-responsive-tooltip="${id}"]`);
-			if (!inside) dispatch({ type: "dismissed" });
+			// A press on the trigger toggles the tooltip when it ends: one about to open must not open under it first
+			if (!inside || status === "opening") dispatch({ type: "dismissed" });
 		}
 
 		function closeOnEscape(event: globalThis.KeyboardEvent) {
 			if (event.key === "Escape") dispatch({ type: "dismissed" });
 		}
 
-		document.addEventListener("pointerdown", closeOnOutsidePress, true);
+		document.addEventListener("pointerdown", closeOnPress, true);
 		document.addEventListener("keydown", closeOnEscape, true);
 		return () => {
-			document.removeEventListener("pointerdown", closeOnOutsidePress, true);
+			document.removeEventListener("pointerdown", closeOnPress, true);
 			document.removeEventListener("keydown", closeOnEscape, true);
 		};
-	}, [id, open]);
+	}, [id, status]);
 
 	// Only a mouse hovers: a touch fires these around its tap too, and the press is what opens it there
 	const hoverProps = {
