@@ -28,6 +28,7 @@ describe("a dismissed menu", () => {
 		["the message goes on after the query", [at("a {gu b|"), at("a {gu| b")]],
 		["a dot ends an emoji's name", [at("a :so.|"), at("a :so|.")], "a :so|"],
 		["a space after a bare @ ends it", [at("a @ |"), at("a @| ")], "a @|"],
+		["a query after a role's name is typed on", [at("@Role| {gui")], "@Role| {gu"],
 	] satisfies [string, AutocompleteEvent[], string?][])("stays away when %s", (_, events, start = "a {gu|") => {
 		const state = dismissedAt(start);
 		for (const event of events) expect(autocompleteReducer(state, event)).toBe(state);
