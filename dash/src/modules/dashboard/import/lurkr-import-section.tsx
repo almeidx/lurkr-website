@@ -1,5 +1,5 @@
 import { Description, Spinner } from "@heroui/react";
-import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isHTTPError } from "ky";
 import { useReducer, useRef } from "react";
 import Done from "~icons/material-symbols/check";
@@ -8,8 +8,7 @@ import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import Upload from "~icons/material-symbols/upload";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
 import { Label } from "@/components/form/label.tsx";
-import { queryKeys } from "@/lib/query-keys.ts";
-import { importLurkrBackup } from "@/modules/dashboard/import/api.ts";
+import { importLurkrBackup, lurkrImportKey, useIsLurkrImportRunning } from "@/modules/dashboard/import/api.ts";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 import { initialLurkrImportState, lurkrImportReducer } from "@/modules/dashboard/import/lurkr-import-state.ts";
 import { Section } from "@/modules/dashboard/section.tsx";
@@ -21,9 +20,9 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const queryClient = useQueryClient();
 	const file = "file" in state ? state.file : null;
-	const mutationKey = [...queryKeys.guild(guildId), "lurkr-import"];
+	const mutationKey = lurkrImportKey(guildId);
 	// An upload outlives the page: after leaving and coming back the state is new, but the upload can still be running
-	const isUploading = useIsMutating({ mutationKey }) > 0 || state.status === "uploading";
+	const isUploading = useIsLurkrImportRunning(guildId) || state.status === "uploading";
 	// Only the transport: the state of the flow is the reducer's
 	const upload = useMutation({
 		mutationFn: async (backup: File) => importLurkrBackup(guildId, backup),
