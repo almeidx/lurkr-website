@@ -4,7 +4,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
-import type { PropsWithChildren } from "react";
+import { type PropsWithChildren, useEffect } from "react";
 import { COOKIE_NOTICE_ACK, COOKIE_NOTICE_COOKIE, CookieNotice } from "@/components/layout/cookie-notice.tsx";
 import { Footer } from "@/components/layout/footer.tsx";
 import { Navbar } from "@/components/layout/navbar.tsx";
@@ -17,9 +17,7 @@ import { BUILD_ID } from "@/lib/build-id.ts";
 import {
 	COLOR_SCHEME_COOKIE,
 	COLOR_SCHEME_SCRIPT,
-	ColorSchemeContext,
 	parseColorSchemePreference,
-	setColorSchemePreference,
 	useColorSchemePreference,
 	useResolvedColorScheme,
 } from "@/lib/color-scheme.ts";
@@ -88,6 +86,11 @@ function RootDocument({ children }: PropsWithChildren) {
 	const preference = useColorSchemePreference(Route.useLoaderData({ select: (data) => data?.colorScheme ?? "system" }));
 	const colorScheme = useResolvedColorScheme(preference);
 
+	// Hydration keeps the class the head script set, which is stale if the cookie changed since
+	useEffect(() => {
+		document.documentElement.className = colorScheme;
+	}, [colorScheme]);
+
 	return (
 		// The head script may replace the class before React hydrates
 		<html className={colorScheme} lang="en" suppressHydrationWarning>
@@ -96,9 +99,7 @@ function RootDocument({ children }: PropsWithChildren) {
 				<HeadContent />
 			</head>
 			<body className="flex min-h-screen flex-col scroll-smooth bg-background font-sans text-foreground antialiased selection:bg-accent selection:text-accent-foreground">
-				<ColorSchemeContext value={{ colorScheme, preference, setPreference: setColorSchemePreference }}>
-					{children}
-				</ColorSchemeContext>
+				{children}
 
 				{/* Above the cookie notice (z-100003), which is above modals */}
 				<Toast.Provider className="z-100004" placement="bottom end" />
@@ -111,7 +112,7 @@ function RootDocument({ children }: PropsWithChildren) {
 }
 
 function RootLayout() {
-	const { buildId, hasAcceptedCookies } = Route.useLoaderData();
+	const { buildId, colorScheme, hasAcceptedCookies } = Route.useLoaderData();
 	const dashboardMenu = useDashboardMobileMenu();
 
 	return (
@@ -124,7 +125,7 @@ function RootLayout() {
 				<Outlet />
 			</div>
 
-			<Footer />
+			<Footer colorScheme={colorScheme} />
 
 			<CookieNotice defaultHasConsented={hasAcceptedCookies} />
 

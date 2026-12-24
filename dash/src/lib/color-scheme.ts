@@ -1,5 +1,6 @@
 import Cookies from "js-cookie";
-import { createContext, use, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { subscribeToThemeCookie } from "../../../shared/theme-cookie.ts";
 
 export const COLOR_SCHEME_COOKIE = "theme";
 
@@ -29,19 +30,19 @@ function readColorSchemePreference(): ColorSchemePreference {
 
 const preferenceListeners = new Set<() => void>();
 
-// `pageshow` also fires for a page restored from the back/forward cache, which may predate a change made in the docs
 function subscribeToColorSchemePreference(onChange: () => void) {
 	preferenceListeners.add(onChange);
-	addEventListener("pageshow", onChange);
+	const unsubscribe = subscribeToThemeCookie(onChange);
 	return () => {
 		preferenceListeners.delete(onChange);
-		removeEventListener("pageshow", onChange);
+		unsubscribe();
 	};
 }
 
 /**
  * The preference saved in the cookie. The server renders the one it was sent, and the client re-reads the cookie on
- * hydration, because a cached copy of the page can be older than the cookie.
+ * hydration, because a cached copy of the page can be older than the cookie. Call it in the component that renders the
+ * preference: passed down, it could change before that component hydrates, and React keeps the server's attributes then.
  */
 export function useColorSchemePreference(serverPreference: ColorSchemePreference) {
 	return useSyncExternalStore(subscribeToColorSchemePreference, readColorSchemePreference, () => serverPreference);
@@ -71,18 +72,4 @@ export function setColorSchemePreference(preference: ColorSchemePreference) {
 	}
 
 	for (const listener of preferenceListeners) listener();
-}
-
-interface ColorSchemeContextValue {
-	readonly colorScheme: ColorScheme;
-	readonly preference: ColorSchemePreference;
-	setPreference(preference: ColorSchemePreference): void;
-}
-
-export const ColorSchemeContext = createContext<ColorSchemeContextValue | null>(null);
-
-export function useColorScheme() {
-	const value = use(ColorSchemeContext);
-	if (!value) throw new Error("useColorScheme must be used inside the root document");
-	return value;
 }

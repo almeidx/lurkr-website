@@ -8,12 +8,13 @@ import Discord from "~icons/simple-icons/discord";
 import logoImg from "@/assets/logo.webp";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { ColorSchemeSwitch } from "@/components/layout/color-scheme-switch.tsx";
+import type { ColorSchemePreference } from "@/lib/color-scheme.ts";
 import { BOT_INVITE, GITHUB_REPOSITORY_URL, SUPPORT_SERVER_INVITE, TOPGG_URL } from "@/lib/shared-links.ts";
 
 const footerLinkClasses = linkVariants().base({ className: "text-muted no-underline hover:text-foreground" });
 const footerIconLinkClasses = buttonVariants({ className: "text-muted", isIconOnly: true, variant: "tertiary" });
 
-export function Footer() {
+export function Footer({ colorScheme }: { readonly colorScheme: ColorSchemePreference }) {
 	// Can't be top-level otherwise defaults to 1970 in workers
 	const currentYear = getCurrentYear();
 
@@ -123,7 +124,7 @@ export function Footer() {
 					<p className="text-xs text-muted" suppressHydrationWarning>
 						© {currentYear} Lurkr Team. All rights reserved.
 					</p>
-					<ColorSchemeSwitch />
+					<ColorSchemeSwitch serverPreference={colorScheme} />
 				</div>
 			</div>
 		</footer>
