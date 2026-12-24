@@ -1,7 +1,7 @@
 export type LurkrImportState =
 	| { readonly status: "empty" }
 	| { readonly status: "selected"; readonly file: File }
-	// Nothing is selected, and the message says why
+	// Nothing is selected: a refused pick drops the file picked before it
 	| { readonly status: "rejected"; readonly message: string }
 	| { readonly status: "uploading"; readonly file: File }
 	| { readonly status: "done"; readonly count: number }
@@ -9,8 +9,7 @@ export type LurkrImportState =
 	| { readonly status: "failed"; readonly message: string; readonly file: File };
 
 export type LurkrImportEvent =
-	// A drop of something other than a file has none
-	| { readonly type: "pick"; readonly file: File | null }
+	| { readonly type: "pick"; readonly file: File }
 	| { readonly type: "submit" }
 	| { readonly type: "uploaded"; readonly count: number }
 	| { readonly type: "uploadFailed"; readonly message: string };
@@ -24,15 +23,6 @@ export function lurkrImportReducer(state: LurkrImportState, event: LurkrImportEv
 			// The running upload keeps its file, and its outcome is still to be shown
 			if (state.status === "uploading") {
 				return state;
-			}
-
-			if (!event.file) {
-				if (state.status === "selected") {
-					return { status: "empty" };
-				}
-
-				// Nothing is left to retry, but the reason of the failure stays on screen
-				return state.status === "failed" ? { message: state.message, status: "rejected" } : state;
 			}
 
 			// A pick replaces the selection and the last outcome, even when it is refused

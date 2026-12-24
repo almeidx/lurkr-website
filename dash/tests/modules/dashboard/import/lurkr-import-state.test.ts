@@ -34,7 +34,6 @@ describe("lurkrImportReducer", () => {
 
 		expect(lurkrImportReducer(uploading, { file: otherBackup, type: "pick" })).toBe(uploading);
 		expect(lurkrImportReducer(uploading, { file: image, type: "pick" })).toBe(uploading);
-		expect(lurkrImportReducer(uploading, { file: null, type: "pick" })).toBe(uploading);
 		expect(lurkrImportReducer(uploading, { type: "submit" })).toBe(uploading);
 	});
 
@@ -57,12 +56,5 @@ describe("lurkrImportReducer", () => {
 			message: "Please select a JSON file.",
 			status: "rejected",
 		});
-	});
-
-	it("leaves nothing to retry, but the reason, after a drop without a file", () => {
-		const emptied = run({ file: backup, message: "Rate limited.", status: "failed" }, { file: null, type: "pick" });
-
-		expect(emptied).toEqual({ message: "Rate limited.", status: "rejected" });
-		expect(lurkrImportReducer(emptied, { type: "submit" })).toBe(emptied);
 	});
 });

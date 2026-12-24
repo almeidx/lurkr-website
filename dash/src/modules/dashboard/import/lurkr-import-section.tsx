@@ -33,7 +33,8 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	});
 
 	function handleInputChange(event: React.ChangeEvent<HTMLInputElement>) {
-		dispatch({ file: event.target.files?.[0] ?? null, type: "pick" });
+		const picked = event.target.files?.[0];
+		if (picked) dispatch({ file: picked, type: "pick" });
 		// The state holds the pick: the browser reports no change for a pick of the file the input still holds
 		event.target.value = "";
 	}
