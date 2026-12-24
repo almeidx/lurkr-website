@@ -24,8 +24,13 @@ export function Slider({
 }: SliderProps) {
 	const thumbInputRef = useRef<HTMLInputElement>(null);
 	// What is typed in the box, until it is left: a box that showed `value` instead couldn't be cleared to type another
-	const [draft, setDraft] = useState<string | null>(null);
+	const [draft, setDraft] = useState<Draft | null>(null);
 	const labelledBy = labelId(id);
+
+	// The thumb was moved or the form was reset: the box shows the new value, which leaving it must not overwrite
+	if (draft && draft.value !== value) {
+		setDraft(null);
+	}
 
 	// The label is rendered by the caller, and React Aria picks the id of the thumb's input, so the label's `htmlFor`
 	// cannot point at it: a click on the label is forwarded instead.
@@ -52,14 +57,19 @@ export function Slider({
 		</HeroSlider.Mark>
 	));
 
+	/** Returns the value once `raw` is committed: the one there was when `raw` isn't a number. */
 	function commit(raw: number) {
-		if (Number.isNaN(raw)) return;
-		onChange(snapToStep(Math.min(Math.max(raw, min), max), min, max, step));
+		if (Number.isNaN(raw)) return value;
+
+		const next = snapToStep(Math.min(Math.max(raw, min), max), min, max, step);
+		onChange(next);
+		return next;
 	}
 
-	function commitDraft() {
-		if (draft !== null && draft.trim() !== "") {
-			commit((text ? text.parse(draft) : Number(draft)) ?? Number.NaN);
+	function endDraft() {
+		// A number was committed as it was typed
+		if (text && draft && draft.text.trim() !== "") {
+			commit(text.parse(draft.text) ?? Number.NaN);
 		}
 
 		setDraft(null);
@@ -70,18 +80,17 @@ export function Slider({
 	}
 
 	function handleNumberChange(raw: string) {
-		setDraft(raw);
 		// The slider follows what is typed; a box left empty goes back to the value when it is left
-		if (raw !== "") commit(Number(raw));
+		setDraft({ text: raw, value: raw === "" ? value : commit(Number(raw)) });
 	}
 
 	function handleBlur() {
-		commitDraft();
+		endDraft();
 		onBlur?.();
 	}
 
 	function handleTextKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-		if (event.key === "Enter") commitDraft();
+		if (event.key === "Enter") endDraft();
 	}
 
 	const box = {
@@ -89,7 +98,7 @@ export function Slider({
 		"aria-invalid": ariaInvalid,
 		"aria-label": "Value",
 		onBlur: handleBlur,
-		value: draft ?? (text ? text.format(value) : String(value)),
+		value: draft?.text ?? (text ? text.format(value) : String(value)),
 	};
 
 	return (
@@ -121,7 +130,7 @@ export function Slider({
 						className: "w-24 px-2 text-center font-medium tabular-nums",
 						variant: "secondary",
 					})}
-					onChange={(event) => setDraft(event.target.value)}
+					onChange={(event) => setDraft({ text: event.target.value, value })}
 					onKeyDown={handleTextKeyDown}
 					type="text"
 				/>
@@ -150,6 +159,12 @@ function snapToStep(value: number, min: number, max: number, step: number) {
 	const decimals = Math.max(...[min, step].map((bound) => bound.toString().split(".")[1]?.length ?? 0));
 
 	return Math.min(Number((min + stepCount * step).toFixed(decimals)), max);
+}
+
+interface Draft {
+	readonly text: string;
+	/** The slider's value while this is typed. Another one ends the draft. */
+	readonly value: number;
 }
 
 interface SliderProps {
