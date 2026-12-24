@@ -18,7 +18,7 @@ export function ImportStatus({ state }: { readonly state: BotImportState }) {
 			<div className="flex flex-wrap items-center gap-4">
 				<h3 className={typographyVariants({ type: "h5" }).base()}>Import Status</h3>
 
-				{state.status !== "starting" && state.dates && <ImportTimes {...state.dates} />}
+				{"dates" in state && state.dates && <ImportTimes {...state.dates} />}
 			</div>
 
 			<ImportAlert state={state} />
@@ -64,6 +64,19 @@ function ImportAlert({ state }: { readonly state: ShownState }) {
 					</Alert.Indicator>
 					<Alert.Content>
 						<Alert.Title>The leveling import is starting…</Alert.Title>
+					</Alert.Content>
+				</Alert>
+			);
+
+		case "unreadable":
+			return (
+				<Alert status="warning">
+					<Alert.Indicator />
+					<Alert.Content>
+						<Alert.Title>We could not check for an earlier import.</Alert.Title>
+						<Alert.Description>
+							This page tries again every few seconds. You can start an import once it has checked.
+						</Alert.Description>
 					</Alert.Content>
 				</Alert>
 			);

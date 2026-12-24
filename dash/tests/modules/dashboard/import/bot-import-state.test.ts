@@ -57,7 +57,7 @@ type Row = [
 describe("botImportState", () => {
 	it.each<Row>([
 		[null, "none", "none", null, false],
-		[null, "unreadable", "none", null, false],
+		[null, "unreadable", "unreadable", "unreadable", true],
 		[null, "running", "running", "running", true],
 		[null, "running within the hour", "running", "running", true],
 		[null, "completed", "completed", null, false],
@@ -90,7 +90,7 @@ describe("botImportState", () => {
 		["started", "failed within the hour and never marked completed", "failed", "rateLimited", false],
 
 		["rateLimited", "none", "rateLimited", "rateLimited", false],
-		["rateLimited", "unreadable", "rateLimited", "rateLimited", false],
+		["rateLimited", "unreadable", "unreadable", "unreadable", true],
 		["rateLimited", "running", "running", "running", true],
 		["rateLimited", "running within the hour", "running", "running", true],
 		["rateLimited", "completed", "rateLimited", "rateLimited", false],
@@ -101,7 +101,7 @@ describe("botImportState", () => {
 		["rateLimited", "failed within the hour and never marked completed", "failed", "rateLimited", false],
 
 		["failed", "none", "startFailed", null, false],
-		["failed", "unreadable", "startFailed", null, false],
+		["failed", "unreadable", "unreadable", "unreadable", true],
 		["failed", "running", "running", "running", true],
 		["failed", "running within the hour", "running", "running", true],
 		["failed", "completed", "startFailed", null, false],

@@ -4,6 +4,12 @@ import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import { type BotImportState, importBlock } from "@/modules/dashboard/import/bot-import-state.ts";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 
+const BLOCK_REASONS = {
+	rateLimited: "Importing is rate limited to once per hour.",
+	running: "An import is already in progress.",
+	unreadable: "We could not check for an earlier import.",
+} as const;
+
 export function BeginImportButton({ state }: { readonly state: BotImportState }) {
 	const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -60,11 +66,7 @@ export function BeginImportButton({ state }: { readonly state: BotImportState })
 					/>
 				</Tooltip.Trigger>
 
-				{block && (
-					<Tooltip.Content className="max-w-xs md:max-w-prose">
-						{block === "running" ? "An import is already in progress." : "Importing is rate limited to once per hour."}
-					</Tooltip.Content>
-				)}
+				{block && <Tooltip.Content className="max-w-xs md:max-w-prose">{BLOCK_REASONS[block]}</Tooltip.Content>}
 			</Tooltip>
 		</div>
 	);

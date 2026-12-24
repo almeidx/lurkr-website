@@ -11,8 +11,10 @@ export type ImportStart = StartImportOutcome | "pending" | null;
 
 /** Where the import of another bot's levels stands. */
 export type BotImportState =
-	/** Nothing to show: there was no import yet, or its status could not be read. */
+	/** Nothing to show: there was no import yet. */
 	| { readonly status: "none" }
+	/** An import may be running or not. */
+	| { readonly status: "unreadable" }
 	/** Being started from this page, or started and yet to show up as the latest import. */
 	| { readonly status: "starting" }
 	/** `dates` are those of the import before it, if there was one. */
@@ -45,9 +47,12 @@ export function botImportState(
 	latest: OptionalResource<GetImportStatusResponse>,
 	readAt: number,
 ): BotImportState {
-	const latestImport = latest === "unreadable" ? null : latest;
-	const dates = latestImport && importDates(latestImport);
-	const isRunning = !!latestImport && !latestImport.error && !latestImport.completedAt;
+	if (latest === "unreadable") {
+		return { status: start === "pending" || start === "started" ? "starting" : "unreadable" };
+	}
+
+	const dates = latest && importDates(latest);
+	const isRunning = !!latest && !latest.error && !latest.completedAt;
 	const isWithinHour = !!dates && readAt - dates.createdAt.getTime() < Time.Hours;
 
 	// An import that is running or this recent would have kept the button from starting another: it showed up after
@@ -66,11 +71,11 @@ export function botImportState(
 		}
 	}
 
-	if (!latestImport || !dates) {
+	if (!latest || !dates) {
 		return { status: start === "started" ? "starting" : "none" };
 	}
 
-	const { error, progress, updatedAt } = latestImport;
+	const { error, progress, updatedAt } = latest;
 
 	if (error) {
 		return { dates, error, isWithinHour, status: "failed" };
@@ -86,14 +91,15 @@ function importDates({ completedAt, createdAt }: GetImportStatusResponse): Impor
 }
 
 /** What keeps another import from being started, or `null` when nothing does. */
-export function importBlock(state: BotImportState): "rateLimited" | "running" | null {
+export function importBlock(state: BotImportState): "rateLimited" | "running" | "unreadable" | null {
 	switch (state.status) {
 		case "running":
 		case "starting":
 			return "running";
 
 		case "rateLimited":
-			return "rateLimited";
+		case "unreadable":
+			return state.status;
 
 		case "completed":
 		case "failed":
@@ -105,7 +111,7 @@ export function importBlock(state: BotImportState): "rateLimited" | "running" | 
 	}
 }
 
-/** Whether the latest import is expected to change on its own. */
+/** Whether to keep reading the latest import: it is expected to change on its own, or could not be read. */
 export function isImportPolled({ status }: BotImportState) {
-	return status === "starting" || status === "running";
+	return status === "starting" || status === "running" || status === "unreadable";
 }
