@@ -42,13 +42,16 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 		Partial<GuildSettings>
 	>;
 	const defaultValues = settingsFormValues(values(data.settings, data.guild), data.inactive);
+	// The settings the form was filled from, which are what its edits are told by: the cached ones move on when a refetch
+	// brings another admin's changes, and the form then keeps its values
+	const [filled, setFilled] = useState({ data, values: defaultValues });
 
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ formApi, value }) => {
 			// A request that never reached the server fails like one the API refused
 			const result = await patchGuildSettings({
-				data: { guildId, settings: settingsPatch(parse(settingsSchema, value), defaultValues, value) },
+				data: { guildId, settings: settingsPatch(parse(settingsSchema, value), filled.values, value) },
 			}).catch((error: unknown): SaveResult => ({ error: extractErrorMessage(error, "Please try again."), ok: false }));
 
 			if (!result.ok) {
@@ -82,9 +85,10 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
 				// cached settings, which are older, are asked for once more. The save deleted the inactive values of each
 				// setting it changed, so those leave the form too
-				const inactive = savedInactiveValues(defaultValues, value);
+				const inactive = savedInactiveValues(filled.values, value);
 				const saved = { ...value, inactive };
 				setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
+				setFilled({ data, values: saved });
 				// The cast names the type of the `inactive` field: a generic form cannot work out the type at a field's path
 				formApi.setFieldValue("inactive", inactive as DeepValue<SettingsFormValues<Values>, "inactive">);
 				void queryClient.invalidateQueries({ exact: true, queryKey: settings.queryKey });
@@ -94,6 +98,11 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 		validationLogic: formValidationLogic,
 		validators: { onDynamic: settingsSchema },
 	});
+
+	// The form takes the new default values itself for as long as it is untouched, and after a save it is reset to them
+	if (filled.data !== data && !form.state.isTouched) {
+		setFilled({ data, values: defaultValues });
+	}
 
 	return { form, guild: data.guild, lastSave, settings: data.settings };
 }
