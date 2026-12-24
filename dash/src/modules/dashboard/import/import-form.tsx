@@ -4,7 +4,7 @@ import { ToggleField } from "@/components/form/toggle-field.tsx";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
 import { importBotData, importStatusQueryOptions } from "@/modules/dashboard/import/api.ts";
 import { BeginImportButton } from "@/modules/dashboard/import/begin-import-button.tsx";
-import { botImportState } from "@/modules/dashboard/import/bot-import-state.ts";
+import { botImportState, importBlock } from "@/modules/dashboard/import/bot-import-state.ts";
 import { BotSelector } from "@/modules/dashboard/import/bot-selector.tsx";
 import { ImportMinLevel } from "@/modules/dashboard/import/import-min-level.tsx";
 import { ImportStatus } from "@/modules/dashboard/import/import-status.tsx";
@@ -30,6 +30,11 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 	const form = useAppForm({
 		defaultValues: IMPORT_DEFAULT_VALUES,
 		onSubmit: ({ formApi, value }) => {
+			// The confirmation dialog can still be open when the import it would repeat shows up
+			if (importBlock(importState)) {
+				return;
+			}
+
 			startImport.mutate(value, {
 				onSuccess: (outcome) => {
 					// A failed import keeps the choices instead, for the retry
