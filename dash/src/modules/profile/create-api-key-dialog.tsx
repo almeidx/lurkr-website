@@ -50,7 +50,11 @@ export function CreateApiKeyDialog({ canCreate }: { readonly canCreate: boolean 
 	const isCreating = state.status === "creating";
 
 	const create = useMutation({
-		mutationFn: createApiKey,
+		// The key goes to the dialog alone and not into the mutation's result, which the cache keeps after the dialog closed
+		mutationFn: async (newApiKey: NewApiKey) => {
+			const { key } = await createApiKey(newApiKey);
+			dispatch({ key, type: "created" });
+		},
 		// Offline it fails at once: waiting for the connection would hold the user in a dialog that does not close
 		networkMode: "always",
 		onError: (error) => {
@@ -58,8 +62,7 @@ export function CreateApiKeyDialog({ canCreate }: { readonly canCreate: boolean 
 			console.error("Failed to create API key", error);
 			toast.danger(extractErrorMessage(error, "Failed to create API key."));
 		},
-		onSuccess: ({ key }) => {
-			dispatch({ key, type: "created" });
+		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
 		},
 	});
