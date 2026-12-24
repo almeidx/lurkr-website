@@ -1,12 +1,13 @@
 import { Tooltip } from "@heroui/react";
 import { useState } from "react";
 import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
+import { type BotImportState, importBlock } from "@/modules/dashboard/import/bot-import-state.ts";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
 
-export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportButtonProps) {
+export function BeginImportButton({ state }: { readonly state: BotImportState }) {
 	const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
-	const disabled = isRateLimited || importOngoing;
+	const block = importBlock(state);
 
 	const btn = (
 		<ImportConfirmation
@@ -16,12 +17,12 @@ export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportB
 					<SystemUpdate />
 				</>
 			}
-			disabled={disabled}
+			disabled={block !== null}
 			useSubmitButton
 		/>
 	);
 
-	if (disabled) {
+	if (block) {
 		return (
 			<Tooltip delay={50} isOpen={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
 				<Tooltip.Trigger
@@ -33,16 +34,11 @@ export function BeginImportButton({ isRateLimited, importOngoing }: BeginImportB
 				</Tooltip.Trigger>
 
 				<Tooltip.Content className="max-w-xs md:max-w-prose">
-					{importOngoing ? "An import is already in progress." : "Importing is rate limited to once per hour."}
+					{block === "running" ? "An import is already in progress." : "Importing is rate limited to once per hour."}
 				</Tooltip.Content>
 			</Tooltip>
 		);
 	}
 
 	return btn;
-}
-
-interface BeginImportButtonProps {
-	isRateLimited: boolean;
-	importOngoing: boolean;
 }

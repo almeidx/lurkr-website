@@ -5,7 +5,8 @@ import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { getOptionalLevelingResource } from "@/modules/dashboard/api.ts";
-import { type GetImportStatusResponse, StartImportError } from "@/modules/dashboard/import/api-types.ts";
+import type { GetImportStatusResponse, StartImportOutcome } from "@/modules/dashboard/import/api-types.ts";
+import { botImportState, isImportPolled } from "@/modules/dashboard/import/bot-import-state.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
@@ -18,13 +19,14 @@ export const importBotData = createServerFn({ method: "POST" })
 		guildId: parse(requiredSnowflake, data.guildId),
 		options: parse(importBotDataSchema, data.values),
 	}))
-	.handler(async ({ data: { guildId, options } }) => {
+	.handler(async ({ data: { guildId, options } }): Promise<StartImportOutcome> => {
 		try {
-			return await api.post(`levels/${guildId}/import`, { json: options }).json<{ id: string }>();
+			await api.post(`levels/${guildId}/import`, { json: options });
+			return "started";
 		} catch (error) {
 			if (isHTTPError(error)) {
 				if (error.response.status === 429) {
-					return { error: StartImportError.RateLimited };
+					return "rateLimited";
 				}
 
 				console.error("Failed to start leveling import", error.response.status, error.data);
@@ -32,7 +34,7 @@ export const importBotData = createServerFn({ method: "POST" })
 				console.error("Failed to start leveling import", error);
 			}
 
-			return { error: StartImportError.Unknown };
+			return "failed";
 		}
 	});
 
@@ -47,15 +49,15 @@ const getImportStatus = createServerFn()
 	);
 
 /**
- * The guild's latest leveling import, polled while it runs. After an import `started` from the page, it is
+ * The guild's latest leveling import, polled while it runs. After a `start` from the page that went through, it is also
  * polled until it shows up, whether there was none yet or it could not be read.
  */
-export function importStatusQueryOptions(guildId: string, started = false) {
+export function importStatusQueryOptions(guildId: string, start: StartImportOutcome | null = null) {
 	return queryOptions({
 		queryFn: async () => getImportStatus({ data: guildId }),
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
-		refetchInterval: ({ state: { data } }) =>
-			(data?.status === "found" ? data.data.completedAt === null : started) ? STATUS_POLL_INTERVAL : false,
+		refetchInterval: ({ state: { data, dataUpdatedAt } }) =>
+			data && isImportPolled(botImportState(start, data, dataUpdatedAt)) ? STATUS_POLL_INTERVAL : false,
 	});
 }
 

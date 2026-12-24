@@ -1,8 +1,32 @@
 import { Alert, Spinner } from "@heroui/react";
-import { type GetImportStatusResponse, LevelingImportError } from "@/modules/dashboard/import/api-types.ts";
+import { typographyVariants } from "@heroui/styles";
+import { LevelingImportError } from "@/modules/dashboard/import/api-types.ts";
+import type { BotImportState, ImportDates } from "@/modules/dashboard/import/bot-import-state.ts";
+import { Section } from "@/modules/dashboard/section.tsx";
 import { dateToRelativeTimeAgo } from "@/utils/date-to-relative-time-ago.ts";
 
-export function ImportStatusTitle({ createdAt, completedAt }: { createdAt: Date; completedAt: Date | null }) {
+type ShownState = Exclude<BotImportState, { status: "none" | "rateLimited" }>;
+
+export function ImportStatus({ state }: { readonly state: BotImportState }) {
+	// The button's tooltip explains the rate limit
+	if (state.status === "none" || state.status === "rateLimited") {
+		return null;
+	}
+
+	return (
+		<Section>
+			<div className="flex flex-wrap items-center gap-4">
+				<h3 className={typographyVariants({ type: "h5" }).base()}>Import Status</h3>
+
+				{state.status !== "starting" && state.dates && <ImportTimes {...state.dates} />}
+			</div>
+
+			<ImportAlert state={state} />
+		</Section>
+	);
+}
+
+function ImportTimes({ completedAt, createdAt }: ImportDates) {
 	return (
 		<div className="text-sm text-muted">
 			Started <RelativeTime date={createdAt} />
@@ -24,54 +48,52 @@ function RelativeTime({ date }: { readonly date: Date }) {
 	);
 }
 
-export function ImportStatus({ importStatus, started, startFailed }: ImportStatusProps) {
-	if (startFailed) {
-		return <ImportFailed message="Failed to start. Please, try again later." />;
-	}
+function ImportAlert({ state }: { readonly state: ShownState }) {
+	switch (state.status) {
+		case "startFailed":
+			return <ImportFailed message="Failed to start. Please, try again later." />;
 
-	if (!importStatus) {
-		return started ? (
-			<Alert status="accent">
-				<Alert.Indicator>
-					<Spinner size="sm" />
-				</Alert.Indicator>
-				<Alert.Content>
-					<Alert.Title>The leveling import is starting…</Alert.Title>
-				</Alert.Content>
-			</Alert>
-		) : null;
-	}
+		case "failed":
+			return <ImportFailed message={getImportStatusErrorText(state.error)} />;
 
-	if (importStatus.error) {
-		return <ImportFailed message={getImportStatusErrorText(importStatus.error)} />;
-	}
+		case "starting":
+			return (
+				<Alert status="accent">
+					<Alert.Indicator>
+						<Spinner size="sm" />
+					</Alert.Indicator>
+					<Alert.Content>
+						<Alert.Title>The leveling import is starting…</Alert.Title>
+					</Alert.Content>
+				</Alert>
+			);
 
-	if (importStatus.completedAt) {
-		return (
-			<Alert status="success">
-				<Alert.Indicator />
-				<Alert.Content>
-					<Alert.Title>The leveling import has completed successfully.</Alert.Title>
-					<Alert.Description>{importStatus.progress.toLocaleString("en")} users were imported.</Alert.Description>
-				</Alert.Content>
-			</Alert>
-		);
-	}
+		case "completed":
+			return (
+				<Alert status="success">
+					<Alert.Indicator />
+					<Alert.Content>
+						<Alert.Title>The leveling import has completed successfully.</Alert.Title>
+						<Alert.Description>{state.progress.toLocaleString("en")} users were imported.</Alert.Description>
+					</Alert.Content>
+				</Alert>
+			);
 
-	return (
-		<Alert status="accent">
-			<Alert.Indicator>
-				<Spinner size="sm" />
-			</Alert.Indicator>
-			<Alert.Content>
-				<Alert.Title>
-					The leveling import is still in progress. Last update <RelativeTime date={new Date(importStatus.updatedAt)} />
-					.
-				</Alert.Title>
-				<Alert.Description>{importStatus.progress.toLocaleString("en")} users imported so far.</Alert.Description>
-			</Alert.Content>
-		</Alert>
-	);
+		case "running":
+			return (
+				<Alert status="accent">
+					<Alert.Indicator>
+						<Spinner size="sm" />
+					</Alert.Indicator>
+					<Alert.Content>
+						<Alert.Title>
+							The leveling import is still in progress. Last update <RelativeTime date={state.updatedAt} />.
+						</Alert.Title>
+						<Alert.Description>{state.progress.toLocaleString("en")} users imported so far.</Alert.Description>
+					</Alert.Content>
+				</Alert>
+			);
+	}
 }
 
 function ImportFailed({ message }: { readonly message: string }) {
@@ -107,12 +129,4 @@ function getImportStatusErrorText(error: LevelingImportError): string {
 		default:
 			return "An unknown error occurred. Please try again later.";
 	}
-}
-
-interface ImportStatusProps {
-	readonly importStatus: GetImportStatusResponse | null;
-	/** Whether the last start of an import from this page succeeded. */
-	readonly started: boolean;
-	/** Whether the last start of an import from this page failed. */
-	readonly startFailed: boolean;
 }
