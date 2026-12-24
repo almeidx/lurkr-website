@@ -1,22 +1,24 @@
 export type LurkrImportState =
-	| { status: "empty" }
-	| { status: "selected"; file: File }
-	| { status: "rejected"; message: string }
-	| { status: "uploading"; file: File }
-	| { status: "done"; count: number }
-	// The file stays selected for a retry, until the picker is emptied
-	| { status: "failed"; message: string; file: File | null };
+	| { readonly status: "empty" }
+	| { readonly status: "selected"; readonly file: File }
+	// Nothing is selected, and the message says why
+	| { readonly status: "rejected"; readonly message: string }
+	| { readonly status: "uploading"; readonly file: File }
+	| { readonly status: "done"; readonly count: number }
+	// The file stays selected for a retry
+	| { readonly status: "failed"; readonly message: string; readonly file: File };
 
 export type LurkrImportEvent =
-	| { type: "pick"; file: File | null }
-	| { type: "submit" }
-	| { type: "uploaded"; count: number }
-	| { type: "uploadFailed"; message: string };
+	// A drop of something other than a file has none
+	| { readonly type: "pick"; readonly file: File | null }
+	| { readonly type: "submit" }
+	| { readonly type: "uploaded"; readonly count: number }
+	| { readonly type: "uploadFailed"; readonly message: string };
 
 export const initialLurkrImportState: LurkrImportState = { status: "empty" };
 
 /** An event that does not apply to the state returns it unchanged. */
-export function lurkrImportTransition(state: LurkrImportState, event: LurkrImportEvent): LurkrImportState {
+export function lurkrImportReducer(state: LurkrImportState, event: LurkrImportEvent): LurkrImportState {
 	switch (event.type) {
 		case "pick": {
 			// The running upload keeps its file, and its outcome is still to be shown
@@ -29,7 +31,8 @@ export function lurkrImportTransition(state: LurkrImportState, event: LurkrImpor
 					return { status: "empty" };
 				}
 
-				return state.status === "failed" ? { ...state, file: null } : state;
+				// Nothing is left to retry, but the reason of the failure stays on screen
+				return state.status === "failed" ? { message: state.message, status: "rejected" } : state;
 			}
 
 			// A pick replaces the selection and the last outcome, even when it is refused
@@ -40,10 +43,10 @@ export function lurkrImportTransition(state: LurkrImportState, event: LurkrImpor
 			return { file: event.file, status: "selected" };
 		}
 
-		case "submit": {
-			const file = selectedFile(state);
-			return file && state.status !== "uploading" ? { file, status: "uploading" } : state;
-		}
+		case "submit":
+			return state.status === "selected" || state.status === "failed"
+				? { file: state.file, status: "uploading" }
+				: state;
 
 		case "uploaded":
 			return state.status === "uploading" ? { count: event.count, status: "done" } : state;
@@ -51,9 +54,4 @@ export function lurkrImportTransition(state: LurkrImportState, event: LurkrImpor
 		case "uploadFailed":
 			return state.status === "uploading" ? { file: state.file, message: event.message, status: "failed" } : state;
 	}
-}
-
-/** The file the section shows as selected: the one an import uploads, or is uploading. */
-export function selectedFile(state: LurkrImportState): File | null {
-	return state.status === "selected" || state.status === "uploading" || state.status === "failed" ? state.file : null;
 }

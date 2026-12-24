@@ -10,19 +10,17 @@ import { FileDropzone } from "@/components/file-dropzone.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { importLurkrBackup } from "@/modules/dashboard/import/api.ts";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
-import {
-	initialLurkrImportState,
-	lurkrImportTransition,
-	selectedFile,
-} from "@/modules/dashboard/import/lurkr-import-state.ts";
+import { initialLurkrImportState, lurkrImportReducer } from "@/modules/dashboard/import/lurkr-import-state.ts";
 import { Section } from "@/modules/dashboard/section.tsx";
 import { invalidateLeaderboards } from "@/modules/leaderboard/api.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
 export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
-	const [state, dispatch] = useReducer(lurkrImportTransition, initialLurkrImportState);
+	const [state, dispatch] = useReducer(lurkrImportReducer, initialLurkrImportState);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const queryClient = useQueryClient();
+	const file = "file" in state ? state.file : null;
+	const isUploading = state.status === "uploading";
 	// Only the transport: the state of the flow is the reducer's
 	const upload = useMutation({
 		mutationFn: async (backup: File) => importLurkrBackup(guildId, backup),
@@ -41,17 +39,14 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 	}
 
 	function handleImport() {
-		const next = lurkrImportTransition(state, { type: "submit" });
-		if (next.status !== "uploading") {
+		// The dialog can still be clicked while it fades out, so a double click on its button confirms twice
+		if (!file || isUploading) {
 			return;
 		}
 
 		dispatch({ type: "submit" });
-		upload.mutate(next.file);
+		upload.mutate(file);
 	}
-
-	const file = selectedFile(state);
-	const isUploading = state.status === "uploading";
 
 	return (
 		<Section name="Import Lurkr leveling backup">
