@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { OptionalResource } from "@/modules/dashboard/api.ts";
-import type { GetImportStatusResponse, StartImportOutcome } from "@/modules/dashboard/import/api-types.ts";
+import type { GetImportStatusResponse } from "@/modules/dashboard/import/api-types.ts";
 import {
 	type BotImportState,
 	botImportState,
 	importBlock,
+	type ImportStart,
 	isImportPolled,
 } from "@/modules/dashboard/import/bot-import-state.ts";
 import { Time } from "@/utils/time.ts";
@@ -49,7 +50,7 @@ const latest = {
 } satisfies Record<string, OptionalResource<GetImportStatusResponse>>;
 
 type Row = [
-	start: StartImportOutcome | null,
+	start: ImportStart,
 	latest: keyof typeof latest,
 	status: BotImportState["status"],
 	block: ReturnType<typeof importBlock>,
@@ -69,8 +70,19 @@ describe("botImportState", () => {
 		[null, "failed and never marked completed", "failed", null, false],
 		[null, "failed within the hour and never marked completed", "failed", "rateLimited", false],
 
-		["started", "none", "starting", null, true],
-		["started", "unreadable", "starting", null, true],
+		["pending", "none", "starting", "running", true],
+		["pending", "unreadable", "starting", "running", true],
+		["pending", "running", "running", "running", true],
+		["pending", "running within the hour", "running", "running", true],
+		["pending", "completed", "starting", "running", true],
+		["pending", "completed within the hour", "completed", "rateLimited", false],
+		["pending", "failed", "starting", "running", true],
+		["pending", "failed within the hour", "failed", "rateLimited", false],
+		["pending", "failed and never marked completed", "starting", "running", true],
+		["pending", "failed within the hour and never marked completed", "failed", "rateLimited", false],
+
+		["started", "none", "starting", "running", true],
+		["started", "unreadable", "starting", "running", true],
 		["started", "running", "running", "running", true],
 		["started", "running within the hour", "running", "running", true],
 		["started", "completed", "completed", null, false],

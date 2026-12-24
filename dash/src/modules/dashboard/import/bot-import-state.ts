@@ -6,11 +6,14 @@ import type {
 } from "@/modules/dashboard/import/api-types.ts";
 import { Time } from "@/utils/time.ts";
 
+/** How the last start from this page went: `null` before there was one, `pending` until it is answered. */
+export type ImportStart = StartImportOutcome | "pending" | null;
+
 /** Where the import of another bot's levels stands. */
 export type BotImportState =
 	/** Nothing to show: there was no import yet, or its status could not be read. */
 	| { readonly status: "none" }
-	/** Started from this page, and its status has not shown up yet. */
+	/** Being started from this page, or started and yet to show up as the latest import. */
 	| { readonly status: "starting" }
 	/** `dates` are those of the import before it, if there was one. */
 	| { readonly status: "startFailed"; readonly dates: ImportDates | null }
@@ -36,12 +39,9 @@ export interface ImportDates {
 	readonly createdAt: Date;
 }
 
-/**
- * Works out the state from how the last start from this page went (`null` before one has an answer) and the guild's
- * latest import, as it was read at `readAt`.
- */
+/** Works out the state from the last start from this page and the guild's latest import, as it was read at `readAt`. */
 export function botImportState(
-	start: StartImportOutcome | null,
+	start: ImportStart,
 	latest: OptionalResource<GetImportStatusResponse>,
 	readAt: number,
 ): BotImportState {
@@ -50,9 +50,13 @@ export function botImportState(
 	const isRunning = !!latestImport && !latestImport.error && !latestImport.completedAt;
 	const isWithinHour = !!dates && readAt - dates.createdAt.getTime() < Time.Hours;
 
-	// An import that is running or this recent would have kept the button from starting another: it showed up after a
-	// start that was refused or got no answer, and says more than that answer does
+	// An import that is running or this recent would have kept the button from starting another: it showed up after
+	// the start, and says more than the answer to it does
 	if (!isRunning && !isWithinHour) {
+		if (start === "pending") {
+			return { status: "starting" };
+		}
+
 		if (start === "rateLimited") {
 			return { status: "rateLimited" };
 		}
@@ -85,8 +89,11 @@ function importDates({ completedAt, createdAt }: GetImportStatusResponse): Impor
 export function importBlock(state: BotImportState): "rateLimited" | "running" | null {
 	switch (state.status) {
 		case "running":
+		case "starting":
+			return "running";
+
 		case "rateLimited":
-			return state.status;
+			return "rateLimited";
 
 		case "completed":
 		case "failed":
@@ -94,7 +101,6 @@ export function importBlock(state: BotImportState): "rateLimited" | "running" | 
 
 		case "none":
 		case "startFailed":
-		case "starting":
 			return null;
 	}
 }

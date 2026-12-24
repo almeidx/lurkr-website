@@ -23,7 +23,7 @@ export function ImportForm({ guildId }: { guildId: Snowflake }) {
 			}
 		},
 	});
-	const start = startImport.isError ? "failed" : (startImport.data ?? null);
+	const start = startImport.isPending ? "pending" : startImport.isError ? "failed" : (startImport.data ?? null);
 	// `dataUpdatedAt` dates the status, and is the same on the server and in the browser
 	const { data: latestImport, dataUpdatedAt } = useSuspenseQuery(importStatusQueryOptions(guildId, start));
 	const importState = botImportState(start, latestImport, dataUpdatedAt);

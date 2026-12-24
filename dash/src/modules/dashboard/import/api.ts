@@ -6,7 +6,7 @@ import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { getOptionalLevelingResource } from "@/modules/dashboard/api.ts";
 import type { GetImportStatusResponse, StartImportOutcome } from "@/modules/dashboard/import/api-types.ts";
-import { botImportState, isImportPolled } from "@/modules/dashboard/import/bot-import-state.ts";
+import { botImportState, type ImportStart, isImportPolled } from "@/modules/dashboard/import/bot-import-state.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
@@ -49,10 +49,10 @@ const getImportStatus = createServerFn()
 	);
 
 /**
- * The guild's latest leveling import, polled while it runs. After a `start` from the page that went through, it is also
- * polled until it shows up, whether there was none yet or it could not be read.
+ * The guild's latest leveling import, polled while it runs. From a `start` on the page, it is also polled until it
+ * shows up, whether there was none yet or it could not be read.
  */
-export function importStatusQueryOptions(guildId: string, start: StartImportOutcome | null = null) {
+export function importStatusQueryOptions(guildId: string, start: ImportStart = null) {
 	return queryOptions({
 		queryFn: async () => getImportStatus({ data: guildId }),
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
