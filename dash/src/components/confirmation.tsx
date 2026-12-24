@@ -7,7 +7,7 @@ export function Confirmation({
 	onConfirm,
 	disabled = false,
 	size,
-	useSubmitButton = false,
+	useSubmitButton,
 	variant,
 }: ConfirmationProps) {
 	const [isOpen, setIsOpen] = useState(false);
@@ -28,11 +28,11 @@ export function Confirmation({
 
 		setIsOpen(false);
 
-		void onConfirm?.();
-
-		// The modal is rendered outside of the surrounding form, so it has to be submitted through the trigger.
 		if (useSubmitButton) {
+			// The modal is rendered outside of the surrounding form, so it has to be submitted through the trigger.
 			triggerRef.current?.form?.requestSubmit();
+		} else {
+			void onConfirm();
 		}
 	}
 
@@ -67,11 +67,15 @@ export function Confirmation({
 	);
 }
 
-interface ConfirmationProps extends PropsWithChildren {
-	readonly buttonText: ReactNode;
-	onConfirm?(): void | Promise<void>;
-	disabled?: boolean;
-	readonly size?: ButtonProps["size"];
-	useSubmitButton?: boolean;
-	readonly variant: ButtonProps["variant"];
-}
+type ConfirmationProps = ConfirmationAction &
+	PropsWithChildren<{
+		readonly buttonText: ReactNode;
+		readonly disabled?: boolean;
+		readonly size?: ButtonProps["size"];
+		readonly variant: ButtonProps["variant"];
+	}>;
+
+/** What confirming does: call `onConfirm`, or submit the form around the button. */
+export type ConfirmationAction =
+	| { onConfirm(): void | Promise<void>; readonly useSubmitButton?: never }
+	| { readonly onConfirm?: never; readonly useSubmitButton: true };
