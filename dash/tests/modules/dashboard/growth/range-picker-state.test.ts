@@ -43,6 +43,14 @@ describe("followApplied", () => {
 		expect(followed.value).toBe(typed.value);
 	});
 
+	it("keeps a draft typed after a custom range was applied", () => {
+		const applied = custom("2026-02-01", "2026-02-10");
+		const followed = followApplied(type(fields, "2026-02-01", "2026-02-10"), applied);
+		const draft = type(followed, "2026-02-01", "2099-02-10");
+
+		expect(followApplied(draft, applied)).toBe(draft);
+	});
+
 	it("drops a draft when another preset is chosen, even one of the same days", () => {
 		const draft = type(fields, "2026-01-01", "2099-03-31");
 		const followed = followApplied(draft, ninetyDays);
