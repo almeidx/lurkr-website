@@ -76,7 +76,8 @@ export async function uploadUserBackground(file: File) {
 }
 
 export async function deleteUserBackground() {
-	await api.delete(BACKGROUND);
+	// Not retried: the dialog can't be closed while this runs, and ky would wait as long as a `Retry-After` says
+	await api.delete(BACKGROUND, { retry: 0 });
 }
 
 /** Saves the user's accent colour, `null` for the default. */
