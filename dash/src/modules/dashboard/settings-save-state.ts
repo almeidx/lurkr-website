@@ -15,7 +15,8 @@ export type SaveStatus = "idle" | "saving" | LastSave["status"];
 
 /**
  * The state of the save button. An answer to a save is about the values that were saved, so it holds only while the form
- * has those: an edit ends it, and undoing the edit brings it back.
+ * has those: an edit ends it, and putting the same values back brings it back. The order of a list counts, as it does
+ * for what a save sends: an item removed and picked again lands last, which is still an edit.
  */
 export function saveStatus(form: SaveableForm, lastSave: LastSave | null): SaveStatus {
 	if (form.isSubmitting) {
