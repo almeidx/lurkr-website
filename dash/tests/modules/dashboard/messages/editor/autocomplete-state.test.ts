@@ -88,6 +88,14 @@ describe("the active suggestion", () => {
 		expect(autocompleteReducer(last, { count: 3, step: -1, type: "moved" })).toMatchObject({ index: 1 });
 	});
 
+	it("is scrolled to after a key and with another query, but not under the pointer", () => {
+		const pointed = autocompleteReducer(last, { index: 5, type: "hovered" });
+
+		expect(pointed).toMatchObject({ index: 5, isPointed: true });
+		expect(autocompleteReducer(pointed, { count: 10, step: 1, type: "moved" })).toMatchObject({ isPointed: false });
+		expect(autocompleteReducer(pointed, at("{u|"))).toMatchObject({ isPointed: false });
+	});
+
 	it("stays through an update that leaves the query alone, and starts over with another query", () => {
 		expect(autocompleteReducer(last, at("{|"))).toBe(last);
 		expect(autocompleteReducer(last, at("{u|"))).toMatchObject({ index: 0 });

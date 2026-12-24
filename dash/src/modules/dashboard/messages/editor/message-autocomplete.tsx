@@ -77,6 +77,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 	}, [trigger, query, format, emojis, placeholders, roles, skinTone, standardEmojis]);
 	const isOpen = suggestions.length > 0;
 	const activeIndex = state.status === "open" ? Math.min(state.index, suggestions.length - 1) : 0;
+	const isPointed = state.status === "open" && state.isPointed;
 
 	useEffect(
 		() =>
@@ -142,7 +143,8 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 		if (!menu || !active) return;
 
 		placeMenu(menu, editor, active);
-		menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+		// Scrolling to an option that the edge cuts would move it from under the pointer
+		if (!isPointed) menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
 	});
 
 	useEffect(() => {

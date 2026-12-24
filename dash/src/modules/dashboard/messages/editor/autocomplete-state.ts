@@ -20,18 +20,20 @@ export function autocompleteReducer(state: AutocompleteState, event: Autocomplet
 
 			return state.status === "open" && isSameQuery(state.query, query)
 				? state
-				: { dismissed, index: 0, query, status: "open" };
+				: { dismissed, index: 0, isPointed: false, query, status: "open" };
 		}
 
 		case "moved": {
 			if (state.status !== "open") return state;
 
 			const index = Math.min(state.index, event.count - 1);
-			return { ...state, index: (index + event.step + event.count) % event.count };
+			return { ...state, index: (index + event.step + event.count) % event.count, isPointed: false };
 		}
 
 		case "hovered":
-			return state.status === "open" && state.index !== event.index ? { ...state, index: event.index } : state;
+			return state.status === "open" && state.index !== event.index
+				? { ...state, index: event.index, isPointed: true }
+				: state;
 
 		case "dismissed": {
 			if (state.status !== "open") return state;
@@ -59,6 +61,8 @@ export type AutocompleteState =
 	| {
 			readonly dismissed: DismissedQuery | null;
 			readonly index: number;
+			// Whether the pointer chose the index, and the option is where the user sees it
+			readonly isPointed: boolean;
 			readonly query: AutocompleteQuery;
 			readonly status: "open";
 	  }
