@@ -1,5 +1,6 @@
 import { Popover } from "@heroui/react";
-import { type FocusEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type FocusEvent, type PointerEvent, type ReactNode, useEffect, useId, useReducer } from "react";
+import { initialTooltipState, tooltipReducer } from "@/components/tooltip-state.ts";
 
 // A mouse on its way across the trigger does not open it
 const OPEN_DELAY = 100;
@@ -14,37 +15,29 @@ const CLOSE_DELAY = 150;
  */
 export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }: ResponsiveTooltipProps) {
 	const id = useId();
-	const [open, setOpen] = useState(false);
-	const timer = useRef<number>(undefined);
+	const [{ status }, dispatch] = useReducer(tooltipReducer, initialTooltipState);
+	const open = status === "open" || status === "closing";
 
-	function setOpenAfter(next: boolean, ms: number) {
-		clearTimeout(timer.current);
-		timer.current = window.setTimeout(() => setOpen(next), ms);
-	}
+	useEffect(() => {
+		if (status !== "opening" && status !== "closing") return;
 
-	function setOpenNow(next: boolean) {
-		clearTimeout(timer.current);
-		setOpen(next);
-	}
-
-	useEffect(() => () => clearTimeout(timer.current), []);
+		const delay = status === "opening" ? OPEN_DELAY : CLOSE_DELAY;
+		const timer = setTimeout(() => dispatch({ type: "delayPassed" }), delay);
+		return () => clearTimeout(timer);
+	}, [status]);
 
 	// The popover is non-modal, so the page stays usable under it: closing it on a press elsewhere is then up to this.
 	// So is Escape, wherever the focus is: a hover opens the tooltip without moving the focus to the trigger.
 	useEffect(() => {
 		if (!open) return;
 
-		function close() {
-			clearTimeout(timer.current);
-			setOpen(false);
-		}
-
 		function closeOnOutsidePress(event: globalThis.PointerEvent) {
-			if (!(event.target instanceof Element && event.target.closest(`[data-responsive-tooltip="${id}"]`))) close();
+			const inside = event.target instanceof Element && event.target.closest(`[data-responsive-tooltip="${id}"]`);
+			if (!inside) dispatch({ type: "dismissed" });
 		}
 
 		function closeOnEscape(event: globalThis.KeyboardEvent) {
-			if (event.key === "Escape") close();
+			if (event.key === "Escape") dispatch({ type: "dismissed" });
 		}
 
 		document.addEventListener("pointerdown", closeOnOutsidePress, true);
@@ -58,15 +51,15 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 	// Only a mouse hovers: a touch fires these around its tap too, and the press is what opens it there
 	const hoverProps = {
 		onPointerEnter: (event: PointerEvent) => {
-			if (event.pointerType === "mouse") setOpenAfter(true, open ? 0 : OPEN_DELAY);
+			if (event.pointerType === "mouse") dispatch({ type: "entered" });
 		},
 		onPointerLeave: (event: PointerEvent) => {
-			if (event.pointerType === "mouse") setOpenAfter(false, CLOSE_DELAY);
+			if (event.pointerType === "mouse") dispatch({ type: "left" });
 		},
 	};
 
 	return (
-		<Popover isOpen={open} onOpenChange={setOpenNow}>
+		<Popover isOpen={open} onOpenChange={(next) => dispatch({ type: next ? "shown" : "dismissed" })}>
 			<Popover.Trigger<"button">
 				aria-label={ariaLabel}
 				className="rounded-lg"
@@ -81,12 +74,12 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 						data-responsive-tooltip={id}
 						onBlur={(event: FocusEvent<HTMLButtonElement>) => {
 							domProps.onBlur?.(event);
-							setOpenNow(false);
+							dispatch({ type: "dismissed" });
 						}}
 						onFocus={(event: FocusEvent<HTMLButtonElement>) => {
 							domProps.onFocus?.(event);
 							// The keyboard's focus only: a press focuses the trigger as well, and then toggles it
-							if (event.target.matches(":focus-visible")) setOpenNow(true);
+							if (event.target.matches(":focus-visible")) dispatch({ type: "shown" });
 						}}
 						type="button"
 					/>
