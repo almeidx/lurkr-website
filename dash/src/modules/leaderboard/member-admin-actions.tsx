@@ -1,6 +1,6 @@
 import { Button, Input, Label, Modal, Spinner, TextField, toast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useReducer, useRef } from "react";
 import { parse, safeParse } from "valibot";
 import { Confirmation } from "@/components/confirmation.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
@@ -10,6 +10,7 @@ import type { ActionResult } from "@/lib/action-result.ts";
 import { formValidationLogic, scrollToFirstError, useAppForm } from "@/lib/form.ts";
 import type { Level } from "@/modules/leaderboard/api-types.ts";
 import { invalidateLeaderboards, resetUserLevel, updateUserXp } from "@/modules/leaderboard/api.ts";
+import { initialMemberAdminState, memberAdminReducer } from "@/modules/leaderboard/member-admin-state.ts";
 import {
 	MAX_PROGRESS,
 	memberEditSchema,
@@ -22,45 +23,79 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 /** What a manager of the server can do to a member of its leaderboard: edit their level, or reset it. */
 export function MemberAdminActions({ guildId, member, xpCurve }: MemberAdminActionsProps) {
 	const queryClient = useQueryClient();
-	const [isOpen, setIsOpen] = useState(false);
+	const [{ status }, dispatch] = useReducer(memberAdminReducer, initialMemberAdminState);
+	const isSaving = status === "saving";
+	const isResetting = status === "resetting";
 	const triggerRef = useRef<HTMLButtonElement>(null);
 
 	function handleOpen() {
 		// Safari does not focus a clicked button, and the modal returns focus to the focused element when it closes.
 		triggerRef.current?.focus();
-		setIsOpen(true);
+		dispatch({ type: "open" });
+	}
+
+	async function handleSave(xp: number) {
+		dispatch({ type: "save" });
+		const result = await saved("edit level", updateUserXp({ data: { guildId, userId: member.userId, xp } }));
+
+		if (!result) {
+			dispatch({ type: "saveFailed" });
+			return;
+		}
+
+		toast.success(
+			`${member.user.username} now has ${result.level.xp.toLocaleString("en")} XP, at level ${result.level.level.toLocaleString("en")}`,
+		);
+		// Closed before the leaderboard loads again, which would move the inputs to the saved level under the manager
+		dispatch({ type: "saved" });
+		await invalidateLeaderboards(queryClient);
 	}
 
 	async function handleResetLevelConfirm() {
+		dispatch({ type: "reset" });
 		const result = await saved("reset level", resetUserLevel({ data: { guildId, userId: member.userId } }));
 
 		if (result) {
 			await invalidateLeaderboards(queryClient);
 			toast.success(`Reset ${member.user.username}'s level`);
 		}
+
+		dispatch({ type: "resetSettled" });
 	}
 
 	return (
 		<>
-			<Button onPress={handleOpen} ref={triggerRef} size="sm" variant="secondary">
+			<Button isDisabled={isResetting} onPress={handleOpen} ref={triggerRef} size="sm" variant="secondary">
 				Edit level
 			</Button>
 
-			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
+			<Modal.Backdrop
+				isDismissable={!isSaving}
+				isKeyboardDismissDisabled={isSaving}
+				isOpen={status === "editing" || isSaving}
+				onOpenChange={(open) => !open && dispatch({ type: "close" })}
+				variant="blur"
+			>
 				<Modal.Container placement="top">
 					<Modal.Dialog className="sm:max-w-md">
-						<Modal.CloseTrigger />
+						<Modal.CloseTrigger isDisabled={isSaving} />
 						<Modal.Header>
 							<Modal.Heading className="wrap-anywhere">Edit {member.user.username}'s level</Modal.Heading>
 						</Modal.Header>
 
 						{/* The form lives while the dialog is open: opening it again starts from where the member is */}
-						<EditMemberForm guildId={guildId} member={member} onSaved={() => setIsOpen(false)} xpCurve={xpCurve} />
+						<EditMemberForm isSaving={isSaving} member={member} onSave={handleSave} xpCurve={xpCurve} />
 					</Modal.Dialog>
 				</Modal.Container>
 			</Modal.Backdrop>
 
-			<Confirmation buttonText="Reset level" onConfirm={handleResetLevelConfirm} size="sm" variant="danger">
+			<Confirmation
+				buttonText="Reset level"
+				isPending={isResetting}
+				onConfirm={handleResetLevelConfirm}
+				size="sm"
+				variant="danger"
+			>
 				Are you sure you want to reset {member.user.username}'s level?
 			</Confirmation>
 		</>
@@ -84,25 +119,12 @@ async function saved<Data extends object>(what: string, action: Promise<ActionRe
 	return null;
 }
 
-function EditMemberForm({ guildId, member, onSaved, xpCurve }: EditMemberFormProps) {
-	const queryClient = useQueryClient();
+function EditMemberForm({ isSaving, member, onSave, xpCurve }: EditMemberFormProps) {
 	const schema = memberEditSchema(xpCurve);
 
 	const form = useAppForm({
 		defaultValues: memberEditValues(member, xpCurve),
-		onSubmit: async ({ value }) => {
-			const xp = xpForMemberEdit(parse(schema, value), xpCurve);
-			const result = await saved("edit level", updateUserXp({ data: { guildId, userId: member.userId, xp } }));
-
-			if (result) {
-				toast.success(
-					`${member.user.username} now has ${result.level.xp.toLocaleString("en")} XP, at level ${result.level.level.toLocaleString("en")}`,
-				);
-				// Closed before the leaderboard loads again, which would move the inputs to the saved level under the manager
-				onSaved();
-				await invalidateLeaderboards(queryClient);
-			}
-		},
+		onSubmit: async ({ value }) => onSave(xpForMemberEdit(parse(schema, value), xpCurve)),
 		onSubmitInvalid: scrollToFirstError,
 		validationLogic: formValidationLogic,
 		validators: { onDynamic: schema },
@@ -185,14 +207,14 @@ function EditMemberForm({ guildId, member, onSaved, xpCurve }: EditMemberFormPro
 			</Modal.Body>
 
 			<Modal.Footer>
-				<Button slot="close" variant="secondary">
+				<Button isDisabled={isSaving} slot="close" variant="secondary">
 					Cancel
 				</Button>
 
-				<form.Subscribe selector={(state) => [state.isSubmitting, state.isDefaultValue] as const}>
-					{([isSubmitting, isDefaultValue]) => (
-						<Button isDisabled={isDefaultValue} isPending={isSubmitting} type="submit" variant="primary">
-							{isSubmitting ? (
+				<form.Subscribe selector={(state) => state.isDefaultValue}>
+					{(isDefaultValue) => (
+						<Button isDisabled={isDefaultValue} isPending={isSaving} type="submit" variant="primary">
+							{isSaving ? (
 								<>
 									<Spinner color="current" size="sm" />
 									Saving…
@@ -215,6 +237,7 @@ interface MemberAdminActionsProps {
 	readonly xpCurve: number[];
 }
 
-interface EditMemberFormProps extends MemberAdminActionsProps {
-	onSaved(): void;
+interface EditMemberFormProps extends Omit<MemberAdminActionsProps, "guildId"> {
+	readonly isSaving: boolean;
+	onSave(xp: number): Promise<void>;
 }
