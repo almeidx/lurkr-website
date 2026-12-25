@@ -34,7 +34,7 @@ catalog:
   "@types/node": ^26.6.12
   "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
-  "@vitejs/plugin-react": ^6.3.1
+  "@vitejs/plugin-react": ^6.4.0
   cf: ^1.4.0
   clsx: ^2.1.1
   core-js: ^3.52.0
@@ -51,7 +51,7 @@ catalog:
   lexical: ^0.54.0
   match-sorter: ^8.4.2
   nano-staged: ^1.0.2
-  oxc-transform-react: ^0.158.0
+  oxc-transform-react: ^0.164.0
   oxfmt: ^0.84.0
   oxlint-tsgolint: ^7.1.2000
   oxlint: ^1.99.0
