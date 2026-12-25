@@ -1,7 +1,7 @@
 import "react-image-crop/dist/ReactCrop.css";
 import { Button, Modal } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import ReactCrop, { centerCrop, type Crop, makeAspectCrop, type PixelCrop } from "react-image-crop";
+import { centerCrop, type Crop, makeAspectCrop, type PixelCrop, ReactCrop } from "react-image-crop";
 import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 
 export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroundDialogProps) {
