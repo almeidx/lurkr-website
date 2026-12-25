@@ -346,8 +346,8 @@ catalogs:
       specifier: ^1.6.5
       version: 1.6.5
     react-image-crop:
-      specifier: ^11.1.2
-      version: 11.1.2
+      specifier: ^12.0.1
+      version: 12.0.1
     recharts:
       specifier: ^3.11.3
       version: 3.11.3
@@ -478,7 +478,7 @@ importers:
         version: 1.6.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-image-crop:
         specifier: 'catalog:'
-        version: 11.1.2(react@19.3.1)
+        version: 12.0.1(react@19.3.1)
       recharts:
         specifier: 'catalog:'
         version: 3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
@@ -3899,8 +3899,8 @@ packages:
       react: '>= 16.8.0 || ^18.0.0'
       react-dom: '>= 16.8.0 || ^18.0.0'
 
-  react-image-crop@11.1.2:
-    resolution: {integrity: sha512-+0Pc2fxpwKL4u4oLmdKBw8XSwUceFbXbKEHvFOlsl/MGB1OVNic4uBlAPmEHGXYgoJIq+b63xHbc/aJMG0AVkA==}
+  react-image-crop@12.0.1:
+    resolution: {integrity: sha512-sGmYVIoLZVX4TMqpWk6+pxDN9ixPTe2mStOJbtZs3/XbR7508w0D91GezQR87fGELrt+PLeAyypw6fZG9yT2dQ==}
     peerDependencies:
       react: '>=16.13.1'
 
@@ -7755,7 +7755,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  react-image-crop@11.1.2(react@19.3.1):
+  react-image-crop@12.0.1(react@19.3.1):
     dependencies:
       react: 19.3.1
 
