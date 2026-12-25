@@ -83,7 +83,12 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 						setUnanswered({ ...unanswered, ...Object.fromEntries(Object.keys(patch).map((key) => [key, undefined])) });
 						return failure(error);
 					})
-				: await readSettings().then(() => ({ ok: true, untrackedMentionedRoleIds: [] }), failure);
+				: // A refetch that is on its way would be waited for: without a connection until there is one, and otherwise for an
+					// answer that may be older than this save
+					await queryClient
+						.cancelQueries({ exact: true, queryKey: settings.queryKey })
+						.then(readSettings)
+						.then(() => ({ ok: true, untrackedMentionedRoleIds: [] }), failure);
 
 			if (!result.ok) {
 				// A failed save keeps the edits, for the retry
