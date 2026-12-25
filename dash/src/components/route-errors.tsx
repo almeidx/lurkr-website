@@ -25,7 +25,12 @@ export function RouteError({ error }: ErrorComponentProps) {
 	);
 }
 
-export function RootError({ error, reset }: ErrorComponentProps) {
+export function RootError(props: ErrorComponentProps) {
+	return <RetryableError {...props} description="An unexpected error occurred." title="Something went wrong" />;
+}
+
+/** The error of a route, with a button that loads the page again. */
+export function RetryableError({ description, error, reset, title }: RetryableErrorProps) {
 	const router = useRouter();
 	const queryErrors = useQueryErrorResetBoundary();
 
@@ -39,7 +44,7 @@ export function RootError({ error, reset }: ErrorComponentProps) {
 	}
 
 	return (
-		<ErrorState description="An unexpected error occurred." statusCode={500} title="Something went wrong">
+		<ErrorState description={description} statusCode={500} title={title}>
 			<Button onPress={retry} variant="primary">
 				Try again
 			</Button>
@@ -50,4 +55,9 @@ export function RootError({ error, reset }: ErrorComponentProps) {
 
 function ErrorDigest({ error }: { readonly error: unknown }) {
 	return error instanceof ServerError ? <p className="mt-4 font-mono text-xs text-muted">{error.digest}</p> : null;
+}
+
+interface RetryableErrorProps extends ErrorComponentProps {
+	readonly description: string;
+	readonly title: string;
 }

@@ -1,5 +1,5 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
-import { isNotFound, notFound } from "@tanstack/react-router";
+import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { parse } from "valibot";
@@ -28,7 +28,7 @@ export const guildKeys = {
  */
 export function assertGuildId(guildId: string) {
 	if (!isSnowflake(guildId)) {
-		throw notFound();
+		throw notFound({ routeId: "/guilds/$guildId" });
 	}
 }
 
@@ -36,7 +36,9 @@ const GUILD_UNAVAILABLE_STATUSES = new Set([401, 403, 404]);
 
 /**
  * Reads `path` of a guild's dashboard (`""` for the guild itself), for the server function of a page's query. A guild
- * that does not exist, or is not the user's to configure, is a 404 for every page of the dashboard.
+ * that does not exist, or is not the user's to configure, is a 404 for every page of the dashboard, which the layout's
+ * route shows. The 404 has to name that route: thrown by a section's page it would be taken for the section's own, which
+ * has no `notFoundComponent`, and no boundary above would show it.
  */
 export async function getGuildResource<Data>(guildId: string, path: "" | `/${string}`, searchParams?: SearchParams) {
 	assertGuildId(guildId);
@@ -45,7 +47,7 @@ export async function getGuildResource<Data>(guildId: string, path: "" | `/${str
 		return await api.get(`guilds/${guildId}${path}`, { searchParams }).json<Data>();
 	} catch (error) {
 		if (isHTTPError(error) && GUILD_UNAVAILABLE_STATUSES.has(error.response.status)) {
-			throw notFound();
+			throw notFound({ routeId: "/guilds/$guildId" });
 		}
 
 		throw error;
@@ -90,26 +92,13 @@ export async function getOptionalLevelingResource<Data>(
 	}
 }
 
-// A failure here would be caught above the dashboard, so the layout handles its own failures: all but the guild not
-// existing or not being the user's to configure.
 const getGuildMetadata = createServerFn()
 	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => {
-		try {
-			return await getGuildResource<GuildMetadata>(guildId, "/metadata");
-		} catch (error) {
-			if (isNotFound(error)) {
-				throw error;
-			}
-
-			console.error("Failed to fetch guild metadata", error);
-			return null;
-		}
-	});
+	.handler(async ({ data: guildId }) => getGuildResource<GuildMetadata>(guildId, "/metadata"));
 
 /**
- * The guild of a dashboard: its name, icon and premium status, or `null` when they failed to load. The layout waits for
- * it, which makes an unknown guild a 404, and the server pickers read it.
+ * The guild of a dashboard: its name, icon and premium status. The layout's route waits for it, which makes an unknown
+ * guild a 404 and one that can't be read the route's error, and the server pickers read it.
  */
 export function guildMetadataQueryOptions(guildId: string) {
 	return queryOptions({

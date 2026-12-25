@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, isNotFound } from "@tanstack/react-router";
 import { prefetch } from "@/lib/query-client.ts";
 import { guildMetadataQueryOptions } from "@/modules/dashboard/api.ts";
 import { DashboardLayoutSkeleton } from "@/modules/dashboard/dashboard-layout-skeleton.tsx";
@@ -12,8 +12,14 @@ export const Route = createFileRoute("/guilds/$guildId")({
 	loader: async ({ context, params }) => {
 		// Only the server picker lists the user's servers: the page doesn't wait for Discord to.
 		prefetch(context.queryClient, userGuildsQueryOptions());
-		// An unknown guild is a 404.
-		await context.queryClient.query(guildMetadataQueryOptions(params.guildId));
+		const metadata = guildMetadataQueryOptions(params.guildId);
+		// An unknown guild is a 404, and one that can't be read is this route's error. A dashboard that was open before
+		// stays on screen when its guild can't be read again.
+		await context.queryClient.query(metadata).catch((error: unknown) => {
+			if (isNotFound(error) || !context.queryClient.getQueryData(metadata.queryKey)) {
+				throw error;
+			}
+		});
 	},
 	notFoundComponent: UnknownGuildOrMissingAccess,
 	pendingComponent: DashboardPending,
