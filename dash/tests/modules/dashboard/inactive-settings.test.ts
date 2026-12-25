@@ -214,31 +214,54 @@ describe("savedInactiveValues", () => {
 });
 
 describe("unsentInactiveValues", () => {
-	const inactive: Partial<InactiveSettings> = { autoRole: ["6", "7"], mentionCooldown: 86_400_000 };
-	const edited: Partial<InactiveSettings> = { autoRole: ["7"], mentionCooldown: null };
-	const patch = { autoRole: ["1", "2"], mentionCooldown: 21_600_000 };
+	const loaded: Partial<InactiveSettings> = { autoRole: ["6", "7", "8"], mentionCooldown: 86_400_000 };
+	const edited: Partial<InactiveSettings> = { autoRole: ["7", "8"], mentionCooldown: null };
 
-	it("keeps the removals of settings that were sent and still have their inactive values", () => {
-		expect(unsentInactiveValues(patch, inactive, edited, inactive)).toEqual(edited);
+	it("keeps the removals the API still holds the values of", () => {
+		expect(unsentInactiveValues(loaded, edited, loaded)).toEqual(edited);
 	});
 
-	it("has nothing left to remove when the save deleted the inactive values", () => {
+	it("has nothing to remove when the save left none", () => {
 		const none: Partial<InactiveSettings> = { autoRole: [], mentionCooldown: null };
 
-		expect(unsentInactiveValues(patch, inactive, edited, none)).toEqual(none);
+		expect(unsentInactiveValues(loaded, edited, none)).toEqual(none);
 	});
 
-	it("shows the saved ones where nothing was removed, or the removal was sent", () => {
-		const saved: Partial<InactiveSettings> = { autoRole: ["7", "8"], mentionCooldown: 43_200_000 };
+	it("shows what another admin stored or removed meanwhile", () => {
+		const saved: Partial<InactiveSettings> = { autoRole: ["6", "8", "9"], mentionCooldown: 43_200_000 };
 
-		expect(
-			unsentInactiveValues(
-				{ mentionCooldown: 21_600_000 },
-				inactive,
-				{ ...edited, mentionCooldown: 86_400_000 },
-				saved,
-			),
-		).toEqual(saved);
+		expect(unsentInactiveValues(loaded, edited, saved)).toEqual({ autoRole: ["8", "9"], mentionCooldown: 43_200_000 });
+	});
+
+	it("takes the removed items out of each row, and a row left without any", () => {
+		const row = { level: 1, stack: true };
+		const rewards: Partial<InactiveSettings> = {
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["10", "11"] },
+				{ ...row, id: "b", roleIds: ["20"] },
+				{ ...row, id: "c", roleIds: ["30"] },
+			],
+		};
+		const kept = {
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["11"] },
+				{ ...row, id: "c", roleIds: ["30"] },
+			],
+		};
+		const saved = {
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["10", "11", "12"] },
+				{ ...row, id: "b", roleIds: ["20"] },
+				{ ...row, id: "d", roleIds: ["40"] },
+			],
+		};
+
+		expect(unsentInactiveValues(rewards, kept, saved)).toEqual({
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["11", "12"] },
+				{ ...row, id: "d", roleIds: ["40"] },
+			],
+		});
 	});
 });
 

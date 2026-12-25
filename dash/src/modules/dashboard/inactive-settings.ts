@@ -99,23 +99,53 @@ export function savedInactiveValues<Inactive extends Partial<InactiveSettings>>(
 }
 
 /**
- * The inactive values a form holds after a save of `patch` that left the `saved` ones. These are the same, but for a
- * tiered setting that was sent and kept its inactive values, as the API had its value already: what was removed of them
- * could not be sent with it, so it stays removed in the form, for the next save to send.
+ * The inactive values a form holds after a save that left the `saved` ones: these, without what was removed in the form,
+ * so what was `loaded` and is not among the `edited` ones. Most removals went with the save, which leaves nothing to
+ * take out. The others stay removed in the form, for the next save to send: those of a setting that was itself sent and
+ * kept its inactive values, as the API had its value already, and those made while the save ran.
  */
 export function unsentInactiveValues<Inactive extends Partial<InactiveSettings>>(
-	patch: GuildSettingsPatch,
-	loadedInactive: Inactive,
-	editedInactive: Inactive,
+	loaded: Inactive,
+	edited: Inactive,
 	saved: Inactive,
 ): Inactive {
-	const held = (Object.entries(saved) as [TieredSetting, unknown][]).map(([key, left]) => {
-		const isLeft = Array.isArray(left) ? left.length > 0 : left !== null;
-		const isUnsent = key in patch && isLeft && !evaluate(editedInactive[key], loadedInactive[key]);
-		return [key, isUnsent ? editedInactive[key] : left];
-	});
+	const held = (Object.keys(saved) as TieredSetting[]).map((key) => [
+		key,
+		withoutRemoved(key, saved[key], loaded[key], edited[key]),
+	]);
 
 	return Object.fromEntries(held) as Inactive;
+}
+
+/** What the rows of the tiered settings that are lists of rows hold inactive values in. */
+const ROW_ITEMS: Partial<Record<TieredSetting, string>> = { xpMultipliers: "targets", xpRoleRewards: "roleIds" };
+
+type InactiveRow = Record<string, readonly unknown[]> & { id: string };
+
+function withoutRemoved(key: TieredSetting, saved: unknown, loaded: unknown, edited: unknown): unknown {
+	if (!Array.isArray(saved)) {
+		return saved === loaded ? edited : saved;
+	}
+
+	const field = ROW_ITEMS[key];
+	if (!field) {
+		return withoutRemovedItems(saved, loaded as unknown[], edited as unknown[]);
+	}
+
+	const itemsOf = (rows: unknown, id: string) => (rows as InactiveRow[]).find((row) => row.id === id)?.[field] ?? [];
+
+	return (saved as InactiveRow[]).flatMap((row) =>
+		withInactiveItems(
+			[row],
+			row.id,
+			field,
+			withoutRemovedItems(row[field] ?? [], itemsOf(loaded, row.id), itemsOf(edited, row.id)),
+		),
+	);
+}
+
+function withoutRemovedItems(saved: readonly unknown[], loaded: readonly unknown[], edited: readonly unknown[]) {
+	return saved.filter((item) => !loaded.includes(item) || edited.includes(item));
 }
 
 /**

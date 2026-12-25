@@ -63,8 +63,8 @@ nothing without another one (a list of channels and its mode) is sent with it:
 add such a pair to `READ_WITH`. With nothing edited the settings are only read
 again.
 
-After a save the form resets to the settings as the API stored them. A failed
-save keeps the edits and shows a toast. The save button says how the last save
+After a save the form resets to the settings as the API stored them, except for
+what was edited while the save ran. A failed save keeps the edits and shows a toast. The save button says how the last save
 went only while the form holds the values of that save (`saveStatus`).
 
 ### Inactive values

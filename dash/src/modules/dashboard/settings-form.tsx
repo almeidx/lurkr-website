@@ -31,8 +31,8 @@ import { extractErrorMessage } from "@/utils/extract-error-message.ts";
  * A form over the settings of a guild. `values` maps the saved settings to the form's values, and `schema` (for the
  * guild's premium status) checks those values and turns them into the settings to save. The form also holds, under
  * `inactive`, the inactive values of the tiered settings among its values (`SettingsFormValues`). A save sends the
- * edited settings and leaves the others alone (`settingsPatch`), and then resets the form to the settings as saved.
- * Render it in a `SettingsForm`, which takes what this returns as its `state`.
+ * edited settings and leaves the others alone (`settingsPatch`), and then resets the form to the settings as saved, but
+ * for what was edited while it ran. Render it in a `SettingsForm`, which takes what this returns as its `state`.
  */
 export function useSettingsForm<Values extends object>({ guildId, schema, values }: SettingsFormOptions<Values>) {
 	const queryClient = useQueryClient();
@@ -114,15 +114,22 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 			// Not left to the check below: it sees no change when the settings read back equal the cached ones, which are older
 			// than the last save if that one could not be read back
 			setFilled({ data: fresh ?? data, values: saved });
+			const held = formApi.state.values;
 			if (fresh) {
 				formApi.reset(saved);
+				// What was edited while the save ran is not part of it, and stays for the next one. The casts name the type of a
+				// field: a generic form cannot work out the type at a field's path
+				for (const key of Object.keys(value) as (keyof Values & string)[]) {
+					if (key !== "inactive" && !evaluate(held[key], value[key])) {
+						formApi.setFieldValue(key, held[key] as DeepValue<SettingsFormValues<Values>, typeof key>);
+					}
+				}
 			} else {
 				void queryClient.invalidateQueries({ exact: true, queryKey: settings.queryKey });
 			}
 
-			const inactive = unsentInactiveValues(patch, filled.values.inactive, value.inactive, saved.inactive);
+			const inactive = unsentInactiveValues(filled.values.inactive, held.inactive, saved.inactive);
 			if (!evaluate(formApi.state.values.inactive, inactive)) {
-				// The cast names the type of the `inactive` field: a generic form cannot work out the type at a field's path
 				formApi.setFieldValue("inactive", inactive as DeepValue<SettingsFormValues<Values>, "inactive">);
 			}
 		},
