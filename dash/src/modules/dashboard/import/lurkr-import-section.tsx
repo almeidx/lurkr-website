@@ -1,4 +1,4 @@
-import { Description, Spinner } from "@heroui/react";
+import { Description } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isHTTPError } from "ky";
 import { useRef, useState } from "react";
@@ -106,10 +106,7 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 				<ImportConfirmation
 					buttonText={
 						isUploading ? (
-							<>
-								<Spinner color="current" size="sm" />
-								Importing…
-							</>
+							"Importing…"
 						) : (
 							<>
 								Import
@@ -117,7 +114,8 @@ export function LurkrImportSection({ guildId }: { guildId: Snowflake }) {
 							</>
 						)
 					}
-					disabled={!file || isUploading}
+					disabled={!file}
+					isPending={isUploading}
 					onConfirm={handleImport}
 				/>
 			</div>
