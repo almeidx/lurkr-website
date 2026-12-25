@@ -263,6 +263,17 @@ describe("unsentInactiveValues", () => {
 			],
 		});
 	});
+
+	it("takes the removed channels out of a multiplier", () => {
+		const multiplier = { id: "a", multiplier: 2, type: "Channel" } as const;
+		const multipliers = (targets: string[]): Partial<InactiveSettings> => ({
+			xpMultipliers: [{ ...multiplier, targets }],
+		});
+
+		expect(
+			unsentInactiveValues(multipliers(["30", "31"]), multipliers(["31"]), multipliers(["30", "31", "32"])),
+		).toEqual(multipliers(["31", "32"]));
+	});
 });
 
 describe("withInactiveItems", () => {

@@ -64,8 +64,9 @@ add such a pair to `READ_WITH`. With nothing edited the settings are only read
 again.
 
 After a save the form resets to the settings as the API stored them, except for
-what was edited while the save ran. A failed save keeps the edits and shows a toast. The save button says how the last save
-went only while the form holds the values of that save (`saveStatus`).
+what was edited while the save ran. A failed save keeps the edits and shows a
+toast. The save button says how the last save went only while the form holds
+the values of that save (`saveStatus`).
 
 ### Inactive values
 
