@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useIsMutating } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { parse } from "valibot";
@@ -98,4 +98,13 @@ export async function importLurkrBackup(guildId: Snowflake, backup: File) {
 	body.append("file", backup);
 
 	return api.post(`levels/${guildId}/import/lurkr`, { body, timeout: false }).json<{ count: number }>();
+}
+
+/** The key of the mutation that uploads a guild's Lurkr backup. */
+export function lurkrImportKey(guildId: Snowflake) {
+	return [...queryKeys.guild(guildId), "lurkr-import"] as const;
+}
+
+export function useIsLurkrImportRunning(guildId: Snowflake) {
+	return useIsMutating({ mutationKey: lurkrImportKey(guildId) }) > 0;
 }
