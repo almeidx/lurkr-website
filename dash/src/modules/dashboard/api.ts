@@ -58,14 +58,24 @@ type SearchParams = Record<string, boolean | number | string | undefined>;
 export type OptionalResource<Data> = Data | "unreadable" | null;
 
 /**
+ * An `OptionalResource` as a server function sends it, with `false` for `"unreadable"`: a tab opened before the two were
+ * told apart reads `false` as none, and any other value as the resource.
+ */
+type OptionalResourceAnswer<Data> = Data | false | null;
+
+export function optionalResource<Data>(answer: OptionalResourceAnswer<Data>): OptionalResource<Data> {
+	return answer === false ? "unreadable" : answer;
+}
+
+/**
  * Reads `resource` of a guild's leveling data for a page that works without it. A failure to load it is logged as
- * failing to fetch `what`.
+ * failing to fetch `what`. Turn the answer into the resource with `optionalResource`.
  */
 export async function getOptionalLevelingResource<Data>(
 	guildId: string,
 	resource: string,
 	what: string,
-): Promise<OptionalResource<Data>> {
+): Promise<OptionalResourceAnswer<Data>> {
 	assertGuildId(guildId);
 
 	try {
@@ -76,7 +86,7 @@ export async function getOptionalLevelingResource<Data>(
 		}
 
 		console.error(`Failed to fetch ${what}`, error);
-		return "unreadable";
+		return false;
 	}
 }
 

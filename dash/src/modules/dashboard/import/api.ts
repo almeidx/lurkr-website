@@ -4,7 +4,7 @@ import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { getOptionalLevelingResource, type OptionalResource } from "@/modules/dashboard/api.ts";
+import { getOptionalLevelingResource, optionalResource, type OptionalResource } from "@/modules/dashboard/api.ts";
 import {
 	type GetImportStatusResponse,
 	StartImportError,
@@ -71,7 +71,7 @@ const getImportStatus = createServerFn()
 export function importStatusQueryOptions(guildId: string, start: ImportStart = null) {
 	return queryOptions({
 		queryFn: async ({ client, queryKey }) => {
-			const latest = await getImportStatus({ data: guildId });
+			const latest = optionalResource(await getImportStatus({ data: guildId }));
 			const known = client.getQueryData<OptionalResource<GetImportStatusResponse>>(queryKey);
 
 			// The query keeps its data when a read throws
