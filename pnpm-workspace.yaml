@@ -34,7 +34,7 @@ catalog:
   "@types/node": ^26.6.12
   "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
-  "@vitejs/plugin-react": ^6.3.1
+  "@vitejs/plugin-react": ^6.4.0
   cf: ^1.4.0
   clsx: ^2.1.1
   core-js: ^3.52.0
