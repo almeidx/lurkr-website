@@ -7,9 +7,13 @@ export function BackgroundManagerSkeleton() {
 	return (
 		<>
 			<BackgroundHeader />
-			<Skeleton className="aspect-4/2 w-full rounded-2xl sm:aspect-4/1" />
+			<BackgroundPreviewSkeleton />
 		</>
 	);
+}
+
+export function BackgroundPreviewSkeleton() {
+	return <Skeleton className="aspect-4/2 w-full rounded-2xl sm:aspect-4/1" />;
 }
 
 export function BackgroundHeader({ action }: { readonly action?: ReactNode }) {

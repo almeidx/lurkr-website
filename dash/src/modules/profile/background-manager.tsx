@@ -1,6 +1,7 @@
 import { Alert, Button, toast } from "@heroui/react";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { type ChangeEvent, lazy, Suspense, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { type ChangeEvent, lazy, Suspense, useReducer, useRef } from "react";
+import { flushSync } from "react-dom";
 import ArrowUpFromLine from "~icons/gravity-ui/arrow-up-from-line";
 import TrashBin from "~icons/gravity-ui/trash-bin";
 import { FileDropzone } from "@/components/file-dropzone.tsx";
@@ -11,9 +12,15 @@ import {
 	uploadUserBackground,
 	userBackgroundQueryOptions,
 } from "@/modules/profile/api.ts";
-import { BackgroundHeader, BackgroundManagerSkeleton } from "@/modules/profile/background-manager-skeleton.tsx";
+import {
+	BackgroundHeader,
+	BackgroundManagerSkeleton,
+	BackgroundPreviewSkeleton,
+} from "@/modules/profile/background-manager-skeleton.tsx";
+import { backgroundReducer, initialBackgroundState } from "@/modules/profile/background-state.ts";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { BACKGROUND_MAX_FILE_SIZE_MB, BACKGROUND_TYPES } from "@/modules/profile/limits.ts";
+import { SectionError } from "@/modules/profile/section.tsx";
 import type { User } from "@/modules/session/api-types.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
@@ -24,9 +31,7 @@ const DeleteBackgroundDialog = lazy(async () =>
 	import("@/modules/profile/delete-background-dialog.tsx").then((mod) => ({ default: mod.DeleteBackgroundDialog })),
 );
 
-const MAX_FILE_SIZE = BACKGROUND_MAX_FILE_SIZE_MB * 1024 * 1024;
-const TYPE_NAMES = Object.values(BACKGROUND_TYPES);
-const UPLOAD_HINT = `${new Intl.ListFormat("en", { type: "disjunction" }).format(TYPE_NAMES)}. Max ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`;
+const UPLOAD_HINT = `${new Intl.ListFormat("en", { type: "disjunction" }).format(Object.values(BACKGROUND_TYPES))}. Max ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`;
 
 export function BackgroundManager({ user }: { readonly user: User }) {
 	const known = backgroundKnownFromUser(user);
@@ -51,7 +56,7 @@ function Background({ background }: { readonly background: UserBackground }) {
 		return <BackgroundBlacklistNotice until={background.until} />;
 	}
 
-	return <BackgroundEditor backgroundUrl={background.status === "set" ? background.url : null} />;
+	return <BackgroundEditor background={background} />;
 }
 
 function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
@@ -80,70 +85,75 @@ function BackgroundBlacklistNotice({ until }: { readonly until: string }) {
 	);
 }
 
-function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | null }) {
+function BackgroundUnreadable() {
+	const { isFetching, refetch } = useQuery(userBackgroundQueryOptions());
+
+	return (
+		<>
+			<SectionError description="Try again to see or change it." title="Your background could not be loaded" />
+			<Button isPending={isFetching} onPress={() => void refetch()} size="sm" variant="danger">
+				Try again
+			</Button>
+		</>
+	);
+}
+
+/** Stays mounted when a refetch cannot read the background, so that a file being cropped or uploaded is not lost. */
+function BackgroundEditor({ background }: BackgroundEditorProps) {
 	const queryClient = useQueryClient();
-	const [error, setError] = useState<string | null>(null);
-	const [pendingFile, setPendingFile] = useState<File | null>(null);
-	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+	// Holds both requests' progress: the mutations only carry them and report how they settled
+	const [state, dispatch] = useReducer(backgroundReducer, initialBackgroundState);
+	const isRefreshing = state.status === "refreshing";
+	const shown = isRefreshing ? state : background;
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const upload = useMutation({
-		mutationFn: uploadUserBackground,
-		// Returned, so the crop dialog stays open until the new background shows
-		onSuccess: async () => queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey }),
+		mutationFn: async (cropped: Promise<File>) => uploadUserBackground(await cropped),
+		// Offline the request fails, instead of waiting for the connection in a dialog that can't be closed
+		networkMode: "always",
+		onError: () => dispatch({ type: "uploadFailed" }),
+		onSuccess: async () => {
+			// Flushed, so the page is no longer inert in the next frame, when the closed dialog gives the focus back to it
+			flushSync(() => dispatch({ type: "uploaded" }));
+			await queryClient.invalidateQueries({ queryKey: userBackgroundQueryOptions().queryKey });
+			dispatch({ type: "refreshed" });
+		},
 	});
 
 	const remove = useMutation({
 		mutationFn: deleteUserBackground,
-		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete background.")),
+		// Offline the request fails, instead of waiting for the connection in a dialog that can't be closed
+		networkMode: "always",
+		onError: (error) => {
+			toast.danger(extractErrorMessage(error, "Failed to delete background."));
+			dispatch({ type: "deleteFailed" });
+		},
 		onSuccess: () => {
 			queryClient.setQueryData(userBackgroundQueryOptions().queryKey, { status: "none" });
-			setDeleteModalOpen(false);
+			dispatch({ type: "deleted" });
 		},
 	});
 
-	function validateAndOpenCrop(file: File) {
-		if (!Object.hasOwn(BACKGROUND_TYPES, file.type)) {
-			setError(`Invalid file type. Supported: ${TYPE_NAMES.join(", ")}.`);
-			return;
-		}
-
-		if (file.size > MAX_FILE_SIZE) {
-			setError(`File too large. Maximum size is ${BACKGROUND_MAX_FILE_SIZE_MB} MB.`);
-			return;
-		}
-
-		setError(null);
-		setPendingFile(file);
-	}
-
-	function closeCropModal() {
-		setPendingFile(null);
-		if (fileInputRef.current) fileInputRef.current.value = "";
-	}
-
-	async function handleCropConfirm(croppedFile: File) {
-		await upload.mutateAsync(croppedFile);
-		closeCropModal();
-	}
-
 	function handleFileInput(event: ChangeEvent<HTMLInputElement>) {
 		const file = event.target.files?.[0];
-		if (file) validateAndOpenCrop(file);
+		if (file) dispatch({ file, type: "filePicked" });
+		// Cleared, so picking the same file again after its dialog closed is still a change
+		event.target.value = "";
 	}
 
 	function handleFileDrop(file: File | null) {
-		if (file) validateAndOpenCrop(file);
+		if (file) dispatch({ file, type: "filePicked" });
 	}
 
 	return (
 		<>
 			<BackgroundHeader
 				action={
-					backgroundUrl && (
+					background.status === "set" && (
 						<div className="flex gap-2">
 							<Button
 								className="font-medium"
+								isPending={isRefreshing}
 								onPress={() => fileInputRef.current?.click()}
 								size="sm"
 								variant="secondary"
@@ -154,7 +164,8 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 							<Button
 								aria-label="Delete background"
 								isIconOnly
-								onPress={() => setDeleteModalOpen(true)}
+								isPending={isRefreshing}
+								onPress={() => dispatch({ type: "deleteRequested" })}
 								size="sm"
 								variant="danger"
 							>
@@ -173,17 +184,21 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 				type="file"
 			/>
 
-			{backgroundUrl ? (
+			{isRefreshing && <BackgroundPreviewSkeleton />}
+
+			{shown.status === "set" && (
 				<div className="overflow-hidden rounded-2xl border border-border">
 					<img
 						alt="Your rank card background"
 						className="aspect-4/1 w-full object-cover"
 						height={240}
-						src={backgroundUrl}
+						src={shown.url}
 						width={960}
 					/>
 				</div>
-			) : (
+			)}
+
+			{shown.status === "none" && (
 				<FileDropzone
 					className="aspect-4/2 sm:aspect-4/1"
 					onFileDrop={handleFileDrop}
@@ -197,21 +212,39 @@ function BackgroundEditor({ backgroundUrl }: { readonly backgroundUrl: string | 
 				</FileDropzone>
 			)}
 
-			<InlineError error={error} />
+			{shown.status === "unreadable" && <BackgroundUnreadable />}
+
+			<InlineError error={state.status === "idle" ? state.error : null} />
 
 			<Suspense>
-				{pendingFile && (
-					<CropBackgroundDialog file={pendingFile} onClose={closeCropModal} onConfirm={handleCropConfirm} />
+				{(state.status === "cropping" || state.status === "uploading") && (
+					<CropBackgroundDialog
+						error={state.status === "cropping" ? state.error : null}
+						file={state.file}
+						isUploading={state.status === "uploading"}
+						onClose={() => dispatch({ type: "dismissed" })}
+						onConfirm={(cropped) => {
+							dispatch({ type: "uploadStarted" });
+							upload.mutate(cropped);
+						}}
+					/>
 				)}
 
-				{deleteModalOpen && (
+				{(state.status === "confirmingDelete" || state.status === "deleting") && (
 					<DeleteBackgroundDialog
-						isDeleting={remove.isPending}
-						onClose={() => setDeleteModalOpen(false)}
-						onConfirm={() => remove.mutate()}
+						isDeleting={state.status === "deleting"}
+						onClose={() => dispatch({ type: "dismissed" })}
+						onConfirm={() => {
+							dispatch({ type: "deleteStarted" });
+							remove.mutate();
+						}}
 					/>
 				)}
 			</Suspense>
 		</>
 	);
+}
+
+interface BackgroundEditorProps {
+	readonly background: Exclude<UserBackground, { status: "blacklisted" }>;
 }
