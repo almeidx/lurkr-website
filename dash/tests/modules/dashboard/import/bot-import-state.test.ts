@@ -7,6 +7,7 @@ import {
 	importBlock,
 	type ImportStart,
 	isImportPolled,
+	isKnownImportKept,
 } from "@/modules/dashboard/import/bot-import-state.ts";
 import { Time } from "@/utils/time.ts";
 
@@ -115,7 +116,7 @@ describe("botImportState", () => {
 
 		expect(state.status).toBe(status);
 		expect(importBlock(state)).toBe(block);
-		expect(isImportPolled(state)).toBe(isPolled);
+		expect(isImportPolled(state, false)).toBe(isPolled);
 	});
 
 	it("allows another import from exactly an hour after the last one was started, not completed", () => {
@@ -130,5 +131,29 @@ describe("botImportState", () => {
 			dates: { completedAt: new Date(NOW - OLD), createdAt: new Date(NOW - OLD) },
 			status: "startFailed",
 		});
+	});
+});
+
+describe("isImportPolled", () => {
+	it.each(["none", "completed", "completed within the hour", "failed"] as const)(
+		"reads again after a failed read, with %s known",
+		(key) => {
+			expect(isImportPolled(botImportState(null, latest[key], NOW), true)).toBe(true);
+		},
+	);
+});
+
+describe("isKnownImportKept", () => {
+	it.each(["none", "running", "completed", "failed"] as const)("keeps %s when a later read fails", (key) => {
+		expect(isKnownImportKept("unreadable", latest[key])).toBe(true);
+	});
+
+	it.each([undefined, "unreadable"] as const)("shows a read that fails with %s known", (known) => {
+		expect(isKnownImportKept("unreadable", known)).toBe(false);
+	});
+
+	it.each(["none", "running", "completed"] as const)("replaces what is known with a read that finds %s", (key) => {
+		expect(isKnownImportKept(latest[key], latest.running)).toBe(false);
+		expect(isKnownImportKept(latest[key], "unreadable")).toBe(false);
 	});
 });

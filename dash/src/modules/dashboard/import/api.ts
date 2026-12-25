@@ -10,7 +10,12 @@ import {
 	StartImportError,
 	type StartImportOutcome,
 } from "@/modules/dashboard/import/api-types.ts";
-import { botImportState, type ImportStart, isImportPolled } from "@/modules/dashboard/import/bot-import-state.ts";
+import {
+	botImportState,
+	type ImportStart,
+	isImportPolled,
+	isKnownImportKept,
+} from "@/modules/dashboard/import/bot-import-state.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
@@ -69,8 +74,8 @@ export function importStatusQueryOptions(guildId: string, start: ImportStart = n
 			const latest = await getImportStatus({ data: guildId });
 			const known = client.getQueryData<OptionalResource<GetImportStatusResponse>>(queryKey);
 
-			// The query keeps what it knows when a read throws. The first read answers instead, for the page to show
-			if (latest === "unreadable" && known !== undefined && known !== "unreadable") {
+			// The query keeps its data when a read throws
+			if (isKnownImportKept(latest, known)) {
 				throw new Error("Failed to read the leveling import status");
 			}
 
@@ -78,7 +83,7 @@ export function importStatusQueryOptions(guildId: string, start: ImportStart = n
 		},
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
 		refetchInterval: ({ state: { data, dataUpdatedAt, status } }) =>
-			data !== undefined && (status === "error" || isImportPolled(botImportState(start, data, dataUpdatedAt)))
+			data !== undefined && isImportPolled(botImportState(start, data, dataUpdatedAt), status === "error")
 				? STATUS_POLL_INTERVAL
 				: false,
 	});

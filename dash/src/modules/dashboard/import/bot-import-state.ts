@@ -111,7 +111,18 @@ export function importBlock(state: BotImportState): "rateLimited" | "running" | 
 	}
 }
 
-/** Whether to keep reading the latest import: it is expected to change on its own, or could not be read. */
-export function isImportPolled({ status }: BotImportState) {
-	return status === "starting" || status === "running" || status === "unreadable";
+/**
+ * Whether a read of the latest import failed with one already `known` (`undefined` before the first read), which is
+ * then kept. A first read that fails is shown instead.
+ */
+export function isKnownImportKept(
+	read: OptionalResource<GetImportStatusResponse>,
+	known: OptionalResource<GetImportStatusResponse> | undefined,
+) {
+	return read === "unreadable" && known !== undefined && known !== "unreadable";
+}
+
+/** Whether to read the latest import again: it is expected to change on its own, or the last read failed. */
+export function isImportPolled({ status }: BotImportState, hasLastReadFailed: boolean) {
+	return hasLastReadFailed || status === "starting" || status === "running" || status === "unreadable";
 }
