@@ -60,7 +60,8 @@ A save sends only the settings that were edited since the form was filled
 leaves alone what another admin changed meanwhile. "Edited" compares what the
 schema makes of the values, not the values themselves. A setting that means
 nothing without another one (a list of channels and its mode) is sent with it:
-add such a pair to `READ_WITH`. With nothing edited no request to save is made.
+add such a pair to `READ_WITH`. With nothing edited the settings are only read
+again.
 
 After a save the form resets to the settings as the API stored them. A failed
 save keeps the edits and shows a toast. The save button says how the last save

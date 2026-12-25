@@ -1,5 +1,5 @@
 import { Button, Label, Spinner, toast } from "@heroui/react";
-import type { DeepValue } from "@tanstack/react-form";
+import { type DeepValue, evaluate } from "@tanstack/react-form";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
 import { type ComponentType, type PropsWithChildren, type ReactNode, useState } from "react";
@@ -21,6 +21,7 @@ import {
 	type SettingsFormValues,
 	settingsFormValues,
 	settingsPatch,
+	unsentInactiveValues,
 } from "@/modules/dashboard/inactive-settings.ts";
 import type { DashboardSectionId } from "@/modules/dashboard/sections.ts";
 import { type LastSave, saveStatus, type SaveStatus } from "@/modules/dashboard/settings-save-state.ts";
@@ -53,21 +54,36 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 	const form = useAppForm({
 		defaultValues,
 		onSubmit: async ({ formApi, value }) => {
-			const loaded = {
-				...loadedSettings(schema(filled.data.guild.premium), filled.values, filled.data.settings),
-				...unanswered,
+			const settings = guildSettingsQueryOptions(guildId);
+			const readSettings = async () => {
+				// `always`: without a connection it fails, instead of leaving the button on "Saving…" until there is one
+				await queryClient.query({ ...settings, networkMode: "always", staleTime: 0 });
+				// Read from the cache, which keeps the objects that did not change: the embed's fields have their keys by object,
+				// and with those of the answer itself the form would not hold the values it is given on the next render
+				return queryClient.getQueryData(settings.queryKey);
 			};
-			const patch = settingsPatch(loaded, parse(settingsSchema, value), filled.values.inactive, value.inactive);
+			const failure = (error: unknown): SaveResult => ({
+				error: extractErrorMessage(error, "Please try again."),
+				ok: false,
+			});
+
+			const loaded = loadedSettings(schema(filled.data.guild.premium), filled.values, filled.data.settings);
+			const patch = settingsPatch(
+				{ ...loaded, ...unanswered },
+				parse(settingsSchema, value),
+				filled.values.inactive,
+				value.inactive,
+			);
 			// The API refuses an empty patch. With nothing edited everything is saved already, and what is left to do is to show
-			// what others changed meanwhile
+			// what others changed meanwhile: a save that cannot do that fails, as it would have with something to send
 			const isEdited = Object.keys(patch).length > 0;
 			const result: SaveResult = isEdited
 				? await patchGuildSettings({ data: { guildId, settings: patch } }).catch((error: unknown) => {
 						// A request without an answer fails like one the API refused
 						setUnanswered({ ...unanswered, ...Object.fromEntries(Object.keys(patch).map((key) => [key, undefined])) });
-						return { error: extractErrorMessage(error, "Please try again."), ok: false };
+						return failure(error);
 					})
-				: { ok: true, untrackedMentionedRoleIds: [] };
+				: await readSettings().then(() => ({ ok: true, untrackedMentionedRoleIds: [] }), failure);
 
 			if (!result.ok) {
 				// A failed save keeps the edits, for the retry
@@ -88,30 +104,26 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				invalidateGuildSettings(queryClient, guildId);
 			}
 
-			const settings = guildSettingsQueryOptions(guildId);
-			// Read from the cache, which keeps the objects that did not change: the embed's fields have their keys by object,
-			// and with those of the answer itself the form would not hold the values it is given on the next render
-			// `always`: without a connection it fails, instead of leaving the button on "Saving…" until there is one
-			const fresh = await queryClient.query({ ...settings, networkMode: "always", staleTime: 0 }).then(
-				() => queryClient.getQueryData(settings.queryKey),
-				() => null,
-			);
+			const fresh = isEdited ? await readSettings().catch(() => null) : queryClient.getQueryData(settings.queryKey);
+			// When the saved settings couldn't be read back, the fields are left as they are, holding what was saved, and the
+			// cached settings, which are older, are asked for once more
+			const saved = fresh
+				? settingsFormValues(values(fresh.settings, fresh.guild), fresh.inactive)
+				: { ...value, inactive: savedInactiveValues(loaded, patch, filled.values.inactive, value.inactive) };
+			setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
+			// Not left to the check below: it sees no change when the settings read back equal the cached ones, which are older
+			// than the last save if that one could not be read back
+			setFilled({ data: fresh ?? data, values: saved });
 			if (fresh) {
-				const saved = settingsFormValues(values(fresh.settings, fresh.guild), fresh.inactive);
-				setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
-				setFilled({ data: fresh, values: saved });
 				formApi.reset(saved);
 			} else {
-				// The saved settings couldn't be read back. The fields are left as they are, holding what was saved, and the
-				// cached settings, which are older, are asked for once more. The save deleted the inactive values of each
-				// setting it changed, so those leave the form too
-				const inactive = savedInactiveValues(patch, value.inactive);
-				const saved = { ...value, inactive };
-				setLastSave({ status: "saved", untrackedMentionedRoleIds, values: saved });
-				setFilled({ data, values: saved });
+				void queryClient.invalidateQueries({ exact: true, queryKey: settings.queryKey });
+			}
+
+			const inactive = unsentInactiveValues(patch, filled.values.inactive, value.inactive, saved.inactive);
+			if (!evaluate(formApi.state.values.inactive, inactive)) {
 				// The cast names the type of the `inactive` field: a generic form cannot work out the type at a field's path
 				formApi.setFieldValue("inactive", inactive as DeepValue<SettingsFormValues<Values>, "inactive">);
-				void queryClient.invalidateQueries({ exact: true, queryKey: settings.queryKey });
 			}
 		},
 		onSubmitInvalid: scrollToFirstError,

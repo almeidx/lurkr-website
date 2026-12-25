@@ -53,8 +53,9 @@ const READ_WITH = {
  * The body of a save: the `edited` settings that are not as `loaded`. Another admin may have changed the others since,
  * and sending one back undoes that. Empty when nothing was edited, which the API refuses.
  *
- * A tiered setting that is sent loses its inactive values. For one that is not, and had inactive values removed,
- * `inactive` holds those that remain.
+ * A tiered setting sent with another value than the API holds loses its inactive values, and the API takes none with it.
+ * So `inactive` only holds those of settings that are not sent: what remains of them when some were removed. What was
+ * removed of a setting that is sent is up to `unsentInactiveValues`.
  */
 export function settingsPatch<Inactive extends Partial<InactiveSettings>>(
 	loaded: Partial<GuildSettings>,
@@ -78,19 +79,43 @@ export function settingsPatch<Inactive extends Partial<InactiveSettings>>(
 }
 
 /**
- * What the API holds of the form's `inactive` values after a save of `patch`: none for a tiered setting that was sent,
- * and for the others what the form holds. For when the save cannot be read back.
+ * What the API holds of a form's inactive values after a save of `patch`, for when the save cannot be read back: none
+ * for a tiered setting sent with another value than it was `loaded` with, those it was loaded with for one sent with the
+ * same value, and what the form holds for the others.
  */
 export function savedInactiveValues<Inactive extends Partial<InactiveSettings>>(
+	loaded: Partial<GuildSettings>,
 	patch: GuildSettingsPatch,
-	inactive: Inactive,
+	loadedInactive: Inactive,
+	editedInactive: Inactive,
 ): Inactive {
-	const saved = Object.entries(inactive).map(([key, kept]) => [
-		key,
-		key in patch ? (Array.isArray(kept) ? [] : null) : kept,
-	]);
+	const saved = (Object.entries(editedInactive) as [TieredSetting, unknown][]).map(([key, kept]) => {
+		if (!(key in patch)) return [key, kept];
+		if (evaluate(patch[key], loaded[key])) return [key, loadedInactive[key]];
+		return [key, Array.isArray(kept) ? [] : null];
+	});
 
 	return Object.fromEntries(saved) as Inactive;
+}
+
+/**
+ * The inactive values a form holds after a save of `patch` that left the `saved` ones. These are the same, but for a
+ * tiered setting that was sent and kept its inactive values, as the API had its value already: what was removed of them
+ * could not be sent with it, so it stays removed in the form, for the next save to send.
+ */
+export function unsentInactiveValues<Inactive extends Partial<InactiveSettings>>(
+	patch: GuildSettingsPatch,
+	loadedInactive: Inactive,
+	editedInactive: Inactive,
+	saved: Inactive,
+): Inactive {
+	const held = (Object.entries(saved) as [TieredSetting, unknown][]).map(([key, left]) => {
+		const isLeft = Array.isArray(left) ? left.length > 0 : left !== null;
+		const isUnsent = key in patch && isLeft && !evaluate(editedInactive[key], loadedInactive[key]);
+		return [key, isUnsent ? editedInactive[key] : left];
+	});
+
+	return Object.fromEntries(held) as Inactive;
 }
 
 /**

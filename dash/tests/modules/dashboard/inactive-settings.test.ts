@@ -6,6 +6,7 @@ import {
 	savedInactiveValues,
 	settingsFormValues,
 	settingsPatch,
+	unsentInactiveValues,
 	withInactiveItems,
 } from "@/modules/dashboard/inactive-settings.ts";
 import { levelingSchema, type LevelingValues, levelingValues } from "@/modules/dashboard/leveling/schema.ts";
@@ -188,18 +189,56 @@ describe("what a save of the leveling page sends", () => {
 });
 
 describe("savedInactiveValues", () => {
-	const inactive = { autoRole: ["6", "7"], mentionCooldown: 86_400_000, noXpRoles: ["9"] };
+	const loaded = { autoRole: ["1", "2"], mentionCooldown: 21_600_000, noXpRoles: ["3"] };
+	const inactive: Partial<InactiveSettings> = {
+		autoRole: ["6", "7"],
+		mentionCooldown: 86_400_000,
+		noXpRoles: ["8", "9"],
+	};
 
-	it("holds none for the settings that were sent, as the save deleted them, and the others as they are", () => {
-		expect(savedInactiveValues({ autoRole: ["1"], mentionCooldown: 3_600_000 }, inactive)).toEqual({
+	it("holds none for the settings that were changed, as the save deleted them, and the others as they are", () => {
+		const patch = { autoRole: ["1"], mentionCooldown: 3_600_000 };
+
+		expect(savedInactiveValues(loaded, patch, inactive, { ...inactive, noXpRoles: ["9"] })).toEqual({
 			autoRole: [],
 			mentionCooldown: null,
 			noXpRoles: ["9"],
 		});
 	});
 
-	it("holds what remains of those that were sent on their own", () => {
-		expect(savedInactiveValues({ inactive: { noXpRoles: ["9"] } }, inactive)).toEqual(inactive);
+	it("holds those that were loaded for a setting that was sent as it was loaded", () => {
+		const edited = { ...inactive, mentionCooldown: null };
+
+		expect(savedInactiveValues(loaded, { mentionCooldown: 21_600_000 }, inactive, edited)).toEqual(inactive);
+	});
+});
+
+describe("unsentInactiveValues", () => {
+	const inactive: Partial<InactiveSettings> = { autoRole: ["6", "7"], mentionCooldown: 86_400_000 };
+	const edited: Partial<InactiveSettings> = { autoRole: ["7"], mentionCooldown: null };
+	const patch = { autoRole: ["1", "2"], mentionCooldown: 21_600_000 };
+
+	it("keeps the removals of settings that were sent and still have their inactive values", () => {
+		expect(unsentInactiveValues(patch, inactive, edited, inactive)).toEqual(edited);
+	});
+
+	it("has nothing left to remove when the save deleted the inactive values", () => {
+		const none: Partial<InactiveSettings> = { autoRole: [], mentionCooldown: null };
+
+		expect(unsentInactiveValues(patch, inactive, edited, none)).toEqual(none);
+	});
+
+	it("shows the saved ones where nothing was removed, or the removal was sent", () => {
+		const saved: Partial<InactiveSettings> = { autoRole: ["7", "8"], mentionCooldown: 43_200_000 };
+
+		expect(
+			unsentInactiveValues(
+				{ mentionCooldown: 21_600_000 },
+				inactive,
+				{ ...edited, mentionCooldown: 86_400_000 },
+				saved,
+			),
+		).toEqual(saved);
 	});
 });
 
