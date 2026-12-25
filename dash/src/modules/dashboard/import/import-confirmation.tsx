@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Confirmation, type ConfirmationAction } from "@/components/confirmation.tsx";
+import { Confirmation, type ConfirmationAction, type ConfirmationProps } from "@/components/confirmation.tsx";
 
 /** The button that starts an import of leveling data, once the warning it opens is confirmed. */
 export function ImportConfirmation(props: ImportConfirmationProps) {
@@ -18,4 +18,5 @@ type ImportConfirmationProps = ConfirmationAction & {
 	readonly buttonText: ReactNode;
 	readonly disabled?: boolean;
 	readonly isPending?: boolean;
+	readonly restoreFocus?: ConfirmationProps["restoreFocus"];
 };

@@ -1,5 +1,5 @@
 import { Tooltip } from "@heroui/react";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import SystemUpdate from "~icons/material-symbols/mobile-arrow-down-outline";
 import { type BotImportState, importBlock } from "@/modules/dashboard/import/bot-import-state.ts";
 import { ImportConfirmation } from "@/modules/dashboard/import/import-confirmation.tsx";
@@ -14,28 +14,17 @@ export function BeginImportButton({ state }: { readonly state: BotImportState })
 	const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const block = importBlock(state);
-	const isBlocked = block !== null;
+	const isPending = state.status === "starting";
+	const isDisabled = block !== null && !isPending;
 
-	const isStarting = state.status === "starting";
-
-	// Once enabled, the button takes over the focus of the wrapper that stood in for it. When a start has just failed it
-	// also takes a focus that is nowhere, for the retry: the dialog could not give it back to a button that was disabled
-	useEffect(() => {
+	// The focus moves between the button and the wrapper that stands in for it, before the browser drops it
+	useLayoutEffect(() => {
 		const container = containerRef.current;
 
-		if (!isBlocked || !container) {
-			return;
+		if (container?.contains(document.activeElement)) {
+			container.querySelector<HTMLElement>(isDisabled ? '[role="button"]' : "button")?.focus({ preventScroll: true });
 		}
-
-		return () => {
-			const focused = document.activeElement;
-
-			// Does nothing while the button is still disabled, such as when the start turns into a running import
-			if (container.contains(focused) || (isStarting && focused === document.body)) {
-				container.querySelector("button")?.focus({ preventScroll: true });
-			}
-		};
-	}, [isBlocked, isStarting]);
+	}, [isDisabled]);
 
 	// Only a blocked button has something to explain. Left open, the tooltip would come back with the next block
 	if (!block && isTooltipOpen) {
@@ -51,8 +40,10 @@ export function BeginImportButton({ state }: { readonly state: BotImportState })
 					onBlur={() => setIsTooltipOpen(false)}
 					// The focus events of the dialog reach this too
 					onFocus={(event) => setIsTooltipOpen(event.target === event.currentTarget)}
+					// The pointer goes through a pending button: a press would take the focus off it
+					onMouseDown={(event) => isPending && event.preventDefault()}
 					// Focusable in place of the button while that one is disabled, and not a second tab stop otherwise
-					render={({ role, tabIndex, ...props }) => <div {...props} {...(block && { role, tabIndex })} />}
+					render={({ role, tabIndex, ...props }) => <div {...props} {...(isDisabled && { role, tabIndex })} />}
 				>
 					<ImportConfirmation
 						buttonText={
@@ -61,7 +52,11 @@ export function BeginImportButton({ state }: { readonly state: BotImportState })
 								<SystemUpdate />
 							</>
 						}
-						disabled={isBlocked}
+						disabled={isDisabled}
+						isPending={isPending}
+						// The start can be answered before the dialog has faded out. The wrapper has its role, and comes first, only
+						// while the button is disabled
+						restoreFocus={() => containerRef.current?.querySelector<HTMLElement>('[role="button"], button') ?? null}
 						useSubmitButton
 					/>
 				</Tooltip.Trigger>
