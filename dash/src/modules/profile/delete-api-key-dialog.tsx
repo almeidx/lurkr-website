@@ -6,11 +6,15 @@ import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 export function DeleteApiKeyDialog({ apiKey, onClose }: DeleteApiKeyDialogProps) {
 	const queryClient = useQueryClient();
+	const mutationKey = [...userApiKeysQueryOptions().queryKey, apiKey.id, "delete"];
 	const deletion = useMutation({
 		mutationFn: async () => deleteApiKey(apiKey.id),
+		mutationKey,
+		// Offline the request fails, instead of waiting for the connection in a dialog that can't be closed
+		networkMode: "always",
 		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to delete API key.")),
-		onSuccess: () => {
-			onClose();
+		onSettled: () => {
+			// Also after a failure: the key may be gone all the same, when the answer was lost or it was deleted elsewhere
 			void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
 			invalidateGuildsOfApiKey(
 				queryClient,
@@ -19,11 +23,26 @@ export function DeleteApiKeyDialog({ apiKey, onClose }: DeleteApiKeyDialogProps)
 		},
 	});
 
+	function handleDelete() {
+		// Asked of the cache: the second click of a double click can come before `isPending` has rendered
+		if (queryClient.isMutating({ mutationKey })) return;
+
+		// Passed here, `onSuccess` is skipped once this dialog is gone, which it is when the list loses the key first:
+		// another key's dialog may be open by then
+		deletion.mutate(undefined, { onSuccess: onClose });
+	}
+
 	return (
-		<Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
+		// Not closed while deleting, so that the outcome is seen
+		<Modal.Backdrop
+			isDismissable={!deletion.isPending}
+			isKeyboardDismissDisabled={deletion.isPending}
+			isOpen
+			onOpenChange={(open) => !open && onClose()}
+		>
 			<Modal.Container placement="center">
 				<Modal.Dialog className="sm:max-w-100">
-					<Modal.CloseTrigger />
+					<Modal.CloseTrigger isDisabled={deletion.isPending} />
 					<Modal.Header>
 						<Modal.Heading>Delete API Key</Modal.Heading>
 						<p className="text-sm text-muted">
@@ -31,10 +50,10 @@ export function DeleteApiKeyDialog({ apiKey, onClose }: DeleteApiKeyDialogProps)
 						</p>
 					</Modal.Header>
 					<Modal.Footer>
-						<Button onPress={onClose} variant="secondary">
+						<Button isDisabled={deletion.isPending} onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={deletion.isPending} onPress={() => deletion.mutate()} variant="danger">
+						<Button isPending={deletion.isPending} onPress={handleDelete} variant="danger">
 							{deletion.isPending ? "Deleting..." : "Delete"}
 						</Button>
 					</Modal.Footer>
