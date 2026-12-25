@@ -1,6 +1,7 @@
 import { toast } from "@heroui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Confirmation } from "@/components/confirmation.tsx";
+import { accepted } from "@/lib/action-result.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { resetGuildData } from "@/modules/dashboard/danger/api.ts";
 import { invalidateLeaderboards } from "@/modules/leaderboard/api.ts";
@@ -10,14 +11,10 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 export function ResetGuildData({ guildId }: { readonly guildId: Snowflake }) {
 	const queryClient = useQueryClient();
 	const reset = useMutation({
-		mutationFn: async () => resetGuildData({ data: guildId }),
-		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to reset server data.")),
-		onSuccess: async (result) => {
-			if (!result.ok) {
-				toast.danger("Failed to reset server data", { description: result.error });
-				return;
-			}
-
+		mutationFn: async () => accepted(await resetGuildData({ data: guildId })),
+		onError: (error) =>
+			toast.danger("Failed to reset server data", { description: extractErrorMessage(error, "Please try again.") }),
+		onSuccess: async () => {
 			// Everything cached about the guild described the data that is gone, its leaderboard included: that one is
 			// keyed by the guild's id or its vanity, so every leaderboard is marked stale
 			await Promise.all([
