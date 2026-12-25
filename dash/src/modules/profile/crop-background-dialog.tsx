@@ -4,6 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { centerCrop, type Crop, makeAspectCrop, type PixelCrop, ReactCrop } from "react-image-crop";
 import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 
+/**
+ * The narrowest the crop can be dragged, in on-screen pixels. Without it, a handle dragged onto the opposite corner
+ * leaves an empty crop: `keepSelection` stops a new one from being drawn, and an empty crop cannot be uploaded.
+ */
+const MIN_CROP_WIDTH = 64;
+
 export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroundDialogProps) {
 	const [crop, setCrop] = useState<Crop>();
 	const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
@@ -60,6 +66,7 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 								className="max-w-full [&_img]:max-w-full"
 								crop={crop}
 								keepSelection
+								minWidth={MIN_CROP_WIDTH}
 								onChange={(c) => setCrop(c)}
 								onComplete={(c) => setCompletedCrop(c)}
 							>
