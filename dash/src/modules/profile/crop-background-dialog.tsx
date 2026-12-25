@@ -1,7 +1,7 @@
 import "react-image-crop/dist/ReactCrop.css";
 import { Button, Modal } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { centerCrop, type Crop, makeAspectCrop, type PercentCrop, ReactCrop } from "react-image-crop";
+import { centerCrop, makeAspectCrop, type PercentCrop, ReactCrop } from "react-image-crop";
 import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 
 /**
@@ -11,9 +11,8 @@ import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 const MIN_CROP_WIDTH = 64;
 
 export function CropBackgroundDialog({ error, file, isUploading, onClose, onConfirm }: CropBackgroundDialogProps) {
-	const [crop, setCrop] = useState<Crop>();
-	// In percent of the image: the first one is measured on screen while the dialog's opening animation still scales it
-	const [completedCrop, setCompletedCrop] = useState<PercentCrop>();
+	// In percent of the image: its size on screen changes with the window, and while the dialog opens
+	const [crop, setCrop] = useState<PercentCrop>();
 	const [imageSrc, setImageSrc] = useState<string>();
 	const imgRef = useRef<HTMLImageElement>(null);
 
@@ -33,12 +32,10 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 	}, []);
 
 	function handleConfirm() {
-		if (!imgRef.current || !completedCrop) return;
+		if (!imgRef.current || !crop) return;
 
 		onConfirm(
-			getCroppedBlob(imgRef.current, completedCrop, file.type).then(
-				(blob) => new File([blob], file.name, { type: file.type }),
-			),
+			getCroppedBlob(imgRef.current, crop, file.type).then((blob) => new File([blob], file.name, { type: file.type })),
 		);
 	}
 
@@ -66,8 +63,7 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 								crop={crop}
 								keepSelection
 								minWidth={MIN_CROP_WIDTH}
-								onChange={(c) => setCrop(c)}
-								onComplete={(_, percentCrop) => setCompletedCrop(percentCrop)}
+								onChange={(_, percentCrop) => setCrop(percentCrop)}
 							>
 								<img alt="Crop preview" className="max-h-[60vh]" onLoad={onImageLoad} ref={imgRef} src={imageSrc} />
 							</ReactCrop>
@@ -78,7 +74,7 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 						<Button isDisabled={isUploading} onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={!completedCrop} isPending={isUploading} onPress={handleConfirm} variant="primary">
+						<Button isDisabled={!crop} isPending={isUploading} onPress={handleConfirm} variant="primary">
 							{isUploading ? "Uploading..." : "Crop & Upload"}
 						</Button>
 					</Modal.Footer>
