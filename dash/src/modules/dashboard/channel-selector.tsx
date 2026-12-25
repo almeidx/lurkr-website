@@ -26,6 +26,7 @@ export function ChannelSelector({ channels, ...props }: ChannelSelectorProps) {
 		<MultiSelect
 			{...props}
 			icon={channelIcon}
+			item={channelItem(channels)}
 			noun="channels"
 			placeholder="e.g. general"
 			sections={groupChannelsByCategory(channels)}
@@ -34,8 +35,8 @@ export function ChannelSelector({ channels, ...props }: ChannelSelectorProps) {
 }
 
 /**
- * How an inactive channel id is shown: as the channel of `channels`, or under a neutral name once the channel no
- * longer exists, so that it can still be removed.
+ * How a saved channel id is shown: as the channel of `channels`, or under a neutral name when it is not among them, so
+ * that it can still be removed. It was most likely deleted, but the bot may also not know the server's channels yet.
  */
 export function channelItem(channels: readonly Channel[]) {
 	return (id: string): InactiveItem => {

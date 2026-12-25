@@ -1,5 +1,5 @@
 import { Button, Drawer, Separator } from "@heroui/react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import { type ReactNode, useEffect, useState } from "react";
 import AutoStories from "~icons/material-symbols/auto-stories";
@@ -40,15 +40,14 @@ function getActiveNavLink(pathname: string): string | undefined {
  * mobile menu.
  */
 export function Navbar({ children, menu }: NavbarProps) {
+	const router = useRouter();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const pathname = useLocation({ select: (location) => location.pathname });
 	const activeNavLink = getActiveNavLink(pathname);
 
-	/* oxlint-disable react/set-state-in-effect, react/exhaustive-effect-dependencies -- close the mobile menu on navigation; no event to hook into, re-run only when the route changes */
-	useEffect(() => {
-		setMenuOpen(false);
-	}, [pathname]);
-	/* oxlint-enable react/set-state-in-effect, react/exhaustive-effect-dependencies */
+	// Any router navigation closes the mobile menu: a router link in it, the server picker, Back. The router also
+	// announces one to the page already open, which a look at the location would miss.
+	useEffect(() => router.subscribe("onBeforeNavigate", () => setMenuOpen(false)), [router]);
 
 	useEffect(() => {
 		const mq = window.matchMedia("(min-width: 768px)");
