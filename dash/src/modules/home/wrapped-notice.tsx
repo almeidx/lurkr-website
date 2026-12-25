@@ -1,18 +1,15 @@
 import { Alert, Avatar, CloseButton, Typography } from "@heroui/react";
-import { useState } from "react";
+import { useRouter } from "@tanstack/react-router";
 import Rocket from "~icons/gravity-ui/rocket";
 import { dismissWrappedNotice } from "@/modules/home/wrapped.ts";
 
 export function WrappedNotice({ year }: { readonly year: number }) {
-	const [isVisible, setIsVisible] = useState(true);
-
-	if (!isVisible) {
-		return null;
-	}
+	const router = useRouter();
 
 	function dismiss() {
 		dismissWrappedNotice(year);
-		setIsVisible(false);
+		// The loader of the home page decides whether there is a notice
+		void router.invalidate({ filter: (match) => match.routeId === "/" });
 	}
 
 	return (
