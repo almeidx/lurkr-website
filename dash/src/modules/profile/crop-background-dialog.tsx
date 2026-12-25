@@ -1,8 +1,14 @@
 import "react-image-crop/dist/ReactCrop.css";
 import { Button, Modal } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import ReactCrop, { centerCrop, type Crop, makeAspectCrop, type PixelCrop } from "react-image-crop";
+import { centerCrop, type Crop, makeAspectCrop, type PixelCrop, ReactCrop } from "react-image-crop";
 import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
+
+/**
+ * The narrowest the crop can be dragged, in on-screen pixels. Without it, a handle dragged onto the opposite corner
+ * leaves an empty crop: `keepSelection` stops a new one from being drawn, and an empty crop cannot be uploaded.
+ */
+const MIN_CROP_WIDTH = 64;
 
 export function CropBackgroundDialog({ error, file, isUploading, onClose, onConfirm }: CropBackgroundDialogProps) {
 	const [crop, setCrop] = useState<Crop>();
@@ -58,6 +64,7 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 								className="max-w-full [&_img]:max-w-full"
 								crop={crop}
 								keepSelection
+								minWidth={MIN_CROP_WIDTH}
 								onChange={(c) => setCrop(c)}
 								onComplete={(c) => setCompletedCrop(c)}
 							>
