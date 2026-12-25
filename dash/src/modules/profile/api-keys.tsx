@@ -46,7 +46,7 @@ function ApiKeysTable() {
 
 	return (
 		<>
-			<ApiKeysHeader action={keys.length < MAX_API_KEYS ? <CreateApiKeyDialog /> : null} />
+			<ApiKeysHeader action={<CreateApiKeyDialog canCreate={keys.length < MAX_API_KEYS} />} />
 
 			<Table>
 				<Table.ScrollContainer>
