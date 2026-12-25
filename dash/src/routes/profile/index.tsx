@@ -8,7 +8,7 @@ import { currentUserQueryOptions, userAdminGuildsQueryOptions } from "@/modules/
 import { requireSignIn } from "@/modules/session/protected-routes.ts";
 
 export const Route = createFileRoute("/profile/")({
-	beforeLoad: async ({ location, matches, preload }): Promise<void> => requireSignIn({ location, matches, preload }),
+	beforeLoad: async ({ location, matches }): Promise<void> => requireSignIn({ location, matches }),
 	component: ProfilePage,
 	head: () =>
 		pageHead({

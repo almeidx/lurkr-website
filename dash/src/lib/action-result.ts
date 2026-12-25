@@ -24,3 +24,15 @@ export async function refusalAsData<Data extends object>(
 		return { error: error.message, ok: false };
 	}
 }
+
+/**
+ * The data of a request the API accepted. A refusal is thrown with the API's message, for a `mutationFn`: the mutation
+ * then only succeeds when the write did.
+ */
+export function accepted<Data extends object>(result: ActionResult<Data>): Data {
+	if (!result.ok) {
+		throw new Error(result.error);
+	}
+
+	return result;
+}

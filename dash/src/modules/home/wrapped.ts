@@ -6,10 +6,14 @@ import Cookies from "js-cookie";
 const DISMISSED_COOKIE = "wrapped-dismissed";
 const DISMISSED_FOR_DAYS = 90;
 
+// Only set in the browser. Without it, a browser that refuses the cookie would show the notice again on every return to
+// the home page
+let yearDismissedThisVisit: number | null = null;
+
 // The loader runs on the server for the first page and in the browser after it: both can read the cookie where they are
-const getDismissedYear = createIsomorphicFn()
-	.server(() => getCookie(DISMISSED_COOKIE))
-	.client(() => Cookies.get(DISMISSED_COOKIE));
+const isDismissed = createIsomorphicFn()
+	.server((year: number) => getCookie(DISMISSED_COOKIE) === String(year))
+	.client((year: number) => yearDismissedThisVisit === year || Cookies.get(DISMISSED_COOKIE) === String(year));
 
 /**
  * The year `/wrapped` currently reports on, or `null` outside its window.
@@ -30,9 +34,11 @@ function getActiveWrappedYear(date: Date): number | null {
 export function getWrappedNoticeYear() {
 	const year = getActiveWrappedYear(new Date());
 
-	return year === null || getDismissedYear() === String(year) ? null : year;
+	return year === null || isDismissed(year) ? null : year;
 }
 
+/** Keeps that the visitor dismissed the notice of `year`. The home page's loader has to run again to take it down. */
 export function dismissWrappedNotice(year: number) {
-	Cookies.set(DISMISSED_COOKIE, String(year), { expires: DISMISSED_FOR_DAYS });
+	yearDismissedThisVisit = year;
+	Cookies.set(DISMISSED_COOKIE, String(year), { expires: DISMISSED_FOR_DAYS, sameSite: "lax", secure: true });
 }

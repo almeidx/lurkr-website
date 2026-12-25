@@ -99,7 +99,8 @@ export async function createApiKey(json: NewApiKey) {
 }
 
 export async function deleteApiKey(keyId: string) {
-	await api.delete(`${API_KEYS}/${keyId}`);
+	// Not retried: the dialog can't be closed while this runs, and ky would wait as long as a `Retry-After` says
+	await api.delete(`${API_KEYS}/${keyId}`, { retry: 0 });
 }
 
 /**

@@ -18,7 +18,10 @@ export function FileDropzone({ children, className, onFileDrop, onPress }: FileD
 	function handleDrop(event: DragEvent) {
 		event.preventDefault();
 		setIsDragging(false);
-		onFileDrop(event.dataTransfer.files[0] ?? null);
+
+		// Selected text or a link can be dropped too, and holds no file
+		const file = event.dataTransfer.files[0];
+		if (file) onFileDrop(file);
 	}
 
 	return (
@@ -48,6 +51,6 @@ export function FileDropzone({ children, className, onFileDrop, onPress }: FileD
 
 interface FileDropzoneProps extends PropsWithChildren {
 	readonly className?: string;
-	onFileDrop(file: File | null): void;
+	onFileDrop(file: File): void;
 	onPress(): void;
 }
