@@ -43,7 +43,7 @@ export interface RoleReward {
 	readonly roles: Role[];
 }
 
-/** What multiplies the XP of a message: in some channels, or from members with some roles. */
+/** A multiplier of the XP of a message: in some channels, or from members with some roles. */
 export type Multiplier = {
 	readonly id: string;
 	readonly multiplier: number;

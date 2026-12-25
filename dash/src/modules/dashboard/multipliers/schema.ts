@@ -14,7 +14,12 @@ import {
 	transform,
 	trim,
 } from "valibot";
-import { type GuildSettings, type XpMultiplier, XpMultiplierType } from "@/modules/dashboard/api-types.ts";
+import {
+	type GuildSettings,
+	type XpMultiplier,
+	XpMultiplierMode,
+	XpMultiplierType,
+} from "@/modules/dashboard/api-types.ts";
 import { limitFor } from "@/modules/dashboard/limits.ts";
 import { MAX_XP_MULTIPLIER_VALUE, MIN_XP_MULTIPLIER_VALUE } from "@/modules/xp/limits.ts";
 import { snowflakeList, uniqueBy } from "@/utils/schemas.ts";
@@ -23,6 +28,7 @@ export interface MultipliersValues {
 	prioritiseMultiplierRoleHierarchy: boolean;
 	voteBoostedXp: boolean;
 	xpGlobalMultiplier: number;
+	xpMultiplierMode: XpMultiplierMode;
 	xpMultipliers: MultiplierValues[];
 }
 
@@ -36,6 +42,7 @@ export function multipliersValues(settings: GuildSettings): MultipliersValues {
 		prioritiseMultiplierRoleHierarchy: settings.prioritiseMultiplierRoleHierarchy,
 		voteBoostedXp: settings.voteBoostedXp,
 		xpGlobalMultiplier: settings.xpGlobalMultiplier,
+		xpMultiplierMode: settings.xpMultiplierMode,
 		xpMultipliers: settings.xpMultipliers.map((multiplier) => ({
 			...multiplier,
 			multiplier: String(multiplier.multiplier),
@@ -68,6 +75,7 @@ export function multipliersSchema(premium: boolean) {
 		prioritiseMultiplierRoleHierarchy: boolean(),
 		voteBoostedXp: boolean(),
 		xpGlobalMultiplier: multiplierValue,
+		xpMultiplierMode: enum_(XpMultiplierMode),
 		xpMultipliers: pipe(
 			array(
 				object({

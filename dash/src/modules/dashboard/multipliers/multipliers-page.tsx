@@ -5,6 +5,7 @@ import { ToggleField } from "@/components/form/toggle-field.tsx";
 import { Separator } from "@/components/separator.tsx";
 import { TOPGG_URL } from "@/lib/shared-links.ts";
 import { GlobalMultipliers } from "@/modules/dashboard/multipliers/global-multipliers.tsx";
+import { MultiplierMode } from "@/modules/dashboard/multipliers/multiplier-mode.tsx";
 import { RoleMultiplierPriority } from "@/modules/dashboard/multipliers/role-multiplier-priority.tsx";
 import { multipliersSchema, multipliersValues } from "@/modules/dashboard/multipliers/schema.ts";
 import { InactiveMultipliersWarning, TargetMultipliers } from "@/modules/dashboard/multipliers/target-multipliers.tsx";
@@ -49,6 +50,15 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 				</form.Field>
 			</Section>
 
+			<Section
+				docsPath="/guides/setting-up-leveling-multipliers#changing-how-multipliers-combine"
+				id="combining-multipliers"
+				name="Combining Multipliers"
+				tooltip="A message can have a global, a channel and a role multiplier at once. This decides how they become the one multiplier that message's experience is multiplied by."
+			>
+				<form.Field name="xpMultiplierMode">{(field) => <MultiplierMode field={field} />}</form.Field>
+			</Section>
+
 			{/* Role and channel multipliers are one list, whose limit counts both */}
 			<form.Field mode="array" name="xpMultipliers">
 				{(field) => (
@@ -56,7 +66,7 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 						<Section name="Role Multipliers">
 							<Text
 								docsPath="/guides/setting-up-leveling-multipliers#setting-role-multipliers"
-								tooltip="Choose certain roles that, if a member has at least one of, will multiply with the global multiplier. The end multiplier is calculated by this formula: Global Multiplier x Channel Multiplier x Role Multiplier."
+								tooltip="Choose certain roles that, if a member has at least one of, change how much experience that member gains. How a role multiplier combines with the global and channel multipliers is set under Combining Multipliers."
 							>
 								Setup role multipliers that only apply to members in those roles…
 							</Text>
@@ -84,7 +94,7 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 						<Section name="Channel Multipliers">
 							<Text
 								docsPath="/guides/setting-up-leveling-multipliers#setting-channel-multipliers"
-								tooltip="Choose certain channels that, if a member is chatting in one of those channels, will multiply with the global multiplier. The end multiplier is calculated by this formula: Global Multiplier x Channel Multiplier x Role Multiplier."
+								tooltip="Choose certain channels that, if a member is chatting in one of those channels, change how much experience that member gains. How a channel multiplier combines with the global and role multipliers is set under Combining Multipliers."
 							>
 								Setup channel multipliers that only apply to members chatting in those channels…
 							</Text>
