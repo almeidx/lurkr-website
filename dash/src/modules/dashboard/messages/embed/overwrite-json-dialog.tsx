@@ -28,6 +28,11 @@ export function OverwriteJsonDialog({ currentJson, onApply }: OverwriteJsonDialo
 	}
 
 	function handleApply() {
+		// The dialog can still be used while it fades out: Ctrl+Enter right after Escape would apply the cancelled JSON
+		if (!isOpen) {
+			return;
+		}
+
 		const result = parseEmbedFromJson(json);
 
 		if (!result.ok) {

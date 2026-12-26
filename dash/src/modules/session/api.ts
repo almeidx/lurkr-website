@@ -4,6 +4,7 @@ import { api, signedInOrNull } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { clearToken } from "@/lib/token-cookie.ts";
 import type { User, UserGuild } from "@/modules/session/api-types.ts";
+import { sessionFromUser, type SettledSession } from "@/modules/session/session-state.ts";
 
 const getCurrentUser = createServerFn().handler(async () => signedInOrNull(api.get("users/@me").json<User>()));
 
@@ -54,17 +55,21 @@ export function userAdminGuildsQueryOptions() {
 }
 
 /**
- * The `user` of the root route's loader data: the signed-in user, not waited for. `SessionUser` renders with it and
- * `requireSignIn` reads it, so the navbar and the guards ask the API for the user once, with the query the pages read.
+ * The `session` of the root route's loader data, not waited for: the first request for the user, with the query the
+ * pages read, so the navbar, the guards and the pages ask the API once. From then on the query's cached user is the
+ * session (`currentSession`): this one only stands in while the cache has none, as after a failure, which is not
+ * streamed to the browser.
  *
  * The navbar is on every page, where a failure could only be caught by the root route and would replace the whole site
- * with it: an API failure resolves to `null`, the signed-out state, instead.
+ * with it: an API failure resolves to `unknown` instead.
  */
-export async function loadSessionUser(queryClient: QueryClient): Promise<User | null> {
-	return queryClient.query(currentUserQueryOptions()).catch((error: unknown) => {
+export async function loadSession(queryClient: QueryClient): Promise<SettledSession> {
+	try {
+		return sessionFromUser(await queryClient.query(currentUserQueryOptions()));
+	} catch (error) {
 		console.error("Failed to fetch the current user", error);
-		return null;
-	});
+		return { status: "unknown" };
+	}
 }
 
 /** Sets a field of the cached user to what a write saved. */

@@ -103,8 +103,10 @@ root route's document state).
 A server function whose request the API may refuse returns the refusal as
 data, an `ActionResult` built by `refusalAsData` in
 `dash/src/lib/action-result.ts`, so the message reaches the user instead of a
-digest. A read that a signed-out visitor may make resolves to `null` for them
-with `signedInOrNull` from `dash/src/lib/api.ts`.
+digest. A `mutationFn` passes that result through `accepted`, which throws the
+refusal again in the browser: `onSuccess` then means the write went through,
+and `onError` handles every failure. A read that a signed-out visitor may make
+resolves to `null` for them with `signedInOrNull` from `dash/src/lib/api.ts`.
 
 ## Requests from the browser
 

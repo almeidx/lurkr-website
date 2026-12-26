@@ -10,7 +10,7 @@ import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { LINK_INACTIVE_CLASSES, MOBILE_LINK_CLASSES } from "@/components/layout/navbar.tsx";
 import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
 import type { User } from "@/modules/session/api-types.ts";
-import { logout } from "@/modules/session/api.ts";
+import { currentUserQueryOptions, logout } from "@/modules/session/api.ts";
 import { userAvatar } from "@/utils/discord-cdn.ts";
 
 const MENU_ICON_CLASSES = "size-4 shrink-0 text-muted";
@@ -23,8 +23,15 @@ function useSignOut() {
 	return async () => {
 		await logout();
 		await router.navigate({ to: "/" });
-		// The cached queries are the signed-out user's, but for the home page's, which is on screen and the same for anyone
-		queryClient.removeQueries({ type: "inactive" });
+
+		// An answer still on its way would sign the user back in
+		const { queryKey } = currentUserQueryOptions();
+		await queryClient.cancelQueries({ exact: true, queryKey });
+		queryClient.setQueryData(queryKey, null);
+
+		// The other cached queries are the signed-out user's, but for the home page's, which is on screen and the same for
+		// anyone
+		queryClient.removeQueries({ predicate: (query) => query.getObserversCount() === 0 });
 		await router.invalidate();
 	};
 }

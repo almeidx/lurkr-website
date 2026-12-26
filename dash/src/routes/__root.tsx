@@ -24,7 +24,7 @@ import {
 } from "@/lib/color-scheme.ts";
 import { BRAND_COLOR, DESCRIPTION, PUBLIC_URL } from "@/lib/site.ts";
 import { useDashboardMobileMenu } from "@/modules/dashboard/dashboard-mobile-menu.tsx";
-import { loadSessionUser } from "@/modules/session/api.ts";
+import { loadSession } from "@/modules/session/api.ts";
 import { NavbarUserButton } from "@/modules/session/navbar-user-button.tsx";
 import stylesheetUrl from "@/styles/globals.css?url";
 
@@ -75,7 +75,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	}),
 	loader: async ({ context }) => ({
 		...(await getDocumentState()),
-		user: loadSessionUser(context.queryClient),
+		session: loadSession(context.queryClient),
 	}),
 	notFoundComponent: NotFound,
 	shellComponent: RootDocument,

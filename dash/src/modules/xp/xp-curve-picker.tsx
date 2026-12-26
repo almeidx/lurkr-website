@@ -9,6 +9,7 @@ import {
 	MIN_XP_CURVE_COEFFICIENTS,
 	XP_CURVE_PRESET_LABELS,
 	XP_CURVE_PRESETS,
+	type XpCurve,
 	type XpCurvePresetName,
 } from "@/modules/xp/xp-curve.ts";
 
@@ -33,26 +34,51 @@ const PRESET_OPTIONS: readonly { description: string; label: string; value: XpCu
 ];
 
 /**
- * Picks an XP curve: one of the presets, or the coefficients of a custom one. It doesn't check the curve; show
- * `xpCurveError` next to it.
+ * Which option `value` is shown as: the preset it is, unless it was picked or typed as Custom. That choice is kept with
+ * the curve it was made for, and dropped when `value` stops being that curve, such as when a form is reset.
  */
-export function XpCurvePicker({ inputProps, label, onChange, value }: XpCurvePickerProps) {
-	const [selectedPreset, setSelectedPreset] = useState(() => detectPreset(value));
+export function useXpCurveSelection(value: XpCurve): XpCurveSelection {
+	const [customCurve, setCustomCurve] = useState<XpCurve | null>(null);
 
+	if (
+		customCurve &&
+		(customCurve.length !== value.length || customCurve.some((coefficient, index) => coefficient !== value[index]))
+	) {
+		setCustomCurve(null);
+	}
+
+	return { selected: customCurve ? "custom" : detectPreset(value), setCustomCurve };
+}
+
+/**
+ * Picks an XP curve: one of the presets, or the coefficients of a custom one. `selection` is `useXpCurveSelection` of
+ * the same `value`. It doesn't check the curve; show `xpCurveError` next to it.
+ */
+export function XpCurvePicker({
+	inputProps,
+	label,
+	onChange,
+	selection: { selected, setCustomCurve },
+	value,
+}: XpCurvePickerProps) {
 	function handlePresetChange(preset: XpCurvePresetName | "custom") {
-		setSelectedPreset(preset);
 		// Custom starts from the curve picked last
-		if (preset !== "custom") {
-			onChange([...XP_CURVE_PRESETS[preset]]);
+		if (preset === "custom") {
+			setCustomCurve(value);
+			return;
 		}
+
+		setCustomCurve(null);
+		onChange([...XP_CURVE_PRESETS[preset]]);
 	}
 
 	function handleCoefficientChange(index: number, typed: string) {
-		const num = typed === "" || typed === "-" ? 0 : Number.parseFloat(typed);
 		const next = [...value];
 		while (next.length <= index) next.push(0);
-		next[index] = Number.isNaN(num) ? 0 : num;
+		next[index] = parseCoefficient(typed);
 		while (next.length > MIN_XP_CURVE_COEFFICIENTS && next.at(-1) === 0) next.pop();
+		// Typing a preset's coefficients doesn't take the inputs away
+		setCustomCurve(next);
 		onChange(next);
 	}
 
@@ -70,7 +96,7 @@ export function XpCurvePicker({ inputProps, label, onChange, value }: XpCurvePic
 						const [preset] = keys;
 						if (preset) handlePresetChange(preset as XpCurvePresetName | "custom");
 					}}
-					selectedKeys={[selectedPreset]}
+					selectedKeys={[selected]}
 					selectionMode="single"
 				>
 					{PRESET_OPTIONS.map((option) => (
@@ -80,10 +106,10 @@ export function XpCurvePicker({ inputProps, label, onChange, value }: XpCurvePic
 					))}
 				</ToggleButtonGroup>
 
-				<Description>{PRESET_OPTIONS.find((option) => option.value === selectedPreset)?.description}</Description>
+				<Description>{PRESET_OPTIONS.find((option) => option.value === selected)?.description}</Description>
 			</div>
 
-			{selectedPreset === "custom" && (
+			{selected === "custom" && (
 				<div className="flex flex-col gap-3">
 					<Label sub={`${MIN_XP_CURVE_COEFFICIENTS}-${MAX_XP_CURVE_COEFFICIENTS} coefficients`}>
 						Polynomial coefficients
@@ -92,8 +118,8 @@ export function XpCurvePicker({ inputProps, label, onChange, value }: XpCurvePic
 					<div className="flex flex-wrap gap-3">
 						{COEFFICIENT_LABELS.map((coefficientLabel, index) => (
 							<CoefficientInput
+								coefficient={value[index]}
 								index={index}
-								initialValue={value[index]}
 								inputProps={inputProps}
 								key={coefficientLabel}
 								label={coefficientLabel}
@@ -108,11 +134,16 @@ export function XpCurvePicker({ inputProps, label, onChange, value }: XpCurvePic
 }
 
 /**
- * A coefficient as typed, which the curve can't hold: `-` or `1.` while typing, or a trailing 0 the curve drops. It
- * starts from the curve when Custom is picked.
+ * A coefficient as typed, which the curve can't hold: `-` or `1.` while typing, or a trailing 0 the curve drops. The
+ * text is kept, and replaced only when the curve's coefficient stops being what it stands for.
  */
-function CoefficientInput({ index, initialValue, inputProps, label, onChange }: CoefficientInputProps) {
-	const [value, setValue] = useState(initialValue === undefined ? "" : String(initialValue));
+function CoefficientInput({ coefficient, index, inputProps, label, onChange }: CoefficientInputProps) {
+	const text = coefficient === undefined ? "" : String(coefficient);
+	const [typed, setTyped] = useState(text);
+
+	if (parseCoefficient(typed) !== (coefficient ?? 0)) {
+		setTyped(text);
+	}
 
 	return (
 		<div className="flex flex-col gap-1">
@@ -122,16 +153,27 @@ function CoefficientInput({ index, initialValue, inputProps, label, onChange }: 
 				className="w-28 min-w-0!"
 				id={`xpCurveCoeff${index}`}
 				onChange={(newValue) => {
-					setValue(newValue);
+					setTyped(newValue);
 					onChange(newValue);
 				}}
 				placeholder="0"
 				step="any"
 				type="number"
-				value={value}
+				value={typed}
 			/>
 		</div>
 	);
+}
+
+/** The coefficient `typed` stands for: 0 until there is a number in it. */
+function parseCoefficient(typed: string): number {
+	return Number.parseFloat(typed) || 0;
+}
+
+interface XpCurveSelection {
+	readonly selected: XpCurvePresetName | "custom";
+	/** Shows this curve as Custom even if it is a preset's, or with `null`, as what it is. */
+	setCustomCurve(curve: XpCurve | null): void;
 }
 
 /** What every coefficient input takes: the error to point to, and the form's blur handler. */
@@ -142,12 +184,14 @@ interface XpCurvePickerProps {
 	/** Shown above the presets. */
 	readonly label: ReactNode;
 	onChange(curve: number[]): void;
-	readonly value: readonly number[];
+	readonly selection: XpCurveSelection;
+	readonly value: XpCurve;
 }
 
 interface CoefficientInputProps {
+	/** `undefined` past the end of the curve. */
+	readonly coefficient: number | undefined;
 	readonly index: number;
-	readonly initialValue: number | undefined;
 	readonly inputProps: CoefficientAttributes | undefined;
 	readonly label: string;
 	onChange(value: string): void;

@@ -1,14 +1,13 @@
 import { Button, Checkbox, Modal, Skeleton, toast } from "@heroui/react";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useMutation, useMutationState, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import type { ApiKey } from "@/modules/profile/api-types.ts";
 import { invalidateGuildsOfApiKey, setApiKeyGuildAccess, userApiKeysQueryOptions } from "@/modules/profile/api.ts";
+import { guildAccessStatuses, type GuildAccessWrite, withGuildAccess } from "@/modules/profile/guild-access-state.ts";
 import { AdminGuildsError, SectionBoundary } from "@/modules/profile/section.tsx";
 import { userAdminGuildsQueryOptions } from "@/modules/session/api.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 import { extractErrorMessage } from "@/utils/extract-error-message.ts";
-import type { Snowflake } from "@/utils/snowflake.ts";
 
 const SKELETON_ROWS = 4;
 
@@ -17,20 +16,8 @@ function GuildsError() {
 }
 
 export function GuildAccessApiKeyDialog({ apiKey, onClose }: GuildAccessApiKeyDialogProps) {
-	const queryClient = useQueryClient();
-	const dirtyRef = useRef(false);
-
-	function handleClose() {
-		// The table counts each key's guilds
-		if (dirtyRef.current) {
-			void queryClient.invalidateQueries({ queryKey: userApiKeysQueryOptions().queryKey });
-		}
-
-		onClose();
-	}
-
 	return (
-		<Modal.Backdrop isOpen onOpenChange={(open) => !open && handleClose()}>
+		<Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
 			<Modal.Container placement="center">
 				<Modal.Dialog className="sm:max-w-lg">
 					<Modal.CloseTrigger />
@@ -52,16 +39,11 @@ export function GuildAccessApiKeyDialog({ apiKey, onClose }: GuildAccessApiKeyDi
 							resetKey={apiKey.id}
 							what="the user's guilds"
 						>
-							<GuildAccessList
-								apiKey={apiKey}
-								onChanged={() => {
-									dirtyRef.current = true;
-								}}
-							/>
+							<GuildAccessList keyId={apiKey.id} />
 						</SectionBoundary>
 					</Modal.Body>
 					<Modal.Footer>
-						<Button onPress={handleClose} variant="secondary">
+						<Button onPress={onClose} variant="secondary">
 							Close
 						</Button>
 					</Modal.Footer>
@@ -71,45 +53,57 @@ export function GuildAccessApiKeyDialog({ apiKey, onClose }: GuildAccessApiKeyDi
 	);
 }
 
-function GuildAccessList({ apiKey, onChanged }: GuildAccessListProps) {
+function GuildAccessList({ keyId }: { readonly keyId: string }) {
 	const queryClient = useQueryClient();
 	const { data: guilds } = useSuspenseQuery(userAdminGuildsQueryOptions());
-	const [enabledGuilds, setEnabledGuilds] = useState(() => new Set(apiKey.guildAccess.map((ga) => ga.guildId)));
-	const [pendingGuilds, setPendingGuilds] = useState<Set<Snowflake>>(() => new Set());
+	const { queryKey } = userApiKeysQueryOptions();
+	const mutationKey = [...queryKey, keyId, "guild-access"];
 
-	function setEnabled(guildId: Snowflake, enabled: boolean) {
-		setEnabledGuilds((prev) => {
-			const next = new Set(prev);
-			if (enabled) next.add(guildId);
-			else next.delete(guildId);
-			return next;
-		});
-	}
+	// Both read here, not passed down: a write that is saved leaves the one as it enters the other, and a render with only
+	// one of them up to date would show the server without its access
+	const { data: saved } = useSuspenseQuery({
+		...userApiKeysQueryOptions(),
+		select: (keys) => keys.find((key) => key.id === keyId)?.guildAccess ?? [],
+	});
+	// Each checkbox saves on its own, so several requests can run at once, and outlive the dialog. They are read from the
+	// cache, which still has them when the dialog is opened again
+	const writes = useMutationState({
+		filters: { mutationKey, status: "pending" },
+		select: (mutation) => mutation.state.variables as GuildAccessWrite,
+	});
+	const statuses = guildAccessStatuses(saved, writes);
 
-	// Each checkbox saves on its own, so several requests can run at once: the hook's callbacks run for every one of them
+	// The hook's callbacks run for every one of them, whether or not the dialog is still open. Each first drops a list that
+	// is still on its way: it may have been read before the write, and would undo it
 	const access = useMutation({
-		mutationFn: async ({ checked, guildId }: { checked: boolean; guildId: Snowflake }) =>
-			setApiKeyGuildAccess(apiKey.id, guildId, checked),
-		onError: (error, { checked, guildId }) => {
-			setEnabled(guildId, !checked);
+		mutationFn: async ({ guildId, hasAccess }: GuildAccessWrite) => setApiKeyGuildAccess(keyId, guildId, hasAccess),
+		mutationKey,
+		onError: async (error) => {
 			toast.danger(extractErrorMessage(error, "Failed to update guild access"));
+			await queryClient.cancelQueries({ queryKey });
 		},
-		onMutate: ({ checked, guildId }) => {
-			setPendingGuilds((prev) => new Set(prev).add(guildId));
-			setEnabled(guildId, checked);
-		},
-		onSettled: (_, __, { guildId }) => {
-			setPendingGuilds((prev) => {
-				const next = new Set(prev);
-				next.delete(guildId);
-				return next;
-			});
-		},
-		onSuccess: (_, { guildId }) => {
-			onChanged();
-			invalidateGuildsOfApiKey(queryClient, [guildId]);
+		onSettled: (_, __, { guildId }) => invalidateGuildsOfApiKey(queryClient, [guildId]),
+		onSuccess: async (_, write) => {
+			await queryClient.cancelQueries({ queryKey });
+			queryClient.setQueryData(queryKey, (keys) => keys && withGuildAccess(keys, keyId, write));
 		},
 	});
+
+	async function handleChange(write: GuildAccessWrite) {
+		// Asked of the cache: a second press can come before the first has disabled the checkbox
+		const isSaving = queryClient.isMutating({
+			mutationKey,
+			predicate: ({ state }) => (state.variables as GuildAccessWrite).guildId === write.guildId,
+		});
+		if (isSaving) return;
+
+		// `onError` reports a failure
+		await access.mutateAsync(write).catch(() => {});
+
+		// Once for all the writes that ran together, by the last. After a failure too: the API may have saved the change and
+		// only its answer been lost
+		if (!queryClient.isMutating({ mutationKey })) void queryClient.invalidateQueries({ queryKey });
+	}
 
 	if (!guilds) {
 		return <GuildsError />;
@@ -119,13 +113,14 @@ function GuildAccessList({ apiKey, onChanged }: GuildAccessListProps) {
 		<div className="flex max-h-96 flex-col gap-1 overflow-y-auto px-1">
 			{guilds.map((guild) => {
 				const iconUrl = guildIcon(guild.id, guild.icon, { size: 64 });
+				const status = statuses.get(guild.id) ?? "off";
 
 				return (
 					<Checkbox
-						isDisabled={pendingGuilds.has(guild.id)}
-						isSelected={enabledGuilds.has(guild.id)}
+						isDisabled={status === "turningOn" || status === "turningOff"}
+						isSelected={status === "on" || status === "turningOn"}
 						key={guild.id}
-						onChange={(checked) => access.mutate({ checked, guildId: guild.id })}
+						onChange={(hasAccess) => void handleChange({ guildId: guild.id, hasAccess })}
 					>
 						<Checkbox.Content>
 							<Checkbox.Control>
@@ -152,9 +147,4 @@ function GuildAccessList({ apiKey, onChanged }: GuildAccessListProps) {
 interface GuildAccessApiKeyDialogProps {
 	readonly apiKey: ApiKey;
 	onClose(): void;
-}
-
-interface GuildAccessListProps {
-	readonly apiKey: ApiKey;
-	onChanged(): void;
 }

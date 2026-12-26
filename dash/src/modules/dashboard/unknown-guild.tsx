@@ -1,6 +1,7 @@
 import { buttonVariants } from "@heroui/styles";
 import { type ErrorComponentProps, Link } from "@tanstack/react-router";
 import { ErrorState } from "@/components/error-state.tsx";
+import { RetryableError } from "@/components/route-errors.tsx";
 
 export function UnknownGuildOrMissingAccess() {
 	return (
@@ -16,8 +17,13 @@ export function UnknownGuildOrMissingAccess() {
 	);
 }
 
-export function GuildError({ error }: ErrorComponentProps) {
-	console.error("Failed to load dashboard pages", error);
-
-	return <UnknownGuildOrMissingAccess />;
+/** A guild, or a page of its dashboard, that could not be read. One that is unknown is a `notFound()` instead. */
+export function GuildError(props: ErrorComponentProps) {
+	return (
+		<RetryableError
+			{...props}
+			description="Something went wrong while loading this server. Please try again."
+			title="This server could not be loaded"
+		/>
+	);
 }
