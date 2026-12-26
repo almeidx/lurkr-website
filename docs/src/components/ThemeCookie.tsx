@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "fumadocs-ui/provider/base";
-import { type PropsWithChildren, type ReactNode, useEffect, useRef } from "react";
+import { type PropsWithChildren, type ReactNode, useEffect, useEffectEvent, useRef } from "react";
 import { readThemeCookie, writeThemeCookie } from "@/theme-cookie.ts";
 import { subscribeToThemeCookie } from "../../../shared/theme-cookie.ts";
 
@@ -24,18 +24,20 @@ export function ThemeCookie({ children }: PropsWithChildren): ReactNode {
 		cookieTheme.current = readThemeCookie();
 	}, [theme]);
 
-	useEffect(() => {
-		function followCookie() {
-			const saved = readThemeCookie();
-			if (saved === cookieTheme.current) return;
-			cookieTheme.current = saved;
-			setTheme(saved);
-		}
+	const followCookie = useEffectEvent(() => {
+		const saved = readThemeCookie();
+		if (saved === cookieTheme.current) return;
+		cookieTheme.current = saved;
+		setTheme(saved);
+	});
 
+	useEffect(() => {
 		// Without `localStorage`, the first theme is next-themes' default instead of the cookie's
 		followCookie();
-		return subscribeToThemeCookie(followCookie);
-	}, [setTheme]);
+		// Once, not again for each theme as `setTheme` would have it: taking off the page's only listener loses the changes that
+		// are on their way to it
+		return subscribeToThemeCookie(() => followCookie());
+	}, []);
 
 	useEffect(() => {
 		// Capturing, to run before next-themes' own listener
