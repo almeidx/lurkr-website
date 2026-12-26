@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Text } from "@/components/form/text.tsx";
 import { ToggleSurface } from "@/components/form/toggle-surface.tsx";
+import { accepted } from "@/lib/action-result.ts";
 import { invalidateGuildSettings, patchGuildSettings } from "@/modules/dashboard/api.ts";
 import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/api-types.ts";
 import { guildMemberCountsKey, guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/api.ts";
@@ -15,14 +16,13 @@ const TOGGLE_ID = "storeCounts";
 export function Tracking({ guildId, memberCounts: { minMemberCount, tracking } }: TrackingProps) {
 	const queryClient = useQueryClient();
 	const save = useMutation({
-		mutationFn: async (storeCounts: boolean) => patchGuildSettings({ data: { guildId, settings: { storeCounts } } }),
-		onError: (error) => toast.danger(extractErrorMessage(error, "Failed to save member count tracking.")),
-		onSuccess: async (result) => {
-			if (!result.ok) {
-				toast.danger("Failed to save member count tracking", { description: result.error });
-				return;
-			}
-
+		mutationFn: async (storeCounts: boolean) =>
+			accepted(await patchGuildSettings({ data: { guildId, settings: { storeCounts } } })),
+		onError: (error) =>
+			toast.danger("Failed to save member count tracking", {
+				description: extractErrorMessage(error, "Please try again."),
+			}),
+		onSuccess: async () => {
 			invalidateGuildSettings(queryClient, guildId);
 
 			const memberCounts = guildMemberCountsKey(guildId);

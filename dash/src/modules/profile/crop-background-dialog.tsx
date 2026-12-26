@@ -1,14 +1,18 @@
 import "react-image-crop/dist/ReactCrop.css";
 import { Button, Modal } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import ReactCrop, { centerCrop, type Crop, makeAspectCrop, type PixelCrop } from "react-image-crop";
+import { centerCrop, type Crop, makeAspectCrop, type PixelCrop, ReactCrop } from "react-image-crop";
 import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 
-export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroundDialogProps) {
+/**
+ * The narrowest the crop can be dragged, in on-screen pixels. Without it, a handle dragged onto the opposite corner
+ * leaves an empty crop: `keepSelection` stops a new one from being drawn, and an empty crop cannot be uploaded.
+ */
+const MIN_CROP_WIDTH = 64;
+
+export function CropBackgroundDialog({ error, file, isUploading, onClose, onConfirm }: CropBackgroundDialogProps) {
 	const [crop, setCrop] = useState<Crop>();
 	const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
-	const [isBusy, setIsBusy] = useState(false);
-	const [error, setError] = useState<string | null>(null);
 	const [imageSrc, setImageSrc] = useState<string>();
 	const imgRef = useRef<HTMLImageElement>(null);
 
@@ -27,26 +31,26 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 		);
 	}, []);
 
-	async function handleConfirm() {
+	function handleConfirm() {
 		if (!imgRef.current || !completedCrop) return;
 
-		setIsBusy(true);
-		setError(null);
-
-		try {
-			const blob = await getCroppedBlob(imgRef.current, completedCrop, file.type);
-			await onConfirm(new File([blob], file.name, { type: file.type }));
-		} catch {
-			setError("Failed to upload background.");
-		}
-		setIsBusy(false);
+		onConfirm(
+			getCroppedBlob(imgRef.current, completedCrop, file.type).then(
+				(blob) => new File([blob], file.name, { type: file.type }),
+			),
+		);
 	}
 
 	return (
-		<Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
+		<Modal.Backdrop
+			isDismissable={!isUploading}
+			isKeyboardDismissDisabled={isUploading}
+			isOpen
+			onOpenChange={(open) => !open && onClose()}
+		>
 			<Modal.Container placement="center">
 				<Modal.Dialog className="sm:max-w-2xl">
-					<Modal.CloseTrigger />
+					<Modal.CloseTrigger isDisabled={isUploading} />
 					<Modal.Header>
 						<Modal.Heading>Crop Background</Modal.Heading>
 						<p className="text-sm text-muted">
@@ -60,6 +64,7 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 								className="max-w-full [&_img]:max-w-full"
 								crop={crop}
 								keepSelection
+								minWidth={MIN_CROP_WIDTH}
 								onChange={(c) => setCrop(c)}
 								onComplete={(c) => setCompletedCrop(c)}
 							>
@@ -69,11 +74,11 @@ export function CropBackgroundDialog({ file, onConfirm, onClose }: CropBackgroun
 						{error && <p className="mt-2 text-sm text-danger-soft-foreground">{error}</p>}
 					</Modal.Body>
 					<Modal.Footer>
-						<Button onPress={onClose} variant="secondary">
+						<Button isDisabled={isUploading} onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={isBusy || !completedCrop} onPress={handleConfirm} variant="primary">
-							{isBusy ? "Uploading..." : "Crop & Upload"}
+						<Button isDisabled={!completedCrop} isPending={isUploading} onPress={handleConfirm} variant="primary">
+							{isUploading ? "Uploading..." : "Crop & Upload"}
 						</Button>
 					</Modal.Footer>
 				</Modal.Dialog>
@@ -116,7 +121,12 @@ async function getCroppedBlob(image: HTMLImageElement, crop: PixelCrop, mimeType
 }
 
 interface CropBackgroundDialogProps {
+	/** Why the last upload of `file` failed. */
+	readonly error: string | null;
 	readonly file: File;
-	readonly onConfirm: (croppedFile: File) => Promise<void>;
+	/** The upload belongs to the section: while it runs, the dialog cannot be dismissed. */
+	readonly isUploading: boolean;
 	readonly onClose: () => void;
+	/** `cropped` rejects when the crop could not be drawn, which fails the upload it starts. */
+	readonly onConfirm: (cropped: Promise<File>) => void;
 }

@@ -33,6 +33,10 @@ describe("reconcileSelection", () => {
 		expect(reconcileSelection(values, ["a", "b", "c", "d"], options, 2)).toBe(values);
 	});
 
+	it("keeps a value that is no longer an option when another is picked", () => {
+		expect(reconcileSelection(pick("z", "a"), ["z", "a", "b"], options, 5)).toEqual(pick("z", "a", "b"));
+	});
+
 	it("leaves out a key that is not an option", () => {
 		expect(reconcileSelection(pick("a"), ["a", "z"], options, 5)).toEqual(pick("a"));
 	});
