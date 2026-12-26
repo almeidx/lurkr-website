@@ -18,6 +18,7 @@ import {
 	MessageMarkup,
 	MessagePreviewContext,
 } from "@/modules/dashboard/messages/preview/message-markup.tsx";
+import { messagePreviewState } from "@/modules/dashboard/messages/preview/message-preview-state.ts";
 import { PreviewSpinner } from "@/modules/dashboard/messages/preview/preview-spinner.tsx";
 import type { PreviewTemplate } from "@/modules/dashboard/messages/preview/preview-template.ts";
 import { SessionUser } from "@/modules/session/session-user.tsx";
@@ -71,20 +72,22 @@ export function TemplatePreview<Values>({ guild, template, values }: TemplatePre
 // not asked about templates the form has `issues` with: it would refuse them.
 function MessagePreview({ channels, children, guildId, issues, request, roles }: MessagePreviewProps) {
 	const hasMarkdown = use(markdownReady);
-	const { data, error, isFetching, refetch } = useQuery({
+	const query = useQuery({
 		...templateRenderQueryOptions(guildId, request),
 		// The route is rate limited: a request that failed is asked again by "Try again" only, not by opening the dialog,
 		// coming back to its example value or to the window, or reconnecting
-		enabled: (query) => !issues?.length && query.state.status !== "error",
+		enabled: ({ state }) => !issues?.length && state.status !== "error",
 	});
-	// A request that is loading or has failed has no message: the last one stays in its place
-	const [message, setMessage] = useState(data);
+	// Kept here: the query has no message while it loads another request's, or once that has failed
+	const [lastMessage, setLastMessage] = useState(query.data ?? null);
 
-	if (data && data !== message) {
-		setMessage(data);
+	if (query.data && query.data !== lastMessage) {
+		setLastMessage(query.data);
 	}
 
-	if (issues?.length) {
+	const preview = messagePreviewState({ issues, lastMessage, query });
+
+	if (preview.status === "issues") {
 		return (
 			<Alert role="alert" status="warning">
 				<Alert.Indicator />
@@ -92,7 +95,7 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 					<Alert.Title>Fix these to see the preview</Alert.Title>
 					<Alert.Description>
 						<ul>
-							{issues.map((issue) => (
+							{preview.issues.map((issue) => (
 								<li className="first-letter:uppercase" key={issue}>
 									{issue}
 								</li>
@@ -104,10 +107,12 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 		);
 	}
 
-	if (!message && !error) {
+	if (preview.status === "loading") {
 		return <PreviewSpinner />;
 	}
 
+	const { message, status } = preview;
+	const isRetrying = status === "refresh-failed" && preview.isRetrying;
 	// Discord trims the content of a message
 	const content = message?.content?.trim();
 	const embed = message?.embed;
@@ -122,13 +127,19 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 				</p>
 			)}
 
-			{error ? (
+			{status === "failed" || status === "refresh-failed" ? (
 				<Alert role="alert" status="danger">
 					<Alert.Indicator />
 					<Alert.Content>
 						<Alert.Title>The preview could not be loaded</Alert.Title>
-						<Alert.Description>{failureMessage(error)}</Alert.Description>
-						<Button className="mt-2" isPending={isFetching} onPress={() => void refetch()} size="sm" variant="danger">
+						<Alert.Description>{failureMessage(preview.error)}</Alert.Description>
+						<Button
+							className="mt-2"
+							isPending={isRetrying}
+							onPress={() => void query.refetch()}
+							size="sm"
+							variant="danger"
+						>
 							Try again
 						</Button>
 					</Alert.Content>
@@ -137,10 +148,10 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 
 			{message ? (
 				<div
-					aria-busy={isFetching}
+					aria-busy={status === "refreshing" || status === "replacing" || isRetrying}
 					className={clsx(
 						"message-preview @container rounded-2xl border border-border bg-(--discord-background) p-3 text-(--discord-text) transition-opacity sm:p-4",
-						message !== data && "opacity-60",
+						(status === "replacing" || status === "failed") && "opacity-60",
 					)}
 				>
 					{content || embed ? (
