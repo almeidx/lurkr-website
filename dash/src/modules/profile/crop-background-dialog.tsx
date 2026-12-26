@@ -96,7 +96,9 @@ async function getCroppedBlob(image: HTMLImageElement, crop: PercentCrop, mimeTy
 	canvas.height = Math.round((crop.y + crop.height) * scaleY) - top;
 
 	const ctx = canvas.getContext("2d")!;
-	ctx.drawImage(image, left, top, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+	// The whole image, shifted: given a source rectangle, WebKit draws another part of a photo that is turned by its EXIF
+	// orientation
+	ctx.drawImage(image, -left, -top);
 
 	return new Promise((resolve, reject) => {
 		canvas.toBlob(
