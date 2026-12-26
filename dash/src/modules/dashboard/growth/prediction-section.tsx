@@ -46,7 +46,8 @@ export function PredictionSection({ memberCounts, today }: PredictionSectionProp
 
 function PaceForecast({ averagePerDay, memberCount, today }: PaceForecastProps) {
 	const targets = upcomingTargets(memberCount);
-	const [input, setInput] = useState(() => String(targets[0]));
+	const [entry, setEntry] = useState<TargetEntry>({ status: "suggested" });
+	const input = entry.status === "typed" ? entry.input : String(targets[0]);
 	const target = parseTarget(input);
 
 	return (
@@ -63,7 +64,7 @@ function PaceForecast({ averagePerDay, memberCount, today }: PaceForecastProps) 
 				<TextField
 					className="sm:max-w-64"
 					isInvalid={input !== "" && target === null}
-					onChange={setInput}
+					onChange={(typed) => setEntry({ input: typed, status: "typed" })}
 					type="number"
 					value={input}
 					variant="secondary"
@@ -183,6 +184,9 @@ function inDays(days: number) {
 	if (days === 0) return "Today";
 	return `In ${countFormat.format(days)} ${days === 1 ? "day" : "days"}`;
 }
+
+/** The target field follows the first upcoming target, which moves with the member count, until one is typed. */
+type TargetEntry = { readonly status: "suggested" } | { readonly status: "typed"; readonly input: string };
 
 interface PredictionSectionProps {
 	readonly memberCounts: GuildMemberCountsPage;

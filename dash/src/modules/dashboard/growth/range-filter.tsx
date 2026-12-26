@@ -18,6 +18,7 @@ import {
 	type GrowthRange,
 	type IsoDate,
 } from "@/modules/dashboard/growth/growth.ts";
+import { followApplied, initialPickerFields } from "@/modules/dashboard/growth/range-picker-state.ts";
 
 const PRESET_LABELS: Record<GrowthPreset, string> = {
 	"1y": "1 year",
@@ -50,7 +51,7 @@ export function RangeFilter({ bounds, onChange, range, span }: RangeFilterProps)
 				))}
 			</ToggleButtonGroup>
 
-			<CustomRangePicker bounds={bounds} onChange={onChange} span={span} />
+			<CustomRangePicker bounds={bounds} onChange={onChange} range={range} span={span} />
 		</div>
 	);
 }
@@ -59,19 +60,17 @@ export function RangeFilter({ bounds, onChange, range, span }: RangeFilterProps)
  * Shows the applied days and applies a range once both of its days are complete and within `bounds`. While a year is
  * typed, the field holds days such as `0002-12-01`, which stay in it until the year is done.
  */
-function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
+function CustomRangePicker({ bounds, onChange, range, span }: RangeFilterProps) {
 	const minValue = parseDate(bounds.from);
 	const maxValue = parseDate(bounds.to);
-	const [draft, setDraft] = useState<DateRange | null>(() => spanValue(span));
-	const [syncedSpan, setSyncedSpan] = useState(span);
+	const applied = { bounds, range, span };
+	const [stored, setStored] = useState(() => initialPickerFields(applied));
 
-	if (span.from !== syncedSpan.from || span.to !== syncedSpan.to) {
-		setSyncedSpan(span);
-		setDraft(spanValue(span));
-	}
+	const fields = followApplied(stored, applied);
+	if (fields !== stored) setStored(fields);
 
 	function changeDraft(next: DateRange | null) {
-		setDraft(next);
+		setStored({ ...fields, value: next });
 		if (
 			!next ||
 			next.start.compare(minValue) < 0 ||
@@ -91,10 +90,11 @@ function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
 		<I18nProvider locale={LOCALE}>
 			<DateRangePicker
 				className="w-full max-w-80"
+				key={fields.key}
 				maxValue={maxValue}
 				minValue={minValue}
 				onChange={changeDraft}
-				value={draft}
+				value={fields.value}
 			>
 				<Label>Custom range</Label>
 				<DateField.Group fullWidth variant="secondary">
@@ -136,20 +136,10 @@ function CustomRangePicker({ bounds, onChange, span }: CustomRangePickerProps) {
 	);
 }
 
-function spanValue({ from, to }: DateSpan): DateRange | null {
-	return from <= to ? { end: parseDate(to), start: parseDate(from) } : null;
-}
-
 interface RangeFilterProps {
 	/** The first recorded day and today, which a custom range stays within. */
 	readonly bounds: DateSpan;
 	onChange(range: GrowthRange): void;
 	readonly range: GrowthRange;
-	readonly span: DateSpan;
-}
-
-interface CustomRangePickerProps {
-	readonly bounds: DateSpan;
-	onChange(range: GrowthRange): void;
 	readonly span: DateSpan;
 }
