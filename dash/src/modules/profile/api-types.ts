@@ -34,6 +34,8 @@ export interface CreatedApiKey {
 }
 
 export type UserBackground =
-	| { status: "set"; url: string }
-	| { status: "none" }
-	| { status: "blacklisted"; until: string };
+	| { readonly status: "set"; readonly url: string }
+	| { readonly status: "none" }
+	| { readonly status: "blacklisted"; readonly until: string }
+	/** The API did not say whether there is one. */
+	| { readonly status: "unreadable" };

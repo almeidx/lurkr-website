@@ -18,6 +18,7 @@ export function RoleSelector({ roles, ...props }: RoleSelectorProps) {
 		<MultiSelect
 			{...props}
 			icon={roleDot}
+			item={roleItem(roles)}
 			noun="roles"
 			placeholder="e.g. Member"
 			sections={[{ items: roleOptions, name: null }]}
@@ -26,8 +27,8 @@ export function RoleSelector({ roles, ...props }: RoleSelectorProps) {
 }
 
 /**
- * How an inactive role id is shown: as the role of `roles`, or under a neutral name once the role no longer exists, so
- * that it can still be removed.
+ * How a saved role id is shown: as the role of `roles`, or under a neutral name when it is not among them, so that it
+ * can still be removed. It was most likely deleted, but the bot may also not know the server's roles yet.
  */
 export function roleItem(roles: readonly Role[]) {
 	return (id: string): InactiveItem => {

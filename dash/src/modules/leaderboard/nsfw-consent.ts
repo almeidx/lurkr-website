@@ -13,7 +13,8 @@ const NSFW_CONSENT_DAYS = 30;
 export function giveNsfwConsent() {
 	Cookies.set(NSFW_CONSENT_COOKIE, NSFW_CONSENT_ACK, {
 		expires: NSFW_CONSENT_DAYS,
-		sameSite: "strict",
+		// Lax, not strict: the server has to see it when a link on another site opens a leaderboard
+		sameSite: "lax",
 		secure: true,
 	});
 }
