@@ -1,12 +1,15 @@
+import { parse } from "valibot";
 import { describe, expect, it } from "vitest";
-import type { InactiveSettings, XpRoleReward } from "@/modules/dashboard/api-types.ts";
+import type { GuildSettings, InactiveSettings } from "@/modules/dashboard/api-types.ts";
 import {
+	loadedSettings,
 	savedInactiveValues,
-	type SettingsFormValues,
 	settingsFormValues,
 	settingsPatch,
+	unsentInactiveValues,
 	withInactiveItems,
 } from "@/modules/dashboard/inactive-settings.ts";
+import { levelingSchema, type LevelingValues, levelingValues } from "@/modules/dashboard/leveling/schema.ts";
 
 const NONE: InactiveSettings = {
 	autoPublishChannels: [],
@@ -34,160 +37,242 @@ describe("settingsFormValues", () => {
 });
 
 describe("settingsPatch", () => {
-	describe("a list", () => {
-		const loaded = { autoRole: ["1", "2", "3", "4", "5"], inactive: { autoRole: ["6", "7"] } };
+	it("sends the edited settings only", () => {
+		const loaded = { autoRole: ["1"], autoRoleTimeout: null, mentionCooldownRoles: ["2"] };
 
-		it("sends a changed list without its inactive values, which the API then deletes", () => {
-			const edited = { autoRole: ["1", "2", "3", "4"], inactive: { autoRole: ["7"] } };
+		expect(settingsPatch(loaded, { ...loaded, autoRoleTimeout: 60_000 }, {}, {})).toEqual({ autoRoleTimeout: 60_000 });
+	});
 
-			expect(settingsPatch({ autoRole: ["1", "2", "3", "4"] }, loaded, edited)).toEqual({
-				autoRole: ["1", "2", "3", "4"],
-			});
+	it("is empty when nothing was edited, or an edit was undone", () => {
+		const loaded = { autoRole: ["1"], xpRoleRewards: [{ id: "a", level: 1, roleIds: ["10"], stack: true }] };
+		const inactive = { autoRole: ["6"], xpRoleRewards: [] };
+
+		expect(settingsPatch(loaded, structuredClone(loaded), inactive, structuredClone(inactive))).toEqual({});
+	});
+
+	describe("the inactive values of a setting", () => {
+		const loaded = { autoRole: ["1", "2"], mentionCooldown: 21_600_000 };
+		const inactive: Partial<InactiveSettings> = { autoRole: ["6", "7"], mentionCooldown: 86_400_000 };
+
+		it("are not sent with a changed one, as the API deletes them", () => {
+			expect(settingsPatch(loaded, { ...loaded, autoRole: ["1"] }, inactive, { ...inactive, autoRole: ["7"] })).toEqual(
+				{
+					autoRole: ["1"],
+				},
+			);
 		});
 
-		it("sends the inactive values that remain of an unchanged list", () => {
-			const edited = { autoRole: ["1", "2", "3", "4", "5"], inactive: { autoRole: ["7"] } };
-
-			expect(settingsPatch({ autoRole: ["1", "2", "3", "4", "5"] }, loaded, edited)).toEqual({
-				autoRole: ["1", "2", "3", "4", "5"],
+		it("are sent without it when some were removed", () => {
+			expect(settingsPatch(loaded, loaded, inactive, { ...inactive, autoRole: ["7"] })).toEqual({
 				inactive: { autoRole: ["7"] },
 			});
 		});
 
-		it("sends an empty list when every inactive value was removed", () => {
-			const edited = { autoRole: ["1", "2", "3", "4", "5"], inactive: { autoRole: [] } };
+		it("are sent as none when all were removed", () => {
+			expect(settingsPatch(loaded, loaded, inactive, { autoRole: [], mentionCooldown: null })).toEqual({
+				inactive: { autoRole: [], mentionCooldown: null },
+			});
+		});
 
-			expect(settingsPatch({ autoRole: ["1", "2", "3", "4", "5"] }, loaded, edited)).toEqual({
-				autoRole: ["1", "2", "3", "4", "5"],
+		it("are decided for each setting on its own", () => {
+			const edited = { ...loaded, mentionCooldown: 7_200_000 };
+
+			expect(settingsPatch(loaded, edited, inactive, { autoRole: [], mentionCooldown: null })).toEqual({
 				inactive: { autoRole: [] },
-			});
-		});
-
-		it("sends nothing in inactive when neither the list nor its inactive values changed", () => {
-			expect(settingsPatch({ autoRole: ["1", "2", "3", "4", "5"] }, loaded, structuredClone(loaded))).toEqual({
-				autoRole: ["1", "2", "3", "4", "5"],
-			});
-		});
-
-		it("sends a list changed back to how it was loaded as unchanged", () => {
-			const edited = { autoRole: ["1", "2", "3", "4", "5"], inactive: { autoRole: ["6"] } };
-
-			expect(settingsPatch({ autoRole: ["1", "2", "3", "4", "5"] }, loaded, edited)).toHaveProperty("inactive", {
-				autoRole: ["6"],
+				mentionCooldown: 7_200_000,
 			});
 		});
 	});
 
-	describe("the mention cooldown", () => {
-		/** The roles page holds the cooldown in minutes. */
-		const loaded: SettingsFormValues<{ mentionCooldown: number }> = {
-			inactive: { mentionCooldown: 86_400_000 },
-			mentionCooldown: 360,
-		};
-
-		it("drops the stored cooldown with null when the cooldown is unchanged", () => {
-			const edited = { inactive: { mentionCooldown: null }, mentionCooldown: 360 };
-
-			expect(settingsPatch({ mentionCooldown: 21_600_000 }, loaded, edited)).toEqual({
-				inactive: { mentionCooldown: null },
-				mentionCooldown: 21_600_000,
-			});
-		});
-
-		it("sends a changed cooldown alone", () => {
-			const edited = { inactive: { mentionCooldown: null }, mentionCooldown: 120 };
-
-			expect(settingsPatch({ mentionCooldown: 7_200_000 }, loaded, edited)).toEqual({ mentionCooldown: 7_200_000 });
-		});
-
-		it("sends nothing in inactive when the stored cooldown is kept", () => {
-			expect(settingsPatch({ mentionCooldown: 21_600_000 }, loaded, structuredClone(loaded))).toEqual({
-				mentionCooldown: 21_600_000,
-			});
-		});
-	});
-
-	describe("role rewards", () => {
-		const activeRewards = [{ id: "a", level: "1", roleIds: ["10", "11", "12"], stack: true }];
-		const savedRewards: XpRoleReward[] = [{ id: "a", level: 1, roleIds: ["10", "11", "12"], stack: true }];
+	describe("settings read together", () => {
 		const loaded = {
-			inactive: {
-				xpRoleRewards: [
-					{ id: "a", level: 1, roleIds: ["13", "14"], stack: true },
-					{ id: "z", level: 51, roleIds: ["20", "21", "22", "23"], stack: false },
-				],
+			xpAnnounceChannel: "40",
+			xpAnnounceChannelType: "Custom",
+			xpChannelMode: "Blacklist",
+			xpChannels: ["30", "31"],
+		} as const satisfies Partial<GuildSettings>;
+
+		it("sends the mode with a changed list of channels, which another mode would turn around", () => {
+			expect(settingsPatch(loaded, { ...loaded, xpChannels: ["30"] }, {}, {})).toEqual({
+				xpChannelMode: "Blacklist",
+				xpChannels: ["30"],
+			});
+		});
+
+		it("leaves the list of channels alone when only the mode changed", () => {
+			expect(settingsPatch(loaded, { ...loaded, xpChannelMode: "Whitelist" }, {}, {})).toEqual({
+				xpChannelMode: "Whitelist",
+			});
+		});
+
+		it("sends the type with a changed announcement channel, which another type would not use", () => {
+			expect(settingsPatch(loaded, { ...loaded, xpAnnounceChannel: "41" }, {}, {})).toEqual({
+				xpAnnounceChannel: "41",
+				xpAnnounceChannelType: "Custom",
+			});
+		});
+	});
+});
+
+describe("what a save of the leveling page sends", () => {
+	const stored = {
+		accentColour: null,
+		autoResetLevels: "Leave",
+		leaderboardVisibility: "Public",
+		levels: true,
+		noRoleRewardRoles: [],
+		noTopXpRoles: [],
+		noXpRoles: [],
+		syncRoleRewardsOnJoin: false,
+		topXpRole: null,
+		vanity: null,
+		xpAnnounceChannel: null,
+		xpAnnounceChannelType: "SameChannel",
+		xpAnnounceLevels: [],
+		xpAnnounceMinimumLevel: 0,
+		xpAnnounceMultipleOf: null,
+		xpAnnounceOnlyXpRoles: false,
+		xpChannelMode: "Blacklist",
+		xpChannels: [],
+		xpCurve: [100, 50, 50],
+		xpDisallowedPrefixes: [],
+		xpFromCommands: false,
+		xpGainInterval: 60_000,
+		xpInThreads: true,
+		xpMessage: null,
+		// Without a colour and the field's `inline`, which the form adds
+		xpMessageEmbed: { fields: [{ name: "Level", value: "{level}" }], title: "Level up!" },
+		xpPerMessageMax: 40,
+		xpPerMessageMin: 15,
+		// Not in the order of their levels, which a save puts them in
+		xpRoleRewards: [
+			{ id: "b", level: 10, roleIds: ["223456789012345678"], stack: true },
+			{ id: "a", level: 5, roleIds: ["123456789012345678"], stack: true },
+		],
+	} as unknown as GuildSettings;
+
+	function patch(edits: Partial<LevelingValues>, settings = stored) {
+		const values = levelingValues(settings, true);
+		const schema = levelingSchema(false);
+
+		return settingsPatch(loadedSettings(schema, values, settings), parse(schema, { ...values, ...edits }), {}, {});
+	}
+
+	it("is nothing for what the form only shows or stores in another way", () => {
+		expect(patch({})).toEqual({});
+	});
+
+	it("is nothing for the same number typed in another way", () => {
+		expect(patch({ xpPerMessageMax: "040" })).toEqual({});
+	});
+
+	it("is the whole embed for an edit of one of its texts", () => {
+		const { xpMessageEmbed } = levelingValues(stored, true);
+
+		expect(patch({ xpMessageEmbed: { ...xpMessageEmbed, title: "Well done!" } })).toEqual({
+			xpMessageEmbed: {
+				color: expect.any(Number),
+				fields: [{ inline: false, name: "Level", value: "{level}" }],
+				title: "Well done!",
 			},
-			xpRoleRewards: activeRewards,
-		};
-
-		it("keeps the inactive roles that remain of an active reward, and deletes a removed inactive reward", () => {
-			const edited = {
-				inactive: { xpRoleRewards: [{ id: "a", level: 1, roleIds: ["13"], stack: true }] },
-				xpRoleRewards: structuredClone(activeRewards),
-			};
-
-			expect(settingsPatch({ xpRoleRewards: savedRewards }, loaded, edited)).toEqual({
-				inactive: { xpRoleRewards: [{ id: "a", level: 1, roleIds: ["13"], stack: true }] },
-				xpRoleRewards: savedRewards,
-			});
-		});
-
-		it("sends changed role rewards alone", () => {
-			const changed = [{ id: "a", level: "2", roleIds: ["10", "11", "12"], stack: true }];
-			const edited = {
-				inactive: { xpRoleRewards: [{ id: "a", level: 1, roleIds: ["13"], stack: true }] },
-				xpRoleRewards: changed,
-			};
-			const saved = [{ id: "a", level: 2, roleIds: ["10", "11", "12"], stack: true }];
-
-			expect(settingsPatch({ xpRoleRewards: saved }, loaded, edited)).toEqual({ xpRoleRewards: saved });
-		});
-
-		it("sends nothing in inactive when neither the rewards nor their inactive values changed", () => {
-			expect(settingsPatch({ xpRoleRewards: savedRewards }, loaded, structuredClone(loaded))).toEqual({
-				xpRoleRewards: savedRewards,
-			});
 		});
 	});
 
-	it("decides for each tiered setting on its own", () => {
-		const loaded = {
-			inactive: { noXpRoles: ["6"], xpChannels: ["31"] },
-			noXpRoles: ["1"],
-			xpChannels: ["2"],
-		};
-		const edited = { inactive: { noXpRoles: [], xpChannels: [] }, noXpRoles: ["1"], xpChannels: ["3"] };
+	it("is only what was edited when a stored value has to be put right first", () => {
+		const settings: GuildSettings = { ...stored, xpAnnounceChannelType: "Custom" };
 
-		expect(settingsPatch({ noXpRoles: ["1"], xpChannels: ["3"] }, loaded, edited)).toEqual({
-			inactive: { noXpRoles: [] },
-			noXpRoles: ["1"],
-			xpChannels: ["3"],
+		expect(patch({ xpAnnounceChannel: "323456789012345678" }, settings)).toEqual({
+			xpAnnounceChannel: "323456789012345678",
+			xpAnnounceChannelType: "Custom",
 		});
 	});
 });
 
 describe("savedInactiveValues", () => {
-	const loaded = {
-		autoRole: ["1", "2", "3", "4", "5"],
-		inactive: { autoRole: ["6", "7"], mentionCooldown: 86_400_000, noXpRoles: ["8", "9"] },
-		mentionCooldown: 21_600_000,
-		noXpRoles: ["10"],
+	const loaded = { autoRole: ["1", "2"], mentionCooldown: 21_600_000, noXpRoles: ["3"] };
+	const inactive: Partial<InactiveSettings> = {
+		autoRole: ["6", "7"],
+		mentionCooldown: 86_400_000,
+		noXpRoles: ["8", "9"],
 	};
 
-	it("holds no inactive values for a setting whose value changed, as the save deleted them", () => {
-		const edited = { ...loaded, autoRole: ["1", "2", "3", "4"], mentionCooldown: 3_600_000 };
+	it("holds none for the settings that were changed, as the save deleted them, and the others as they are", () => {
+		const patch = { autoRole: ["1"], mentionCooldown: 3_600_000 };
 
-		expect(savedInactiveValues(loaded, edited)).toEqual({ autoRole: [], mentionCooldown: null, noXpRoles: ["8", "9"] });
-	});
-
-	it("holds what remains of the inactive values of a setting whose value is as loaded", () => {
-		const edited = { ...loaded, inactive: { ...loaded.inactive, noXpRoles: ["9"] } };
-
-		expect(savedInactiveValues(loaded, edited)).toEqual({
-			autoRole: ["6", "7"],
-			mentionCooldown: 86_400_000,
+		expect(savedInactiveValues(loaded, patch, inactive, { ...inactive, noXpRoles: ["9"] })).toEqual({
+			autoRole: [],
+			mentionCooldown: null,
 			noXpRoles: ["9"],
 		});
+	});
+
+	it("holds those that were loaded for a setting that was sent as it was loaded", () => {
+		const edited = { ...inactive, mentionCooldown: null };
+
+		expect(savedInactiveValues(loaded, { mentionCooldown: 21_600_000 }, inactive, edited)).toEqual(inactive);
+	});
+});
+
+describe("unsentInactiveValues", () => {
+	const loaded: Partial<InactiveSettings> = { autoRole: ["6", "7", "8"], mentionCooldown: 86_400_000 };
+	const edited: Partial<InactiveSettings> = { autoRole: ["7", "8"], mentionCooldown: null };
+
+	it("keeps the removals the API still holds the values of", () => {
+		expect(unsentInactiveValues(loaded, edited, loaded)).toEqual(edited);
+	});
+
+	it("has nothing to remove when the save left none", () => {
+		const none: Partial<InactiveSettings> = { autoRole: [], mentionCooldown: null };
+
+		expect(unsentInactiveValues(loaded, edited, none)).toEqual(none);
+	});
+
+	it("shows what another admin stored or removed meanwhile", () => {
+		const saved: Partial<InactiveSettings> = { autoRole: ["6", "8", "9"], mentionCooldown: 43_200_000 };
+
+		expect(unsentInactiveValues(loaded, edited, saved)).toEqual({ autoRole: ["8", "9"], mentionCooldown: 43_200_000 });
+	});
+
+	it("takes the removed items out of each row, and a row left without any", () => {
+		const row = { level: 1, stack: true };
+		const rewards: Partial<InactiveSettings> = {
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["10", "11"] },
+				{ ...row, id: "b", roleIds: ["20"] },
+				{ ...row, id: "c", roleIds: ["30"] },
+			],
+		};
+		const kept = {
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["11"] },
+				{ ...row, id: "c", roleIds: ["30"] },
+			],
+		};
+		const saved = {
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["10", "11", "12"] },
+				{ ...row, id: "b", roleIds: ["20"] },
+				{ ...row, id: "d", roleIds: ["40"] },
+			],
+		};
+
+		expect(unsentInactiveValues(rewards, kept, saved)).toEqual({
+			xpRoleRewards: [
+				{ ...row, id: "a", roleIds: ["11", "12"] },
+				{ ...row, id: "d", roleIds: ["40"] },
+			],
+		});
+	});
+
+	it("takes the removed channels out of a multiplier", () => {
+		const multiplier = { id: "a", multiplier: 2, type: "Channel" } as const;
+		const multipliers = (targets: string[]): Partial<InactiveSettings> => ({
+			xpMultipliers: [{ ...multiplier, targets }],
+		});
+
+		expect(
+			unsentInactiveValues(multipliers(["30", "31"]), multipliers(["31"]), multipliers(["30", "31", "32"])),
+		).toEqual(multipliers(["31", "32"]));
 	});
 });
 

@@ -15,10 +15,11 @@ import {
 	$getNodeByKey,
 	$getRoot,
 	$getSelection,
+	$hasUpdateTag,
 	$isRangeSelection,
 	$setSelection,
 	CLICK_COMMAND,
-	COMMAND_PRIORITY_CRITICAL,
+	COMMAND_PRIORITY_BEFORE_EDITOR,
 	COMMAND_PRIORITY_LOW,
 	CONTROLLED_TEXT_INSERTION_COMMAND,
 	COPY_COMMAND,
@@ -63,6 +64,7 @@ import type { Emoji, Role } from "@/utils/discord.ts";
 
 const COUNTER_THRESHOLD = 0.1;
 const NONE: readonly never[] = [];
+const INSERTION_TAG = "insertion";
 
 const numberFormat = new Intl.NumberFormat("en");
 
@@ -384,12 +386,11 @@ function registerPlainTextClipboard(editor: LexicalEditor) {
 }
 
 function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
-	// A line break that was already in the value stays: the transform also runs on those next to what a paste or a
-	// drop changes
-	let isInserting = false;
-
-	const markInsertion = () => {
-		isInserting = true;
+	// For a command sent outside an update, as a paste is, Lexical runs the listeners of each priority in an update of
+	// their own, and drops its tags if it changes nothing. Right before the editor's own listener, which inserts, the tag
+	// is always on the update of the insertion
+	const $markInsertion = () => {
+		$addUpdateTag(INSERTION_TAG);
 		return false;
 	};
 
@@ -404,21 +405,20 @@ function registerSingleLine(editor: LexicalEditor, spaced: boolean) {
 		),
 		editor.registerCommand(INSERT_LINE_BREAK_COMMAND, () => true, COMMAND_PRIORITY_LOW),
 		editor.registerCommand(INSERT_PARAGRAPH_COMMAND, () => true, COMMAND_PRIORITY_LOW),
-		editor.registerCommand(PASTE_COMMAND, markInsertion, COMMAND_PRIORITY_CRITICAL),
-		editor.registerCommand(DROP_COMMAND, markInsertion, COMMAND_PRIORITY_CRITICAL),
+		editor.registerCommand(PASTE_COMMAND, $markInsertion, COMMAND_PRIORITY_BEFORE_EDITOR),
+		editor.registerCommand(DROP_COMMAND, $markInsertion, COMMAND_PRIORITY_BEFORE_EDITOR),
 		editor.registerCommand(
 			CONTROLLED_TEXT_INSERTION_COMMAND,
-			(payload) => typeof payload !== "string" && payload.dataTransfer !== null && markInsertion(),
-			COMMAND_PRIORITY_CRITICAL,
+			(payload) => typeof payload !== "string" && payload.dataTransfer !== null && $markInsertion(),
+			COMMAND_PRIORITY_BEFORE_EDITOR,
 		),
 		editor.registerNodeTransform(LineBreakNode, (node) => {
-			if (!isInserting || editor.getEditorState().read(() => $getNodeByKey(node.getKey()))) return;
+			// A line break that was already in the value stays: the transform also runs on those next to what a paste or a
+			// drop changes
+			if (!$hasUpdateTag(INSERTION_TAG) || editor.getEditorState().read(() => $getNodeByKey(node.getKey()))) return;
 
 			if (spaced) node.replace($createTextNode(" "));
 			else node.remove();
-		}),
-		editor.registerUpdateListener(() => {
-			isInserting = false;
 		}),
 	);
 }

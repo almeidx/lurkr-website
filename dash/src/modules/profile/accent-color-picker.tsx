@@ -1,6 +1,5 @@
 import { Button } from "@heroui/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { notifyManager, useMutation, useQueryClient } from "@tanstack/react-query";
 import { hexColor, object, pipe, string } from "valibot";
 import { ColorPicker } from "@/components/form/color-picker.tsx";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
@@ -8,10 +7,10 @@ import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } fr
 import { AccentColorHeader } from "@/modules/profile/accent-color-picker-skeleton.tsx";
 import { saveAccentColour } from "@/modules/profile/api.ts";
 import { averageImageColor } from "@/modules/profile/average-image-color.ts";
-import { InlineError, useInlineError } from "@/modules/profile/inline-error.tsx";
+import { InlineError } from "@/modules/profile/inline-error.tsx";
 import { DEFAULT_ACCENT_COLOR } from "@/modules/profile/rank-card.ts";
+import { useSectionWork } from "@/modules/profile/use-section-work.ts";
 import { setCurrentUser } from "@/modules/session/api.ts";
-import { extractErrorMessage } from "@/utils/extract-error-message.ts";
 
 const accentColorSchema = object({ accentColour: pipe(string(), hexColor()) });
 
@@ -23,44 +22,64 @@ interface AccentColorPickerProps {
 
 export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerProps) {
 	const queryClient = useQueryClient();
-	const [isInferring, setIsInferring] = useState(false);
-	const { error, reportTo, setError } = useInlineError();
+	const { claimField, edited, error, fail, isReading, startRead, startWrite, write } = useSectionWork<
+		"resetting" | "saving"
+	>();
 
-	const save = useMutation({
-		mutationFn: async (accentColour: string) => saveAccentColour(accentColour),
-		...reportTo("Failed to update accent color."),
+	const mutation = useMutation({
+		mutationFn: async (accentColour: string | null) => saveAccentColour(accentColour),
 		onSuccess: (_, accentColour) => setCurrentUser(queryClient, { accentColour }),
+		// A write outlives the page: one started after coming back waits for it
+		scope: { id: "accent-colour" },
 	});
 
 	const form = useAppForm({
 		defaultValues: { accentColour: (savedColor ?? DEFAULT_ACCENT_COLOR).toLowerCase() },
-		onSubmit: ({ formApi, value }) => save.mutate(value.accentColour, { onSuccess: () => formApi.reset(value) }),
+		onSubmit: ({ value: { accentColour } }) => {
+			const task = startWrite("saving");
+			if (!task) return;
+
+			mutation.mutate(accentColour, {
+				onError: (error) => fail(task, error, "Failed to update accent color."),
+				onSuccess: () => showSaved(task, accentColour),
+			});
+		},
 		onSubmitInvalid: scrollToFirstError,
 		validationLogic: formValidationLogic,
 		validators: { onDynamic: accentColorSchema },
 	});
 
-	const reset = useMutation({
-		mutationFn: async () => saveAccentColour(null),
-		...reportTo("Failed to reset accent color."),
-		onSuccess: () => {
-			setCurrentUser(queryClient, { accentColour: null });
-			form.reset({ accentColour: DEFAULT_ACCENT_COLOR });
-		},
-	});
+	/** Resets the form to what was saved. A colour picked during the write stays in the field, to be saved next. */
+	function showSaved(task: symbol, accentColour: string) {
+		// After the query's own notification: a render with the old saved value would put that back in the field first
+		notifyManager.schedule(() => {
+			const picked = form.state.values.accentColour;
+
+			form.reset({ accentColour });
+			if (!claimField(task)) form.setFieldValue("accentColour", picked);
+		});
+	}
+
+	function handleReset() {
+		const task = startWrite("resetting");
+		if (!task) return;
+
+		mutation.mutate(null, {
+			onError: (error) => fail(task, error, "Failed to reset accent color."),
+			onSuccess: () => showSaved(task, DEFAULT_ACCENT_COLOR),
+		});
+	}
 
 	async function handleInferFromAvatar() {
-		if (!avatarUrl) return;
-
-		setError(null);
-		setIsInferring(true);
+		const task = avatarUrl && startRead();
+		if (!task) return;
 
 		try {
-			form.setFieldValue("accentColour", await averageImageColor(avatarUrl));
+			const average = await averageImageColor(avatarUrl);
+			if (claimField(task)) form.setFieldValue("accentColour", average);
 		} catch (error) {
-			setError(extractErrorMessage(error, "Failed to get average color from avatar."));
+			fail(task, error, "Failed to get average color from avatar.");
 		}
-		setIsInferring(false);
 	}
 
 	return (
@@ -79,7 +98,7 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 									onBlur={field.handleBlur}
 									onChange={(next) => {
 										field.handleChange(next);
-										setError(null);
+										edited();
 									}}
 									value={field.state.value}
 								/>
@@ -92,20 +111,20 @@ export function AccentColorPicker({ avatarUrl, savedColor }: AccentColorPickerPr
 						<form.Subscribe selector={(state) => state.isDefaultValue}>
 							{(isDefaultValue) =>
 								isDefaultValue ? null : (
-									<Button isDisabled={save.isPending} type="submit" variant="primary">
-										{save.isPending ? "Saving..." : "Save"}
+									<Button isDisabled={write !== null} type="submit" variant="primary">
+										{write === "saving" ? "Saving..." : "Save"}
 									</Button>
 								)
 							}
 						</form.Subscribe>
 						{savedColor && (
-							<Button isDisabled={reset.isPending} onPress={() => reset.mutate()} variant="danger">
-								{reset.isPending ? "Resetting..." : "Reset"}
+							<Button isDisabled={write !== null} onPress={handleReset} variant="danger">
+								{write === "resetting" ? "Resetting..." : "Reset"}
 							</Button>
 						)}
 						{avatarUrl && (
-							<Button isDisabled={isInferring} onPress={handleInferFromAvatar} variant="secondary">
-								{isInferring ? "Calculating..." : "Use Average Avatar Color"}
+							<Button isDisabled={isReading || write !== null} onPress={handleInferFromAvatar} variant="secondary">
+								{isReading ? "Calculating..." : "Use Average Avatar Color"}
 							</Button>
 						)}
 					</div>

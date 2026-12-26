@@ -88,7 +88,7 @@ export function RolesPage({ guildId }: { readonly guildId: string }) {
 							roles={guild.roles}
 							savedCooldown={settings.mentionCooldown}
 							savedRoleIds={settings.mentionCooldownRoles}
-							untrackedRoleIds={lastSave?.ok ? lastSave.untrackedMentionedRoleIds : []}
+							untrackedRoleIds={lastSave?.untrackedMentionedRoleIds ?? []}
 						/>
 					)}
 				</form.Subscribe>

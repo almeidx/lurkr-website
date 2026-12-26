@@ -27,6 +27,9 @@ export const StartImportError = {
 
 export type StartImportError = (typeof StartImportError)[keyof typeof StartImportError];
 
+/** How starting an import went. */
+export type StartImportOutcome = "failed" | "rateLimited" | "started";
+
 export interface GetImportStatusResponse {
 	createdAt: string;
 	updatedAt: string;

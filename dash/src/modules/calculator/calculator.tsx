@@ -27,14 +27,8 @@ import {
 	MIN_XP_MULTIPLIER_VALUE,
 	MIN_XP_PER_MESSAGE,
 } from "@/modules/xp/limits.ts";
-import { XpCurvePicker } from "@/modules/xp/xp-curve-picker.tsx";
-import {
-	detectPreset,
-	MAX_LEVEL,
-	XP_CURVE_PRESET_LABELS,
-	XP_CURVE_PRESETS,
-	xpCurveError,
-} from "@/modules/xp/xp-curve.ts";
+import { useXpCurveSelection, XpCurvePicker } from "@/modules/xp/xp-curve-picker.tsx";
+import { MAX_LEVEL, XP_CURVE_PRESET_LABELS, XP_CURVE_PRESETS, xpCurveError } from "@/modules/xp/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 import { prettySeconds } from "@/utils/pretty-seconds.ts";
 import { Time } from "@/utils/time.ts";
@@ -60,13 +54,13 @@ export function Calculator() {
 	const [state, dispatch] = useReducer(calculatorReducer, initialCalculatorState);
 	const [pace, setPace] = useState<Pace>("regular");
 	const [xpCurve, setXpCurve] = useState<readonly number[]>(XP_CURVE_PRESETS.lurkr);
+	const curveSelection = useXpCurveSelection(xpCurve);
 
 	// The check walks every level of the curve, so it runs when the curve changes, not on every keystroke elsewhere
 	const curveError = useMemo(() => xpCurveError(xpCurve), [xpCurve]);
 	const { maxLevel, pace: paceInfo, result, settings } = calculate(state, pace, curveError === null ? xpCurve : null);
 
 	const paceDescription = describePace(pace, paceInfo, settings.xpGainInterval);
-	const curvePreset = detectPreset(xpCurve);
 
 	function getUpdaterForField(field: keyof CalculatorState) {
 		return (value: string) => dispatch({ field, value });
@@ -157,9 +151,9 @@ export function Calculator() {
 								<span className="flex min-w-0 flex-col gap-1">
 									<span>Server settings</span>
 									<span className="text-sm text-muted">
-										{curvePreset === "custom" ? "Custom" : XP_CURVE_PRESET_LABELS[curvePreset]} curve ·{" "}
-										{settings.xpPerMessageMin}–{settings.xpPerMessageMax} XP · {settings.xpGainInterval}s cooldown ·{" "}
-										{settings.multiplier}x
+										{curveSelection.selected === "custom" ? "Custom" : XP_CURVE_PRESET_LABELS[curveSelection.selected]}{" "}
+										curve · {settings.xpPerMessageMin}–{settings.xpPerMessageMax} XP · {settings.xpGainInterval}s
+										cooldown · {settings.multiplier}x
 									</span>
 								</span>
 
@@ -232,6 +226,7 @@ export function Calculator() {
 										/>
 									}
 									onChange={setXpCurve}
+									selection={curveSelection}
 									value={xpCurve}
 								/>
 

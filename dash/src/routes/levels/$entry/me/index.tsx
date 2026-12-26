@@ -7,7 +7,7 @@ import { MyProgressPage } from "@/modules/leaderboard/my-progress-page.tsx";
 import { requireSignIn } from "@/modules/session/protected-routes.ts";
 
 export const Route = createFileRoute("/levels/$entry/me/")({
-	beforeLoad: async ({ location, matches, preload }): Promise<void> => requireSignIn({ location, matches, preload }),
+	beforeLoad: async ({ location, matches }): Promise<void> => requireSignIn({ location, matches }),
 	component: MyProgress,
 	head: () => pageHead({ description: "View your leveling progress over time.", title: "Your Leveling Progress" }),
 	loader: ({ context, params }) => {

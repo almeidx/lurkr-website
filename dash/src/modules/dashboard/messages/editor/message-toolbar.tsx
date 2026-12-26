@@ -17,6 +17,8 @@ import type { MessageFormat } from "@/modules/dashboard/messages/message-format.
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import type { Emoji, Role } from "@/utils/discord.ts";
 
+const CLOSED: ToolbarPickerState = { status: "closed" };
+
 export function MessageToolbar({
 	className,
 	emojis,
@@ -73,18 +75,26 @@ export function MessageToolbar({
 }
 
 function ToolbarPicker({ children, icon, label, onInsert, onIntent }: ToolbarPickerProps) {
-	const [isOpen, setIsOpen] = useState(false);
-	const [isTouch, setIsTouch] = useState(false);
+	const [state, setState] = useState<ToolbarPickerState>(CLOSED);
+	const isTouch = state.status === "open" && state.byTouch;
 
 	return (
-		<Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+		<Popover
+			isOpen={state.status === "open"}
+			// The button's press opens it, which knows what pressed
+			onOpenChange={(isOpen) => {
+				if (!isOpen) setState(CLOSED);
+			}}
+		>
 			<Tooltip>
 				<Button
 					aria-label={label}
 					className="text-muted pointer-coarse:size-10"
 					isIconOnly
 					onHoverStart={onIntent}
-					onPress={(event) => setIsTouch(event.pointerType === "touch")}
+					onPress={(event) => {
+						if (state.status === "closed") setState({ byTouch: event.pointerType === "touch", status: "open" });
+					}}
 					onPressStart={onIntent}
 					size="sm"
 					variant="ghost"
@@ -99,7 +109,7 @@ function ToolbarPicker({ children, icon, label, onInsert, onIntent }: ToolbarPic
 					{children((content, withShift) => {
 						// With Shift, as in Discord, the picker stays open for the next one
 						onInsert(content, !withShift);
-						if (!withShift) setIsOpen(false);
+						if (!withShift) setState(CLOSED);
 					}, !isTouch)}
 				</Popover.Dialog>
 			</Popover.Content>
@@ -175,6 +185,8 @@ interface MessageToolbarProps {
 	readonly placeholders: readonly MessagePlaceholder[];
 	readonly roles: readonly Role[];
 }
+
+type ToolbarPickerState = { readonly byTouch: boolean; readonly status: "open" } | { readonly status: "closed" };
 
 interface ToolbarPickerProps {
 	readonly children: (pick: Pick, shouldFocus: boolean) => ReactNode;
