@@ -1,5 +1,5 @@
 import { Popover } from "@heroui/react";
-import { type FocusEvent, type PointerEvent, type ReactNode, useEffect, useId, useReducer } from "react";
+import { type FocusEvent, type PointerEvent, type ReactNode, useEffect, useId, useReducer, useRef } from "react";
 import { initialTooltipState, tooltipReducer } from "@/components/tooltip-state.ts";
 
 // A mouse on its way across the trigger does not open it
@@ -10,13 +10,15 @@ const CLOSE_DELAY = 150;
  * A tooltip that also works without a pointer to hover with. HeroUI's `Tooltip` opens on hover and focus only, which a
  * touch screen has neither of (https://github.com/heroui-inc/heroui/issues/2036), so this is a `Popover`, which a
  * press opens and closes, taught the rest of a tooltip's manners: a mouse opens it by hovering the trigger and closes
- * it by leaving, the keyboard opens it by focusing the trigger, and Escape, moving on, scrolling or a press anywhere
- * else closes it.
+ * it by leaving, the keyboard opens it by focusing the trigger and holds it open against a mouse that leaves, and
+ * Escape, moving on, scrolling or a press anywhere else closes it.
  */
 export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }: ResponsiveTooltipProps) {
 	const id = useId();
 	const [{ status }, dispatch] = useReducer(tooltipReducer, initialTooltipState);
-	const open = status === "open" || status === "closing";
+	// How the focus came, as `:focus-visible` starts to match a trigger that a press focused once any key is pressed
+	const focusedByKeyboard = useRef(false);
+	const open = status !== "closed" && status !== "opening";
 	const active = status !== "closed";
 
 	useEffect(() => {
@@ -50,6 +52,13 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 		};
 	}, [id, active]);
 
+	function toggle(next: boolean) {
+		if (!next) return dispatch({ type: "dismissed" });
+
+		// Reopened after Escape, say: the keyboard's focus never left the trigger, so it holds the tooltip again
+		dispatch({ type: focusedByKeyboard.current ? "focused" : "shown" });
+	}
+
 	// Only a mouse hovers: a touch fires these around its tap too, and the press is what opens it there
 	const hoverProps = {
 		onPointerEnter: (event: PointerEvent) => {
@@ -61,7 +70,7 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 	};
 
 	return (
-		<Popover isOpen={open} onOpenChange={(next) => dispatch({ type: next ? "shown" : "dismissed" })}>
+		<Popover isOpen={open} onOpenChange={toggle}>
 			<Popover.Trigger<"button">
 				aria-label={ariaLabel}
 				className="rounded-lg"
@@ -76,12 +85,14 @@ export function ResponsiveTooltip({ "aria-label": ariaLabel, children, content }
 						data-responsive-tooltip={id}
 						onBlur={(event: FocusEvent<HTMLButtonElement>) => {
 							domProps.onBlur?.(event);
+							focusedByKeyboard.current = false;
 							dispatch({ type: "dismissed" });
 						}}
 						onFocus={(event: FocusEvent<HTMLButtonElement>) => {
 							domProps.onFocus?.(event);
 							// The keyboard's focus only: a press focuses the trigger as well, and then toggles it
-							if (event.target.matches(":focus-visible")) dispatch({ type: "shown" });
+							focusedByKeyboard.current = event.target.matches(":focus-visible");
+							if (focusedByKeyboard.current) dispatch({ type: "focused" });
 						}}
 						type="button"
 					/>
