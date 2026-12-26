@@ -40,8 +40,8 @@ return (
 
 `settingId` names the boolean field that turns the section's system on or off;
 its switch then sits in the heading. `useSettingsForm` also returns `settings`
-(the saved settings) and `lastSave` (the answer to the last save, for what a
-save reports beyond success).
+(the saved settings) and `lastSave` (how the last save went, for what a save
+reports beyond success).
 
 The section's `schema.ts` exports:
 
@@ -55,8 +55,18 @@ The section's `schema.ts` exports:
   spans fields in a `forward(check(…), ["field"])`, so its message shows under
   that field.
 
-After a save the form resets to the settings as the API stored them. A failed
-save keeps the edits and shows a toast.
+A save sends only the settings that were edited since the form was filled
+(`settingsPatch` in `dash/src/modules/dashboard/inactive-settings.ts`), so it
+leaves alone what another admin changed meanwhile. "Edited" compares what the
+schema makes of the values, not the values themselves. A setting that means
+nothing without another one (a list of channels and its mode) is sent with it:
+add such a pair to `READ_WITH`. With nothing edited the settings are only read
+again.
+
+After a save the form resets to the settings as the API stored them, except for
+what was edited while the save ran. A failed save keeps the edits and shows a
+toast. The save button says how the last save went only while the form holds
+the values of that save (`saveStatus`).
 
 ### Inactive values
 
@@ -68,9 +78,9 @@ tiered settings under the form's `inactive` key (`SettingsFormValues`), next to
 setting shows them under it from `inactive.<setting>` (`InactiveListField`, or
 a `SubField` for rows and the mention cooldown): removing one is an edit of
 that field. While the setting's own field is not its loaded value
-(`useIsLoadedValue`), an `InactiveWarning` says that saving deletes them.
-`settingsPatch` in `dash/src/modules/dashboard/inactive-settings.ts` decides
-what the save sends.
+(`useIsLoadedValue`), an `InactiveWarning` says that saving deletes them. For a
+setting that was not edited, `settingsPatch` sends the ones that remain when
+some were removed.
 
 ## Fields
 

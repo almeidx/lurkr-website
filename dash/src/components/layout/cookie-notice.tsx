@@ -19,7 +19,8 @@ export function CookieNotice({ defaultHasConsented }: { readonly defaultHasConse
 	function acceptCookies() {
 		Cookies.set(COOKIE_NOTICE_COOKIE, COOKIE_NOTICE_ACK, {
 			expires: 365,
-			sameSite: "strict",
+			// Lax, not strict: the server has to see it when a link on another site opens the dashboard
+			sameSite: "lax",
 			secure: true,
 		});
 

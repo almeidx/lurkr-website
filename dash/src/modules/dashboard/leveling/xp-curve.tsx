@@ -4,7 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { shownXp } from "@/modules/dashboard/leveling/shown-xp.ts";
-import { XpCurvePicker } from "@/modules/xp/xp-curve-picker.tsx";
+import { useXpCurveSelection, XpCurvePicker } from "@/modules/xp/xp-curve-picker.tsx";
 import { xpCurveError } from "@/modules/xp/xp-curve.ts";
 import { formatNumber } from "@/utils/format-number.ts";
 
@@ -17,6 +17,7 @@ const SUMMARY_LEVELS = [1, 10, 50, 100];
 
 export function XpCurve({ field }: { readonly field: AnyFieldApi }) {
 	const coefficients: number[] = field.state.value;
+	const selection = useXpCurveSelection(coefficients);
 	const [hasOpenedChart, setHasOpenedChart] = useState(false);
 
 	const validationError = xpCurveError(coefficients);
@@ -27,6 +28,7 @@ export function XpCurve({ field }: { readonly field: AnyFieldApi }) {
 				inputProps={{ ...fieldAria(field), onBlur: field.handleBlur }}
 				label={<Label>Select a preset or customize the XP curve…</Label>}
 				onChange={field.handleChange}
+				selection={selection}
 				value={coefficients}
 			/>
 

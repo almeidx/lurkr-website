@@ -1,5 +1,15 @@
 import { Button, Spinner, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { type KeyboardEvent, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+	type Dispatch,
+	type KeyboardEvent,
+	memo,
+	useEffect,
+	useId,
+	useMemo,
+	useReducer,
+	useRef,
+	useState,
+} from "react";
 import {
 	loadEmojiData,
 	setSkinTone,
@@ -10,6 +20,15 @@ import {
 } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { PickerSearch } from "@/modules/dashboard/messages/editor/picker-search.tsx";
 import {
+	COLUMNS,
+	FIRST,
+	initialPickerState,
+	move,
+	type PickerEvent,
+	pickerReducer,
+} from "@/modules/dashboard/messages/editor/picker-state.ts";
+import { hasPointerMoved } from "@/modules/dashboard/messages/editor/pointer-move.ts";
+import {
 	findEmojis,
 	serverEmoji,
 	standardEmoji,
@@ -19,7 +38,6 @@ import { EmojiImage, UnicodeEmoji } from "@/modules/dashboard/messages/emoji-ima
 import type { MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import type { Emoji } from "@/utils/discord.ts";
 
-const COLUMNS = 8;
 const CELL_HEIGHT = 40;
 const HEADING_HEIGHT = 28;
 const LIST_HEIGHT = 288;
@@ -28,18 +46,16 @@ const DRAWN_ROWS_AROUND = 4;
 const PASSING_ROWS = 3;
 const SETTLE_DELAY = 120;
 
-const FIRST: Position = { index: 0, section: 0 };
-
 const SKIN_TONE_SAMPLES = ["👏", "👏🏻", "👏🏼", "👏🏽", "👏🏾", "👏🏿"];
 const SKIN_TONE_LABELS = ["No", "Light", "Medium-light", "Medium", "Medium-dark", "Dark"];
 
 // A row has its images once it is in view or about to be, and keeps them: each is a file to fetch and parse
 function EmojiSection({
 	activeIndex,
+	dispatch,
 	drawnFrom,
 	drawnTo,
 	id,
-	onActiveChange,
 	onPick,
 	section,
 	sectionIndex,
@@ -82,7 +98,9 @@ function EmojiSection({
 						key={cell.key}
 						onClick={(event) => onPick(cell.insert, event.shiftKey)}
 						onPointerMove={() => {
-							if (index !== activeIndex) onActiveChange({ index, section: sectionIndex });
+							if (index !== activeIndex && hasPointerMoved()) {
+								dispatch({ position: { index, section: sectionIndex }, type: "pointed" });
+							}
 						}}
 						// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an `<option>` cannot hold an image
 						role="option"
@@ -109,28 +127,32 @@ function isDrawn(rows: ReadonlySet<number>, from: number, to: number) {
 export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 	const data = useEmojiData();
 	const skinTone = useSkinTone();
-	const [query, setQuery] = useState("");
-	const [active, setActive] = useState(FIRST);
-	// Left and right move the caret in what was typed in the search field, until up or down has gone into the grid
-	const [isInGrid, setIsInGrid] = useState(false);
-	const [scrolledRows, setScrolledRows] = useState(0);
-	const lastScroll = useRef({ rows: 0, timer: 0 });
-	const movedByKey = useRef(false);
-	const listRef = useRef<HTMLDivElement>(null);
+	const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
+	const { query } = state;
+	const [settledRows, setSettledRows] = useState(0);
+	// A ref: nothing is rendered while the scroll is passing by
+	const scroll = useRef<ListScroll>({ rows: 0, status: "settled" });
 	const scrollerRef = useRef<HTMLDivElement>(null);
 	const listId = useId();
 
-	useEffect(() => () => clearTimeout(lastScroll.current.timer), []);
+	useEffect(() => () => stopTimer(scroll.current), []);
+
+	function settle(rows: number) {
+		stopTimer(scroll.current);
+		scroll.current = { rows, status: "settled" };
+		setSettledRows(rows);
+	}
 
 	function handleScroll(scrollTop: number) {
 		const rows = Math.floor(scrollTop / CELL_HEIGHT);
-		const isPassing = Math.abs(rows - lastScroll.current.rows) >= PASSING_ROWS;
 
-		clearTimeout(lastScroll.current.timer);
-		lastScroll.current.rows = rows;
+		if (Math.abs(rows - scroll.current.rows) < PASSING_ROWS) {
+			settle(rows);
+			return;
+		}
 
-		if (isPassing) lastScroll.current.timer = window.setTimeout(() => setScrolledRows(rows), SETTLE_DELAY);
-		else setScrolledRows(rows);
+		stopTimer(scroll.current);
+		scroll.current = { rows, status: "passing", timer: window.setTimeout(() => settle(rows), SETTLE_DELAY) };
 	}
 
 	const search = query.trim().toLowerCase().replaceAll(":", "").replaceAll(/\s+/g, "_");
@@ -158,16 +180,9 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 		return rowsTop;
 	});
 
-	const position = sections[active.section]?.cells[active.index] ? active : FIRST;
+	const position = sections[state.position.section]?.cells[state.position.index] ? state.position : FIRST;
 	const cell = sections[position.section]?.cells[position.index];
 	const activeId = cell ? `${listId}-${position.section}-${position.index}` : undefined;
-
-	useLayoutEffect(() => {
-		if (!movedByKey.current || !activeId) return;
-
-		movedByKey.current = false;
-		listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-	}, [activeId]);
 
 	function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
 		if (event.key === "Enter") {
@@ -179,12 +194,17 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 
 		const isVertical = event.key === "ArrowDown" || event.key === "ArrowUp";
 		const isHorizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
-		if (!isVertical && !(isHorizontal && (isInGrid || query === ""))) return;
+		if (!isVertical && !(isHorizontal && state.status === "grid")) return;
 
 		event.preventDefault();
-		movedByKey.current = true;
-		setIsInGrid(true);
-		setActive(move(sections, position, event.key));
+		if (!cell) return;
+
+		const next = move(sections, position, event.key);
+		dispatch({ position: next, type: "moved" });
+		// Every cell is in the page, drawn or not. The pointer never scrolls the list: it is on a cell in view
+		if (next !== position) {
+			document.querySelector(`#${listId}-${next.section}-${next.index}`)?.scrollIntoView({ block: "nearest" });
+		}
 	}
 
 	return (
@@ -195,13 +215,8 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 				listId={listId}
 				onKeyDown={handleKeyDown}
 				onQueryChange={(next) => {
-					setQuery(next);
-					setActive(FIRST);
-					setIsInGrid(false);
-
-					clearTimeout(lastScroll.current.timer);
-					lastScroll.current.rows = 0;
-					setScrolledRows(0);
+					dispatch({ query: next, type: "typed" });
+					settle(0);
 					if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
 				}}
 				query={query}
@@ -216,11 +231,11 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 				role="presentation"
 			>
 				{/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `<select>` cannot be a grid of images */}
-				<div aria-label="Emojis" id={listId} ref={listRef} role="listbox">
+				<div aria-label="Emojis" id={listId} role="listbox">
 					{sections.map((section, index) => {
 						const rows = Math.ceil(section.cells.length / COLUMNS);
 						const first =
-							Math.floor((scrolledRows * CELL_HEIGHT - (sectionTops[index] ?? 0)) / CELL_HEIGHT) - DRAWN_ROWS_AROUND;
+							Math.floor((settledRows * CELL_HEIGHT - (sectionTops[index] ?? 0)) / CELL_HEIGHT) - DRAWN_ROWS_AROUND;
 						const last = first + Math.ceil(LIST_HEIGHT / CELL_HEIGHT) + 1 + 2 * DRAWN_ROWS_AROUND;
 						// The same two numbers for every section that is not in view, which is then not rendered again
 						const isInView = last > 0 && first < rows;
@@ -228,11 +243,11 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 						return (
 							<MemoizedEmojiSection
 								activeIndex={index === position.section ? position.index : -1}
+								dispatch={dispatch}
 								drawnFrom={isInView ? Math.max(first, 0) : 0}
 								drawnTo={isInView ? Math.min(last, rows) : 0}
 								id={`${listId}-${index}`}
 								key={section.name}
-								onActiveChange={setActive}
 								onPick={onPick}
 								section={section}
 								sectionIndex={index}
@@ -261,6 +276,10 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 			<PickerFooter cell={cell} skinTone={skinTone} />
 		</div>
 	);
+}
+
+function stopTimer(scroll: ListScroll) {
+	if (scroll.status === "passing") clearTimeout(scroll.timer);
 }
 
 function PickerFooter({ cell, skinTone }: PickerFooterProps) {
@@ -345,45 +364,14 @@ function EmojiGlyph({ cell }: { readonly cell: Suggestion }) {
 	);
 }
 
-function move(sections: readonly Section[], { index, section }: Position, key: string): Position {
-	const count = sections[section]?.cells.length ?? 0;
-	const previous = sections[section - 1]?.cells.length;
-	const next = sections[section + 1]?.cells.length;
-	const column = index % COLUMNS;
-
-	switch (key) {
-		case "ArrowRight":
-			if (index + 1 < count) return { index: index + 1, section };
-			return next === undefined ? { index, section } : { index: 0, section: section + 1 };
-
-		case "ArrowLeft":
-			if (index > 0) return { index: index - 1, section };
-			return previous === undefined ? { index, section } : { index: previous - 1, section: section - 1 };
-
-		case "ArrowDown":
-			if (index + COLUMNS < count) return { index: index + COLUMNS, section };
-			if (index - column + COLUMNS < count) return { index: count - 1, section };
-			return next === undefined ? { index, section } : { index: Math.min(column, next - 1), section: section + 1 };
-
-		default: {
-			if (index >= COLUMNS) return { index: index - COLUMNS, section };
-			if (previous === undefined) return { index, section };
-
-			const lastRow = previous - 1 - ((previous - 1) % COLUMNS);
-			return { index: Math.min(lastRow + column, previous - 1), section: section - 1 };
-		}
-	}
-}
-
 interface Section {
 	readonly cells: readonly Suggestion[];
 	readonly name: string;
 }
 
-interface Position {
-	readonly index: number;
-	readonly section: number;
-}
+type ListScroll =
+	| { readonly rows: number; readonly status: "passing"; readonly timer: number }
+	| { readonly rows: number; readonly status: "settled" };
 
 interface EmojiPickerProps {
 	readonly emojis: readonly Emoji[];
@@ -403,10 +391,10 @@ interface DrawnRows {
 
 interface EmojiSectionProps {
 	readonly activeIndex: number;
+	readonly dispatch: Dispatch<PickerEvent>;
 	readonly drawnFrom: number;
 	readonly drawnTo: number;
 	readonly id: string;
-	readonly onActiveChange: (position: Position) => void;
 	readonly onPick: (content: MessageToken | string, withShift: boolean) => void;
 	readonly section: Section;
 	readonly sectionIndex: number;

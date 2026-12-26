@@ -1,11 +1,21 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useIsMutating } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { getOptionalLevelingResource } from "@/modules/dashboard/api.ts";
-import { type GetImportStatusResponse, StartImportError } from "@/modules/dashboard/import/api-types.ts";
+import { getOptionalLevelingResource, optionalResource, type OptionalResource } from "@/modules/dashboard/api.ts";
+import {
+	type GetImportStatusResponse,
+	StartImportError,
+	type StartImportOutcome,
+} from "@/modules/dashboard/import/api-types.ts";
+import {
+	botImportState,
+	type ImportStart,
+	isImportPolled,
+	isKnownImportKept,
+} from "@/modules/dashboard/import/bot-import-state.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
 import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
@@ -13,7 +23,7 @@ import { Time } from "@/utils/time.ts";
 
 const STATUS_POLL_INTERVAL = 5 * Time.Seconds;
 
-export const importBotData = createServerFn({ method: "POST" })
+const importBotData = createServerFn({ method: "POST" })
 	.validator((data: { guildId: string; values: ImportValues }) => ({
 		guildId: parse(requiredSnowflake, data.guildId),
 		options: parse(importBotDataSchema, data.values),
@@ -36,10 +46,18 @@ export const importBotData = createServerFn({ method: "POST" })
 		}
 	});
 
-/**
- * The guild's latest leveling import, or `null` if there is none or it can't be loaded. The status is secondary to
- * the import form, so a failure only hides it.
- */
+/** Starts an import of the levels from another bot. The server answers with the API's response, or why it failed. */
+export async function startBotImport(guildId: Snowflake, values: ImportValues): Promise<StartImportOutcome> {
+	const result = await importBotData({ data: { guildId, values } });
+
+	if (!("error" in result)) {
+		return "started";
+	}
+
+	return result.error === StartImportError.RateLimited ? "rateLimited" : "failed";
+}
+
+/** The guild's latest leveling import. */
 const getImportStatus = createServerFn()
 	.validator((guildId: string) => guildId)
 	.handler(async ({ data: guildId }) =>
@@ -47,15 +65,27 @@ const getImportStatus = createServerFn()
 	);
 
 /**
- * The guild's latest leveling import, polled while it runs. A status that could not be read is `null` too: after an
- * import `started` from the page, it is polled until it shows up.
+ * The guild's latest leveling import, polled while it runs. From a `start` on the page, it is also polled until it
+ * shows up, and after a read that failed until one succeeds.
  */
-export function importStatusQueryOptions(guildId: string, started = false) {
+export function importStatusQueryOptions(guildId: string, start: ImportStart = null) {
 	return queryOptions({
-		queryFn: async () => getImportStatus({ data: guildId }),
+		queryFn: async ({ client, queryKey }) => {
+			const latest = optionalResource(await getImportStatus({ data: guildId }));
+			const known = client.getQueryData<OptionalResource<GetImportStatusResponse>>(queryKey);
+
+			// The query keeps its data when a read throws
+			if (isKnownImportKept(latest, known)) {
+				throw new Error("Failed to read the leveling import status");
+			}
+
+			return latest;
+		},
 		queryKey: [...queryKeys.guild(guildId), "leveling-import"] as const,
-		refetchInterval: ({ state: { data } }) =>
-			(data ? data.completedAt === null : started) ? STATUS_POLL_INTERVAL : false,
+		refetchInterval: ({ state: { data, dataUpdatedAt, status } }) =>
+			data !== undefined && isImportPolled(botImportState(start, data, dataUpdatedAt), status === "error")
+				? STATUS_POLL_INTERVAL
+				: false,
 	});
 }
 
@@ -68,4 +98,13 @@ export async function importLurkrBackup(guildId: Snowflake, backup: File) {
 	body.append("file", backup);
 
 	return api.post(`levels/${guildId}/import/lurkr`, { body, timeout: false }).json<{ count: number }>();
+}
+
+/** The key of the mutation that uploads a guild's Lurkr backup. */
+export function lurkrImportKey(guildId: Snowflake) {
+	return [...queryKeys.guild(guildId), "lurkr-import"] as const;
+}
+
+export function useIsLurkrImportRunning(guildId: Snowflake) {
+	return useIsMutating({ mutationKey: lurkrImportKey(guildId) }) > 0;
 }

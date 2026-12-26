@@ -174,8 +174,10 @@ function MessagePreview({ channels, children, guildId, issues, request, roles }:
 
 							<div className="col-span-2 @sm:col-span-1 @sm:col-start-2">
 								<SessionUser>
-									{(user) => (
-										<MessagePreviewContext value={{ channels, roles, user }}>
+									{(session) => (
+										<MessagePreviewContext
+											value={{ channels, roles, user: session.status === "signedIn" ? session.user : null }}
+										>
 											{content ? (
 												<div className="leading-[1.375rem] [overflow-wrap:anywhere] whitespace-pre-wrap">
 													<MessageMarkup format={MESSAGE_FORMATS.content} jumbo text={content} />

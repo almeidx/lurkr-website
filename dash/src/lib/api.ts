@@ -1,5 +1,6 @@
 import ky, { type AfterResponseHook, type BeforeErrorHook, type BeforeRequestHook, isHTTPError } from "ky";
 import { clearToken, getToken } from "@/lib/token-cookie.ts";
+import { Time } from "@/utils/time.ts";
 
 if (!import.meta.env.VITE_API_URL) {
 	throw new Error("VITE_API_URL is not defined");
@@ -66,6 +67,31 @@ const clearMalformedToken: AfterResponseHook = ({ response }) => {
 	}
 };
 
+// Someone waits about 10 seconds for a page. A request is retried 3 times at most, so its waits add up to 9.
+const MAX_RETRY_WAIT = 3 * Time.Seconds;
+
+/**
+ * Whether the API asks for a longer wait than `maxRetryAfter`. Such a request fails at once: ky alone would cut the
+ * wait short and retry anyway, and the API bans clients that keep asking while they are rate limited.
+ */
+function asksForLongWait(error: Error) {
+	if (!isHTTPError(error)) {
+		return false;
+	}
+
+	const { afterStatusCodes, maxRetryAfter } = error.options.retry;
+	const retryAfter = error.response.headers.get("Retry-After");
+	if (retryAfter === null || !afterStatusCodes.includes(error.response.status)) {
+		return false;
+	}
+
+	// Seconds or a date
+	const seconds = Number(retryAfter);
+	const wait = Number.isNaN(seconds) ? Date.parse(retryAfter) - Date.now() : seconds * Time.Seconds;
+
+	return wait > maxRetryAfter;
+}
+
 /**
  * Anonymous requests. They carry no credentials, so the server can share their responses between visitors: see
  * `cachedPublicGet`.
@@ -76,6 +102,11 @@ export const publicApi = ky.create({
 	prefix: import.meta.env.VITE_API_URL,
 	retry: {
 		limit: 3,
+		// Also cuts short the wait for `X-RateLimit-Reset`, which ky falls back to: the API sends it with every answer, so
+		// on a 503 it says nothing about when to retry.
+		maxRetryAfter: MAX_RETRY_WAIT,
+		// `undefined` leaves the decision to the other options
+		shouldRetry: ({ error }) => (asksForLongWait(error) ? false : undefined),
 		statusCodes: [429, 500, 502, 503, 504],
 	},
 	timeout: 30_000,
