@@ -7,6 +7,12 @@ import { ExternalLink } from "@/components/external-link.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
 import { userGuildsQueryOptions } from "@/modules/session/api.ts";
+import {
+	initialLookupSource,
+	lookupGuildId,
+	lookupTerm,
+	settleLookupSource,
+} from "@/modules/status/server-lookup-state.ts";
 import { SHARD_HEALTH } from "@/modules/status/shard-health.ts";
 import {
 	formatLastSeen,
@@ -18,7 +24,6 @@ import {
 	shardOfGuild,
 } from "@/modules/status/shard-status.ts";
 import { guildIcon } from "@/utils/discord-cdn.ts";
-import { isSnowflake } from "@/utils/snowflake.ts";
 
 const SERVER_ID_HELP = "https://support.discord.com/hc/en-us/articles/206346498";
 
@@ -31,31 +36,28 @@ export function useServerLookup() {
 	const navigate = useNavigate();
 	const hydrated = useHydrated();
 	const hash = useLocation({ select: (location) => location.hash });
-	const [typed, setTyped] = useState<string | null>(null);
-	const [seenHash, setSeenHash] = useState(hash);
+	const [source, setSource] = useState(initialLookupSource);
 
-	// A link opened while the page is up changes the hash without loading the page again: it replaces what was typed.
-	// The hash this hook writes is what was typed, so it changes nothing.
-	if (hash !== seenHash) {
-		setSeenHash(hash);
-		if (isSnowflake(hash) && hash !== typed) {
-			setTyped(null);
-		}
+	// A link opened while the page is up changes the hash without loading the page again. What was typed is then dropped
+	// for good, not only hidden: going back must not bring it up again.
+	const settled = settleLookupSource(source, hash);
+	if (settled !== source) {
+		setSource(settled);
 	}
 
-	const term = typed ?? (hydrated && isSnowflake(hash) ? hash : "");
+	const term = lookupTerm(settled, hydrated ? hash : "");
 
 	function setTerm(value: string) {
 		const next = value.trim();
-		setTyped(next);
+		setSource({ hash, status: "typed", term: next });
 
-		const nextHash = isSnowflake(next) ? next : "";
+		const nextHash = lookupGuildId(next) ?? "";
 		if (nextHash !== hash) {
 			void navigate({ hash: nextHash, hashScrollIntoView: false, replace: true, resetScroll: false, to: "." });
 		}
 	}
 
-	return { guildId: isSnowflake(term) ? term : null, setTerm, term };
+	return { guildId: lookupGuildId(term), setTerm, term };
 }
 
 export function ServerLookup({ lookup: { guildId, setTerm, term }, shards }: ServerLookupProps) {
