@@ -15,10 +15,21 @@ import {
 	type LexicalEditor,
 	mergeRegister,
 } from "lexical";
-import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import {
+	type AutocompleteEvent,
+	autocompleteReducer,
+	initialAutocompleteState,
+} from "@/modules/dashboard/messages/editor/autocomplete-state.ts";
 import { loadEmojiData, useEmojiData, useSkinTone } from "@/modules/dashboard/messages/editor/emoji-data.ts";
-import { $insertContent, $locate, $offsetOf, $selectOffsets } from "@/modules/dashboard/messages/editor/projection.ts";
+import {
+	$insertContent,
+	$locate,
+	$messageText,
+	$offsetOf,
+	$selectOffsets,
+} from "@/modules/dashboard/messages/editor/projection.ts";
 import {
 	suggestEmojis,
 	type Suggestion,
@@ -44,7 +55,13 @@ const LIST_LABELS = { ":": "Emojis", "@": "Roles", "{": "Placeholders" } as cons
 
 export function useMessageAutocomplete({ emojis, format, placeholders, roles }: MessageAutocompleteOptions) {
 	const [editor] = useLexicalComposerContext();
-	const [active, setActive] = useState<ActiveQuery | null>(null);
+	const [state, setState] = useState(initialAutocompleteState);
+	// Not `useReducer`, which renders for every event, also when the state stays the same
+	const dispatch = useCallback(
+		(event: AutocompleteEvent) => setState((previous) => autocompleteReducer(previous, event)),
+		[],
+	);
+	const active = state.status === "open" ? state.query : null;
 	const menuRef = useRef<HTMLDivElement>(null);
 	const listId = useId();
 
@@ -59,35 +76,25 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 		return format.emojis ? suggestEmojis(emojis, standardEmojis, query, skinTone, MAX_SUGGESTIONS) : NONE;
 	}, [trigger, query, format, emojis, placeholders, roles, skinTone, standardEmojis]);
 	const isOpen = suggestions.length > 0;
-	const activeIndex = active ? Math.min(active.index, suggestions.length - 1) : 0;
+	const activeIndex = state.status === "open" ? Math.min(state.index, suggestions.length - 1) : 0;
+	const isPointed = state.status === "open" && state.isPointed;
 
 	useEffect(
 		() =>
 			mergeRegister(
 				editor.registerUpdateListener(({ editorState }) => {
-					const next = editorState.read(() => $findQuery());
-
-					// Either being null gives `next`, which is `previous` when both are
-					setActive((previous) =>
-						previous &&
-						next &&
-						previous.start === next.start &&
-						previous.trigger === next.trigger &&
-						previous.query === next.query
-							? previous
-							: next,
-					);
+					dispatch(editorState.read(() => ({ message: $messageText(), query: $findQuery(), type: "updated" })));
 				}),
 				editor.registerCommand(
 					BLUR_COMMAND,
 					() => {
-						setActive(null);
+						dispatch({ type: "blurred" });
 						return false;
 					},
 					COMMAND_PRIORITY_NORMAL,
 				),
 			),
-		[editor],
+		[editor, dispatch],
 	);
 
 	useEffect(() => {
@@ -99,7 +106,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 
 		const move = (step: number) => (event: KeyboardEvent) => {
 			event.preventDefault();
-			setActive({ ...active, index: (activeIndex + step + suggestions.length) % suggestions.length });
+			dispatch({ count: suggestions.length, step, type: "moved" });
 			return true;
 		};
 
@@ -122,13 +129,13 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 				KEY_ESCAPE_COMMAND,
 				(event) => {
 					event.preventDefault();
-					setActive(null);
+					dispatch({ message: $messageText(), type: "dismissed" });
 					return true;
 				},
 				COMMAND_PRIORITY_NORMAL,
 			),
 		);
-	}, [editor, active, activeIndex, isOpen, suggestions, format.spaced]);
+	}, [editor, dispatch, active, activeIndex, isOpen, suggestions, format.spaced]);
 
 	// After every render: the suggestions, and with them the height of the menu, change without the query moving
 	useLayoutEffect(() => {
@@ -136,7 +143,8 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 		if (!menu || !active) return;
 
 		placeMenu(menu, editor, active);
-		menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+		// Scrolling to an option that the edge cuts would move it from under the pointer
+		if (!isPointed) menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
 	});
 
 	useEffect(() => {
@@ -174,7 +182,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 							activeIndex={activeIndex}
 							id={listId}
 							label={LIST_LABELS[active.trigger]}
-							onActiveChange={(index) => setActive({ ...active, index })}
+							onActiveChange={(index) => dispatch({ index, type: "hovered" })}
 							onPick={(suggestion) => editor.update(() => $insertSuggestion(active, suggestion.insert, format.spaced))}
 							suggestions={suggestions}
 						/>
@@ -190,7 +198,7 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 	};
 }
 
-function $findQuery(): ActiveQuery | null {
+function $findQuery(): AutocompleteQuery | null {
 	const selection = $getSelection();
 	if (!$isRangeSelection(selection) || !selection.isCollapsed() || selection.anchor.type !== "text") return null;
 
@@ -208,15 +216,15 @@ function $findQuery(): ActiveQuery | null {
 	}
 
 	const query = findAutocompleteQuery(before);
-	return query && { ...query, index: 0, start: $offsetOf(selection.anchor) - before.length + query.start };
+	return query && { ...query, start: $offsetOf(selection.anchor) - before.length + query.start };
 }
 
-function $insertSuggestion({ query, start }: ActiveQuery, content: MessageToken | string, spaced: boolean) {
+function $insertSuggestion({ query, start }: AutocompleteQuery, content: MessageToken | string, spaced: boolean) {
 	const typed = $selectOffsets(start, start + 1 + query.length);
 	if (typed) $insertContent(typed, content, spaced);
 }
 
-function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: ActiveQuery) {
+function placeMenu(menu: HTMLElement, editor: LexicalEditor, { start }: AutocompleteQuery) {
 	const [key, offset] = editor.getEditorState().read(() => {
 		const paragraph = $getRoot().getFirstChild();
 		return $isElementNode(paragraph) ? $locate(paragraph, start + 1) : [];
@@ -261,9 +269,4 @@ interface MessageAutocompleteOptions {
 	readonly format: MessageFormat;
 	readonly placeholders: readonly MessagePlaceholder[];
 	readonly roles: readonly Role[];
-}
-
-// `start` is an offset in the whole text: the node the trigger character is in is replaced when its style changes
-interface ActiveQuery extends AutocompleteQuery {
-	readonly index: number;
 }
