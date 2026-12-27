@@ -117,6 +117,11 @@ cookie itself. Put what it depends on in the key, and pass the `signal`
 from the query function to ky, so a superseded request is cancelled and can
 never overwrite a newer answer. Debounce the input, not the query.
 
+The status of a leveling import, which is polled, and the leveling export are
+read that way too, by `getOptionalLevelingResource`: it saves a request to the
+Worker for each read the browser makes. Their pages still load them on the
+server first, where `api` forwards the token.
+
 ## Search params
 
 A route declares its search params with a valibot schema as `validateSearch`.
