@@ -60,35 +60,27 @@ type SearchParams = Record<string, boolean | number | string | undefined>;
 export type OptionalResource<Data> = Data | "unreadable" | null;
 
 /**
- * An `OptionalResource` as a server function sends it, with `false` for `"unreadable"`: a tab opened before the two were
- * told apart reads `false` as none, and any other value as the resource.
- */
-type OptionalResourceAnswer<Data> = Data | false | null;
-
-export function optionalResource<Data>(answer: OptionalResourceAnswer<Data>): OptionalResource<Data> {
-	return answer === false ? "unreadable" : answer;
-}
-
-/**
- * Reads `resource` of a guild's leveling data for a page that works without it. A failure to load it is logged as
- * failing to fetch `what`. Turn the answer into the resource with `optionalResource`.
+ * Reads `resource` of a guild's leveling data for a page that works without it, straight from the API in the browser
+ * too. The API answers with a 404 or with `noneStatus` when there is none. Any other failure to load it is logged as
+ * failing to fetch `what`.
  */
 export async function getOptionalLevelingResource<Data>(
 	guildId: string,
 	resource: string,
 	what: string,
-): Promise<OptionalResourceAnswer<Data>> {
+	noneStatus: number,
+): Promise<OptionalResource<Data>> {
 	assertGuildId(guildId);
 
 	try {
 		return await api.get(`levels/${guildId}/${resource}`).json<Data>();
 	} catch (error) {
-		if (isHTTPError(error) && error.response.status === 404) {
+		if (isHTTPError(error) && (error.response.status === 404 || error.response.status === noneStatus)) {
 			return null;
 		}
 
 		console.error(`Failed to fetch ${what}`, error);
-		return false;
+		return "unreadable";
 	}
 }
 

@@ -4,7 +4,7 @@ import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
-import { getOptionalLevelingResource, optionalResource, type OptionalResource } from "@/modules/dashboard/api.ts";
+import { getOptionalLevelingResource, type OptionalResource } from "@/modules/dashboard/api.ts";
 import {
 	type GetImportStatusResponse,
 	StartImportError,
@@ -22,6 +22,9 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
 
 const STATUS_POLL_INTERVAL = 5 * Time.Seconds;
+
+/** What the API answers with for a guild that never had an import. */
+const NO_IMPORT_STATUS = 409;
 
 const importBotData = createServerFn({ method: "POST" })
 	.validator((data: { guildId: string; values: ImportValues }) => ({
@@ -57,13 +60,6 @@ export async function startBotImport(guildId: Snowflake, values: ImportValues): 
 	return result.error === StartImportError.RateLimited ? "rateLimited" : "failed";
 }
 
-/** The guild's latest leveling import. */
-const getImportStatus = createServerFn()
-	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) =>
-		getOptionalLevelingResource<GetImportStatusResponse>(guildId, "import", "the leveling import status"),
-	);
-
 /**
  * The guild's latest leveling import, polled while it runs. From a `start` on the page, it is also polled until it
  * shows up, and after a read that failed until one succeeds.
@@ -71,7 +67,12 @@ const getImportStatus = createServerFn()
 export function importStatusQueryOptions(guildId: string, start: ImportStart = null) {
 	return queryOptions({
 		queryFn: async ({ client, queryKey }) => {
-			const latest = optionalResource(await getImportStatus({ data: guildId }));
+			const latest = await getOptionalLevelingResource<GetImportStatusResponse>(
+				guildId,
+				"import",
+				"the leveling import status",
+				NO_IMPORT_STATUS,
+			);
 			const known = client.getQueryData<OptionalResource<GetImportStatusResponse>>(queryKey);
 
 			// The query keeps its data when a read throws
