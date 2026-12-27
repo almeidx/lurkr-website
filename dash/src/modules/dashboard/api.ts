@@ -1,14 +1,10 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
-import { parse } from "valibot";
-import { type ActionResult, refusalAsData } from "@/lib/action-result.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import type { GuildMetadata, GuildSettingsPatch, GuildWithSettings } from "@/modules/dashboard/api-types.ts";
 import { invalidateLeaderboards } from "@/modules/leaderboard/api.ts";
-import { requiredSnowflake } from "@/utils/schemas.ts";
 import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
 
 export const guildKeys = {
@@ -35,10 +31,10 @@ export function assertGuildId(guildId: string) {
 const GUILD_UNAVAILABLE_STATUSES = new Set([401, 403, 404]);
 
 /**
- * Reads `path` of a guild's dashboard (`""` for the guild itself), for the server function of a page's query. A guild
- * that does not exist, or is not the user's to configure, is a 404 for every page of the dashboard, which the layout's
- * route shows. The 404 has to name that route: thrown by a section's page it would be taken for the section's own, which
- * has no `notFoundComponent`, and no boundary above would show it.
+ * Reads `path` of a guild's dashboard (`""` for the guild itself), for a page's query. A guild that does not exist, or
+ * is not the user's to configure, is a 404 for every page of the dashboard, which the layout's route shows. The 404 has
+ * to name that route: thrown by a section's page it would be taken for the section's own, which has no
+ * `notFoundComponent`, and no boundary above would show it.
  */
 export async function getGuildResource<Data>(guildId: string, path: "" | `/${string}`, searchParams?: SearchParams) {
 	assertGuildId(guildId);
@@ -60,9 +56,8 @@ type SearchParams = Record<string, boolean | number | string | undefined>;
 export type OptionalResource<Data> = Data | "unreadable" | null;
 
 /**
- * Reads `resource` of a guild's leveling data for a page that works without it, straight from the API in the browser
- * too. The API answers with a 404 or with `noneStatus` when there is none. Any other failure to load it is logged as
- * failing to fetch `what`.
+ * Reads `resource` of a guild's leveling data for a page that works without it. The API answers with a 404 or with
+ * `noneStatus` when there is none. Any other failure to load it is logged as failing to fetch `what`.
  */
 export async function getOptionalLevelingResource<Data>(
 	guildId: string,
@@ -84,53 +79,38 @@ export async function getOptionalLevelingResource<Data>(
 	}
 }
 
-const getGuildMetadata = createServerFn()
-	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => getGuildResource<GuildMetadata>(guildId, "/metadata"));
-
 /**
  * The guild of a dashboard: its name, icon and premium status. The layout's route waits for it, which makes an unknown
  * guild a 404 and one that can't be read the route's error, and the server pickers read it.
  */
 export function guildMetadataQueryOptions(guildId: string) {
 	return queryOptions({
-		queryFn: async () => getGuildMetadata({ data: guildId }),
+		queryFn: async () => getGuildResource<GuildMetadata>(guildId, "/metadata"),
 		queryKey: guildKeys.metadata(guildId),
 	});
 }
 
-const getGuildSettings = createServerFn()
-	.validator((guildId: string) => guildId)
-	.handler(async ({ data: guildId }) => getGuildResource<GuildWithSettings>(guildId, ""));
-
 /** A guild with its settings. Every page of a guild's dashboard reads the same query, and a save refetches it. */
 export function guildSettingsQueryOptions(guildId: string) {
 	return queryOptions({
-		queryFn: async () => getGuildSettings({ data: guildId }),
+		queryFn: async () => getGuildResource<GuildWithSettings>(guildId, ""),
 		queryKey: guildKeys.settings(guildId),
 	});
 }
 
-export type SaveResult = ActionResult<{
+export interface SavedSettings {
 	/** Roles the save took off the mention cooldown while unmentionable, which stay that way. */
 	readonly untrackedMentionedRoleIds: Snowflake[];
-}>;
+}
 
 /** Saves some of a guild's settings. Follow a save that went through with `invalidateGuildSettings`. */
-export const patchGuildSettings = createServerFn({ method: "POST" })
-	.validator((data: { guildId: string; settings: GuildSettingsPatch }) => ({
-		guildId: parse(requiredSnowflake, data.guildId),
-		settings: data.settings,
-	}))
-	.handler(async ({ data: { guildId, settings } }): Promise<SaveResult> =>
-		refusalAsData(
-			`update guild ${guildId} settings`,
-			api
-				.patch(`guilds/${guildId}`, { json: settings })
-				.json<{ untrackedMentionedRoleIds?: Snowflake[] }>()
-				.then(({ untrackedMentionedRoleIds = [] }) => ({ untrackedMentionedRoleIds })),
-		),
-	);
+export async function patchGuildSettings(guildId: Snowflake, settings: GuildSettingsPatch): Promise<SavedSettings> {
+	const { untrackedMentionedRoleIds = [] } = await api
+		.patch(`guilds/${guildId}`, { json: settings })
+		.json<Partial<SavedSettings>>();
+
+	return { untrackedMentionedRoleIds };
+}
 
 /**
  * Brings the cache in line with a write to a guild's settings: the settings, everything keyed under them, and the

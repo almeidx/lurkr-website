@@ -1,15 +1,10 @@
 import { queryOptions, useIsMutating } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { parse } from "valibot";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
 import { getOptionalLevelingResource, type OptionalResource } from "@/modules/dashboard/api.ts";
-import {
-	type GetImportStatusResponse,
-	StartImportError,
-	type StartImportOutcome,
-} from "@/modules/dashboard/import/api-types.ts";
+import type { GetImportStatusResponse, StartImportOutcome } from "@/modules/dashboard/import/api-types.ts";
 import {
 	botImportState,
 	type ImportStart,
@@ -17,7 +12,6 @@ import {
 	isKnownImportKept,
 } from "@/modules/dashboard/import/bot-import-state.ts";
 import { importBotDataSchema, type ImportValues } from "@/modules/dashboard/import/schema.ts";
-import { requiredSnowflake } from "@/utils/schemas.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 import { Time } from "@/utils/time.ts";
 
@@ -26,38 +20,19 @@ const STATUS_POLL_INTERVAL = 5 * Time.Seconds;
 /** What the API answers with for a guild that never had an import. */
 const NO_IMPORT_STATUS = 409;
 
-const importBotData = createServerFn({ method: "POST" })
-	.validator((data: { guildId: string; values: ImportValues }) => ({
-		guildId: parse(requiredSnowflake, data.guildId),
-		options: parse(importBotDataSchema, data.values),
-	}))
-	.handler(async ({ data: { guildId, options } }) => {
-		try {
-			return await api.post(`levels/${guildId}/import`, { json: options }).json<{ id: string }>();
-		} catch (error) {
-			if (isHTTPError(error)) {
-				if (error.response.status === 429) {
-					return { error: StartImportError.RateLimited };
-				}
-
-				console.error("Failed to start leveling import", error.response.status, error.data);
-			} else {
-				console.error("Failed to start leveling import", error);
-			}
-
-			return { error: StartImportError.Unknown };
-		}
-	});
-
-/** Starts an import of the levels from another bot. The server answers with the API's response, or why it failed. */
+/** Starts an import of the levels from another bot. */
 export async function startBotImport(guildId: Snowflake, values: ImportValues): Promise<StartImportOutcome> {
-	const result = await importBotData({ data: { guildId, values } });
-
-	if (!("error" in result)) {
+	try {
+		await api.post(`levels/${guildId}/import`, { json: parse(importBotDataSchema, values) });
 		return "started";
-	}
+	} catch (error) {
+		if (isHTTPError(error) && error.response.status === 429) {
+			return "rateLimited";
+		}
 
-	return result.error === StartImportError.RateLimited ? "rateLimited" : "failed";
+		console.error("Failed to start leveling import", error);
+		return "failed";
+	}
 }
 
 /**

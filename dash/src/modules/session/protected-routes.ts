@@ -25,7 +25,7 @@ const redirectSignedOut = createServerFn()
 /**
  * Sends signed-out visitors to sign in. Only the server can read the token cookie, but in the browser the session is
  * already loaded for the navbar (`loadSession`): a signed-in user is let through without asking the server again. The
- * routes' own server functions are what enforce access.
+ * API is what enforces access.
  *
  * Call it from a `beforeLoad` annotated to return `Promise<void>`: inferring that from this call would make the
  * route's type depend on itself, through `matches`.

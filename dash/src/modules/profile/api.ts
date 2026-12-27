@@ -1,5 +1,4 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
-import { createServerFn } from "@tanstack/react-start";
 import { isHTTPError } from "ky";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/query-keys.ts";
@@ -11,7 +10,7 @@ const BACKGROUND = "users/@me/background";
 const API_KEYS = "users/@me/keys";
 const PREMIUM_GUILD = "users/@me/premium-guild";
 
-const getUserBackground = createServerFn().handler(async (): Promise<UserBackground> => {
+async function getUserBackground(): Promise<UserBackground> {
 	try {
 		const { url } = await api.get(BACKGROUND).json<{ url: string }>();
 		return { status: "set", url };
@@ -37,12 +36,12 @@ const getUserBackground = createServerFn().handler(async (): Promise<UserBackgro
 		console.error("Failed to fetch the user's background", error);
 		return { status: "unreadable" };
 	}
-});
+}
 
-const getUserApiKeys = createServerFn().handler(async () => {
+async function getUserApiKeys() {
 	const { keys } = await api.get(API_KEYS).json<{ keys: ApiKey[] }>();
 	return keys;
-});
+}
 
 export function userBackgroundQueryOptions() {
 	return queryOptions({
@@ -65,8 +64,6 @@ export function userApiKeysQueryOptions() {
 		queryKey: [...queryKeys.currentUser(), "keys"] as const,
 	});
 }
-
-// The writes below are requests from the browser, which sends the token cookie itself.
 
 export async function uploadUserBackground(file: File) {
 	const body = new FormData();

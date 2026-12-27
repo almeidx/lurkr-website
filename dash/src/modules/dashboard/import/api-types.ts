@@ -19,14 +19,6 @@ export const LevelingImportError = {
 
 export type LevelingImportError = (typeof LevelingImportError)[keyof typeof LevelingImportError];
 
-/** Why an import could not be started. */
-export const StartImportError = {
-	RateLimited: 0,
-	Unknown: 1,
-} as const;
-
-export type StartImportError = (typeof StartImportError)[keyof typeof StartImportError];
-
 /** How starting an import went. */
 export type StartImportOutcome = "failed" | "rateLimited" | "started";
 

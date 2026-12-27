@@ -1,8 +1,8 @@
 import { isHTTPError } from "ky";
 
 /**
- * What a server function that writes resolves to: the API's answer, or its refusal as data. A refusal is expected (a
- * limit, a missing permission), and an error thrown by a server function reaches the browser without its message.
+ * What a write came to: the API's answer, or its refusal as data. A server function that writes resolves to it: a
+ * refusal is expected (a limit, a missing permission), and an error it throws reaches the browser without its message.
  */
 export type ActionResult<Data extends object = object> =
 	| (Data & { readonly ok: true })
@@ -23,16 +23,4 @@ export async function refusalAsData<Data extends object>(
 		console.error(`Failed to ${what}:`, error.data);
 		return { error: error.message, ok: false };
 	}
-}
-
-/**
- * The data of a request the API accepted. A refusal is thrown with the API's message, for a `mutationFn`: the mutation
- * then only succeeds when the write did.
- */
-export function accepted<Data extends object>(result: ActionResult<Data>): Data {
-	if (!result.ok) {
-		throw new Error(result.error);
-	}
-
-	return result;
 }

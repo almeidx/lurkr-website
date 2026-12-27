@@ -4,7 +4,7 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 /** How the last save of a settings form went. */
 export interface LastSave {
 	readonly status: "failed" | "saved";
-	/** `SaveResult`'s, of the last save that went through: a failed one after it changes nothing about those roles. */
+	/** `SavedSettings`', of the last save that went through: a failed one after it changes nothing about those roles. */
 	readonly untrackedMentionedRoleIds: readonly Snowflake[];
 	/** What the form holds for as long as nothing is edited after the save. */
 	readonly values: object;

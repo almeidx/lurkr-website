@@ -22,9 +22,26 @@ is fetched again there.
 
 Each resource has one `xQueryOptions(…)` factory in the `api.ts` of the module
 that owns it (`guildSettingsQueryOptions` in
-`dash/src/modules/dashboard/api.ts`), and every reader shares it. The `queryFn` calls a server function, so the
-user's token stays on the server, and resolves to the API's response as sent:
-derive form values and rows from it in render.
+`dash/src/modules/dashboard/api.ts`), and every reader shares it. The
+`queryFn` resolves to the API's response as sent: derive form values and rows
+from it in render.
+
+It calls the API with `api` from `dash/src/lib/api.ts`, which works on both
+sides: the server forwards the user's token on a full page load, and the
+browser sends the HttpOnly token cookie itself, without a request to the
+Worker. Use a server function only for what the browser can't do:
+
+- read or write a cookie, or read a secret (the leaderboard, the current user,
+  signing out);
+- share one answer between visitors with `cachedPublicGet` (the homepage, the
+  status page);
+- call a route of the API that doesn't take the cookie. The API reads it only
+  on a route whose `security` has `jwtToken` in production: a member's level
+  and the leaderboard don't, though they do in development.
+
+The premium plan, the leveling servers and the monthly progress have one too:
+signed-out visitors open their pages, and the server answers for them without
+asking the API.
 
 Keys start with the resource, then its ids
 (`["guilds", guildId, "settings"]`), so a shorter key is the prefix a write
@@ -90,37 +107,29 @@ query's own `staleTime` decides whether that fetches. Don't give routes a
 
 ## Writes
 
-A write (a `useMutation`, or a form's `onSubmit`) calls its server function,
-or a function of the module's `api.ts` that uses `api` from the browser where
-the request must come from there (a file upload), then brings the cache in
-line: `queryClient.invalidateQueries({
-queryKey })` for what it changed, `queryClient.setQueryData` when the response
-is the new data, or `queryClient.query({ ...options, staleTime: 0 })` when it
+A write (a `useMutation`, or a form's `onSubmit`) calls a function of the
+module's `api.ts` that uses `api`, then brings the cache in line:
+`queryClient.invalidateQueries({ queryKey })` for what it changed,
+`queryClient.setQueryData` when the response is the new data, or
+`queryClient.query({ ...options, staleTime: 0 })` when it
 needs the saved data at once (a settings form resetting to what was saved).
 Use `router.invalidate()` only for data that is still route loader data (the
 root route's document state).
 
-A server function whose request the API may refuse returns the refusal as
-data, an `ActionResult` built by `refusalAsData` in
-`dash/src/lib/action-result.ts`, so the message reaches the user instead of a
-digest. A `mutationFn` passes that result through `accepted`, which throws the
-refusal again in the browser: `onSuccess` then means the write went through,
-and `onError` handles every failure. A read that a signed-out visitor may make
-resolves to `null` for them with `signedInOrNull` from `dash/src/lib/api.ts`.
+A refusal is thrown with the API's message, which `extractErrorMessage` reads.
+A write that has to be a server function returns the refusal as data instead,
+an `ActionResult` built by `refusalAsData` in `dash/src/lib/action-result.ts`:
+what it throws reaches the browser as a digest. A read that a signed-out
+visitor may make resolves to `null` for them with `signedInOrNull` from
+`dash/src/lib/api.ts`.
 
-## Requests from the browser
+## Requests while typing
 
-A query that only the browser makes, such as a check while typing, may call
-the API directly with `api` from `dash/src/lib/api.ts`, in a query options
-factory of the module's `api.ts` like any other: the browser sends the token
-cookie itself. Put what it depends on in the key, and pass the `signal`
-from the query function to ky, so a superseded request is cancelled and can
-never overwrite a newer answer. Debounce the input, not the query.
-
-The status of a leveling import, which is polled, and the leveling export are
-read that way too, by `getOptionalLevelingResource`: it saves a request to the
-Worker for each read the browser makes. Their pages still load them on the
-server first, where `api` forwards the token.
+A query that only the browser makes, such as a check while typing, has a query
+options factory in the module's `api.ts` like any other. Put what it depends on
+in the key, and pass the `signal` from the query function to ky, so a
+superseded request is cancelled and can never overwrite a newer answer.
+Debounce the input, not the query.
 
 ## Search params
 

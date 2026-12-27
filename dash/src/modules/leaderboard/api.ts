@@ -177,6 +177,9 @@ export function levelingGuildsQueryOptions() {
 	});
 }
 
+// Both writes to a member are server functions because the API's production routes for them don't read the token cookie,
+// only the header the server sends it in. Its other environments do, so a request from the browser works there.
+
 const xpSchema = pipe(number(), integer(), minValue(0), maxValue(MAX_XP));
 
 export const updateUserXp = createServerFn({ method: "POST" })

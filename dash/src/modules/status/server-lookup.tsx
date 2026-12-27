@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ExternalLink } from "@/components/external-link.tsx";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
-import { userGuildsQueryOptions } from "@/modules/session/api.ts";
+import { currentUserQueryOptions, userGuildsQueryOptions } from "@/modules/session/api.ts";
 import {
 	initialLookupSource,
 	lookupGuildId,
@@ -61,8 +61,10 @@ export function useServerLookup() {
 }
 
 export function ServerLookup({ lookup: { guildId, setTerm, term }, shards }: ServerLookupProps) {
+	// The user the root route loads. The API would only refuse to list the servers of a signed-out visitor
+	const { data: user } = useQuery({ ...currentUserQueryOptions(), enabled: false });
 	// Only the browser asks, once the page is up: the status never waits for Discord's answer
-	const { data: guilds } = useQuery(userGuildsQueryOptions());
+	const { data: guilds } = useQuery({ ...userGuildsQueryOptions(), enabled: !!user });
 	const lurkrGuilds = guilds?.filter((guild) => guild.botIn);
 
 	const shard = guildId ? shardOfGuild(shards, guildId) : undefined;
