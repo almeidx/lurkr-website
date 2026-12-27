@@ -1,4 +1,5 @@
 import { environmentManager, QueryClient, type QueryExecuteOptions, type QueryKey } from "@tanstack/react-query";
+import { reportServerError } from "@/lib/server-error.ts";
 import { Time } from "@/utils/time.ts";
 
 function makeQueryClient() {
@@ -31,6 +32,14 @@ export function getQueryClient() {
 	return browserQueryClient;
 }
 
+// The page is the one to show a failure, and in the browser to log it. The server renders such a page without its data,
+// for the browser to ask for it again, so nothing else there would tell of the failure.
+function logOnServer(error: unknown) {
+	if (import.meta.env.SSR) {
+		reportServerError("Loading a query failed", error);
+	}
+}
+
 /**
  * Starts loading `options` without waiting for it, for a route `loader` whose page reads the query with
  * `useSuspenseQuery`: the page shows its pending component in the meantime, and is the one to throw a failure.
@@ -39,7 +48,7 @@ export function prefetch<Data, Key extends QueryKey>(
 	queryClient: QueryClient,
 	options: QueryExecuteOptions<Data, Error, Data, Data, Key>,
 ) {
-	queryClient.query(options).catch(() => {});
+	queryClient.query(options).catch(logOnServer);
 }
 
 /** `prefetch` that waits for the query to settle, for the `loader` of a page the browser renders (`ssr: "data-only"`). */
@@ -47,5 +56,5 @@ export async function prefetchSettled<Data, Key extends QueryKey>(
 	queryClient: QueryClient,
 	options: QueryExecuteOptions<Data, Error, Data, Data, Key>,
 ) {
-	await queryClient.query(options).catch(() => {});
+	await queryClient.query(options).catch(logOnServer);
 }

@@ -1,4 +1,4 @@
-import ky, { type AfterResponseHook, type BeforeErrorHook, type BeforeRequestHook, isHTTPError } from "ky";
+import ky, { type AfterResponseHook, type BeforeErrorHook, type BeforeRequestHook, isHTTPError, isKyError } from "ky";
 import { clearToken, getToken } from "@/lib/token-cookie.ts";
 import { Time } from "@/utils/time.ts";
 
@@ -16,6 +16,22 @@ const appendApiMessage: BeforeErrorHook = ({ error }) => {
 	error.message = response.statusText || response.status.toString();
 	if (typeof data === "object" && data !== null && "message" in data && typeof data.message === "string") {
 		error.message += `: ${data.message}`;
+	}
+
+	return error;
+};
+
+/**
+ * Keeps the credentials of a request that failed out of the logs: the request and its options hold the headers, with the
+ * user's token or an internal key, and a console prints every enumerable field of an error. Both can still be read.
+ */
+const hideCredentials: BeforeErrorHook = ({ error }) => {
+	if (isKyError(error)) {
+		for (const field of ["request", "options"]) {
+			if (field in error) {
+				Object.defineProperty(error, field, { enumerable: false });
+			}
+		}
 	}
 
 	return error;
@@ -98,7 +114,7 @@ function asksForLongWait(error: Error) {
  */
 export const publicApi = ky.create({
 	headers: import.meta.env.SSR ? { "User-Agent": "LurkrWebsite/1.0" } : undefined,
-	hooks: { beforeError: [appendApiMessage] },
+	hooks: { beforeError: [appendApiMessage, hideCredentials] },
 	prefix: import.meta.env.VITE_API_URL,
 	retry: {
 		limit: 3,

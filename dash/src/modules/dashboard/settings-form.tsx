@@ -2,17 +2,19 @@ import { Button, Label, Spinner, toast } from "@heroui/react";
 import { type DeepValue, evaluate } from "@tanstack/react-form";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
+import { isHTTPError } from "ky";
 import { type ComponentType, type PropsWithChildren, type ReactNode, useState } from "react";
 import { type GenericSchema, parse } from "valibot";
 import { SubField } from "@/components/form/sub-field.tsx";
 import { ToggleSurface } from "@/components/form/toggle-surface.tsx";
+import type { ActionResult } from "@/lib/action-result.ts";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm, useFormContext } from "@/lib/form.ts";
 import type { Guild, GuildSettings } from "@/modules/dashboard/api-types.ts";
 import {
 	guildSettingsQueryOptions,
 	invalidateGuildSettings,
 	patchGuildSettings,
-	type SaveResult,
+	type SavedSettings,
 } from "@/modules/dashboard/api.ts";
 import { DashboardPage, PAGE_BODY_CLASS_NAME } from "@/modules/dashboard/dashboard-page.tsx";
 import {
@@ -62,7 +64,7 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 				// and with those of the answer itself the form would not hold the values it is given on the next render
 				return queryClient.getQueryData(settings.queryKey);
 			};
-			const failure = (error: unknown): SaveResult => ({
+			const failure = (error: unknown): ActionResult<SavedSettings> => ({
 				error: extractErrorMessage(error, "Please try again."),
 				ok: false,
 			});
@@ -77,12 +79,20 @@ export function useSettingsForm<Values extends object>({ guildId, schema, values
 			// The API refuses an empty patch. With nothing edited everything is saved already, and what is left to do is to show
 			// what others changed meanwhile: a save that cannot do that fails, as it would have with something to send
 			const isEdited = Object.keys(patch).length > 0;
-			const result: SaveResult = isEdited
-				? await patchGuildSettings({ data: { guildId, settings: patch } }).catch((error: unknown) => {
-						// A request without an answer fails like one the API refused
-						setUnanswered({ ...unanswered, ...Object.fromEntries(Object.keys(patch).map((key) => [key, undefined])) });
-						return failure(error);
-					})
+			const result: ActionResult<SavedSettings> = isEdited
+				? await patchGuildSettings(guildId, patch).then(
+						(saved) => ({ ...saved, ok: true }),
+						(error: unknown) => {
+							// A request without an answer fails like one the API refused
+							if (!isHTTPError(error)) {
+								setUnanswered({
+									...unanswered,
+									...Object.fromEntries(Object.keys(patch).map((key) => [key, undefined])),
+								});
+							}
+							return failure(error);
+						},
+					)
 				: // A refetch that is on its way would be waited for: without a connection until there is one, and otherwise for an
 					// answer that may be older than this save
 					await queryClient

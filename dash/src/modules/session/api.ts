@@ -6,13 +6,12 @@ import { clearToken } from "@/lib/token-cookie.ts";
 import type { User, UserGuild } from "@/modules/session/api-types.ts";
 import { sessionFromUser, type SettledSession } from "@/modules/session/session-state.ts";
 
+// A server function, for `api` to clear a token the API calls malformed: only the server can.
 const getCurrentUser = createServerFn().handler(async () => signedInOrNull(api.get("users/@me").json<User>()));
 
-const getUserGuilds = createServerFn()
-	.validator((filter?: UserGuildsFilter) => filter)
-	.handler(async ({ data: searchParams }) =>
-		signedInOrNull(api.get("users/@me/guilds", { searchParams }).json<UserGuild[]>()),
-	);
+async function getUserGuilds(filter?: UserGuildsFilter) {
+	return signedInOrNull(api.get("users/@me/guilds", { searchParams: { ...filter } }).json<UserGuild[]>());
+}
 
 export const logout = createServerFn({ method: "POST" }).handler(() => {
 	clearToken();
@@ -49,7 +48,7 @@ const ADMIN_GUILDS_FILTER: UserGuildsFilter = { botIn: true, isAdmin: true };
  */
 export function userAdminGuildsQueryOptions() {
 	return queryOptions({
-		queryFn: async () => getUserGuilds({ data: ADMIN_GUILDS_FILTER }),
+		queryFn: async () => getUserGuilds(ADMIN_GUILDS_FILTER),
 		queryKey: [...userGuildsKey(), "admin"] as const,
 	});
 }

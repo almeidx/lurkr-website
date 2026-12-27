@@ -1,3 +1,5 @@
+import { inspect } from "node:util";
+import { isHTTPError, isNetworkError, isTimeoutError } from "ky";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.stubEnv("VITE_API_URL", "https://api.example.com");
@@ -16,6 +18,22 @@ function requestRefusedOnce(status: number, headers: Record<string, string>) {
 
 	return { fetch, outcome };
 }
+
+describe("a failed request that is logged", () => {
+	it.each([
+		["refused", isHTTPError, async () => Response.json({ message: "No" }, { status: 403 })],
+		["without a connection", isNetworkError, vi.fn<typeof fetch>().mockRejectedValue(new TypeError("fetch failed"))],
+		["timed out", isTimeoutError, async () => new Promise<Response>(() => {})],
+	])("does not print its credentials when %s", async (_, isExpected, fetch) => {
+		const error: unknown = await publicApi
+			.get("stats", { fetch, headers: { Authorization: "Bearer secret" }, retry: 0, timeout: 10 })
+			.json()
+			.catch((error: unknown) => error);
+
+		expect(isExpected(error)).toBe(true);
+		expect(inspect(error, { depth: Infinity })).not.toContain("secret");
+	});
+});
 
 describe("the wait before a retry", () => {
 	beforeEach(() => {
