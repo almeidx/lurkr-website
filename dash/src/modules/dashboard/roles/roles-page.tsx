@@ -1,4 +1,5 @@
 import { Text } from "@/components/form/text.tsx";
+import { ToggleField } from "@/components/form/toggle-field.tsx";
 import { Separator } from "@/components/separator.tsx";
 import { LimitedSelector } from "@/modules/dashboard/limited-selector.tsx";
 import { MentionCooldownRoles } from "@/modules/dashboard/roles/mention-cooldown-roles.tsx";
@@ -45,6 +46,20 @@ export function RolesPage({ guildId }: { readonly guildId: string }) {
 				<Separator />
 
 				<form.Field name="autoRoleTimeout">{(field) => <OnJoinRolesDelay field={field} />}</form.Field>
+
+				<Separator />
+
+				<form.Field name="autoRoleWaitForRules">
+					{(field) => (
+						<ToggleField
+							docsPath="/guides/automatically-added-roles-with-timeout#waiting-for-the-server-rules"
+							field={field}
+							tooltip="New members who have to accept your server's rules get their On Join Roles, including those for badges, and their Role Rewards only once they accept. If you have also set a time between joining and getting the roles, both have to pass. This changes nothing if your server has no rules that members must accept."
+						>
+							Wait until new members accept the server rules?
+						</ToggleField>
+					)}
+				</form.Field>
 			</Section>
 
 			<Section name="On Join Roles for Badges">
