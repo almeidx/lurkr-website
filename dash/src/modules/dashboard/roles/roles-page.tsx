@@ -54,7 +54,7 @@ export function RolesPage({ guildId }: { readonly guildId: string }) {
 						<ToggleField
 							docsPath="/guides/automatically-added-roles-with-timeout#waiting-for-the-server-rules"
 							field={field}
-							tooltip="New members who have to accept your server's rules get their On Join Roles, including those for badges, and their Role Rewards only once they accept. If you have also set a time between joining and getting the roles, both have to pass. This changes nothing if your server has no rules that members must accept."
+							tooltip="New members who have to accept your server's rules get their On Join Roles, including those for badges, their Milestone Reward Roles and their Role Rewards only once they accept. If you have also set a time between joining and getting the roles, both have to pass. This changes nothing if your server has no rules that members must accept."
 						>
 							Wait until new members accept the server rules?
 						</ToggleField>

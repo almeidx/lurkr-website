@@ -52,7 +52,8 @@ A modal-box will then appear, in which you can then enter the time interval you 
 ## Waiting for the Server Rules
 
 If your server has rules that new members must accept, Lurkr can wait until they do before giving them any roles. This
-applies to your On Join Roles, including the badge-specific ones, and to the Role Rewards of members who rejoin.
+applies to your On Join Roles, including the badge-specific ones, to your
+[Milestone Reward Roles](./automatically-controlled-member-milestones), and to the Role Rewards of members who rejoin.
 
 You can turn this on or off with [/config toggle](../config-commands/config/toggle), or on the Roles page of the
 dashboard. It is on by default for servers that add Lurkr from now on, and off for servers that already had it.
@@ -60,7 +61,7 @@ dashboard. It is on by default for servers that add Lurkr from now on, and off f
 - Members usually get their roles within 15 seconds of accepting the rules.
 - If you have also set a timeout, both have to pass: the member accepts the rules, and the timeout ends.
 - Members who take more than 30 days to accept the rules do not get the roles.
-- [Milestone Reward Roles](./automatically-controlled-member-milestones) are still given as soon as a member joins.
+- The message for a milestone is still sent as soon as the member joins.
 
 This changes nothing if your server has no rules that members must accept.
 
