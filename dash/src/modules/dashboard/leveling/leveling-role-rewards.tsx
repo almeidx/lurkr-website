@@ -1,4 +1,5 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
+import { memo } from "react";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { EntryList, EntryRow, type ListedEntry } from "@/components/form/entry-list.tsx";
 import { fieldAria, FieldError, selectionProps } from "@/components/form/field-error.tsx";
@@ -24,6 +25,98 @@ import { roleItem, RoleSelector } from "@/modules/dashboard/role-selector.tsx";
 import { MAX_LEVEL } from "@/modules/xp/xp-curve.ts";
 import type { Role } from "@/utils/discord.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
+
+/** A role reward, with its inactive roles and the errors of its level and roles under it. */
+function RoleRewardRow({
+	id,
+	inactiveRoleIds,
+	index,
+	isNew,
+	maxRoles,
+	name,
+	onInactiveChange,
+	onRemove,
+	roleTag,
+	roles,
+}: RoleRewardRowProps) {
+	return (
+		<SubField<string> name={`${name}.level`}>
+			{(level) => (
+				<SubField<Snowflake[]> name={`${name}.roleIds`}>
+					{(roleIds) => (
+						<EntryRow
+							extras={
+								<SubField<boolean> name={`${name}.stack`}>
+									{(stack) => (
+										<div className="flex items-center gap-2">
+											<Toggle
+												aria-label="Stack"
+												checked={stack.state.value}
+												onBlur={stack.handleBlur}
+												onChange={stack.handleChange}
+											/>
+
+											<span className="text-sm text-muted">Stack</span>
+
+											<DocsBubble
+												path="/guides/leveling-automation#stacking-role-rewards"
+												tooltip="When disabled, members will lose this role reward if they earn a higher level role reward"
+											/>
+										</div>
+									)}
+								</SubField>
+							}
+							fields={[level, roleIds]}
+							onRemove={() => onRemove(index)}
+							removeLabel={
+								level.state.value ? `Remove the level ${level.state.value} role reward` : "Remove the new role reward"
+							}
+							value={
+								<Input
+									{...fieldAria(level)}
+									aria-label="Level"
+									// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
+									autoFocus={isNew}
+									id={`role-reward-level-${id}`}
+									inputMode="numeric"
+									max={MAX_LEVEL}
+									min={MIN_XP_ROLE_REWARD_LEVEL}
+									onBlur={level.handleBlur}
+									onChange={level.handleChange}
+									placeholder="e.g. 5"
+									prefix="Level"
+									type="number"
+									value={level.state.value}
+								/>
+							}
+							valueClassName="sm:w-36"
+						>
+							<div className="flex flex-col gap-2">
+								<RoleSelector
+									{...selectionProps(roleIds)}
+									aria-label={level.state.value ? `Roles rewarded at level ${level.state.value}` : "Roles rewarded"}
+									inputId={`role-reward-roles-${id}`}
+									max={maxRoles}
+									roles={roles}
+								/>
+
+								<InactiveList
+									item={roleTag}
+									onChange={(remaining) =>
+										onInactiveChange((rewards) => withInactiveItems(rewards, id, "roleIds", remaining))
+									}
+									value={inactiveRoleIds ?? []}
+								/>
+							</div>
+						</EntryRow>
+					)}
+				</SubField>
+			)}
+		</SubField>
+	);
+}
+
+const MemoizedRoleRewardRow = memo(RoleRewardRow);
 
 /**
  * The role rewards of `field` (`RoleRewardValues[]`, bound with `mode="array"`), each edited in place. A new one is
@@ -59,17 +152,15 @@ export function LevelingRoleRewards({ field, premium, roles, savedIds }: Levelin
 							unit="role rewards"
 						>
 							{(entry) => (
-								<RoleRewardRow
+								<MemoizedRoleRewardRow
 									{...entry}
 									inactiveRoleIds={
 										savedIds.includes(entry.id)
-											? (inactiveRewards.find((reward) => reward.id === entry.id)?.roleIds ?? [])
-											: []
+											? inactiveRewards.find((reward) => reward.id === entry.id)?.roleIds
+											: undefined
 									}
 									maxRoles={maxRoles}
-									onInactiveChange={(roleIds) =>
-										inactive.handleChange(withInactiveItems(inactiveRewards, entry.id, "roleIds", roleIds))
-									}
+									onInactiveChange={inactive.handleChange}
 									roleTag={roleTag}
 									roles={roles}
 								/>
@@ -114,89 +205,6 @@ function InactiveRewardsWarning({ field, values }: InactiveRewardsWarningProps) 
 	return isLoaded ? null : <InactiveWarning values={values} />;
 }
 
-/** A role reward, with its inactive roles and the errors of its level and roles under it. */
-function RoleRewardRow({
-	id,
-	inactiveRoleIds,
-	isNew,
-	maxRoles,
-	name,
-	onInactiveChange,
-	onRemove,
-	roleTag,
-	roles,
-}: RoleRewardRowProps) {
-	return (
-		<SubField<string> name={`${name}.level`}>
-			{(level) => (
-				<SubField<Snowflake[]> name={`${name}.roleIds`}>
-					{(roleIds) => (
-						<EntryRow
-							extras={
-								<SubField<boolean> name={`${name}.stack`}>
-									{(stack) => (
-										<div className="flex items-center gap-2">
-											<Toggle
-												aria-label="Stack"
-												checked={stack.state.value}
-												onBlur={stack.handleBlur}
-												onChange={stack.handleChange}
-											/>
-
-											<span className="text-sm text-muted">Stack</span>
-
-											<DocsBubble
-												path="/guides/leveling-automation#stacking-role-rewards"
-												tooltip="When disabled, members will lose this role reward if they earn a higher level role reward"
-											/>
-										</div>
-									)}
-								</SubField>
-							}
-							fields={[level, roleIds]}
-							onRemove={onRemove}
-							removeLabel={
-								level.state.value ? `Remove the level ${level.state.value} role reward` : "Remove the new role reward"
-							}
-							value={
-								<Input
-									{...fieldAria(level)}
-									aria-label="Level"
-									// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
-									autoFocus={isNew}
-									id={`role-reward-level-${id}`}
-									inputMode="numeric"
-									max={MAX_LEVEL}
-									min={MIN_XP_ROLE_REWARD_LEVEL}
-									onBlur={level.handleBlur}
-									onChange={level.handleChange}
-									placeholder="e.g. 5"
-									prefix="Level"
-									type="number"
-									value={level.state.value}
-								/>
-							}
-							valueClassName="sm:w-36"
-						>
-							<div className="flex flex-col gap-2">
-								<RoleSelector
-									{...selectionProps(roleIds)}
-									aria-label={level.state.value ? `Roles rewarded at level ${level.state.value}` : "Roles rewarded"}
-									inputId={`role-reward-roles-${id}`}
-									max={maxRoles}
-									roles={roles}
-								/>
-
-								<InactiveList item={roleTag} onChange={onInactiveChange} value={inactiveRoleIds} />
-							</div>
-						</EntryRow>
-					)}
-				</SubField>
-			)}
-		</SubField>
-	);
-}
-
 interface InactiveRewardsWarningProps {
 	readonly field: AnyFieldApi;
 	/** The inactive values, as `inactiveCounts` lists them. */
@@ -205,10 +213,10 @@ interface InactiveRewardsWarningProps {
 
 interface RoleRewardRowProps extends ListedEntry {
 	/** The role reward's inactive roles. */
-	readonly inactiveRoleIds: readonly Snowflake[];
+	readonly inactiveRoleIds: readonly Snowflake[] | undefined;
 	readonly maxRoles: number;
-	/** Called with the inactive roles that remain after one is removed. */
-	onInactiveChange(roleIds: Snowflake[]): void;
+	/** Updates the form's inactive role rewards. */
+	onInactiveChange(update: (rewards: XpRoleReward[]) => XpRoleReward[]): void;
 	roleTag(id: string): InactiveItem;
 	readonly roles: Role[];
 }

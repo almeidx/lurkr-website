@@ -1,5 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { EntryList, EntryRow } from "@/components/form/entry-list.tsx";
+import { memo } from "react";
+import { EntryList, EntryRow, type ListedEntry } from "@/components/form/entry-list.tsx";
 import { fieldAria, selectionProps } from "@/components/form/field-error.tsx";
 import { Input } from "@/components/form/input.tsx";
 import { Label } from "@/components/form/label.tsx";
@@ -26,6 +27,86 @@ const KINDS = {
 	channels: { plural: "channels", singular: "channel", type: XpMultiplierType.Channel },
 	roles: { plural: "roles", singular: "role", type: XpMultiplierType.Role },
 } as const;
+
+/** A multiplier, with its inactive targets and the errors of its value and targets under it. */
+function MultiplierRow({
+	id,
+	inactiveTargets,
+	index,
+	isNew,
+	maxTargets,
+	name,
+	onInactiveChange,
+	onRemove,
+	...targets
+}: MultiplierRowProps) {
+	const { plural: targetName, singular: targetNoun } = KINDS["roles" in targets ? "roles" : "channels"];
+	const targetTag = "roles" in targets ? roleItem(targets.roles) : channelItem(targets.channels);
+
+	return (
+		<SubField<string> name={`${name}.multiplier`}>
+			{(value) => (
+				<SubField<Snowflake[]> name={`${name}.targets`}>
+					{(targetIds) => (
+						<EntryRow
+							fields={[value, targetIds]}
+							onRemove={() => onRemove(index)}
+							removeLabel={
+								value.state.value
+									? `Remove the ${value.state.value}x ${targetNoun} multiplier`
+									: `Remove the new ${targetNoun} multiplier`
+							}
+							value={
+								<Input
+									{...fieldAria(value)}
+									aria-label="Multiplier"
+									// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
+									autoFocus={isNew}
+									id={`${targetNoun}-multiplier-value-${id}`}
+									inputMode="decimal"
+									max={MAX_XP_MULTIPLIER_VALUE}
+									min={MIN_XP_MULTIPLIER_VALUE}
+									onBlur={value.handleBlur}
+									onChange={value.handleChange}
+									placeholder="e.g. 1.5"
+									prefix="×"
+									step={MIN_XP_MULTIPLIER_VALUE}
+									type="number"
+									value={value.state.value}
+								/>
+							}
+							valueClassName="sm:w-32"
+						>
+							<div className="flex flex-col gap-2">
+								<TargetSelector
+									{...targets}
+									{...selectionProps(targetIds)}
+									aria-label={
+										value.state.value
+											? `${value.state.value}x multiplier ${targetName}`
+											: `New multiplier ${targetName}`
+									}
+									inputId={`${targetNoun}-multiplier-targets-${id}`}
+									max={maxTargets}
+								/>
+
+								<InactiveList
+									item={targetTag}
+									onChange={(remaining) =>
+										onInactiveChange((multipliers) => withInactiveItems(multipliers, id, "targets", remaining))
+									}
+									value={inactiveTargets ?? []}
+								/>
+							</div>
+						</EntryRow>
+					)}
+				</SubField>
+			)}
+		</SubField>
+	);
+}
+
+const MemoizedMultiplierRow = memo(MultiplierRow);
 
 /**
  * The multipliers of the given `roles`, or of the given `channels`, in `field` (`MultiplierValues[]` of both types,
@@ -60,70 +141,18 @@ export function TargetMultipliers({ field, premium, savedIds, ...targets }: Targ
 							premiumMax={premium ? undefined : PREMIUM_LIMITS.xpMultipliers.premium}
 							unit="multipliers, role and channel ones together"
 						>
-							{({ id, isNew, name, onRemove }) => (
-								<SubField<string> name={`${name}.multiplier`}>
-									{(value) => (
-										<SubField<Snowflake[]> name={`${name}.targets`}>
-											{(targetIds) => (
-												<EntryRow
-													fields={[value, targetIds]}
-													onRemove={onRemove}
-													removeLabel={
-														value.state.value
-															? `Remove the ${value.state.value}x ${targetNoun} multiplier`
-															: `Remove the new ${targetNoun} multiplier`
-													}
-													value={
-														<Input
-															{...fieldAria(value)}
-															aria-label="Multiplier"
-															// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
-															autoFocus={isNew}
-															id={`${targetNoun}-multiplier-value-${id}`}
-															inputMode="decimal"
-															max={MAX_XP_MULTIPLIER_VALUE}
-															min={MIN_XP_MULTIPLIER_VALUE}
-															onBlur={value.handleBlur}
-															onChange={value.handleChange}
-															placeholder="e.g. 1.5"
-															prefix="×"
-															step={MIN_XP_MULTIPLIER_VALUE}
-															type="number"
-															value={value.state.value}
-														/>
-													}
-													valueClassName="sm:w-32"
-												>
-													<div className="flex flex-col gap-2">
-														<TargetSelector
-															{...targets}
-															{...selectionProps(targetIds)}
-															aria-label={
-																value.state.value
-																	? `${value.state.value}x multiplier ${targetName}`
-																	: `New multiplier ${targetName}`
-															}
-															inputId={`${targetNoun}-multiplier-targets-${id}`}
-															max={maxTargets}
-														/>
-
-														<InactiveList
-															item={targetTag}
-															onChange={(remaining) =>
-																inactive.handleChange(withInactiveItems(inactiveMultipliers, id, "targets", remaining))
-															}
-															value={
-																savedIds.includes(id)
-																	? (inactiveMultipliers.find((multiplier) => multiplier.id === id)?.targets ?? [])
-																	: []
-															}
-														/>
-													</div>
-												</EntryRow>
-											)}
-										</SubField>
-									)}
-								</SubField>
+							{(entry) => (
+								<MemoizedMultiplierRow
+									{...entry}
+									{...targets}
+									inactiveTargets={
+										savedIds.includes(entry.id)
+											? inactiveMultipliers.find((multiplier) => multiplier.id === entry.id)?.targets
+											: undefined
+									}
+									maxTargets={maxTargets}
+									onInactiveChange={inactive.handleChange}
+								/>
 							)}
 						</EntryList>
 
@@ -194,6 +223,15 @@ type TargetMultipliersProps = Targets & {
 	/** The ids of the saved multipliers. An inactive multiplier with another id is wholly inactive. */
 	readonly savedIds: readonly string[];
 };
+
+type MultiplierRowProps = ListedEntry &
+	Targets & {
+		/** The multiplier's inactive targets. */
+		readonly inactiveTargets: readonly Snowflake[] | undefined;
+		readonly maxTargets: number;
+		/** Updates the form's inactive multipliers. */
+		onInactiveChange(update: (multipliers: XpMultiplier[]) => XpMultiplier[]): void;
+	};
 
 interface InactiveMultipliersWarningProps {
 	readonly field: AnyFieldApi;
