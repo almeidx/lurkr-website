@@ -1,5 +1,6 @@
-import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { useQueries, type UseQueryResult, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/api-types.ts";
 import { guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/api.ts";
 import { countFormat } from "@/modules/dashboard/growth/format.ts";
 import { GrowthHistory } from "@/modules/dashboard/growth/growth-history.tsx";
@@ -22,31 +23,9 @@ import { Section } from "@/modules/dashboard/section.tsx";
 export function GrowthPage({ guildId, search }: GrowthPageProps) {
 	const range = growthRange(search);
 	const navigate = useNavigate({ from: "/guilds/$guildId/growth/" });
-	const { data: firstPage, dataUpdatedAt } = useSuspenseQuery(guildMemberCountsQueryOptions(guildId, 1));
-	// The day `memberCount` was read on
-	const today = utcDay(dataUpdatedAt);
+	const { firstPage, olderPages, today } = useMemberCounts(guildId, range);
 
-	const newestDay = firstPage.counts[0]?.date;
-	const olderPages = useQueries({
-		queries: newestDay
-			? Array.from({ length: pagesNeeded(range, firstPage, today) - 1 }, (_, index) =>
-					guildMemberCountsQueryOptions(guildId, index + 2, newestDay),
-				)
-			: [],
-	});
-	const missingPages = olderPages.filter(({ data }) => !data);
-	const status =
-		missingPages.length === 0
-			? "ready"
-			: missingPages.some(({ isError, isFetching }) => isError && !isFetching)
-				? "failed"
-				: "loading";
-
-	const days = buildGrowthDays(
-		mergeCountPages([firstPage.counts, ...olderPages.map(({ data }) => data?.counts ?? [])]),
-		firstPage.memberCount,
-		today,
-	);
+	const days = buildGrowthDays(mergeCountPages([firstPage.counts, ...olderPages.counts]), firstPage.memberCount, today);
 	const todayChange = days.at(-1)?.change ?? null;
 
 	function selectRange(next: GrowthRange) {
@@ -54,9 +33,7 @@ export function GrowthPage({ guildId, search }: GrowthPageProps) {
 	}
 
 	function retryPages() {
-		for (const page of missingPages) {
-			if (page.isError) void page.refetch();
-		}
+		for (const retry of olderPages.retries) void retry();
 	}
 
 	return (
@@ -78,7 +55,7 @@ export function GrowthPage({ guildId, search }: GrowthPageProps) {
 					onRangeChange={selectRange}
 					onRetry={retryPages}
 					range={range}
-					status={status}
+					status={olderPages.status}
 				/>
 			) : (
 				<Section>
@@ -93,6 +70,46 @@ export function GrowthPage({ guildId, search }: GrowthPageProps) {
 			<PredictionSection memberCounts={firstPage} today={today} />
 		</GrowthFrame>
 	);
+}
+
+/**
+ * The pages of member counts that `range` needs. The charts redraw for every new array of days, equal or not, so a
+ * refetch that finds the same counts has to leave the page with the same `days`. React Compiler caches those only with
+ * the queries in a hook of their own: it can't cache a computation that a hook call is in the middle of.
+ */
+function useMemberCounts(guildId: string, range: GrowthRange) {
+	const { data: firstPage, dataUpdatedAt } = useSuspenseQuery(guildMemberCountsQueryOptions(guildId, 1));
+	// The day `memberCount` was read on
+	const today = utcDay(dataUpdatedAt);
+
+	const newestDay = firstPage.counts[0]?.date;
+	const olderPages = useQueries({
+		combine: combineOlderPages,
+		queries: newestDay
+			? Array.from({ length: pagesNeeded(range, firstPage, today) - 1 }, (_, index) =>
+					guildMemberCountsQueryOptions(guildId, index + 2, newestDay),
+				)
+			: [],
+	});
+
+	return { firstPage, olderPages, today };
+}
+
+/** The older pages as the page uses them. `useQueries` keeps the parts of the last result that are equal. */
+function combineOlderPages(pages: readonly UseQueryResult<GuildMemberCountsPage>[]) {
+	const missing = pages.filter(({ data }) => !data);
+	const status =
+		missing.length === 0
+			? "ready"
+			: missing.some(({ isError, isFetching }) => isError && !isFetching)
+				? "failed"
+				: "loading";
+
+	return {
+		counts: pages.map(({ data }) => data?.counts ?? []),
+		retries: missing.filter(({ isError }) => isError).map(({ refetch }) => refetch),
+		status,
+	} as const;
 }
 
 interface GrowthPageProps {
