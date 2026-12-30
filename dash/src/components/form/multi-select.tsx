@@ -42,6 +42,8 @@ export function MultiSelect<Option extends BaseOption>({
 	const values = value.map((id) => ({ ...item(id), id }));
 	// A picker of one value is never full: a pick replaces its value
 	const isFull = max > 1 && values.length >= max;
+	// The options that a full picker leaves enabled. `null` below the limit, for a pick to leave the list as it is.
+	const onlyEnabled = isFull ? value : null;
 
 	function select(newValues: readonly { readonly id: string }[]) {
 		onChange(newValues.map(({ id }) => id));
@@ -61,7 +63,7 @@ export function MultiSelect<Option extends BaseOption>({
 		return (
 			<ListBox.Item
 				id={option.id}
-				isDisabled={isFull && !value.includes(option.id)}
+				isDisabled={onlyEnabled !== null && !onlyEnabled.includes(option.id)}
 				key={option.id}
 				textValue={option.name}
 			>
