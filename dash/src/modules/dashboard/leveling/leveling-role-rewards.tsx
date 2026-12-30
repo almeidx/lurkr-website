@@ -1,4 +1,5 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
+import { memo } from "react";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
 import { EntryList, EntryRow, type ListedEntry } from "@/components/form/entry-list.tsx";
 import { fieldAria, FieldError, selectionProps } from "@/components/form/field-error.tsx";
@@ -25,92 +26,11 @@ import { MAX_LEVEL } from "@/modules/xp/xp-curve.ts";
 import type { Role } from "@/utils/discord.ts";
 import type { Snowflake } from "@/utils/snowflake.ts";
 
-/**
- * The role rewards of `field` (`RoleRewardValues[]`, bound with `mode="array"`), each edited in place. A new one is
- * added empty, after the others: they are saved in order of level.
- *
- * The form's `inactive.xpRoleRewards` holds the inactive ones: the inactive roles of a saved role reward are shown
- * under its roles, and the wholly inactive role rewards under the list.
- */
-export function LevelingRoleRewards({ field, premium, roles, savedIds }: LevelingRoleRewardsProps) {
-	const isLoaded = useIsLoadedValue(field);
-	const maxRoles = limitFor("xpRoleRewardRoles", premium);
-	const roleTag = roleItem(roles);
-
-	return (
-		<SubField<XpRoleReward[]> name="inactive.xpRoleRewards">
-			{(inactive) => {
-				const inactiveRewards = inactive.state.value;
-				const wholly = inactiveRewards.filter((reward) => !savedIds.includes(reward.id));
-				const inactiveRoleCount = inactiveRewards.reduce(
-					(count, reward) => (savedIds.includes(reward.id) ? count + reward.roleIds.length : count),
-					0,
-				);
-
-				return (
-					<>
-						<Label sub={limitLabel("xpRoleRewardRoles", "roles per level")}>Manage your role rewards…</Label>
-
-						<EntryList
-							addLabel="Add role reward"
-							field={field}
-							max={limitFor("xpRoleRewards", premium)}
-							onAdd={(id) => field.pushValue({ id, level: "", roleIds: [], stack: true } satisfies RoleRewardValues)}
-							premiumMax={premium ? undefined : PREMIUM_LIMITS.xpRoleRewards.premium}
-							unit="role rewards"
-						>
-							{(entry) => (
-								<RoleRewardRow
-									{...entry}
-									inactiveRoleIds={
-										savedIds.includes(entry.id)
-											? (inactiveRewards.find((reward) => reward.id === entry.id)?.roleIds ?? [])
-											: []
-									}
-									maxRoles={maxRoles}
-									onInactiveChange={(roleIds) =>
-										inactive.handleChange(withInactiveItems(inactiveRewards, entry.id, "roleIds", roleIds))
-									}
-									roleTag={roleTag}
-									roles={roles}
-								/>
-							)}
-						</EntryList>
-
-						<FieldError field={field} />
-
-						<InactiveEntryList>
-							{wholly.map((reward) => (
-								<InactiveEntryRow
-									key={reward.id}
-									onRemove={() => inactive.handleChange(inactiveRewards.filter(({ id }) => id !== reward.id))}
-									removeLabel={`Remove the inactive level ${reward.level} role reward`}
-									value={`Level ${reward.level}`}
-									valueClassName="sm:w-36"
-								>
-									<InactiveTags
-										aria-label={`Roles rewarded at level ${reward.level}`}
-										item={roleTag}
-										value={reward.roleIds}
-									/>
-								</InactiveEntryRow>
-							))}
-						</InactiveEntryList>
-
-						{isLoaded ? null : (
-							<InactiveWarning values={inactiveCounts([wholly.length, "role reward"], [inactiveRoleCount, "role"])} />
-						)}
-					</>
-				);
-			}}
-		</SubField>
-	);
-}
-
 /** A role reward, with its inactive roles and the errors of its level and roles under it. */
 function RoleRewardRow({
 	id,
 	inactiveRoleIds,
+	index,
 	isNew,
 	maxRoles,
 	name,
@@ -147,7 +67,7 @@ function RoleRewardRow({
 								</SubField>
 							}
 							fields={[level, roleIds]}
-							onRemove={onRemove}
+							onRemove={() => onRemove(index)}
 							removeLabel={
 								level.state.value ? `Remove the level ${level.state.value} role reward` : "Remove the new role reward"
 							}
@@ -180,7 +100,13 @@ function RoleRewardRow({
 									roles={roles}
 								/>
 
-								<InactiveList item={roleTag} onChange={onInactiveChange} value={inactiveRoleIds} />
+								<InactiveList
+									item={roleTag}
+									onChange={(remaining) =>
+										onInactiveChange((rewards) => withInactiveItems(rewards, id, "roleIds", remaining))
+									}
+									value={inactiveRoleIds ?? []}
+								/>
 							</div>
 						</EntryRow>
 					)}
@@ -190,12 +116,107 @@ function RoleRewardRow({
 	);
 }
 
+const MemoizedRoleRewardRow = memo(RoleRewardRow);
+
+/**
+ * The role rewards of `field` (`RoleRewardValues[]`, bound with `mode="array"`), each edited in place. A new one is
+ * added empty, after the others: they are saved in order of level.
+ *
+ * The form's `inactive.xpRoleRewards` holds the inactive ones: the inactive roles of a saved role reward are shown
+ * under its roles, and the wholly inactive role rewards under the list.
+ */
+export function LevelingRoleRewards({ field, premium, roles, savedIds }: LevelingRoleRewardsProps) {
+	const maxRoles = limitFor("xpRoleRewardRoles", premium);
+	const roleTag = roleItem(roles);
+
+	return (
+		<SubField<XpRoleReward[]> name="inactive.xpRoleRewards">
+			{(inactive) => {
+				const inactiveRewards = inactive.state.value;
+				const wholly = inactiveRewards.filter((reward) => !savedIds.includes(reward.id));
+				const inactiveRoleCount = inactiveRewards.reduce(
+					(count, reward) => (savedIds.includes(reward.id) ? count + reward.roleIds.length : count),
+					0,
+				);
+
+				return (
+					<>
+						<Label sub={limitLabel("xpRoleRewardRoles", "roles per level")}>Manage your role rewards…</Label>
+
+						<EntryList
+							addLabel="Add role reward"
+							field={field}
+							max={limitFor("xpRoleRewards", premium)}
+							onAdd={(id) => field.pushValue({ id, level: "", roleIds: [], stack: true } satisfies RoleRewardValues)}
+							premiumMax={premium ? undefined : PREMIUM_LIMITS.xpRoleRewards.premium}
+							unit="role rewards"
+						>
+							{(entry) => (
+								<MemoizedRoleRewardRow
+									{...entry}
+									inactiveRoleIds={
+										savedIds.includes(entry.id)
+											? inactiveRewards.find((reward) => reward.id === entry.id)?.roleIds
+											: undefined
+									}
+									maxRoles={maxRoles}
+									onInactiveChange={inactive.handleChange}
+									roleTag={roleTag}
+									roles={roles}
+								/>
+							)}
+						</EntryList>
+
+						<FieldError field={field} />
+
+						<InactiveEntryList>
+							{wholly.map((reward) => (
+								<InactiveEntryRow
+									key={reward.id}
+									onRemove={() => inactive.handleChange(inactiveRewards.filter(({ id }) => id !== reward.id))}
+									removeLabel={`Remove the inactive level ${reward.level} role reward`}
+									value={`Level ${reward.level}`}
+									valueClassName="sm:w-36"
+								>
+									<InactiveTags
+										aria-label={`Roles rewarded at level ${reward.level}`}
+										item={roleTag}
+										value={reward.roleIds}
+									/>
+								</InactiveEntryRow>
+							))}
+						</InactiveEntryList>
+
+						<InactiveRewardsWarning
+							field={field}
+							values={inactiveCounts([wholly.length, "role reward"], [inactiveRoleCount, "role"])}
+						/>
+					</>
+				);
+			}}
+		</SubField>
+	);
+}
+
+/** Warns while `field` (`RoleRewardValues[]`, bound in array mode) holds a change that would delete its inactive values. */
+function InactiveRewardsWarning({ field, values }: InactiveRewardsWarningProps) {
+	const isLoaded = useIsLoadedValue(field);
+
+	return isLoaded ? null : <InactiveWarning values={values} />;
+}
+
+interface InactiveRewardsWarningProps {
+	readonly field: AnyFieldApi;
+	/** The inactive values, as `inactiveCounts` lists them. */
+	readonly values: string;
+}
+
 interface RoleRewardRowProps extends ListedEntry {
 	/** The role reward's inactive roles. */
-	readonly inactiveRoleIds: readonly Snowflake[];
+	readonly inactiveRoleIds: readonly Snowflake[] | undefined;
 	readonly maxRoles: number;
-	/** Called with the inactive roles that remain after one is removed. */
-	onInactiveChange(roleIds: Snowflake[]): void;
+	/** Updates the form's inactive role rewards. */
+	onInactiveChange(update: (rewards: XpRoleReward[]) => XpRoleReward[]): void;
 	roleTag(id: string): InactiveItem;
 	readonly roles: Role[];
 }

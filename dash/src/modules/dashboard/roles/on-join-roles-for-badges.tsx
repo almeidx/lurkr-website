@@ -1,6 +1,7 @@
 import { ListBox, Select } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import { EntryList, EntryRow } from "@/components/form/entry-list.tsx";
+import { memo } from "react";
+import { EntryList, EntryRow, type ListedEntry } from "@/components/form/entry-list.tsx";
 import { FieldError, selectionProps } from "@/components/form/field-error.tsx";
 import { Label } from "@/components/form/label.tsx";
 import { SubField } from "@/components/form/sub-field.tsx";
@@ -15,6 +16,71 @@ import type { Snowflake } from "@/utils/snowflake.ts";
 const BADGES = Object.entries(BadgeInfo)
 	.map(([flag, info]) => ({ ...info, flagId: Number(flag) as UserFlags }))
 	.sort((a, b) => a.name.localeCompare(b.name));
+
+/** A badge and its roles, with the errors of both under it. */
+function BadgeRolesRow({ id, index, isNew, name, onRemove, roles }: BadgeRolesRowProps) {
+	return (
+		<SubField<UserFlags> name={`${name}.flagId`}>
+			{(flagId) => (
+				<SubField<Snowflake[]> name={`${name}.roleIds`}>
+					{(roleIds) => {
+						const badgeName = BadgeInfo[flagId.state.value].name;
+
+						return (
+							<EntryRow
+								fields={[flagId, roleIds]}
+								onRemove={() => onRemove(index)}
+								removeLabel={`Remove the ${badgeName} badge roles`}
+								value={
+									<Select
+										aria-label="Badge"
+										// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
+										autoFocus={isNew}
+										fullWidth
+										onBlur={flagId.handleBlur}
+										onChange={(key) => {
+											if (key !== null) flagId.handleChange(Number(key) as UserFlags);
+										}}
+										value={flagId.state.value}
+										variant="secondary"
+									>
+										<Select.Trigger>
+											<Select.Value className="flex items-center gap-2 truncate" />
+											<Select.Indicator />
+										</Select.Trigger>
+
+										<Select.Popover className="min-w-(--trigger-width)">
+											<ListBox>
+												{BADGES.map(({ flagId: id, icon, name }) => (
+													<ListBox.Item id={id} key={id} textValue={name}>
+														<img alt="" height={22} src={icon} width={22} />
+														{name}
+														<ListBox.ItemIndicator />
+													</ListBox.Item>
+												))}
+											</ListBox>
+										</Select.Popover>
+									</Select>
+								}
+								valueClassName="sm:w-64"
+							>
+								<RoleSelector
+									{...selectionProps(roleIds)}
+									aria-label={`Roles of the ${badgeName} badge`}
+									inputId={`on-join-roles-for-badges-${id}`}
+									max={MAX_AUTO_ROLE_FLAG_ROLES}
+									roles={roles}
+								/>
+							</EntryRow>
+						);
+					}}
+				</SubField>
+			)}
+		</SubField>
+	);
+}
+
+const MemoizedBadgeRolesRow = memo(BadgeRolesRow);
 
 /**
  * The badges' roles of `field` (`AutoRoleFlag[]`, bound in array mode), each edited in place. A new one is added for
@@ -35,70 +101,16 @@ export function OnJoinRolesForBadges({ field, roles }: OnJoinRolesForBadgesProps
 			<Label sub={`Max. ${MAX_AUTO_ROLE_FLAG_ROLES} roles per badge`}>Manage your Badge-specific roles…</Label>
 
 			<EntryList addLabel="Add badge" field={field} max={MAX_AUTO_ROLE_FLAGS} onAdd={handleAdd} unit="badges">
-				{({ id, isNew, name, onRemove }) => (
-					<SubField<UserFlags> name={`${name}.flagId`}>
-						{(flagId) => (
-							<SubField<Snowflake[]> name={`${name}.roleIds`}>
-								{(roleIds) => {
-									const badgeName = BadgeInfo[flagId.state.value].name;
-
-									return (
-										<EntryRow
-											fields={[flagId, roleIds]}
-											onRemove={onRemove}
-											removeLabel={`Remove the ${badgeName} badge roles`}
-											value={
-												<Select
-													aria-label="Badge"
-													// oxlint-disable-next-line jsx-a11y/no-autofocus -- the row was just added to be filled in
-													autoFocus={isNew}
-													fullWidth
-													onBlur={flagId.handleBlur}
-													onChange={(key) => {
-														if (key !== null) flagId.handleChange(Number(key) as UserFlags);
-													}}
-													value={flagId.state.value}
-													variant="secondary"
-												>
-													<Select.Trigger>
-														<Select.Value className="flex items-center gap-2 truncate" />
-														<Select.Indicator />
-													</Select.Trigger>
-
-													<Select.Popover className="min-w-(--trigger-width)">
-														<ListBox>
-															{BADGES.map(({ flagId: id, icon, name }) => (
-																<ListBox.Item id={id} key={id} textValue={name}>
-																	<img alt="" height={22} src={icon} width={22} />
-																	{name}
-																	<ListBox.ItemIndicator />
-																</ListBox.Item>
-															))}
-														</ListBox>
-													</Select.Popover>
-												</Select>
-											}
-											valueClassName="sm:w-64"
-										>
-											<RoleSelector
-												{...selectionProps(roleIds)}
-												aria-label={`Roles of the ${badgeName} badge`}
-												inputId={`on-join-roles-for-badges-${id}`}
-												max={MAX_AUTO_ROLE_FLAG_ROLES}
-												roles={roles}
-											/>
-										</EntryRow>
-									);
-								}}
-							</SubField>
-						)}
-					</SubField>
-				)}
+				{(entry) => <MemoizedBadgeRolesRow {...entry} roles={roles} />}
 			</EntryList>
 
 			<FieldError field={field} />
 		</>
 	);
+}
+
+interface BadgeRolesRowProps extends ListedEntry {
+	readonly roles: Role[];
 }
 
 interface OnJoinRolesForBadgesProps {

@@ -29,9 +29,10 @@ export function EntryList<Entry extends { readonly id: string }>({
 			<Fragment key={entry.id}>
 				{children({
 					id: entry.id,
+					index,
 					isNew: entry.id === addedId,
 					name: `${field.name}[${index}]`,
-					onRemove: () => field.removeValue(index),
+					onRemove: field.removeValue,
 				})}
 			</Fragment>
 		) : (
@@ -101,14 +102,19 @@ export function EntryRow({ children, extras, fields, onRemove, removeLabel, valu
 	);
 }
 
-/** An entry of an `EntryList`, as the row it is edited in takes it. */
+/**
+ * An entry of an `EntryList`, as the row it is edited in takes it. The rows are in `memo`, so that adding or removing an
+ * entry leaves the ones before it alone: their other props have to be the same on every render too.
+ */
 export interface ListedEntry {
 	readonly id: string;
+	readonly index: number;
 	/** Whether the entry was just added: the control of its value is then where the typing goes (`autoFocus`). */
 	readonly isNew: boolean;
 	/** The name of the entry's field, e.g. `xpRoleRewards[2]`. */
 	readonly name: string;
-	onRemove(): void;
+	/** Removes the entry at `index`. */
+	onRemove(index: number): void;
 }
 
 interface EntryListProps<Entry> {
