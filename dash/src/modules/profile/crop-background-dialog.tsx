@@ -1,6 +1,6 @@
 import "react-image-crop/dist/ReactCrop.css";
 import { Button, Modal } from "@heroui/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type Ref, type RefObject, type SyntheticEvent, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { centerCrop, makeAspectCrop, type PercentCrop, ReactCrop } from "react-image-crop";
 import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 
@@ -11,9 +11,9 @@ import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 const MIN_CROP_WIDTH = 64;
 
 export function CropBackgroundDialog({ error, file, isUploading, onClose, onConfirm }: CropBackgroundDialogProps) {
-	// In percent of the image: its size on screen changes with the window, and while the dialog opens
-	const [crop, setCrop] = useState<PercentCrop>();
+	const [hasCrop, setHasCrop] = useState(false);
 	const [imageSrc, setImageSrc] = useState<string>();
+	const cropRef = useRef<PercentCrop>(null);
 	const imgRef = useRef<HTMLImageElement>(null);
 
 	useEffect(() => {
@@ -24,18 +24,13 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 		return () => URL.revokeObjectURL(url);
 	}, [file]);
 
-	const onImageLoad = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
-		const { width, height } = event.currentTarget;
-		setCrop(
-			centerCrop(makeAspectCrop({ unit: "%", width: 100 }, BACKGROUND_ASPECT_RATIO, width, height), width, height),
-		);
-	}, []);
-
 	function handleConfirm() {
-		if (!imgRef.current || !crop) return;
+		if (!imgRef.current || !cropRef.current) return;
 
 		onConfirm(
-			getCroppedBlob(imgRef.current, crop, file.type).then((blob) => new File([blob], file.name, { type: file.type })),
+			getCroppedBlob(imgRef.current, cropRef.current, file.type).then(
+				(blob) => new File([blob], file.name, { type: file.type }),
+			),
 		);
 	}
 
@@ -57,16 +52,7 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 					</Modal.Header>
 					<Modal.Body className="overflow-hidden">
 						{imageSrc && (
-							<ReactCrop
-								aspect={BACKGROUND_ASPECT_RATIO}
-								className="max-w-full [&_img]:max-w-full"
-								crop={crop}
-								keepSelection
-								minWidth={MIN_CROP_WIDTH}
-								onChange={(_, percentCrop) => setCrop(percentCrop)}
-							>
-								<img alt="Crop preview" className="max-h-[60vh]" onLoad={onImageLoad} ref={imgRef} src={imageSrc} />
-							</ReactCrop>
+							<CropArea cropRef={cropRef} imageSrc={imageSrc} imgRef={imgRef} onReady={() => setHasCrop(true)} />
 						)}
 						{error && <p className="mt-2 text-sm text-danger-soft-foreground">{error}</p>}
 					</Modal.Body>
@@ -74,13 +60,42 @@ export function CropBackgroundDialog({ error, file, isUploading, onClose, onConf
 						<Button isDisabled={isUploading} onPress={onClose} variant="secondary">
 							Cancel
 						</Button>
-						<Button isDisabled={!crop} isPending={isUploading} onPress={handleConfirm} variant="primary">
+						<Button isDisabled={!hasCrop} isPending={isUploading} onPress={handleConfirm} variant="primary">
 							{isUploading ? "Uploading..." : "Crop & Upload"}
 						</Button>
 					</Modal.Footer>
 				</Modal.Dialog>
 			</Modal.Container>
 		</Modal.Backdrop>
+	);
+}
+
+/** Holds the crop itself, so that dragging it renders neither the dialog nor its buttons. */
+function CropArea({ cropRef, imageSrc, imgRef, onReady }: CropAreaProps) {
+	// In percent of the image: its size on screen changes with the window, and while the dialog opens
+	const [crop, setCrop] = useState<PercentCrop>();
+
+	useImperativeHandle(cropRef, () => crop, [crop]);
+
+	function handleImageLoad(event: SyntheticEvent<HTMLImageElement>) {
+		const { width, height } = event.currentTarget;
+		setCrop(
+			centerCrop(makeAspectCrop({ unit: "%", width: 100 }, BACKGROUND_ASPECT_RATIO, width, height), width, height),
+		);
+		onReady();
+	}
+
+	return (
+		<ReactCrop
+			aspect={BACKGROUND_ASPECT_RATIO}
+			className="max-w-full [&_img]:max-w-full"
+			crop={crop}
+			keepSelection
+			minWidth={MIN_CROP_WIDTH}
+			onChange={(_, percentCrop) => setCrop(percentCrop)}
+		>
+			<img alt="Crop preview" className="max-h-[60vh]" onLoad={handleImageLoad} ref={imgRef} src={imageSrc} />
+		</ReactCrop>
 	);
 }
 
@@ -110,6 +125,15 @@ async function getCroppedBlob(image: HTMLImageElement, crop: PercentCrop, mimeTy
 			0.92,
 		);
 	});
+}
+
+interface CropAreaProps {
+	/** Set to the crop that is on screen, once the image has loaded. */
+	readonly cropRef: Ref<PercentCrop | undefined>;
+	readonly imageSrc: string;
+	readonly imgRef: RefObject<HTMLImageElement | null>;
+	/** The image has loaded and has a crop. */
+	readonly onReady: () => void;
 }
 
 interface CropBackgroundDialogProps {
