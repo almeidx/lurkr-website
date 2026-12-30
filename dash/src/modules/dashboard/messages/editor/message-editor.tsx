@@ -37,7 +37,16 @@ import {
 	PASTE_COMMAND,
 	SKIP_DOM_SELECTION_TAG,
 } from "lexical";
-import { type ComponentProps, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef } from "react";
+import {
+	type ComponentProps,
+	type FocusEvent,
+	useEffect,
+	useEffectEvent,
+	useId,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+} from "react";
 import { labelId } from "@/components/form/label.tsx";
 import { loadEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { markdownCss } from "@/modules/dashboard/messages/editor/markdown-css.ts";
@@ -115,6 +124,12 @@ export function MessageEditor({
 		onBlur,
 	};
 
+	function handleFocus(event: FocusEvent<HTMLDivElement>) {
+		// React passes on the focus of the toolbar's popovers too, which are elsewhere in the page. Loading then would take
+		// the emoji picker's "Try again" away as it gets the focus, before it is pressed
+		if (format.emojis && event.currentTarget.contains(event.target)) loadEmojiData();
+	}
+
 	function insert(content: MessageToken | string, andFocus: boolean) {
 		const editor = editorRef.current;
 		if (!editor) return;
@@ -151,7 +166,7 @@ export function MessageEditor({
 				onClick={(event) => {
 					if (event.target === event.currentTarget) editorRef.current?.focus();
 				}}
-				onFocus={format.emojis ? loadEmojiData : undefined}
+				onFocus={handleFocus}
 				role="presentation"
 			>
 				<div className={clsx("relative flex-1", format.multiline ? "min-w-0" : "min-w-[min(11rem,100%)]")}>
