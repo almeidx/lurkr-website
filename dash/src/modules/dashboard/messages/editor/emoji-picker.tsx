@@ -4,6 +4,7 @@ import {
 	type Dispatch,
 	type KeyboardEvent,
 	memo,
+	type ReactElement,
 	useEffect,
 	useId,
 	useMemo,
@@ -49,6 +50,24 @@ const SETTLE_DELAY = 120;
 const SKIN_TONE_SAMPLES = ["👏", "👏🏻", "👏🏼", "👏🏽", "👏🏾", "👏🏿"];
 const SKIN_TONE_LABELS = ["No", "Light", "Medium-light", "Medium", "Medium-dark", "Dark"];
 
+function EmojiGlyph({ cell }: { readonly cell: Suggestion }) {
+	return typeof cell.insert === "string" ? (
+		<UnicodeEmoji className="size-[1.2em]" decoding="async" emoji={cell.insert} />
+	) : (
+		<EmojiImage
+			alt=""
+			animated={cell.insert.type === "emoji" && cell.insert.animated}
+			className="size-[1.2em] object-contain"
+			decoding="async"
+			fallback={<span className="max-w-full truncate px-0.5 text-[0.625rem] leading-none">{cell.label}</span>}
+			id={cell.key}
+		/>
+	);
+}
+
+// The images that are drawn stay as they are when a scroll draws the next rows
+const MemoizedEmojiGlyph = memo(EmojiGlyph);
+
 // A row has its images once it is in view or about to be, and keeps them: each is a file to fetch and parse
 function EmojiSection({
 	activeIndex,
@@ -71,6 +90,31 @@ function EmojiSection({
 		setDrawn({ rows: next, section });
 	}
 
+	const renderCell = (cell: Suggestion, index: number, isActive: boolean) => (
+		// oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the keys are those of the search field, which points here
+		<div
+			aria-label={cell.label}
+			aria-selected={isActive}
+			className="flex h-10 cursor-pointer scroll-mt-7 items-center justify-center rounded-lg text-2xl leading-none data-[active=true]:bg-default"
+			data-active={isActive}
+			id={`${id}-${index}`}
+			key={cell.key}
+			onClick={(event) => onPick(cell.insert, event.shiftKey)}
+			onPointerMove={() => {
+				if (!isActive && hasPointerMoved()) {
+					dispatch({ position: { index, section: sectionIndex }, type: "pointed" });
+				}
+			}}
+			// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an `<option>` cannot hold an image
+			role="option"
+			tabIndex={-1}
+		>
+			{drawnRows.has(Math.floor(index / COLUMNS)) ? <MemoizedEmojiGlyph cell={cell} /> : null}
+		</div>
+	);
+
+	const activeCell = section.cells[activeIndex];
+
 	return (
 		<div
 			aria-labelledby={`${id}-heading`}
@@ -86,35 +130,24 @@ function EmojiSection({
 				{section.name}
 			</div>
 
-			<div className="grid grid-cols-8">
-				{section.cells.map((cell, index) => (
-					// oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the keys are those of the search field, which points here
-					<div
-						aria-label={cell.label}
-						aria-selected={index === activeIndex}
-						className="flex h-10 cursor-pointer scroll-mt-7 items-center justify-center rounded-lg text-2xl leading-none data-[active=true]:bg-default"
-						data-active={index === activeIndex}
-						id={`${id}-${index}`}
-						key={cell.key}
-						onClick={(event) => onPick(cell.insert, event.shiftKey)}
-						onPointerMove={() => {
-							if (index !== activeIndex && hasPointerMoved()) {
-								dispatch({ position: { index, section: sectionIndex }, type: "pointed" });
-							}
-						}}
-						// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an `<option>` cannot hold an image
-						role="option"
-						tabIndex={-1}
-					>
-						{drawnRows.has(Math.floor(index / COLUMNS)) ? <EmojiGlyph cell={cell} /> : null}
-					</div>
-				))}
-			</div>
+			<EmojiCells
+				activeCell={activeCell && renderCell(activeCell, activeIndex, true)}
+				activeIndex={activeIndex}
+				cells={section.cells.map((cell, index) => renderCell(cell, index, false))}
+			/>
 		</div>
 	);
 }
 
 const MemoizedEmojiSection = memo(EmojiSection);
+
+// The `cells` are all made as inactive ones, and made again only when they change: moving the active one renders two of the
+// hundreds. In a component of its own, as the section makes its elements again with every `activeIndex` it puts in them.
+function EmojiCells({ activeCell, activeIndex, cells }: EmojiCellsProps) {
+	return (
+		<div className="grid grid-cols-8">{cells.map((cell, index) => (index === activeIndex ? activeCell : cell))}</div>
+	);
+}
 
 function isDrawn(rows: ReadonlySet<number>, from: number, to: number) {
 	for (let row = from; row < to; row++) {
@@ -348,21 +381,6 @@ function PickerFooter({ cell, skinTone }: PickerFooterProps) {
 	);
 }
 
-function EmojiGlyph({ cell }: { readonly cell: Suggestion }) {
-	return typeof cell.insert === "string" ? (
-		<UnicodeEmoji className="size-[1.2em]" decoding="async" emoji={cell.insert} />
-	) : (
-		<EmojiImage
-			alt=""
-			animated={cell.insert.type === "emoji" && cell.insert.animated}
-			className="size-[1.2em] object-contain"
-			decoding="async"
-			fallback={<span className="max-w-full truncate px-0.5 text-[0.625rem] leading-none">{cell.label}</span>}
-			id={cell.key}
-		/>
-	);
-}
-
 interface Section {
 	readonly cells: readonly Suggestion[];
 	readonly name: string;
@@ -386,6 +404,12 @@ interface PickerFooterProps {
 interface DrawnRows {
 	readonly rows: ReadonlySet<number>;
 	readonly section: Section;
+}
+
+interface EmojiCellsProps {
+	readonly activeCell: ReactElement | undefined;
+	readonly activeIndex: number;
+	readonly cells: readonly ReactElement[];
 }
 
 interface EmojiSectionProps {
