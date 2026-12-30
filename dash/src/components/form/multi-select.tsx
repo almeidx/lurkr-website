@@ -42,6 +42,8 @@ export function MultiSelect<Option extends BaseOption>({
 	const values = value.map((id) => ({ ...item(id), id }));
 	// A picker of one value is never full: a pick replaces its value
 	const isFull = max > 1 && values.length >= max;
+	// The options that a full picker leaves enabled. `null` below the limit, for a pick to leave the list as it is.
+	const onlyEnabled = isFull ? value : null;
 
 	function select(newValues: readonly { readonly id: string }[]) {
 		onChange(newValues.map(({ id }) => id));
@@ -61,7 +63,7 @@ export function MultiSelect<Option extends BaseOption>({
 		return (
 			<ListBox.Item
 				id={option.id}
-				isDisabled={isFull && !value.includes(option.id)}
+				isDisabled={onlyEnabled !== null && !onlyEnabled.includes(option.id)}
 				key={option.id}
 				textValue={option.name}
 			>
@@ -71,6 +73,28 @@ export function MultiSelect<Option extends BaseOption>({
 			</ListBox.Item>
 		);
 	}
+
+	// Made here and not in the render prop, which is called for every key pressed in the search
+	const picked = values.length ? (
+		<TagGroup
+			aria-label={`Selected ${noun}`}
+			onRemove={disabled ? undefined : (keys) => select(values.filter(({ id }) => !keys.has(id)))}
+			size="sm"
+			variant="surface"
+		>
+			<TagGroup.List>
+				{values.map((option) => (
+					<Tag className="max-w-full" id={option.id} key={option.id} textValue={option.name}>
+						{option.icon}
+						<span className="truncate">{option.name}</span>
+						<Tag.RemoveButton aria-label="Remove" />
+					</Tag>
+				))}
+			</TagGroup.List>
+		</TagGroup>
+	) : (
+		placeholder
+	);
 
 	return (
 		<Autocomplete
@@ -94,30 +118,7 @@ export function MultiSelect<Option extends BaseOption>({
 			{children}
 
 			<Autocomplete.Trigger>
-				<Autocomplete.Value className="min-w-0">
-					{() =>
-						values.length ? (
-							<TagGroup
-								aria-label={`Selected ${noun}`}
-								onRemove={disabled ? undefined : (keys) => select(values.filter(({ id }) => !keys.has(id)))}
-								size="sm"
-								variant="surface"
-							>
-								<TagGroup.List>
-									{values.map((picked) => (
-										<Tag className="max-w-full" id={picked.id} key={picked.id} textValue={picked.name}>
-											{picked.icon}
-											<span className="truncate">{picked.name}</span>
-											<Tag.RemoveButton aria-label="Remove" />
-										</Tag>
-									))}
-								</TagGroup.List>
-							</TagGroup>
-						) : (
-							placeholder
-						)
-					}
-				</Autocomplete.Value>
+				<Autocomplete.Value className="min-w-0">{() => picked}</Autocomplete.Value>
 				<Autocomplete.ClearButton />
 				<Autocomplete.Indicator />
 			</Autocomplete.Trigger>
