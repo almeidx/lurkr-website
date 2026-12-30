@@ -8,19 +8,54 @@ const MAX_REPORTED_EMBED_ISSUES = 3;
 
 export function OverwriteJsonDialog({ currentJson, onApply }: OverwriteJsonDialogProps) {
 	const [isOpen, setIsOpen] = useState(false);
-	const [json, setJson] = useState("");
-	const [error, setError] = useState<string | null>(null);
+	const [opening, setOpening] = useState(0);
 	const triggerRef = useRef<HTMLButtonElement>(null);
-	const textAreaRef = useRef<HTMLTextAreaElement>(null);
 	const descriptionId = useId();
 
 	function handleOpen() {
 		// Safari does not focus a clicked button, and the modal returns focus to the focused element when it closes.
 		triggerRef.current?.focus();
-		setJson(currentJson());
-		setError(null);
+		setOpening(opening + 1);
 		setIsOpen(true);
 	}
+
+	return (
+		<>
+			<Button onPress={handleOpen} ref={triggerRef} size="sm" variant="tertiary">
+				Overwrite JSON
+			</Button>
+
+			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
+				<Modal.Container placement="top">
+					<Modal.Dialog aria-describedby={descriptionId} className="sm:max-w-xl">
+						<Modal.Header>
+							<Modal.Heading>Overwrite JSON</Modal.Heading>
+							<p className="text-sm text-muted" id={descriptionId}>
+								Enter the JSON you want to overwrite the embed with.
+							</p>
+						</Modal.Header>
+
+						{/* Opened again while it fades out, the dialog is still mounted: it starts over from the embed as it is now */}
+						<EmbedJsonForm
+							currentJson={currentJson}
+							isOpen={isOpen}
+							key={opening}
+							onApply={(embed) => {
+								setIsOpen(false);
+								onApply(embed);
+							}}
+						/>
+					</Modal.Dialog>
+				</Modal.Container>
+			</Modal.Backdrop>
+		</>
+	);
+}
+
+function EmbedJsonForm({ currentJson, isOpen, onApply }: EmbedJsonFormProps) {
+	const [json, setJson] = useState(currentJson);
+	const [error, setError] = useState<string | null>(null);
+	const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
 	function handleChange(value: string) {
 		setJson(value);
@@ -42,7 +77,6 @@ export function OverwriteJsonDialog({ currentJson, onApply }: OverwriteJsonDialo
 			return;
 		}
 
-		setIsOpen(false);
 		onApply(result.embed);
 	}
 
@@ -55,48 +89,31 @@ export function OverwriteJsonDialog({ currentJson, onApply }: OverwriteJsonDialo
 
 	return (
 		<>
-			<Button onPress={handleOpen} ref={triggerRef} size="sm" variant="tertiary">
-				Overwrite JSON
-			</Button>
+			<Modal.Body className="pt-4">
+				{/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the modal was opened to edit this field */}
+				<TextField autoFocus fullWidth isInvalid={error !== null} onChange={handleChange} value={json}>
+					<Label>Embed JSON</Label>
+					<TextArea
+						className="font-mono"
+						onKeyDown={handleKeyDown}
+						ref={textAreaRef}
+						rows={10}
+						spellCheck={false}
+						variant="secondary"
+					/>
+					<FieldError className="whitespace-pre-line">{error}</FieldError>
+				</TextField>
+			</Modal.Body>
 
-			<Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen} variant="blur">
-				<Modal.Container placement="top">
-					<Modal.Dialog aria-describedby={descriptionId} className="sm:max-w-xl">
-						<Modal.Header>
-							<Modal.Heading>Overwrite JSON</Modal.Heading>
-							<p className="text-sm text-muted" id={descriptionId}>
-								Enter the JSON you want to overwrite the embed with.
-							</p>
-						</Modal.Header>
+			<Modal.Footer>
+				<Button slot="close" variant="secondary">
+					Cancel
+				</Button>
 
-						<Modal.Body className="pt-4">
-							{/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the modal was opened to edit this field */}
-							<TextField autoFocus fullWidth isInvalid={error !== null} onChange={handleChange} value={json}>
-								<Label>Embed JSON</Label>
-								<TextArea
-									className="font-mono"
-									onKeyDown={handleKeyDown}
-									ref={textAreaRef}
-									rows={10}
-									spellCheck={false}
-									variant="secondary"
-								/>
-								<FieldError className="whitespace-pre-line">{error}</FieldError>
-							</TextField>
-						</Modal.Body>
-
-						<Modal.Footer>
-							<Button slot="close" variant="secondary">
-								Cancel
-							</Button>
-
-							<Button onPress={handleApply} variant="primary">
-								Apply
-							</Button>
-						</Modal.Footer>
-					</Modal.Dialog>
-				</Modal.Container>
-			</Modal.Backdrop>
+				<Button onPress={handleApply} variant="primary">
+					Apply
+				</Button>
+			</Modal.Footer>
 		</>
 	);
 }
@@ -133,4 +150,8 @@ interface OverwriteJsonDialogProps {
 	/** The JSON of the embed as it is when the dialog opens, to edit. */
 	currentJson(): string;
 	onApply(embed: Embed): void;
+}
+
+interface EmbedJsonFormProps extends OverwriteJsonDialogProps {
+	readonly isOpen: boolean;
 }
