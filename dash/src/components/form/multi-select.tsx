@@ -74,6 +74,28 @@ export function MultiSelect<Option extends BaseOption>({
 		);
 	}
 
+	// Made here and not in the render prop, which is called for every key pressed in the search
+	const picked = values.length ? (
+		<TagGroup
+			aria-label={`Selected ${noun}`}
+			onRemove={disabled ? undefined : (keys) => select(values.filter(({ id }) => !keys.has(id)))}
+			size="sm"
+			variant="surface"
+		>
+			<TagGroup.List>
+				{values.map((option) => (
+					<Tag className="max-w-full" id={option.id} key={option.id} textValue={option.name}>
+						{option.icon}
+						<span className="truncate">{option.name}</span>
+						<Tag.RemoveButton aria-label="Remove" />
+					</Tag>
+				))}
+			</TagGroup.List>
+		</TagGroup>
+	) : (
+		placeholder
+	);
+
 	return (
 		<Autocomplete
 			allowsEmptyCollection
@@ -96,30 +118,7 @@ export function MultiSelect<Option extends BaseOption>({
 			{children}
 
 			<Autocomplete.Trigger>
-				<Autocomplete.Value className="min-w-0">
-					{() =>
-						values.length ? (
-							<TagGroup
-								aria-label={`Selected ${noun}`}
-								onRemove={disabled ? undefined : (keys) => select(values.filter(({ id }) => !keys.has(id)))}
-								size="sm"
-								variant="surface"
-							>
-								<TagGroup.List>
-									{values.map((picked) => (
-										<Tag className="max-w-full" id={picked.id} key={picked.id} textValue={picked.name}>
-											{picked.icon}
-											<span className="truncate">{picked.name}</span>
-											<Tag.RemoveButton aria-label="Remove" />
-										</Tag>
-									))}
-								</TagGroup.List>
-							</TagGroup>
-						) : (
-							placeholder
-						)
-					}
-				</Autocomplete.Value>
+				<Autocomplete.Value className="min-w-0">{() => picked}</Autocomplete.Value>
 				<Autocomplete.ClearButton />
 				<Autocomplete.Indicator />
 			</Autocomplete.Trigger>
