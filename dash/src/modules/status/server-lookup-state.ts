@@ -1,12 +1,12 @@
 import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
 
 /**
- * Where the looked up server comes from: the URL's hash, or what was last typed or picked on the page. `hash` is the
- * one last seen since: only a change of it can take over from what was typed.
+ * Where the looked up server comes from: the URL's hash, or what was last typed or picked on the page (`null` when that
+ * names none). `hash` is the one last seen since: only a change of it can take over from what was picked.
  */
 export type LookupSource =
-	| { readonly status: "linked" }
-	| { readonly hash: string; readonly status: "typed"; readonly term: string };
+	| { readonly guildId: Snowflake | null; readonly hash: string; readonly status: "picked" }
+	| { readonly status: "linked" };
 
 export const initialLookupSource: LookupSource = { status: "linked" };
 
@@ -16,16 +16,16 @@ export function lookupGuildId(text: string): Snowflake | null {
 }
 
 /**
- * Typing writes the server it names to the hash, or takes the hash off when it names none. So a hash that changes to name
- * another server, or none, came from a link or the browser's history, and wins.
+ * Picking a server writes it to the hash, and picking none takes the hash off. So a hash that changes to name another
+ * server, or none, came from a link or the browser's history, and wins.
  */
 export function settleLookupSource(source: LookupSource, hash: string): LookupSource {
 	if (source.status === "linked" || hash === source.hash) return source;
 
-	return lookupGuildId(source.term) === lookupGuildId(hash) ? { ...source, hash } : initialLookupSource;
+	return source.guildId === lookupGuildId(hash) ? { ...source, hash } : initialLookupSource;
 }
 
-/** The text in the field. A hash that is not an ID is not shown. */
-export function lookupTerm(source: LookupSource, hash: string): string {
-	return source.status === "typed" ? source.term : (lookupGuildId(hash) ?? "");
+/** The server looked up, or `null` when there is none. */
+export function lookedUpGuildId(source: LookupSource, hash: string): Snowflake | null {
+	return source.status === "picked" ? source.guildId : lookupGuildId(hash);
 }

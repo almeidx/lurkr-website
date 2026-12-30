@@ -9,16 +9,16 @@ import { StatusSummary } from "@/modules/status/status-summary.tsx";
 const LEGEND = ["online", "slow", "offline"] as const satisfies ShardHealth[];
 
 export function ShardsContainer({ shards }: { readonly shards: readonly Shard[] }) {
-	const lookup = useServerLookup();
+	const { guildId, selectGuild } = useServerLookup();
 
 	const summary = summarizeShards(shards);
-	const highlightedShard = lookup.guildId ? shardOfGuild(shards, lookup.guildId) : undefined;
+	const highlightedShard = guildId ? shardOfGuild(shards, guildId) : undefined;
 
 	return (
 		<>
 			<StatusSummary summary={summary} totalShards={shards.length} />
 
-			<ServerLookup lookup={lookup} shards={shards} />
+			<ServerLookup guildId={guildId} onSelect={selectGuild} shards={shards} />
 
 			<section aria-labelledby="all-shards" className="flex w-full flex-col gap-4">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
