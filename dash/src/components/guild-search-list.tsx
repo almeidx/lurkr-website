@@ -2,13 +2,48 @@ import { Focusable, Tooltip } from "@heroui/react";
 import { buttonVariants, inputVariants } from "@heroui/styles";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { matchSorter } from "match-sorter";
-import { type ChangeEvent, type ComponentProps, type SubmitEvent, useRef, useState } from "react";
+import { type ChangeEvent, type ComponentProps, memo, type SubmitEvent, useRef, useState } from "react";
 import Send from "~icons/material-symbols/send";
 import { ImageWithFallback } from "@/components/image-with-fallback.tsx";
 import { guildIcon } from "@/utils/discord-cdn.ts";
 import { isSnowflake, type Snowflake } from "@/utils/snowflake.ts";
 
 const CURRENT_PAGE = { invite: false, to: { to: "." } } as const satisfies GuildLink;
+
+function GuildTile<Guild extends SearchableGuild>({ guild, link, loading }: GuildTileProps<Guild>) {
+	return (
+		<Tooltip closeDelay={0} delay={0}>
+			<Focusable>
+				<GuildAnchor className="flex w-20 flex-col items-center gap-2 rounded-2xl" link={link(guild)}>
+					<span className="flex size-20 items-center justify-center rounded-2xl border border-border bg-surface">
+						<ImageWithFallback
+							alt={`${guild.name} server icon`}
+							className="size-19 rounded-full"
+							height={76}
+							loading={loading}
+							src={guildIcon(guild.id, guild.icon)}
+							width={76}
+						/>
+					</span>
+
+					{/* Nothing hovers on a touch screen to show the tooltip: the full name is under the icon there instead */}
+					<span aria-hidden className="hidden text-center text-xs break-words any-pointer-coarse:block">
+						{guild.name}
+					</span>
+				</GuildAnchor>
+			</Focusable>
+
+			<Tooltip.Content className="max-w-40" placement="top" showArrow>
+				<Tooltip.Arrow />
+				<p className="truncate">{guild.name}</p>
+			</Tooltip.Content>
+		</Tooltip>
+	);
+}
+
+// Every key in the search makes the whole list again, though most tiles stay as they are.
+// The assertion keeps the type parameter, which `memo` drops.
+const MemoizedGuildTile = memo(GuildTile) as typeof GuildTile;
 
 export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds, link }: GuildSearchListProps<Guild>) {
 	const [term, setTerm] = useState("");
@@ -69,32 +104,7 @@ export function GuildSearchList<Guild extends SearchableGuild>({ direct, guilds,
 			{guilds.length ? (
 				<div className="mt-7 flex max-w-2xl flex-wrap justify-center gap-12">
 					{filteredGuilds.map((guild, idx) => (
-						<Tooltip closeDelay={0} delay={0} key={guild.id}>
-							<Focusable>
-								<GuildAnchor className="flex w-20 flex-col items-center gap-2 rounded-2xl" link={link(guild)}>
-									<span className="flex size-20 items-center justify-center rounded-2xl border border-border bg-surface">
-										<ImageWithFallback
-											alt={`${guild.name} server icon`}
-											className="size-19 rounded-full"
-											height={76}
-											loading={idx < 25 ? "eager" : "lazy"}
-											src={guildIcon(guild.id, guild.icon)}
-											width={76}
-										/>
-									</span>
-
-									{/* Nothing hovers on a touch screen to show the tooltip: the full name is under the icon there instead */}
-									<span aria-hidden className="hidden text-center text-xs break-words any-pointer-coarse:block">
-										{guild.name}
-									</span>
-								</GuildAnchor>
-							</Focusable>
-
-							<Tooltip.Content className="max-w-40" placement="top" showArrow>
-								<Tooltip.Arrow />
-								<p className="truncate">{guild.name}</p>
-							</Tooltip.Content>
-						</Tooltip>
+						<MemoizedGuildTile guild={guild} key={guild.id} link={link} loading={idx < 25 ? "eager" : "lazy"} />
 					))}
 				</div>
 			) : null}
@@ -112,6 +122,12 @@ function GuildAnchor({ children, disabled, link, ...props }: GuildAnchorProps) {
 			{children}
 		</Link>
 	);
+}
+
+interface GuildTileProps<Guild extends SearchableGuild> {
+	readonly guild: Guild;
+	readonly link: (guild: Guild) => GuildLink;
+	readonly loading: "eager" | "lazy";
 }
 
 interface GuildAnchorProps extends Omit<ComponentProps<"a">, "href"> {
