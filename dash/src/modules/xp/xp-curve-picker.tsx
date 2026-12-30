@@ -61,10 +61,13 @@ export function XpCurvePicker({
 	selection: { selected, setCustomCurve },
 	value,
 }: XpCurvePickerProps) {
+	// Custom starts from the curve picked last. There is none to start from while on Custom, so typing a coefficient
+	// doesn't render the preset buttons again
+	const presetCurve = selected === "custom" ? null : value;
+
 	function handlePresetChange(preset: XpCurvePresetName | "custom") {
-		// Custom starts from the curve picked last
 		if (preset === "custom") {
-			setCustomCurve(value);
+			if (presetCurve) setCustomCurve(presetCurve);
 			return;
 		}
 
