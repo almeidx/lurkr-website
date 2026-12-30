@@ -27,6 +27,7 @@
 		"@tanstack/react-router": "catalog:",
 		"@tanstack/react-router-ssr-query": "catalog:",
 		"@tanstack/react-start": "catalog:",
+		"@tanstack/react-store": "catalog:",
 		"clsx": "catalog:",
 		"core-js": "catalog:",
 		"isbot": "catalog:",

@@ -1,7 +1,8 @@
 import { Tooltip } from "@heroui/react";
 import { chipVariants } from "@heroui/styles";
+import { useSelector } from "@tanstack/react-store";
 import { createContext, type PropsWithChildren, type ReactNode, use, useEffect, useId, useState } from "react";
-import { loadEmojiData, useEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
+import { emojiStore, loadEmojiData } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import { EmojiImage, INLINE_EMOJI_CLASS_NAME, UnicodeEmoji } from "@/modules/dashboard/messages/emoji-image.tsx";
 import type { MessagePlaceholder, MessageToken } from "@/modules/dashboard/messages/message-tokens.ts";
 import { decimalRoleColorToHex } from "@/utils/decimal-to-hex-color.ts";
@@ -81,7 +82,7 @@ export function MessageTokenView({ token }: { readonly token: MessageToken }) {
 }
 
 function UnicodeEmojiName({ emoji }: { readonly emoji: string }) {
-	const name = useEmojiData().names.get(emoji);
+	const name = useSelector(emojiStore, (state) => state.names.get(emoji));
 
 	useEffect(loadEmojiData, []);
 

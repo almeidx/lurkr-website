@@ -1,22 +1,27 @@
+import { createStore } from "@tanstack/react-store";
 import Cookies from "js-cookie";
-import { useSyncExternalStore } from "react";
 import { SKIN_TONE_MODIFIERS } from "@/modules/dashboard/messages/twemoji-file-name.ts";
 
 const EMOJI_SKIN_TONE_COOKIE = "emoji-skin-tone";
 
-const NONE: EmojiData = { categories: [], emojis: [], names: new Map(), status: "idle" };
-
 export const SKIN_TONES = [0, 1, 2, 3, 4, 5] as const;
 
-let data = NONE;
-let skinTone: SkinTone | undefined;
-const listeners = new Set<() => void>();
+// Read it with `useSelector`, and select only what is shown: every editor of the page is mounted at once. It stays as the
+// server has it until `loadEmojiData`, which is called before anything shows an emoji of it
+export const emojiStore = createStore<EmojiState>({
+	categories: [],
+	emojis: [],
+	names: new Map(),
+	skinTone: 0,
+	status: "idle",
+});
 
 // A chunk of its own, fetched once for every editor of the page: after a failure, the next call tries again
 export function loadEmojiData() {
-	if (data.status === "loading" || data.status === "ready") return;
+	const { skinTone, status } = emojiStore.state;
+	if (status === "loading" || status === "ready") return;
 
-	set({ ...NONE, status: "loading" });
+	update({ skinTone: status === "idle" ? savedSkinTone() : skinTone, status: "loading" });
 
 	import("virtual:emoji-data").then(
 		(module) => {
@@ -34,22 +39,10 @@ export function loadEmojiData() {
 				}
 			}
 
-			set({ categories, emojis, names, status: "ready" });
+			update({ categories, emojis, names, status: "ready" });
 		},
-		() => set({ ...NONE, status: "failed" }),
+		() => update({ status: "failed" }),
 	);
-}
-
-export function useEmojiData() {
-	return useSyncExternalStore(
-		subscribe,
-		() => data,
-		() => NONE,
-	);
-}
-
-export function useSkinTone() {
-	return useSyncExternalStore<SkinTone>(subscribe, getSkinTone, () => 0);
 }
 
 export function setSkinTone(tone: SkinTone) {
@@ -59,8 +52,7 @@ export function setSkinTone(tone: SkinTone) {
 		Cookies.set(EMOJI_SKIN_TONE_COOKIE, String(tone), { expires: 365, sameSite: "strict", secure: true });
 	}
 
-	skinTone = tone;
-	for (const listener of listeners) listener();
+	update({ skinTone: tone });
 }
 
 export function inSkinTone(emoji: StandardEmoji, tone: SkinTone) {
@@ -72,23 +64,13 @@ export function inSkinTone(emoji: StandardEmoji, tone: SkinTone) {
 		: { character: emoji.emoji, name };
 }
 
-function getSkinTone(): SkinTone {
-	if (skinTone === undefined) {
-		const saved = Number(Cookies.get(EMOJI_SKIN_TONE_COOKIE));
-		skinTone = SKIN_TONES.find((tone) => tone === saved) ?? 0;
-	}
-
-	return skinTone;
+function savedSkinTone(): SkinTone {
+	const saved = Number(Cookies.get(EMOJI_SKIN_TONE_COOKIE));
+	return SKIN_TONES.find((tone) => tone === saved) ?? 0;
 }
 
-function set(next: EmojiData) {
-	data = next;
-	for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void) {
-	listeners.add(listener);
-	return () => listeners.delete(listener);
+function update(changes: Partial<EmojiState>) {
+	emojiStore.setState((state) => ({ ...state, ...changes }));
 }
 
 export type SkinTone = (typeof SKIN_TONES)[number];
@@ -100,9 +82,10 @@ export interface StandardEmoji {
 	readonly toned?: string;
 }
 
-interface EmojiData {
+interface EmojiState {
 	readonly categories: readonly { readonly emojis: readonly StandardEmoji[]; readonly name: string }[];
 	readonly emojis: readonly StandardEmoji[];
 	readonly names: ReadonlyMap<string, string>;
+	readonly skinTone: SkinTone;
 	readonly status: "failed" | "idle" | "loading" | "ready";
 }
