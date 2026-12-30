@@ -72,40 +72,7 @@ export function ComparisonTable({ section, features }: ComparisonTableProps) {
 
 						<tbody>
 							{features.map((feature, index) => (
-								<tr className="transition-colors hover:bg-default-soft" key={feature.name}>
-									<td
-										className={clsx(
-											"w-1/2 border-b border-separator px-4 py-4 text-sm md:w-auto md:px-6",
-											index % 2 !== 0 && "bg-default/20",
-										)}
-									>
-										{feature.name}
-									</td>
-
-									<td
-										className={clsx(
-											"w-1/2 border-b border-separator px-3 py-4 text-right md:hidden",
-											index % 2 !== 0 && "bg-default/20",
-										)}
-									>
-										<div className="flex justify-end">
-											<PlanCell feature={feature} plan={selectedPlan} />
-										</div>
-									</td>
-
-									{PLAN_COLUMNS.map((plan) => (
-										<td
-											className={clsx(
-												"hidden border-b border-separator px-4 py-4 text-center md:table-cell",
-												plan.tier === HIGHLIGHTED_TIER && "relative z-20",
-												index % 2 !== 0 && "bg-default/20",
-											)}
-											key={plan.tier}
-										>
-											<PlanCell feature={feature} plan={plan} />
-										</td>
-									))}
-								</tr>
+								<FeatureRow feature={feature} index={index} key={feature.name} selectedPlan={selectedPlan} />
 							))}
 						</tbody>
 					</table>
@@ -119,13 +86,47 @@ function PlanHeading({ plan }: { readonly plan: Plan }) {
 	return <span className={plan.gradient?.text ?? "text-muted"}>{plan.label}</span>;
 }
 
-function PlanCell({
-	feature,
-	plan,
-}: {
-	readonly feature: ConfigLimitComparison | LevelingFeature;
-	readonly plan: Plan;
-}) {
+// A component of its own, so that another selected plan leaves the cells of the fixed columns as they are
+function FeatureRow({ feature, index, selectedPlan }: FeatureRowProps) {
+	return (
+		<tr className="transition-colors hover:bg-default-soft">
+			<td
+				className={clsx(
+					"w-1/2 border-b border-separator px-4 py-4 text-sm md:w-auto md:px-6",
+					index % 2 !== 0 && "bg-default/20",
+				)}
+			>
+				{feature.name}
+			</td>
+
+			<td
+				className={clsx(
+					"w-1/2 border-b border-separator px-3 py-4 text-right md:hidden",
+					index % 2 !== 0 && "bg-default/20",
+				)}
+			>
+				<div className="flex justify-end">
+					<PlanCell feature={feature} plan={selectedPlan} />
+				</div>
+			</td>
+
+			{PLAN_COLUMNS.map((plan) => (
+				<td
+					className={clsx(
+						"hidden border-b border-separator px-4 py-4 text-center md:table-cell",
+						plan.tier === HIGHLIGHTED_TIER && "relative z-20",
+						index % 2 !== 0 && "bg-default/20",
+					)}
+					key={plan.tier}
+				>
+					<PlanCell feature={feature} plan={plan} />
+				</td>
+			))}
+		</tr>
+	);
+}
+
+function PlanCell({ feature, plan }: PlanCellProps) {
 	if (!("suffix" in feature)) {
 		return <BooleanIcon value={feature[plan.key]} />;
 	}
@@ -156,6 +157,17 @@ function BooleanIcon({ value }: { value: boolean }) {
 			)}
 		</div>
 	);
+}
+
+interface FeatureRowProps {
+	readonly feature: ConfigLimitComparison | LevelingFeature;
+	readonly index: number;
+	readonly selectedPlan: Plan;
+}
+
+interface PlanCellProps {
+	readonly feature: ConfigLimitComparison | LevelingFeature;
+	readonly plan: Plan;
 }
 
 interface ComparisonTableProps {
