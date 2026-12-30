@@ -1,6 +1,8 @@
 import { Chip } from "@heroui/react";
+import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { ResponsiveTooltip } from "@/components/responsive-tooltip.tsx";
+import { statusQueryOptions } from "@/modules/status/api.ts";
 import { SHARD_HEALTH } from "@/modules/status/shard-health.ts";
 import { formatLastSeen, formatPing, formatUptime, type Shard, shardHealth } from "@/modules/status/shard-status.ts";
 
@@ -14,7 +16,7 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 	return (
 		<ResponsiveTooltip
 			aria-label={`Shard ${shard.shardId}: ${health === "offline" ? label : `${label}, ${ping ?? "no ping yet"}`}`}
-			content={<ShardDetails shard={shard} />}
+			content={<ShardDetails shardId={shard.shardId} />}
 		>
 			<span
 				className={clsx(
@@ -32,7 +34,19 @@ export function ShardDisplay({ highlight, shard }: ShardDisplayProps) {
 	);
 }
 
-function ShardDetails({ shard }: { readonly shard: Shard }) {
+/**
+ * Reads the shard from the page's query itself, once open: passed down, the numbers that only show here would render
+ * every shard's closed tooltip again at each refresh.
+ */
+function ShardDetails({ shardId }: { readonly shardId: number }) {
+	const { data: shard } = useQuery({
+		...statusQueryOptions(),
+		// The page is what fetches it: this only follows the cache
+		enabled: false,
+		select: (status) => status?.shards.find((candidate) => candidate.shardId === shardId),
+	});
+	if (!shard) return null;
+
 	const { color, label } = SHARD_HEALTH[shardHealth(shard)];
 
 	return (
