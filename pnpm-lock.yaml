@@ -252,6 +252,9 @@ catalogs:
     '@tanstack/react-start':
       specifier: ^1.170.3
       version: 1.170.3
+    '@tanstack/react-store':
+      specifier: ^0.11.4
+      version: 0.11.4
     '@types/js-cookie':
       specifier: ^3.0.6
       version: 3.0.6
@@ -440,6 +443,9 @@ importers:
       '@tanstack/react-start':
         specifier: 'catalog:'
         version: 1.170.3(@types/react@19.3.4)(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.114.3(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12))))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.6.0)(supports-color@10.2.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(webpack@5.114.3(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5(@types/node@26.6.12)))
+      '@tanstack/react-store':
+        specifier: 'catalog:'
+        version: 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx:
         specifier: 'catalog:'
         version: 2.1.1

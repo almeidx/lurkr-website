@@ -1,4 +1,5 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { useSelector } from "@tanstack/react-store";
 import {
 	$getRoot,
 	$getSelection,
@@ -22,7 +23,7 @@ import {
 	autocompleteReducer,
 	initialAutocompleteState,
 } from "@/modules/dashboard/messages/editor/autocomplete-state.ts";
-import { loadEmojiData, useEmojiData, useSkinTone } from "@/modules/dashboard/messages/editor/emoji-data.ts";
+import { emojiStore, loadEmojiData, type StandardEmoji } from "@/modules/dashboard/messages/editor/emoji-data.ts";
 import {
 	$insertContent,
 	$locate,
@@ -48,6 +49,7 @@ import type { Emoji, Role } from "@/utils/discord.ts";
 
 const MAX_SUGGESTIONS = 10;
 const NONE: readonly Suggestion[] = [];
+const NO_EMOJIS: readonly StandardEmoji[] = [];
 const VIEWPORT_MARGIN = 8;
 const CARET_GAP = 4;
 
@@ -65,10 +67,12 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 	const menuRef = useRef<HTMLDivElement>(null);
 	const listId = useId();
 
-	const { emojis: standardEmojis } = useEmojiData();
-	const skinTone = useSkinTone();
 	const trigger = active?.trigger;
 	const query = active?.query;
+	const hasEmojiQuery = trigger === ":" && format.emojis;
+	// The same for every editor without such a query, which is then not rendered when they load or change
+	const standardEmojis = useSelector(emojiStore, (state) => (hasEmojiQuery ? state.emojis : NO_EMOJIS));
+	const skinTone = useSelector(emojiStore, (state) => (hasEmojiQuery ? state.skinTone : 0));
 	const suggestions = useMemo(() => {
 		if (query === undefined) return NONE;
 		if (trigger === "{") return suggestPlaceholders(placeholders, query, MAX_SUGGESTIONS);
@@ -98,8 +102,8 @@ export function useMessageAutocomplete({ emojis, format, placeholders, roles }: 
 	);
 
 	useEffect(() => {
-		if (trigger === ":" && format.emojis) loadEmojiData();
-	}, [trigger, format.emojis]);
+		if (hasEmojiQuery) loadEmojiData();
+	}, [hasEmojiQuery]);
 
 	useEffect(() => {
 		if (!active || !isOpen) return;

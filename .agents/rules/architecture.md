@@ -84,7 +84,9 @@ every section shares (the guild's requests in `api.ts`, `SettingsForm`,
 section is a sub-folder of the same shape (`leveling/`, `roles/`, `growth/`,
 …), and `messages/` is the message editor, the embed builder and the preview.
 `sections.ts` lists the sections: the menus and the pages' titles come from
-it.
+it. State that components of a module share outside a form is a TanStack Store
+in that module (`emojiStore` in `messages/editor/emoji-data.ts`), and each reads
+it with `useSelector` and selects only what it shows.
 
 **Shared layers** hold what no single module owns:
 
