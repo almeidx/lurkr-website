@@ -165,6 +165,7 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 	// A ref: nothing is rendered while the scroll is passing by
 	const scroll = useRef<ListScroll>({ rows: 0, status: "settled" });
 	const scrollerRef = useRef<HTMLDivElement>(null);
+	const searchRef = useRef<HTMLInputElement>(null);
 	const listId = useId();
 
 	useEffect(() => () => stopTimer(scroll.current), []);
@@ -243,6 +244,7 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 		<div className="flex w-80 max-w-full flex-col gap-2">
 			<PickerSearch
 				activeId={activeId}
+				inputRef={searchRef}
 				label="Search emojis"
 				listId={listId}
 				onKeyDown={handleKeyDown}
@@ -296,7 +298,16 @@ export function EmojiPicker({ emojis, onPick, shouldFocus }: EmojiPickerProps) {
 				) : status === "failed" ? (
 					<div className="flex flex-col items-center gap-2 py-6 text-sm" role="alert">
 						The standard emojis could not be loaded.
-						<Button onPress={loadEmojiData} size="sm" variant="secondary">
+						<Button
+							onPress={(event) => {
+								// The button goes away. The focus is on it only when the keys pressed it: a press leaves it in the search field
+								if (event.target === document.activeElement) searchRef.current?.focus();
+								loadEmojiData();
+							}}
+							preventFocusOnPress
+							size="sm"
+							variant="secondary"
+						>
 							Try again
 						</Button>
 					</div>

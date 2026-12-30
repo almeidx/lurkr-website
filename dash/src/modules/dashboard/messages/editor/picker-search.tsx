@@ -1,10 +1,11 @@
 import { SearchField } from "@heroui/react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, Ref } from "react";
 
 const IME_KEY_CODE = 229;
 
 export function PickerSearch({
 	activeId,
+	inputRef,
 	label,
 	listId,
 	onKeyDown,
@@ -36,6 +37,7 @@ export function PickerSearch({
 						if (!event.nativeEvent.isComposing && event.keyCode !== IME_KEY_CODE) onKeyDown(event);
 					}}
 					placeholder={label}
+					ref={inputRef}
 					// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- it is an `<input>`: the role adds that it has a list
 					role="combobox"
 				/>
@@ -47,6 +49,7 @@ export function PickerSearch({
 
 interface PickerSearchProps {
 	readonly activeId: string | undefined;
+	readonly inputRef?: Ref<HTMLInputElement>;
 	readonly label: string;
 	readonly listId: string | undefined;
 	readonly onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
