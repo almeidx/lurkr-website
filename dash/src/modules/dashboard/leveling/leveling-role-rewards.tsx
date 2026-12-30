@@ -33,7 +33,6 @@ import type { Snowflake } from "@/utils/snowflake.ts";
  * under its roles, and the wholly inactive role rewards under the list.
  */
 export function LevelingRoleRewards({ field, premium, roles, savedIds }: LevelingRoleRewardsProps) {
-	const isLoaded = useIsLoadedValue(field);
 	const maxRoles = limitFor("xpRoleRewardRoles", premium);
 	const roleTag = roleItem(roles);
 
@@ -97,14 +96,22 @@ export function LevelingRoleRewards({ field, premium, roles, savedIds }: Levelin
 							))}
 						</InactiveEntryList>
 
-						{isLoaded ? null : (
-							<InactiveWarning values={inactiveCounts([wholly.length, "role reward"], [inactiveRoleCount, "role"])} />
-						)}
+						<InactiveRewardsWarning
+							field={field}
+							values={inactiveCounts([wholly.length, "role reward"], [inactiveRoleCount, "role"])}
+						/>
 					</>
 				);
 			}}
 		</SubField>
 	);
+}
+
+/** Warns while `field` (`RoleRewardValues[]`, bound in array mode) holds a change that would delete its inactive values. */
+function InactiveRewardsWarning({ field, values }: InactiveRewardsWarningProps) {
+	const isLoaded = useIsLoadedValue(field);
+
+	return isLoaded ? null : <InactiveWarning values={values} />;
 }
 
 /** A role reward, with its inactive roles and the errors of its level and roles under it. */
@@ -188,6 +195,12 @@ function RoleRewardRow({
 			)}
 		</SubField>
 	);
+}
+
+interface InactiveRewardsWarningProps {
+	readonly field: AnyFieldApi;
+	/** The inactive values, as `inactiveCounts` lists them. */
+	readonly values: string;
 }
 
 interface RoleRewardRowProps extends ListedEntry {
