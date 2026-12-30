@@ -1,29 +1,11 @@
 import { Description, Label, Link, ListBox, Select } from "@heroui/react";
 import type { AnyFieldApi } from "@tanstack/react-form";
-import amariIcon from "@/assets/bots/amari.webp";
 import mee6Icon from "@/assets/bots/mee6.svg";
-import polarisIcon from "@/assets/bots/polaris.svg";
 import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { SUPPORT_SERVER_INVITE } from "@/lib/shared-links.ts";
 import { LevelingImportBot } from "@/modules/dashboard/import/api-types.ts";
 
-interface BotEntry {
-	icon: string;
-	name: LevelingImportBot;
-	disabled?: boolean;
-	disabledReason?: string;
-}
-
-const bots: BotEntry[] = [
-	{ icon: mee6Icon, name: LevelingImportBot.Mee6 },
-	{ disabled: true, disabledReason: "Amari's API has been taken down", icon: amariIcon, name: LevelingImportBot.Amari },
-	{
-		disabled: true,
-		disabledReason: "Polaris' API has been retired",
-		icon: polarisIcon,
-		name: LevelingImportBot.Polaris,
-	},
-];
+const bots = [{ icon: mee6Icon, name: LevelingImportBot.Mee6 }];
 
 export function BotSelector({ field }: { readonly field: AnyFieldApi }) {
 	return (
@@ -46,13 +28,10 @@ export function BotSelector({ field }: { readonly field: AnyFieldApi }) {
 
 				<Select.Popover className="w-(--trigger-width)">
 					<ListBox>
-						{bots.map(({ name, icon, disabled, disabledReason }) => (
-							<ListBox.Item id={name} isDisabled={disabled} key={name} textValue={name}>
+						{bots.map(({ name, icon }) => (
+							<ListBox.Item id={name} key={name} textValue={name}>
 								<img alt={`${name} icon`} className="size-5 rounded-full" height={20} src={icon} width={20} />
-								<span className="flex flex-col">
-									<span>{name}</span>
-									{disabledReason && <span className="text-xs text-muted">{disabledReason}</span>}
-								</span>
+								<span>{name}</span>
 								<ListBox.ItemIndicator />
 							</ListBox.Item>
 						))}

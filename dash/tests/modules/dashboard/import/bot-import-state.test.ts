@@ -19,7 +19,6 @@ function anImport(age: number, overrides: Partial<GetImportStatusResponse> = {})
 	const createdAt = new Date(NOW - age).toISOString();
 
 	return {
-		bot: "Mee6",
 		completedAt: createdAt,
 		createdAt,
 		error: null,

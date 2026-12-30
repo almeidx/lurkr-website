@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json.schemastore.org/web-manifest-combined.json",
 	"background_color": "#171717",
-	"description": "The ultimate no-paywall & featureful leveling bot. Transfer your MEE6/Amari/Polaris leaderboard to get started!",
+	"description": "The ultimate no-paywall & featureful leveling bot. Transfer your MEE6 leaderboard to get started!",
 	"display": "standalone",
 	"icons": [
 		{
