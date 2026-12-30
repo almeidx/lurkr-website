@@ -116,6 +116,14 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 		return <GuildsError />;
 	}
 
+	// Made here, not in the field: that renders again for each pick, and with it an option for every server
+	const options = guilds.map((guild) => (
+		<ListBox.Item id={guild.id} key={guild.id} textValue={guild.name}>
+			{guild.name}
+			<ListBox.ItemIndicator />
+		</ListBox.Item>
+	));
+
 	return (
 		// `noValidate`: the schema is the only validator, and reports its errors under the select
 		<form className="space-y-4" noValidate onSubmit={submitHandler(form)}>
@@ -142,14 +150,7 @@ function PremiumGuildForm({ premiumGuild }: { readonly premiumGuild: PremiumGuil
 									<Select.Indicator />
 								</Select.Trigger>
 								<Select.Popover>
-									<ListBox>
-										{guilds.map((guild) => (
-											<ListBox.Item id={guild.id} key={guild.id} textValue={guild.name}>
-												{guild.name}
-												<ListBox.ItemIndicator />
-											</ListBox.Item>
-										))}
-									</ListBox>
+									<ListBox>{options}</ListBox>
 								</Select.Popover>
 							</Select>
 							<FieldError field={field} />
