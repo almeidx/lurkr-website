@@ -5,6 +5,7 @@ import { ApiKeyPermissionChip } from "@/modules/profile/api-key-permission.tsx";
 import { initialRowActionState, rowActionReducer } from "@/modules/profile/api-key-row-actions-state.ts";
 import { ApiKeyRowActions } from "@/modules/profile/api-key-row-actions.tsx";
 import { ApiKeysHeader, ApiKeysSkeleton } from "@/modules/profile/api-keys-skeleton.tsx";
+import type { ApiKey } from "@/modules/profile/api-types.ts";
 import { userApiKeysQueryOptions } from "@/modules/profile/api.ts";
 import { CreateApiKeyDialog } from "@/modules/profile/create-api-key-dialog.tsx";
 import { DeleteApiKeyDialog } from "@/modules/profile/delete-api-key-dialog.tsx";
@@ -36,6 +37,8 @@ function ApiKeysError() {
 
 function ApiKeysTable() {
 	const { data: keys } = useSuspenseQuery(userApiKeysQueryOptions());
+	// The table is made from these: they stay the same while servers are ticked in the guild access dialog
+	const { data: rows } = useSuspenseQuery({ ...userApiKeysQueryOptions(), select: tableRows });
 	const [rowAction, dispatch] = useReducer(rowActionReducer, initialRowActionState);
 
 	const actionKey = rowAction.status === "idle" ? undefined : keys.find((key) => key.id === rowAction.keyId);
@@ -64,13 +67,15 @@ function ApiKeysTable() {
 							<Table.Column className="text-right">Actions</Table.Column>
 						</Table.Header>
 						<Table.Body>
-							{keys.map((item) => (
+							{rows.map((item) => (
 								<Table.Row key={item.id}>
 									<Table.Cell className="font-medium">{item.name}</Table.Cell>
 									<Table.Cell>
 										<ApiKeyPermissionChip permission={item.permission} />
 									</Table.Cell>
-									<Table.Cell className="hidden xs:table-cell">{item.guildAccess.length}</Table.Cell>
+									<Table.Cell className="hidden xs:table-cell">
+										<GuildAccessCount keyId={item.id} />
+									</Table.Cell>
 									<Table.Cell className="hidden md:table-cell">
 										<span suppressHydrationWarning>{new Date(item.createdAt).toLocaleDateString()}</span>
 									</Table.Cell>
@@ -105,4 +110,25 @@ function ApiKeysTable() {
 			{actionKey && dialog?.action === "delete" && <DeleteApiKeyDialog apiKey={actionKey} onClose={closeDialog} />}
 		</>
 	);
+}
+
+function GuildAccessCount({ keyId }: { readonly keyId: string }) {
+	const { data: count } = useSuspenseQuery({
+		...userApiKeysQueryOptions(),
+		select: (keys) => keys.find((key) => key.id === keyId)?.guildAccess.length,
+	});
+
+	return count;
+}
+
+/** What the table shows of the keys, but for their guild access, which `GuildAccessCount` reads. */
+function tableRows(keys: readonly ApiKey[]) {
+	return keys.map(({ createdAt, expiresAt, id, lastUsedAt, name, permission }) => ({
+		createdAt,
+		expiresAt,
+		id,
+		lastUsedAt,
+		name,
+		permission,
+	}));
 }

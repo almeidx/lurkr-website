@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ApiKey, ApiKeyPermission } from "@/modules/profile/api-types.ts";
-import { guildAccessStatuses, withGuildAccess } from "@/modules/profile/guild-access-state.ts";
+import { guildAccessStatus, withGuildAccess } from "@/modules/profile/guild-access-state.ts";
 
 const GUILD = "100000000000000001";
 const OTHER_GUILD = "100000000000000002";
@@ -22,16 +22,11 @@ function guildIds(keys: readonly ApiKey[]) {
 	return keys.map((key) => key.guildAccess.map((access) => access.guildId));
 }
 
-describe("guild access statuses", () => {
+describe("a server's access status", () => {
 	it("shows a running write over the saved access, whether or not the list tells it already", () => {
-		const { guildAccess } = apiKey("key", GUILD);
-		const statuses = guildAccessStatuses(guildAccess, [
-			{ guildId: GUILD, hasAccess: false },
-			{ guildId: OTHER_GUILD, hasAccess: true },
-		]);
-
-		expect([statuses.get(GUILD), statuses.get(OTHER_GUILD)]).toEqual(["turningOff", "turningOn"]);
-		expect(guildAccessStatuses(guildAccess, [{ guildId: GUILD, hasAccess: true }]).get(GUILD)).toBe("turningOn");
+		expect(guildAccessStatus(true, { guildId: GUILD, hasAccess: false })).toBe("turningOff");
+		expect(guildAccessStatus(false, { guildId: GUILD, hasAccess: true })).toBe("turningOn");
+		expect(guildAccessStatus(true, { guildId: GUILD, hasAccess: true })).toBe("turningOn");
 	});
 });
 

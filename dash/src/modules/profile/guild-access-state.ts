@@ -9,15 +9,10 @@ export interface GuildAccessWrite {
 	readonly hasAccess: boolean;
 }
 
-/** Each server's status, from the access that is saved and the writes still running. A server left out is `off`. */
-export function guildAccessStatuses(
-	saved: ApiKey["guildAccess"],
-	writes: readonly GuildAccessWrite[],
-): ReadonlyMap<Snowflake, GuildAccessStatus> {
-	const statuses = new Map<Snowflake, GuildAccessStatus>();
-	for (const { guildId } of saved) statuses.set(guildId, "on");
-	for (const { guildId, hasAccess } of writes) statuses.set(guildId, hasAccess ? "turningOn" : "turningOff");
-	return statuses;
+/** A server's status, from whether its access is saved and the write to it that still runs, if one does. */
+export function guildAccessStatus(isSaved: boolean, write: GuildAccessWrite | undefined): GuildAccessStatus {
+	if (write) return write.hasAccess ? "turningOn" : "turningOff";
+	return isSaved ? "on" : "off";
 }
 
 /** The keys once `write` to the key `keyId` is saved. The list may have been read after the write, and tell it already. */
