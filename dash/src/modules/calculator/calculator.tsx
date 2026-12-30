@@ -241,52 +241,62 @@ export function Calculator() {
 				</Surface>
 			</div>
 
-			<div className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-8 lg:w-96">
-				<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-6 backdrop-blur-md">
-					<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
-						{result ? `You'd reach level ${result.desiredLevel} in` : "Time to reach your level"}
-						<HelpTooltip about="Time" iconClassName="size-4">
-							How long it would take at the pace you picked. It counts only messages that earn XP, so a message sent
-							during the cooldown of the one before it doesn't bring the day any closer
-						</HelpTooltip>
-					</div>
-					<div
-						className="bg-linear-to-br from-foreground to-foreground/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
-						title={result ? `${result.days.toLocaleString("en")} days` : undefined}
-					>
-						{result ? prettyDays(result.days) : "–"}
-					</div>
-					<p className="mt-2 text-muted">
-						{result
-							? describeArrival(result.days)
-							: state.desiredLevel === ""
-								? "Enter the level you want to reach"
-								: "These numbers don't add up to a result"}
-					</p>
-				</Surface>
+			<CalculatorResults hasDesiredLevel={state.desiredLevel !== ""} result={result} />
+		</div>
+	);
+}
 
-				<div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
-					<CalculatorResult
-						label="Messages"
-						title={(result?.approxMessages ?? 0).toString()}
-						tooltip="The amount of messages you need to write into a valid leveling enabled channel, assuming each one is counted as exp. gain, and assuming your exp. gain is a perfect average between the min and max XP per message values"
-						value={formatNumber(result?.approxMessages ?? 0)}
-					/>
-
-					<CalculatorResult
-						label="XP Needed"
-						title={(result?.expRequired ?? 0).toString()}
-						tooltip="The total amount of exp. needed to get from the current level to the desired one, which is set by the XP curve"
-						value={formatNumber(result?.expRequired ?? 0)}
-					/>
+/**
+ * What the inputs add up to. A component of its own because React Compiler can't cache the cards of inputs in the one
+ * that formats `result`: every key would render all of them.
+ */
+function CalculatorResults({ hasDesiredLevel, result }: CalculatorResultsProps) {
+	return (
+		<div className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-8 lg:w-96">
+			<Surface className="rounded-3xl bg-linear-to-br from-accent-soft to-transparent p-6 backdrop-blur-md">
+				<div className="mb-2 flex items-center gap-2 tracking-wider text-muted uppercase">
+					{result ? `You'd reach level ${result.desiredLevel} in` : "Time to reach your level"}
+					<HelpTooltip about="Time" iconClassName="size-4">
+						How long it would take at the pace you picked. It counts only messages that earn XP, so a message sent
+						during the cooldown of the one before it doesn't bring the day any closer
+					</HelpTooltip>
 				</div>
+				<div
+					className="bg-linear-to-br from-foreground to-foreground/60 bg-clip-text text-6xl font-bold tracking-tighter text-transparent"
+					title={result ? `${result.days.toLocaleString("en")} days` : undefined}
+				>
+					{result ? prettyDays(result.days) : "–"}
+				</div>
+				<p className="mt-2 text-muted">
+					{result
+						? describeArrival(result.days)
+						: hasDesiredLevel
+							? "These numbers don't add up to a result"
+							: "Enter the level you want to reach"}
+				</p>
+			</Surface>
 
-				{result && (
-					<p className="px-6 text-sm text-muted">
-						Fastest possible: {prettySeconds(result.fastestTime)} of nonstop chatting
-					</p>
-				)}
+			<div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
+				<CalculatorResult
+					label="Messages"
+					title={(result?.approxMessages ?? 0).toString()}
+					tooltip="The amount of messages you need to write into a valid leveling enabled channel, assuming each one is counted as exp. gain, and assuming your exp. gain is a perfect average between the min and max XP per message values"
+					value={formatNumber(result?.approxMessages ?? 0)}
+				/>
+
+				<CalculatorResult
+					label="XP Needed"
+					title={(result?.expRequired ?? 0).toString()}
+					tooltip="The total amount of exp. needed to get from the current level to the desired one, which is set by the XP curve"
+					value={formatNumber(result?.expRequired ?? 0)}
+				/>
 			</div>
+
+			{result && (
+				<p className="px-6 text-sm text-muted">
+					Fastest possible: {prettySeconds(result.fastestTime)} of nonstop chatting
+				</p>
+			)}
 		</div>
 	);
 }
@@ -321,4 +331,10 @@ function describeArrival(days: number) {
 	const date = new Date(Date.now() + days * Time.Days);
 
 	return `around ${date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`;
+}
+
+interface CalculatorResultsProps {
+	readonly hasDesiredLevel: boolean;
+	/** `null` while the inputs don't add up to one. */
+	readonly result: ReturnType<typeof calculate>["result"];
 }
