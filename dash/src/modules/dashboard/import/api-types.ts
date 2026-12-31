@@ -1,7 +1,5 @@
 export const LevelingImportBot = {
-	Amari: "Amari",
 	Mee6: "Mee6",
-	Polaris: "Polaris",
 } as const;
 
 export type LevelingImportBot = (typeof LevelingImportBot)[keyof typeof LevelingImportBot];
@@ -28,6 +26,5 @@ export interface GetImportStatusResponse {
 	completedAt: string | null;
 	progress: number;
 	rewardsCount: number;
-	bot: LevelingImportBot;
 	error: LevelingImportError | null;
 }

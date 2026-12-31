@@ -22,18 +22,14 @@ describe("import schema", () => {
 	});
 
 	it("parses the values with the role rewards switched off", () => {
-		expect(parse({ bot: "Amari", minLevel: "3", withRoleRewards: false }).output).toEqual({
-			bot: "Amari",
+		expect(parse({ minLevel: "3", withRoleRewards: false }).output).toEqual({
+			bot: "Mee6",
 			minLevel: 3,
 			withRoleRewards: false,
 		});
 	});
 
-	it.each(["Amari", "Mee6", "Polaris"] as const)("accepts an import from %s", (bot) => {
-		expect(parse({ bot }).output).toHaveProperty("bot", bot);
-	});
-
-	it.each(["Lurkr", "mee6", ""])("rejects an import from the unknown bot %j", (bot) => {
+	it.each(["Amari", "Polaris", "mee6", ""])("rejects an import from %j", (bot) => {
 		expect(safeParse(importBotDataSchema, { ...values, bot }).success).toBe(false);
 	});
 
