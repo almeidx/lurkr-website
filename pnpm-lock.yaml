@@ -199,8 +199,8 @@ catalogs:
       specifier: ^0.19.1
       version: 0.19.1
     '@fontsource-variable/open-sans':
-      specifier: ^5.3.1
-      version: 5.3.1
+      specifier: ^6.0.2
+      version: 6.0.2
     '@heroui/react':
       specifier: 3.2.9
       version: 3.2.9
@@ -415,7 +415,7 @@ importers:
         version: 0.19.1
       '@fontsource-variable/open-sans':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.2
       '@heroui/react':
         specifier: 'catalog:'
         version: 3.2.9(@internationalized/date@3.12.4)(react-aria-components@1.23.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-aria@3.54.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
@@ -849,8 +849,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/open-sans@5.3.1':
-    resolution: {integrity: sha512-RUh85+SXmZSgMMB6oNyjmGtJPPaaYOlgvgMGtty+W8XDvJ/Pq9b5Pdt2sdEkEP65kkRiaIFS/P49hHs4TQgj8w==}
+  '@fontsource-variable/open-sans@6.0.2':
+    resolution: {integrity: sha512-RIFfs2pNp6IEMdZPE+IGYaLseOPw2quN1HqcTc70Z5H1GBSykE3QahsikrPMKJUYx3lZrbztGWEPAZz5PZHM4Q==}
 
   '@fuma-translate/react@1.0.2':
     resolution: {integrity: sha512-uOiOtBx3nRXR8Nu1GzBf1tApgF1FErDBTHxRIAQeyQdyOoZbrNRN6H4kDCWObY4qyGeGbHydG0DHzgeUgFDMIw==}
@@ -4807,7 +4807,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/open-sans@5.3.1': {}
+  '@fontsource-variable/open-sans@6.0.2': {}
 
   '@fuma-translate/react@1.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
