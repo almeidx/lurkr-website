@@ -6,8 +6,8 @@ allowBuilds:
   esbuild: true
   workerd: true
 catalog:
-  "@almeidx/version-check-react": ^1.1.0
-  "@almeidx/version-check-vite": ^1.1.0
+  "@almeidx/version-check-react": ^1.2.0
+  "@almeidx/version-check-vite": ^1.2.0
   "@cloudflare/vite-plugin": ^2.2.3
   "@discord/markdown-react": ^0.13.0
   "@discord/markdown-wasm": ^0.19.1
@@ -15,9 +15,9 @@ catalog:
   "@heroui/react": 3.2.9
   "@heroui/styles": 3.2.9
   "@iconify-json/fa-brands": ^1.2.2
-  "@iconify-json/gravity-ui": ^1.2.16
+  "@iconify-json/gravity-ui": ^1.2.17
   "@iconify-json/material-symbols": ^1.2.103
-  "@iconify-json/simple-icons": ^1.2.107
+  "@iconify-json/simple-icons": ^1.2.108
   "@internationalized/date": ^3.12.4
   "@lexical/react": ^0.54.0
   "@svgr/core": ^8.1.0
@@ -25,7 +25,7 @@ catalog:
   "@tailwindcss/typography": ^0.5.20
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-form": ^1.33.6
-  "@tanstack/react-query": ^5.108.9
+  "@tanstack/react-query": ^5.109.0
   "@tanstack/react-router": ^1.172.1
   "@tanstack/react-router-ssr-query": ^1.167.4
   "@tanstack/react-start": ^1.170.3
@@ -40,23 +40,23 @@ catalog:
   clsx: ^2.1.1
   core-js: ^3.52.0
   emojibase-data: ^18.0.0
-  fumadocs-core: ^17.0.6
-  fumadocs-mdx: ^16.1.6
-  fumadocs-openapi: 13.0.2
-  fumadocs-ui: ^17.0.6
-  fumapress: ^2.2.1
+  fumadocs-core: ^17.0.9
+  fumadocs-mdx: ^16.1.7
+  fumadocs-openapi: 13.0.4
+  fumadocs-ui: ^17.0.9
+  fumapress: ^2.2.3
   husky: ^9.1.7
-  isbot: ^5.2.6
+  isbot: ^5.2.11
   js-cookie: ^3.0.8
   ky: ^2.3.0
   lexical: ^0.54.0
-  match-sorter: ^8.4.2
+  match-sorter: ^8.4.10
   nano-staged: ^1.0.2
   oxc-transform-react: ^0.164.0
-  oxfmt: ^0.84.0
+  oxfmt: ^0.85.0
   oxlint-tsgolint: ^7.1.2000
-  oxlint: ^1.99.0
-  parse-duration: ^2.2.0
+  oxlint: ^1.100.0
+  parse-duration: ^2.3.1
   pretty-ms: ^10.0.0
   react-dom: ^19.3.1
   react-fast-marquee: ^1.6.5
