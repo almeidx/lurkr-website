@@ -11,7 +11,7 @@ catalog:
   "@cloudflare/vite-plugin": ^2.2.3
   "@discord/markdown-react": ^0.13.0
   "@discord/markdown-wasm": ^0.19.1
-  "@fontsource-variable/open-sans": ^5.3.1
+  "@fontsource-variable/open-sans": ^6.0.2
   "@heroui/react": 3.2.9
   "@heroui/styles": 3.2.9
   "@iconify-json/fa-brands": ^1.2.2
