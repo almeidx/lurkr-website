@@ -62,6 +62,7 @@
 		"@vitejs/plugin-react": "catalog:",
 		"cf": "catalog:",
 		"emojibase-data": "catalog:",
+		"fast-check": "catalog:",
 		"oxc-transform-react": "catalog:",
 		"oxfmt": "catalog:",
 		"oxlint": "catalog:",

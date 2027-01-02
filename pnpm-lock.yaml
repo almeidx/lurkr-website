@@ -285,6 +285,9 @@ catalogs:
     emojibase-data:
       specifier: ^18.0.0
       version: 18.0.0
+    fast-check:
+      specifier: ^5.0.1
+      version: 5.0.1
     fumadocs-core:
       specifier: ^17.0.9
       version: 17.0.9
@@ -543,6 +546,9 @@ importers:
       emojibase-data:
         specifier: 'catalog:'
         version: 18.0.0(emojibase@18.0.0)
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
       oxc-transform-react:
         specifier: 'catalog:'
         version: 0.164.0
@@ -3041,6 +3047,10 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
+
   fast-deep-equal@3.1.5:
     resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
@@ -3862,6 +3872,9 @@ packages:
 
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   quansync@0.2.11:
     resolution: {integrity: sha512-AifT7QEbW9Nri4tAwR5M/uzpBuqfZf+zwaEM/QkzEjj7NBuFD2rBuy0K3dE+8wltbezDV7JMA0WfnCPYRSYbXA==}
@@ -6669,6 +6682,10 @@ snapshots:
 
   extend@3.0.2: {}
 
+  fast-check@5.0.1:
+    dependencies:
+      pure-rand: 8.4.2
+
   fast-deep-equal@3.1.5: {}
 
   fast-uri@3.1.9: {}
@@ -7710,6 +7727,8 @@ snapshots:
   pretty-ms@10.0.0: {}
 
   property-information@7.2.0: {}
+
+  pure-rand@8.4.2: {}
 
   quansync@0.2.11: {}
 
