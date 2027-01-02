@@ -151,13 +151,20 @@ export function leaderboardQueryOptions(entry: string, page: number) {
 
 const getMonthlyProgress = createServerFn()
 	.validator((entry: string) => entry)
-	.handler(async ({ data: entry }) =>
-		signedInOrNull(
-			api.get(`${leaderboardEndpoint(entry)}/users/@me/monthly-progress`).json<GetMyMonthlyProgressResponse>(),
-		),
-	);
+	.handler(async ({ data: entry }) => {
+		const endpoint = leaderboardEndpoint(entry);
+		const [days, metadata] = await Promise.all([
+			signedInOrNull(api.get(`${endpoint}/users/@me/monthly-progress`).json<GetMyMonthlyProgressResponse>()),
+			getLevelsMetadata(endpoint),
+		]);
 
-/** The signed-in user's messages in a server over the last month, or `null` without a user. */
+		return days && { days, guildName: metadata?.name ?? null };
+	});
+
+/**
+ * The signed-in user's messages in a server over the last month, or `null` without a user. The server's name is `null`
+ * when it could not be loaded.
+ */
 export function monthlyProgressQueryOptions(entry: string) {
 	return queryOptions({
 		queryFn: async () => getMonthlyProgress({ data: entry }),
