@@ -2,6 +2,7 @@ import "react-image-crop/dist/ReactCrop.css";
 import { Button, Modal } from "@heroui/react";
 import { type Ref, type RefObject, type SyntheticEvent, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { centerCrop, makeAspectCrop, type PercentCrop, ReactCrop } from "react-image-crop";
+import { cropRectangle } from "@/modules/profile/crop-rectangle.ts";
 import { BACKGROUND_ASPECT_RATIO } from "@/modules/profile/limits.ts";
 
 /**
@@ -100,15 +101,11 @@ function CropArea({ cropRef, imageSrc, imgRef, onReady }: CropAreaProps) {
 }
 
 async function getCroppedBlob(image: HTMLImageElement, crop: PercentCrop, mimeType: string): Promise<Blob> {
-	const scaleX = image.naturalWidth / 100;
-	const scaleY = image.naturalHeight / 100;
-	// The edges are rounded, not the size: a rounded position and a rounded size can add up to a pixel outside the image
-	const left = Math.round(crop.x * scaleX);
-	const top = Math.round(crop.y * scaleY);
+	const { height, left, top, width } = cropRectangle(crop, image.naturalWidth, image.naturalHeight);
 
 	const canvas = document.createElement("canvas");
-	canvas.width = Math.round((crop.x + crop.width) * scaleX) - left;
-	canvas.height = Math.round((crop.y + crop.height) * scaleY) - top;
+	canvas.width = width;
+	canvas.height = height;
 
 	const ctx = canvas.getContext("2d")!;
 	// The whole image, shifted: given a source rectangle, WebKit draws another part of a photo that is turned by its EXIF

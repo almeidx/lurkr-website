@@ -1,3 +1,5 @@
+import { anyCharacterOf } from "@tests/helpers/arbitraries.ts";
+import * as fc from "fast-check";
 import { createEditor, HISTORIC_TAG, HISTORY_MERGE_TAG, type LexicalEditor } from "lexical";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MessageTokenNode } from "@/modules/dashboard/messages/editor/message-token-node.tsx";
@@ -83,4 +85,24 @@ it.each([
 	editor.setEditorState(state, { tag: HISTORIC_TAG });
 
 	expect(edit(editor, edited)).toBe(false);
+});
+
+it("starts an undo step for the edit after any undo or redo of one character", async () => {
+	const anyText = fc.string({ maxLength: 6, unit: anyCharacterOf("*_ab ") });
+
+	await fc.assert(
+		fc.property(anyText, anyCharacterOf("*_a"), anyCharacterOf("*_a"), fc.boolean(), (text, last, typed, isTyped) => {
+			// What undoes typing looks like deleting, and what undoes deleting like typing
+			const [from, restored] = isTyped ? [text, text + last] : [text + last, text];
+			fc.pre(isTyped || restored.length > 0);
+			const editor = open(restored);
+			const state = editor.getEditorState();
+			setText(editor, from);
+			register(editor);
+
+			editor.setEditorState(state, { tag: HISTORIC_TAG });
+
+			expect(edit(editor, isTyped ? restored + typed : restored.slice(0, -1))).toBe(false);
+		}),
+	);
 });

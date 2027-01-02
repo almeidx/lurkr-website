@@ -40,6 +40,7 @@ catalog:
   clsx: ^2.1.1
   core-js: ^3.52.0
   emojibase-data: ^18.0.0
+  fast-check: ^5.0.1
   fumadocs-core: ^17.0.9
   fumadocs-mdx: ^16.1.7
   fumadocs-openapi: 13.0.4
