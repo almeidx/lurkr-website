@@ -4,27 +4,30 @@ import type { ReactNode } from "react";
 
 export function MyProgressPageSkeleton() {
 	return (
-		<MyProgressFrame>
+		<MyProgressFrame description={<Skeleton className="h-10 w-full max-w-md rounded-lg sm:h-5" />}>
 			<Skeleton className="size-full max-h-96 rounded-2xl" />
 		</MyProgressFrame>
 	);
 }
 
-export function MyProgressFrame({ children }: { readonly children: ReactNode }) {
+export function MyProgressFrame({ children, description }: MyProgressFrameProps) {
 	return (
-		<div className="mx-auto my-4 max-w-7xl space-y-6 px-4 text-foreground">
+		<div className="mx-auto my-4 w-full max-w-7xl space-y-6 px-4 text-foreground">
 			<header className="space-y-2">
 				<h1 className={typographyVariants({ type: "h3" }).base()}>Leveling Progress</h1>
-				<p className="text-sm text-muted">
-					Below you can find your leveling progress in the [imagine a server name] server.
-				</p>
+				<div className="text-sm text-muted">{description}</div>
 			</header>
 
-			<div className="mx-auto h-64 w-full">
+			<div>
 				<p className="mb-2 text-sm text-muted">Number of messages that qualified for experience points each day.</p>
 
-				{children}
+				<div className="h-64">{children}</div>
 			</div>
 		</div>
 	);
+}
+
+interface MyProgressFrameProps {
+	readonly children: ReactNode;
+	readonly description: ReactNode;
 }

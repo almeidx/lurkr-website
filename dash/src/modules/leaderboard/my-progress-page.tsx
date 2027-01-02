@@ -15,8 +15,10 @@ export function MyProgressPage({ entry }: MyProgressPageProps) {
 	}
 
 	return (
-		<MyProgressFrame>
-			<MessageCounts data={data} />
+		<MyProgressFrame
+			description={`Below you can find your leveling progress in ${data.guildName ? `the ${data.guildName}` : "this"} server.`}
+		>
+			<MessageCounts data={data.days} />
 		</MyProgressFrame>
 	);
 }
