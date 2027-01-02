@@ -3,7 +3,7 @@ import { ContactDetails, LegalPage } from "@/modules/legal/legal-page.tsx";
 
 export function PrivacyPage() {
 	return (
-		<LegalPage dated="Last modified" lastModified={new Date(2_025, 1, 15)} title="Privacy Policy">
+		<LegalPage dated="Last modified" lastModified={new Date(2_026, 11, 11)} title="Privacy Policy">
 			<p>
 				Welcome to Lurkr. Lurkr is a Discord bot that provides several features such as leveling, image generation,
 				member growth tracking, emoji management, automated member milestones, on join roles, and role mention cooldown.
@@ -20,7 +20,10 @@ export function PrivacyPage() {
 					<strong>User:</strong> id, avatar, discriminator, global name, locale, username:
 					<ul>
 						<li>Primarily used for the web dashboard and leveling leaderboard;</li>
-						<li>Automatically collected via the leveling system and web dashboard authentication.</li>
+						<li>
+							Automatically collected via the leveling system, the automated member milestones system, and web dashboard
+							authentication.
+						</li>
 					</ul>
 				</li>
 
@@ -61,7 +64,8 @@ export function PrivacyPage() {
 				<li>
 					<strong>Automated Member Milestones System:</strong> (disabled by default)
 					<ul>
-						<li>User id and member count upon hitting milestones.</li>
+						<li>User id, avatar, discriminator, username, and member count upon hitting milestones;</li>
+						<li>Shown to the server's managers in the web dashboard's list of reached milestones.</li>
 					</ul>
 				</li>
 
