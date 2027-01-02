@@ -1,16 +1,34 @@
-import { Skeleton } from "@heroui/react";
-import { DashboardPageSkeleton, SectionSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { Card, Skeleton } from "@heroui/react";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { SECTION_CLASS_NAME } from "@/modules/dashboard/section.tsx";
 
-/** The page of a server whose member count is tracked: the switch, the count, the range, two graphs and the prediction. */
+/**
+ * The page of a server whose member count was never tracked, as most are: the switch, the notice that it is off, the
+ * count, and two cards that say why there are no graphs and no prediction.
+ */
 export function GrowthPageSkeleton() {
 	return (
 		<DashboardPageSkeleton section="growth">
 			<Skeleton className="h-9 w-68 max-w-full rounded-2xl" />
-			<SectionSkeleton className="h-36" rows={1} />
-			<SectionSkeleton className="h-128.25 @min-[26rem]:h-112.25 @xl:h-91.25 @4xl:h-86.25" rows={4} />
-			<SectionSkeleton className="h-99" rows={4} />
-			<SectionSkeleton className="h-99" rows={4} />
-			<SectionSkeleton className="h-236.25 @min-[26rem]:h-161.75 @xl:h-151.75" rows={7} />
+			<Skeleton className="h-22 rounded-3xl @xl:h-17" />
+			<TextCardSkeleton className="h-30" />
+			<TextCardSkeleton className="h-31 @min-[26rem]:h-26 @4xl:h-21" />
+			<TextCardSkeleton className="h-42 @min-[26rem]:h-37 @4xl:h-32" hasTitle />
 		</DashboardPageSkeleton>
 	);
+}
+
+/** A card of text, whose lines are too few for the rows of a `SectionSkeleton`. `className` gives it its height. */
+function TextCardSkeleton({ className, hasTitle = false }: TextCardSkeletonProps) {
+	return (
+		<Card className={`${SECTION_CLASS_NAME} ${className}`}>
+			{hasTitle && <Skeleton className="h-7 w-56 max-w-full shrink-0 rounded-lg" />}
+			<Skeleton className="w-full max-w-3xl flex-1 rounded-lg" />
+		</Card>
+	);
+}
+
+interface TextCardSkeletonProps {
+	readonly className: string;
+	readonly hasTitle?: boolean;
 }
