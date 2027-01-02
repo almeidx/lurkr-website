@@ -18,11 +18,7 @@ export function AutoPublishingPage({ guildId }: { readonly guildId: string }) {
 	);
 
 	return (
-		<SettingsForm
-			description="Have Lurkr publish every message posted in your announcement channels!"
-			section="auto-publishing"
-			state={settingsForm}
-		>
+		<SettingsForm section="auto-publishing" state={settingsForm}>
 			<Section>
 				<Text
 					docsPath="/guides/automatically-published-announcements"

@@ -13,10 +13,7 @@ export function DangerPage({ guildId }: { readonly guildId: string }) {
 	const { data: levelingExport } = useSuspenseQuery(levelingExportQueryOptions(guildId));
 
 	return (
-		<DashboardPage
-			description="Dangerous actions that can have irreversible consequences. Please be careful when using these options."
-			section="danger"
-		>
+		<DashboardPage section="danger">
 			<DashboardPageBody>
 				<Section>
 					<Text

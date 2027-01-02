@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
-import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { LevelingPageSkeleton } from "@/modules/dashboard/leveling/leveling-page-skeleton.tsx";
 import { LevelingPage } from "@/modules/dashboard/leveling/leveling-page.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/guilds/$guildId/leveling/")({
 		}),
 	loader: async ({ context, params }) =>
 		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
-	pendingComponent: DashboardPageSkeleton,
+	pendingComponent: LevelingPageSkeleton,
 	ssr: "data-only",
 });
 

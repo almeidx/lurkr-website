@@ -3,8 +3,8 @@ import { pageHead } from "@/lib/head.ts";
 import { prefetch } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
 import { levelingExportQueryOptions } from "@/modules/dashboard/danger/api.ts";
+import { DangerPageSkeleton } from "@/modules/dashboard/danger/danger-page-skeleton.tsx";
 import { DangerPage } from "@/modules/dashboard/danger/danger-page.tsx";
-import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
 export const Route = createFileRoute("/guilds/$guildId/danger/")({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/guilds/$guildId/danger/")({
 		prefetch(context.queryClient, guildSettingsQueryOptions(params.guildId));
 		prefetch(context.queryClient, levelingExportQueryOptions(params.guildId));
 	},
-	pendingComponent: DashboardPageSkeleton,
+	pendingComponent: DangerPageSkeleton,
 });
 
 function Danger() {

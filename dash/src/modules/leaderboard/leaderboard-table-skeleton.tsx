@@ -3,7 +3,8 @@ import { Skeleton } from "@heroui/react";
 export const LEADERBOARD_GRID_CLASS_NAME =
 	"grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] gap-x-2 gap-y-4 xs:grid-cols-[3.5rem_minmax(0,1fr)_4rem_3.5rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_4rem_4rem_3.5rem]";
 
-const SKELETON_ROWS = 10;
+// A page has up to a hundred: enough to fill a tall screen
+const SKELETON_ROWS = 20;
 
 export function LeaderboardTableSkeleton() {
 	return (

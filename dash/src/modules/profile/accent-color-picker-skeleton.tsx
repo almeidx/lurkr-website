@@ -8,8 +8,8 @@ export function AccentColorPickerSkeleton() {
 			<AccentColorHeader />
 
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-				<Skeleton className="h-10 w-36 rounded-xl" />
-				<Skeleton className="h-10 w-52 rounded-full" />
+				<Skeleton className="h-10.5 w-27 rounded-xl" />
+				<Skeleton className="h-10 w-52 rounded-full md:h-9" />
 			</div>
 		</>
 	);

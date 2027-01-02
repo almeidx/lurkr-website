@@ -1,10 +1,10 @@
 import { useQueries, type UseQueryResult, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { DashboardPage, DashboardPageBody } from "@/modules/dashboard/dashboard-page.tsx";
 import type { GuildMemberCountsPage } from "@/modules/dashboard/growth/api-types.ts";
 import { guildMemberCountsQueryOptions } from "@/modules/dashboard/growth/api.ts";
 import { countFormat } from "@/modules/dashboard/growth/format.ts";
 import { GrowthHistory } from "@/modules/dashboard/growth/growth-history.tsx";
-import { GrowthFrame } from "@/modules/dashboard/growth/growth-page-skeleton.tsx";
 import {
 	buildGrowthDays,
 	type GrowthRange,
@@ -37,38 +37,40 @@ export function GrowthPage({ guildId, search }: GrowthPageProps) {
 	}
 
 	return (
-		<GrowthFrame>
-			<Tracking guildId={guildId} memberCounts={firstPage} />
+		<DashboardPage section="growth">
+			<DashboardPageBody>
+				<Tracking guildId={guildId} memberCounts={firstPage} />
 
-			<Section>
-				<dl className="grid grid-cols-2 gap-6 sm:max-w-md">
-					<Stat label="Members" value={countFormat.format(firstPage.memberCount)} />
-					{todayChange !== null && <ChangeStat change={todayChange} detail="Since 00:00 UTC" label="Today" />}
-				</dl>
-			</Section>
-
-			{firstPage.firstDate && firstPage.totalDays > 1 ? (
-				<GrowthHistory
-					bounds={{ from: firstPage.firstDate, to: today }}
-					days={days}
-					memberCount={firstPage.memberCount}
-					onRangeChange={selectRange}
-					onRetry={retryPages}
-					range={range}
-					status={olderPages.status}
-				/>
-			) : (
 				<Section>
-					<p className="text-sm text-muted">
-						{firstPage.totalDays
-							? "Lurkr has recorded one day so far. The graphs start after the next count, at 00:00 UTC."
-							: "Lurkr has not recorded this server's member count yet. It records it every day at 00:00 UTC while tracking is on."}
-					</p>
+					<dl className="grid grid-cols-2 gap-6 sm:max-w-md">
+						<Stat label="Members" value={countFormat.format(firstPage.memberCount)} />
+						{todayChange !== null && <ChangeStat change={todayChange} detail="Since 00:00 UTC" label="Today" />}
+					</dl>
 				</Section>
-			)}
 
-			<PredictionSection memberCounts={firstPage} today={today} />
-		</GrowthFrame>
+				{firstPage.firstDate && firstPage.totalDays > 1 ? (
+					<GrowthHistory
+						bounds={{ from: firstPage.firstDate, to: today }}
+						days={days}
+						memberCount={firstPage.memberCount}
+						onRangeChange={selectRange}
+						onRetry={retryPages}
+						range={range}
+						status={olderPages.status}
+					/>
+				) : (
+					<Section>
+						<p className="text-sm text-muted">
+							{firstPage.totalDays
+								? "Lurkr has recorded one day so far. The graphs start after the next count, at 00:00 UTC."
+								: "Lurkr has not recorded this server's member count yet. It records it every day at 00:00 UTC while tracking is on."}
+						</p>
+					</Section>
+				)}
+
+				<PredictionSection memberCounts={firstPage} today={today} />
+			</DashboardPageBody>
+		</DashboardPage>
 	);
 }
 

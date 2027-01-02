@@ -39,7 +39,7 @@ export function BackgroundManager({ user }: { readonly user: User }) {
 	return known ? (
 		<Background background={known} />
 	) : (
-		<Suspense fallback={<BackgroundManagerSkeleton />}>
+		<Suspense fallback={<BackgroundManagerSkeleton hasBackground={user.hasBackground} />}>
 			<LoadedBackground />
 		</Suspense>
 	);

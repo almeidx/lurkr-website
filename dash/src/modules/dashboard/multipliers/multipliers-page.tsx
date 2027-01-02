@@ -17,11 +17,7 @@ export function MultipliersPage({ guildId }: { readonly guildId: string }) {
 	const savedIds = settings.xpMultipliers.map(({ id }) => id);
 
 	return (
-		<SettingsForm
-			description="Change who gains how much experience, and where!"
-			section="multipliers"
-			state={settingsForm}
-		>
+		<SettingsForm section="multipliers" state={settingsForm}>
 			<Section id="global-multiplier" name="Global Multiplier">
 				<form.Field name="xpGlobalMultiplier">{(field) => <GlobalMultipliers field={field} />}</form.Field>
 

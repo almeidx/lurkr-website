@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
-import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { RolesPageSkeleton } from "@/modules/dashboard/roles/roles-page-skeleton.tsx";
 import { RolesPage } from "@/modules/dashboard/roles/roles-page.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/guilds/$guildId/roles/")({
 		}),
 	loader: async ({ context, params }) =>
 		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
-	pendingComponent: DashboardPageSkeleton,
+	pendingComponent: RolesPageSkeleton,
 	ssr: "data-only",
 });
 

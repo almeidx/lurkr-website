@@ -168,10 +168,10 @@ interface SettingsFormOptions<Values> {
 }
 
 /** The page of a settings form, with its save button and, given `settingId`, the switch that turns the system on. */
-export function SettingsForm<Values>({ children, description, section, settingId, state }: SettingsFormProps<Values>) {
+export function SettingsForm<Values>({ children, section, settingId, state }: SettingsFormProps<Values>) {
 	return (
 		<state.form.AppForm>
-			<DashboardPage description={description} section={section}>
+			<DashboardPage section={section}>
 				<FormElement lastSave={state.lastSave} settingId={settingId}>
 					{children}
 				</FormElement>
@@ -240,7 +240,6 @@ function SaveButton({ status }: { readonly status: SaveStatus }) {
 
 interface SettingsFormProps<Values> {
 	readonly children: ReactNode;
-	readonly description?: string;
 	readonly section: DashboardSectionId;
 	/** A boolean field of the form: the setting that turns the system on or off. */
 	readonly settingId?: BooleanFieldName<Values>;

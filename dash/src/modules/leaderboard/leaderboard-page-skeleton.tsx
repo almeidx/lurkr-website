@@ -1,19 +1,21 @@
 import { Skeleton } from "@heroui/react";
 import type { ReactNode } from "react";
 import { LeaderboardTableSkeleton } from "@/modules/leaderboard/leaderboard-table-skeleton.tsx";
-import { SidebarSectionSkeleton } from "@/modules/leaderboard/sidebar-section.tsx";
+import { SidebarSection, SidebarSectionSkeleton } from "@/modules/leaderboard/sidebar-section.tsx";
 
 export function LeaderboardPageSkeleton() {
 	return (
 		<LeaderboardFrame
-			description={<Skeleton className="h-6 w-96 max-w-[calc(100%-4rem)] rounded-lg" />}
+			description={<Skeleton className="h-12 w-152 max-w-[calc(100%-4rem)] rounded-lg md:h-6" />}
 			heading={<Skeleton className="h-8 w-56 rounded-lg md:h-9" />}
 			icon={<Skeleton className="size-9 rounded-lg" />}
 			sidebar={
 				<>
 					<SidebarSectionSkeleton rows={3} />
 					<SidebarSectionSkeleton rows={2} />
-					<SidebarSectionSkeleton rows={2} />
+					<SidebarSection title="How it works">
+						<Skeleton className="h-26 w-full rounded-lg" />
+					</SidebarSection>
 				</>
 			}
 		>

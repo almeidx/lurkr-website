@@ -55,7 +55,7 @@ export const Route = createFileRoute("/guilds/$guildId/emojis/")({
 	head: () => pageHead({ description: "…", title: "Emojis Dashboard" }),
 	loader: async ({ context, params }) =>
 		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
-	pendingComponent: DashboardPageSkeleton,
+	pendingComponent: EmojisPageSkeleton,
 	ssr: "data-only",
 });
 
@@ -83,8 +83,8 @@ every section shares (the guild's requests in `api.ts`, `SettingsForm`,
 `DashboardPage`, `Section`, the channel and role pickers, the menus), each
 section is a sub-folder of the same shape (`leveling/`, `roles/`, `growth/`,
 …), and `messages/` is the message editor, the embed builder and the preview.
-`sections.ts` lists the sections: the menus and the pages' titles come from
-it. State that components of a module share outside a form is a TanStack Store
+`sections.ts` lists the sections: the menus and the pages' titles and
+descriptions come from it. State that components of a module share outside a form is a TanStack Store
 in that module (`emojiStore` in `messages/editor/emoji-data.ts`), and each reads
 it with `useSelector` and selects only what it shows.
 
@@ -126,8 +126,10 @@ helpers through `@tests/`.
 
 - **A new section of the guild dashboard:** its entry in
   `modules/dashboard/sections.ts`; `modules/dashboard/<section>/` with
-  `schema.ts` and `<section>-page.tsx` (a `SettingsForm`, or a
-  `DashboardPage` with a `DashboardPageBody` when it is not a form); the route
+  `schema.ts`, `<section>-page.tsx` (a `SettingsForm`, or a `DashboardPage`
+  with a `DashboardPageBody` when it is not a form) and
+  `<section>-page-skeleton.tsx` (a `SettingsPageSkeleton` or a
+  `DashboardPageSkeleton`, its cards as tall as the loaded ones); the route
   `routes/guilds/$guildId/<section>/index.tsx` as above.
 - **A new query:** `xQueryOptions` in the module's `api.ts`, which asks the API
   directly unless only the server can, its key built there from a root
