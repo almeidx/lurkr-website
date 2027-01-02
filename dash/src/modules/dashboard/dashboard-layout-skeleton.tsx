@@ -1,11 +1,17 @@
+import { useMatches, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { DashboardMenuSkeleton } from "@/modules/dashboard/dashboard-menu-skeleton.tsx";
-import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
 
 export function DashboardLayoutSkeleton({ guildId }: { readonly guildId: string }) {
+	const { routesById } = useRouter();
+	// The page of the section that is being opened, which loads once its guild has
+	const sectionRouteId = useMatches({ select: (matches) => matches.at(-1)?.routeId });
+	const PageSkeleton = sectionRouteId && routesById[sectionRouteId].options.pendingComponent;
+
 	return (
 		<DashboardFrame menu={<DashboardMenuSkeleton guildId={guildId} />}>
-			<DashboardPageSkeleton />
+			{/* oxlint-disable-next-line react/static-components -- a route's own component, looked up here and not created */}
+			{PageSkeleton && <PageSkeleton />}
 		</DashboardFrame>
 	);
 }

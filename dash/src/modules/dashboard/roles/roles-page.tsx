@@ -15,11 +15,7 @@ export function RolesPage({ guildId }: { readonly guildId: string }) {
 	const { form, guild, lastSave, settings } = settingsForm;
 
 	return (
-		<SettingsForm
-			description="Automatically assign roles to users and avoid role mentions spam!"
-			section="roles"
-			state={settingsForm}
-		>
+		<SettingsForm section="roles" state={settingsForm}>
 			<Section
 				docsPath="/guides/automatically-added-roles-with-timeout"
 				name="On Join Roles"

@@ -3,11 +3,13 @@ import { typographyVariants } from "@heroui/styles";
 import type { PropsWithChildren } from "react";
 import { DocsBubble, type DocsPath } from "@/components/docs-bubble.tsx";
 
+export const SECTION_CLASS_NAME = "gap-4 px-6 py-8";
+
 export function Section(props: SectionProps) {
 	const { children, id, name } = props;
 
 	return (
-		<Card className="gap-4 px-6 py-8" id={id}>
+		<Card className={SECTION_CLASS_NAME} id={id}>
 			{name && (
 				<h3 className={typographyVariants({ type: "h5" }).base({ className: "flex items-center" })}>
 					{name}

@@ -4,7 +4,8 @@ import { PageHeader } from "@/components/page-header.tsx";
 
 export const SHARD_GRID_CLASS_NAME = "grid w-full grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-2 sm:gap-3";
 
-const SKELETON_SHARDS = 16;
+// About as many as the bot has
+const SKELETON_SHARDS = 80;
 
 export function StatusPageSkeleton() {
 	return (
@@ -28,8 +29,9 @@ export function StatusFrame({ children }: { readonly children: ReactNode }) {
 function ShardsSkeleton() {
 	return (
 		<>
-			<Skeleton className="h-62 w-full rounded-3xl sm:h-50" />
-			<Skeleton className="h-45 w-full rounded-3xl" />
+			<Skeleton className="h-80 w-full rounded-3xl sm:h-56" />
+			{/* Without the user's servers, which are only asked for once the page is up */}
+			<Skeleton className="h-55.5 w-full rounded-3xl sm:h-43.5" />
 
 			<div className="flex w-full flex-col gap-4">
 				<Skeleton className="h-7 w-28 rounded-lg" />

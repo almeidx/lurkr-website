@@ -9,12 +9,7 @@ export function EmojisPage({ guildId }: { readonly guildId: string }) {
 	const { form, guild } = settingsForm;
 
 	return (
-		<SettingsForm
-			description="Set up a list of all of your server emojis and forget about it as it updates itself!"
-			section="emojis"
-			settingId="emojiList"
-			state={settingsForm}
-		>
+		<SettingsForm section="emojis" settingId="emojiList" state={settingsForm}>
 			<Section>
 				<Text
 					docsPath="/guides/automatically-controlled-emoji-list#setting-the-channel"

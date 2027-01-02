@@ -1,27 +1,34 @@
-import { Skeleton } from "@heroui/react";
-import type { ReactNode } from "react";
-import { DashboardPage, DashboardPageBody } from "@/modules/dashboard/dashboard-page.tsx";
+import { Card, Skeleton } from "@heroui/react";
+import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { SECTION_CLASS_NAME } from "@/modules/dashboard/section.tsx";
 
+/**
+ * The page of a server whose member count was never tracked, as most are: the switch, the notice that it is off, the
+ * count, and two cards that say why there are no graphs and no prediction.
+ */
 export function GrowthPageSkeleton() {
 	return (
-		<GrowthFrame>
-			<div aria-busy className="flex flex-col gap-4">
-				<Skeleton className="h-9 w-68 max-w-full rounded-2xl" />
-				<Skeleton className="h-36 w-full rounded-3xl" />
-				<Skeleton className="h-80 w-full rounded-3xl" />
-				<Skeleton className="h-96 w-full rounded-3xl" />
-			</div>
-		</GrowthFrame>
+		<DashboardPageSkeleton section="growth">
+			<Skeleton className="h-9 w-68 max-w-full rounded-2xl" />
+			<Skeleton className="h-22 rounded-3xl @xl:h-17" />
+			<TextCardSkeleton className="h-30" />
+			<TextCardSkeleton className="h-31 @min-[26rem]:h-26 @4xl:h-21" />
+			<TextCardSkeleton className="h-42 @min-[26rem]:h-37 @4xl:h-32" hasTitle />
+		</DashboardPageSkeleton>
 	);
 }
 
-export function GrowthFrame({ children }: { readonly children: ReactNode }) {
+/** A card of text, whose lines are too few for the rows of a `SectionSkeleton`. `className` gives it its height. */
+function TextCardSkeleton({ className, hasTitle = false }: TextCardSkeletonProps) {
 	return (
-		<DashboardPage
-			description="How your server's member count changes over time. Lurkr records it every day at 00:00 UTC and shows each count on the day it was recorded."
-			section="growth"
-		>
-			<DashboardPageBody>{children}</DashboardPageBody>
-		</DashboardPage>
+		<Card className={`${SECTION_CLASS_NAME} ${className}`}>
+			{hasTitle && <Skeleton className="h-7 w-56 max-w-full shrink-0 rounded-lg" />}
+			<Skeleton className="w-full max-w-3xl flex-1 rounded-lg" />
+		</Card>
 	);
+}
+
+interface TextCardSkeletonProps {
+	readonly className: string;
+	readonly hasTitle?: boolean;
 }

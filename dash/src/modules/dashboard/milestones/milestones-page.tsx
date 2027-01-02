@@ -17,12 +17,7 @@ export function MilestonesPage({ guildId }: { readonly guildId: string }) {
 	const { form, guild } = settingsForm;
 
 	return (
-		<SettingsForm
-			description="Configure Lurkr to automatically celebrate a milestone with you!"
-			section="milestones"
-			settingId="storeMilestones"
-			state={settingsForm}
-		>
+		<SettingsForm section="milestones" settingId="storeMilestones" state={settingsForm}>
 			<Section
 				docsPath="/guides/automatically-controlled-member-milestones"
 				name="Member Milestones"

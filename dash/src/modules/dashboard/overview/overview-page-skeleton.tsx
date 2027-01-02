@@ -1,7 +1,8 @@
-import { Chip, Skeleton } from "@heroui/react";
+import { Chip } from "@heroui/react";
 import { typographyVariants } from "@heroui/styles";
 import type { ReactNode } from "react";
 import { DocsBubble } from "@/components/docs-bubble.tsx";
+import { timePeriod } from "@/lib/time-of-day.ts";
 import { Greeting } from "@/modules/dashboard/greeting.tsx";
 import { ItemStatusSkeleton } from "@/modules/dashboard/overview/item-status-skeleton.tsx";
 import { OVERVIEW_ITEM_COUNT } from "@/modules/dashboard/overview/overview-statuses.ts";
@@ -9,15 +10,7 @@ import type { User } from "@/modules/session/api-types.ts";
 
 export function OverviewPageSkeleton() {
 	return (
-		<OverviewFrame
-			intro={
-				// Two lines of text
-				<div className="space-y-1 py-0.5">
-					<Skeleton className="h-5 w-64 max-w-full rounded-lg" />
-					<Skeleton className="h-5 w-xl max-w-full rounded-lg" />
-				</div>
-			}
-		>
+		<OverviewFrame>
 			{Array.from({ length: OVERVIEW_ITEM_COUNT }, (_, index) => (
 				// oxlint-disable-next-line react/no-array-index-key -- a fixed list of placeholders
 				<ItemStatusSkeleton key={index} />
@@ -26,12 +19,15 @@ export function OverviewPageSkeleton() {
 	);
 }
 
-export function OverviewFrame({ children, intro, user }: OverviewFrameProps) {
+export function OverviewFrame({ children, user }: OverviewFrameProps) {
 	return (
 		<div className="mb-4 flex flex-col p-4">
 			<div className="flex h-fit gap-5">
 				<Greeting heading="h2" user={user}>
-					{intro}
+					<p className="text-base whitespace-pre-wrap text-muted" suppressHydrationWarning>
+						What would you like to configure {timePeriod()}?{"\n"}
+						Below you can find a troubleshooting overview to see if any changes are necessary to your server!
+					</p>
 				</Greeting>
 			</div>
 
@@ -55,6 +51,5 @@ export function OverviewFrame({ children, intro, user }: OverviewFrameProps) {
 
 interface OverviewFrameProps {
 	readonly children: ReactNode;
-	readonly intro: ReactNode;
 	readonly user?: User | undefined;
 }

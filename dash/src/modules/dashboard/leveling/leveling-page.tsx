@@ -47,12 +47,7 @@ export function LevelingPage({ guildId }: { readonly guildId: string }) {
 	const preview = <PreviewButton form={form} guild={guild} template={levelUpPreview} />;
 
 	return (
-		<SettingsForm
-			description="Reward your member's activity with levels, role rewards and more!"
-			section="leveling"
-			settingId="levels"
-			state={settingsForm}
-		>
+		<SettingsForm section="leveling" settingId="levels" state={settingsForm}>
 			<Section
 				docsPath="/guides/setting-up-server-leveling#adding-leveling-channels"
 				name="Leveling Channels"

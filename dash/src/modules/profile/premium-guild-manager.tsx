@@ -1,4 +1,4 @@
-import { Button, ListBox, Select, Skeleton, Surface } from "@heroui/react";
+import { Button, ListBox, Select, Surface } from "@heroui/react";
 import { linkVariants } from "@heroui/styles";
 import { notifyManager, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -7,7 +7,7 @@ import { fieldAria, FieldError } from "@/components/form/field-error.tsx";
 import { formValidationLogic, scrollToFirstError, submitHandler, useAppForm } from "@/lib/form.ts";
 import { assignPremiumGuild, removePremiumGuild } from "@/modules/profile/api.ts";
 import { InlineError } from "@/modules/profile/inline-error.tsx";
-import { PremiumGuildHeader } from "@/modules/profile/premium-guild-manager-skeleton.tsx";
+import { PremiumGuildFormSkeleton, PremiumGuildHeader } from "@/modules/profile/premium-guild-manager-skeleton.tsx";
 import { AdminGuildsError, SectionBoundary } from "@/modules/profile/section.tsx";
 import { useSectionWork } from "@/modules/profile/use-section-work.ts";
 import { PremiumTier, type User } from "@/modules/session/api-types.ts";
@@ -36,7 +36,7 @@ export function PremiumGuildManager({ premium, premiumGuild }: PremiumGuildManag
 			{premium === PremiumTier.Guild ? (
 				<SectionBoundary
 					errorComponent={GuildsError}
-					fallback={<Skeleton className="h-10 w-full rounded-xl" />}
+					fallback={<PremiumGuildFormSkeleton hasPremiumGuild={premiumGuild !== null} />}
 					resetKey="premium-guild"
 					what="the user's guilds"
 				>

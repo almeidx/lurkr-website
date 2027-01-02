@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head.ts";
 import { prefetchSettled } from "@/lib/query-client.ts";
 import { guildSettingsQueryOptions } from "@/modules/dashboard/api.ts";
-import { DashboardPageSkeleton } from "@/modules/dashboard/dashboard-page-skeleton.tsx";
+import { MultipliersPageSkeleton } from "@/modules/dashboard/multipliers/multipliers-page-skeleton.tsx";
 import { MultipliersPage } from "@/modules/dashboard/multipliers/multipliers-page.tsx";
 import { GuildError } from "@/modules/dashboard/unknown-guild.tsx";
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/guilds/$guildId/multipliers/")({
 		}),
 	loader: async ({ context, params }) =>
 		prefetchSettled(context.queryClient, guildSettingsQueryOptions(params.guildId)),
-	pendingComponent: DashboardPageSkeleton,
+	pendingComponent: MultipliersPageSkeleton,
 	ssr: "data-only",
 });
 
