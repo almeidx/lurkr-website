@@ -12,6 +12,7 @@ const values: RolesValues = {
 	autoRole: ["123456789012345678", "223456789012345678"],
 	autoRoleFlags: [badgeRole],
 	autoRoleTimeout: 10,
+	autoRoleWaitForRules: true,
 	mentionCooldown: 30,
 	mentionCooldownRoles: ["423456789012345678"],
 };
@@ -26,6 +27,7 @@ describe("roles schema", () => {
 			autoRole: ["123456789012345678", "223456789012345678"],
 			autoRoleFlags: [badgeRole],
 			autoRoleTimeout: 10 * MINUTE,
+			autoRoleWaitForRules: true,
 			mentionCooldown: 30 * MINUTE,
 			mentionCooldownRoles: ["423456789012345678"],
 		});
@@ -36,6 +38,7 @@ describe("roles schema", () => {
 			autoRole: [],
 			autoRoleFlags: [],
 			autoRoleTimeout: 0,
+			autoRoleWaitForRules: false,
 			mentionCooldown: 0,
 			mentionCooldownRoles: [],
 		});
@@ -44,6 +47,7 @@ describe("roles schema", () => {
 			autoRole: [],
 			autoRoleFlags: [],
 			autoRoleTimeout: null,
+			autoRoleWaitForRules: false,
 			mentionCooldown: null,
 			mentionCooldownRoles: [],
 		});

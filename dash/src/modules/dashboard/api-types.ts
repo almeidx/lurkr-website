@@ -58,6 +58,8 @@ export interface GuildSettings {
 	autoRole: Snowflake[];
 	autoRoleFlags: AutoRoleFlag[];
 	autoRoleTimeout: number | null;
+	/** Whether new members only get the roles once they accepted the server's rules. */
+	autoRoleWaitForRules: boolean;
 	emojiList: boolean;
 	emojiListChannel: Snowflake | null;
 	id: Snowflake;

@@ -1,4 +1,4 @@
-import { array, maxLength, minLength, object, picklist, pipe, string } from "valibot";
+import { array, boolean, maxLength, minLength, object, picklist, pipe, string } from "valibot";
 import { type AutoRoleFlag, type GuildSettings, UserFlags } from "@/modules/dashboard/api-types.ts";
 import { limitFor } from "@/modules/dashboard/limits.ts";
 import {
@@ -20,6 +20,7 @@ export interface RolesValues {
 	autoRoleFlags: AutoRoleFlag[];
 	/** Minutes, 0 when the roles are given right away. */
 	autoRoleTimeout: number;
+	autoRoleWaitForRules: boolean;
 	/** Minutes, 0 when there is no cooldown. */
 	mentionCooldown: number;
 	mentionCooldownRoles: Snowflake[];
@@ -35,6 +36,7 @@ export function rolesValues(settings: GuildSettings): RolesValues {
 		autoRole: settings.autoRole,
 		autoRoleFlags: settings.autoRoleFlags,
 		autoRoleTimeout: minutes(settings.autoRoleTimeout),
+		autoRoleWaitForRules: settings.autoRoleWaitForRules,
 		mentionCooldown: minutes(settings.mentionCooldown),
 		mentionCooldownRoles: settings.mentionCooldownRoles,
 	};
@@ -55,6 +57,7 @@ export function rolesSchema(premium: boolean) {
 			uniqueBy("flagId", "Another entry is for this badge"),
 		),
 		autoRoleTimeout: minuteInterval(MIN_AUTO_ROLE_TIMEOUT, MAX_AUTO_ROLE_TIMEOUT),
+		autoRoleWaitForRules: boolean(),
 		mentionCooldown: minuteInterval(MIN_MENTION_COOLDOWN, limitFor("mentionCooldown", premium)),
 		mentionCooldownRoles: snowflakeList(MAX_MENTION_COOLDOWN_ROLES),
 	});
